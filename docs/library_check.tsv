@@ -1646,7 +1646,50 @@ probability	borel_cantelli	ok		prob_space M P ⟶ (∀n. A n ∈ M) ⟶ (∀n. p
 probability	jensen	ok		(∀x. ∀y. ∀u. ∀v. 0 ≤ u ⟶ 0 ≤ v ⟶ u + v = 1 ⟶ g (u * x + v * y) ≤ u * g x + v * g y) ⟶ has_expect M P X p ⟶ has_expect M P (λw. g (X w)) q ⟶ g p ≤ q	412		0.06	
 probability	optional_stopping	ok		martingale M P F X ⟶ (∀n. {w. T w ≤ n} ∈ F n) ⟶ (∀w. T w ≤ N) ⟶ has_expect M P (X 0) p ⟶ has_expect M P (λw. X (T w) w) p	1091		0.20	
 probability	doob_maximal	ok		submartingale M P F X ⟶ (∀k. ∀w. 0 ≤ X k w) ⟶ 0 ≤ c ⟶ has_expect M P (X n) p ⟶ c * P ({w. ∃k. k ≤ n ∧ c ≤ X k w}) ≤ p	2732		1.77	
-probability	submartingale_convergence	noproof		submartingale M P F X ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	0		0.00	
+probability	submart_first_entry	ok		submartingale M P F X ⟶ (∀k. A k ∈ F k) ⟶ (∀k. ∀w. w ∈ A k ⟶ c ≤ X k w) ⟶ has_expect M P (λw. if ∃k. k ≤ n ∧ w ∈ A k then X n w else 0) q ⟶ c * P ({w. ∃k. k ≤ n ∧ w ∈ A k}) ≤ q	2608		0.77	
+probability	kolmogorov_doob	ok		submartingale M P F X ⟶ has_expect M P (λw. if ∃k. k ≤ n ∧ c ≤ X k w then X n w else 0) q ⟶ c * P ({w. ∃k. k ≤ n ∧ c ≤ X k w}) ≤ q	592		0.44	
+probability	kolmogorov_doob_strict	ok		submartingale M P F X ⟶ has_expect M P (λw. if ∃k. k ≤ n ∧ c < X k w then X n w else 0) q ⟶ c * P ({w. ∃k. k ≤ n ∧ c < X k w}) ≤ q	623		0.25	
+probability	expect_abs	ok		has_expect M P X p ⟶ (∃r. has_expect M P (λw. abs (X w)) r)	685		0.17	
+probability	martingale_submartingale	ok		martingale M P F X ⟶ submartingale M P F X	95		0.05	
+probability	martingale_abs	ok		martingale M P F X ⟶ submartingale M P F (λn. λw. abs (X n w))	2455		0.81	
+probability	held_zero	ok		upcross_held u a1 b 0 ⟷ u 0 ≤ a1 ∧ u 0 < b	764		0.16	
+probability	held_Suc	ok		a1 < b ⟶ upcross_held u a1 b (Suc n) ⟷ u (Suc n) ≤ a1 ∨ upcross_held u a1 b n ∧ u (Suc n) < b	1787		0.38	
+probability	upcrossings_zero	ok		upcrossings u a1 b 0 = 0	102		0.02	
+probability	upcrossings_Suc	ok		upcrossings u a1 b (Suc n) = upcrossings u a1 b n + (if upcross_held u a1 b n ∧ b ≤ u (Suc n) then 1 else 0)	162		0.04	
+probability	upcrossings_step_bounds	ok		upcrossings u a1 b n ≤ upcrossings u a1 b (Suc n) ∧ upcrossings u a1 b (Suc n) ≤ upcrossings u a1 b n + 1	397		0.07	
+probability	upcrossings_bounds	ok		0 ≤ upcrossings u a1 b n ∧ upcrossings u a1 b n ≤ of_nat n	272		0.05	
+probability	upcrossings_mono	ok		m ≤ n ⟶ upcrossings u a1 b m ≤ upcrossings u a1 b n	33		0.01	
+probability	upcross_shift_held	ok		a1 < b ⟶ (∀k. y k = max (u k - a1) 0) ⟶ upcross_held y 0 (b - a1) n ⟷ upcross_held u a1 b n	1187		0.24	
+probability	upcross_shift	ok		a1 < b ⟶ (∀k. y k = max (u k - a1) 0) ⟶ upcrossings y 0 (b - a1) n = upcrossings u a1 b n	1102		0.44	
+probability	upcross_gains	ok		0 < c ⟶ (∀k. 0 ≤ y k) ⟶ c * upcrossings y 0 c n + (if upcross_held y 0 c n then y n else 0) ≤ psum (λk. if upcross_held y 0 c k then y (Suc k) - y k else 0) n	1736		0.40	
+probability	upcross_held_event	ok		filtration M F ⟶ (∀k. random_var (F k) (X k)) ⟶ {w. upcross_held (λk. X k w) a1 b n} ∈ F n	513		0.13	
+probability	upcross_rv	ok		filtration M F ⟶ (∀k. random_var (F k) (X k)) ⟶ random_var M (λw. upcrossings (λk. X k w) a1 b n)	518		0.15	
+probability	expect_pos_part	ok		has_expect M P X p ⟶ (∃r. has_expect M P (λw. max (X w - c) 0) r)	3026		0.39	
+probability	submart_pos_step	ok		submartingale M P F X ⟶ B ∈ F n ⟶ has_expect M P (λw. if w ∈ B then max (X n w - c) 0 else 0) p ⟶ has_expect M P (λw. if w ∈ B then max (X (Suc n) w - c) 0 else 0) q ⟶ p ≤ q	2478		0.77	
+probability	psum_split_if	ok		psum (λk. if Q k then y (Suc k) - y k else 0) n + psum (λk. if ¬(Q k) then y (Suc k) - y k else 0) n = y n - y 0	964		0.21	
+probability	upcross_expect	ok		submartingale M P F X ⟶ a1 < b ⟶ has_expect M P (λw. max (X n w - a1) 0) p ⟶ has_expect M P (λw. max (X 0 w - a1) 0) p0 ⟶ (∃e. has_expect M P (λw. upcrossings (λk. X k w) a1 b n) e ∧ (b - a1) * e ≤ p - p0)	2474		0.89	
+probability	upcross_total	ok		submartingale M P F X ⟶ a1 < b ⟶ (∀n. ∀p. has_expect M P (λw. max (X n w) 0) p ⟶ p ≤ C) ⟶ P ({w. ∃v. seq_lim (λn. upcrossings (λk. X k w) a1 b n) v}) = 1 ∧ (∃U. ∃l. has_expect M P U l ∧ (b - a1) * l ≤ C + abs a1 ∧ P ({w. seq_lim (λn. upcrossings (λk. X k w) a1 b n) (U w)}) = 1)	2377		0.54	
+probability	upcross_unbounded	ok		a1 < b ⟶ (∀N. ∃n. N ≤ n ∧ u n ≤ a1) ⟶ (∀N. ∃n. N ≤ n ∧ b ≤ u n) ⟶ (∃n. of_nat k ≤ upcrossings u a1 b n)	1827		0.55	
+probability	grid_between	ok		x < y ⟶ (∃i. ∃j. ∃m. ∃k. x < of_nat i / (of_nat m + 1) - of_nat j / (of_nat m + 1) ∧ of_nat i / (of_nat m + 1) - of_nat j / (of_nat m + 1) + 1 / (of_nat k + 1) < y)	1136		0.26	
+probability	no_oscillation	ok		(∀i. ∀j. ∀m. ∀k. ∃B. ∀n. upcrossings u (of_nat i / (of_nat m + 1) - of_nat j / (of_nat m + 1)) (of_nat i / (of_nat m + 1) - of_nat j / (of_nat m + 1) + 1 / (of_nat k + 1)) n ≤ B) ⟶ x < y ⟶ ¬((∀N. ∃n. N ≤ n ∧ u n ≤ x) ∧ (∀N. ∃n. N ≤ n ∧ y ≤ u n))	532		0.29	
+probability	seq_eventually_above	ok		¬(∀N. ∃n. N ≤ n ∧ u n ≤ c) ⟶ (∃N. ∀n. N ≤ n ⟶ c < u n)	138		0.04	
+probability	seq_eventually_below	ok		¬(∀N. ∃n. N ≤ n ∧ c ≤ u n) ⟶ (∃N. ∀n. N ≤ n ⟶ u n < c)	138		0.04	
+probability	real_seq_converges	ok		(∀x. ∀y. x < y ⟶ ¬((∀N. ∃n. N ≤ n ∧ u n ≤ x) ∧ (∀N. ∃n. N ≤ n ∧ y ≤ u n))) ⟶ (∀N. ∃n. N ≤ n ∧ u n ≤ x0) ⟶ (∀N. ∃n. N ≤ n ∧ y0 ≤ u n) ⟶ (∃l. seq_lim u l)	3457		0.82	
+probability	null_exists	ok		prob_space M P ⟶ (∀k. {w. Q k w} ∈ M) ⟶ (∀k. P ({w. Q k w}) = 0) ⟶ P ({w. ∃k. Q k w}) = 0	104		0.02	
+probability	scaled_zero	ok		0 ≤ p ⟶ (∀K. (of_nat K + 1) * p ≤ b) ⟶ p = 0	375		0.05	
+probability	seq_not_eventually	ok		¬(∃M. ∀n. M ≤ n ⟶ c < u n) ⟶ (∃n. N ≤ n ∧ u n ≤ c)	119		0.03	
+probability	prob_tail_above	ok		prob_space M P ⟶ (∀n. ∃p. has_expect M P (λw. abs (X n w)) p) ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ 0 ≤ c ⟶ {w. ∃N. ∀n. N ≤ n ⟶ c < abs (X n w)} ∈ M ∧ c * P ({w. ∃N. ∀n. N ≤ n ⟶ c < abs (X n w)}) ≤ b	1121		0.25	
+probability	null_grid	ok		prob_space M P ⟶ (∀i. ∀j. ∀m. ∀k. {w. Q i j m k w} ∈ M) ⟶ (∀i. ∀j. ∀m. ∀k. P ({w. Q i j m k w}) = 0) ⟶ {w. ∃i. ∃j. ∃m. ∃k. Q i j m k w} ∈ M ∧ P ({w. ∃i. ∃j. ∃m. ∃k. Q i j m k w}) = 0	286		0.08	
+probability	submartingale_convergence	ok		submartingale M P F X ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	2543		1.67	
+probability	seq_not_eventually_up	ok		¬(∃M. ∀n. M ≤ n ⟶ u n < c) ⟶ (∃n. N ≤ n ∧ c ≤ u n)	119		0.03	
+probability	event_seq_lim	ok		sigma_algebra M ⟶ (∀n. random_var M (X n)) ⟶ random_var M Z ⟶ {w. seq_lim (λn. X n w) (Z w)} ∈ M	643		0.15	
+probability	seq_lim_cut	ok		seq_lim u l ⟶ seq_lim (λn. min (abs (u n)) c) (min (abs l) c)	5601		0.75	
+probability	submartingale_limit	ok		submartingale M P F X ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ (∃Z. random_var M Z ∧ (∃q. has_expect M P (λw. abs (Z w)) q ∧ q ≤ b) ∧ (∃z. has_expect M P Z z) ∧ P ({w. seq_lim (λn. X n w) (Z w)}) = 1)	4639		1.75	
+probability	martingale_convergence	ok		martingale M P F X ⟶ (∀n. ∀p. has_expect M P (λw. abs (X n w)) p ⟶ p ≤ b) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	13		0.01	
+probability	submart_mean_mono	ok		submartingale M P F X ⟶ has_expect M P (X 0) p ⟶ has_expect M P (X n) q ⟶ p ≤ q	438		0.07	
+probability	supermartingale_bounded_below_convergence	ok		submartingale M P F (λn. λw. -(X n w)) ⟶ (∀n. ∀w. -K ≤ X n w) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	1846		0.36	
+probability	nonneg_supermartingale_convergence	ok		submartingale M P F (λn. λw. -(X n w)) ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	51		0.01	
+probability	upcrossings_extended_limit	ok		(∀i. ∀j. ∀m. ∀k. ∃B. ∀n. upcrossings u (of_nat i / (of_nat m + 1) - of_nat j / (of_nat m + 1)) (of_nat i / (of_nat m + 1) - of_nat j / (of_nat m + 1) + 1 / (of_nat k + 1)) n ≤ B) ⟶ (∃l. seq_lim u l) ∨ (∀x. ∃N. ∀n. N ≤ n ⟶ x < u n) ∨ (∀x. ∃N. ∀n. N ≤ n ⟶ u n < x)	342		0.27	
 product_probability	class_same	ok		K S ⟶ (∀x. ∀y. S x y ⟷ T x y) ⟶ K T	16		0.01	
 product_probability	lambda_least_class	ok		lambda_class G (λR. lambda_least G R)	145		0.09	
 product_probability	lambda_least_in	ok		lambda_least G R ⟶ lambda_class G K ⟶ K R	6		0.00	

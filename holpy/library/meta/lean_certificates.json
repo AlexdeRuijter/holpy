@@ -1,6 +1,4 @@
 {
  "mathlib": "adb3e4e397d5a792c064853eeac13f4df035a2bd",
- "certified": {
-  "probability.submartingale_convergence": "7cd2941e706d3068ced91c59e683fd11afba8a96fecafeb968021b4d3e092db3"
- }
+ "certified": {}
 }
