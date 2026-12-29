@@ -17,6 +17,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   time, the first hitting time, the martingale transform, stopped martingales and submartingales,
   Doob's optional sampling theorem (for a closed martingale at any finite stopping time, and at
   bounded stopping times), its converse, and the gambler's ruin probability.
+- Theory `cond_expectation`: conditional expectation for a probability. It has taking out what is known, the
+  conditional convergence theorems, Jensen, Hölder, Minkowski, orthogonality and the conditional variance,
+  and the formula for a countable partition.
 
 ## [0.5.0] - 2026-12-29
 
