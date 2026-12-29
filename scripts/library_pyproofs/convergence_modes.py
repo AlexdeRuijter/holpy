@@ -4187,6 +4187,230 @@ def converges_in_l1_abs(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒
     one: 0 < real(1) = linarith
     return modes_dom_l1(h, c1, c1, rvs, one, dom)
 
+
+@theorem(theory='convergence_modes')
+def modes_indicator_abs(x: real, y: real, P: bool):
+    "A nonnegative multiple of an indicator is its own size."
+    c0, eq = given(0 <= x, y == (x if P else 0))
+    show(abs(y - 0) == y)
+    if P:
+        p: P
+        v: (x if P else 0) == x = L.if_P1(p)
+        r: abs(y - 0) == y = by(arith, v, eq, c0)
+    else:
+        n: ~P
+        v: (x if P else 0) == 0 = L.if_not_P1(n)
+        r: abs(y - 0) == y = by(arith, v, eq)
+    return r
+
+
+@theorem(theory='convergence_modes')
+def modes_inverse_le(a: real, b: real, x: real, y: real, d: real):
+    "If 1/d <= n then 1/n <= d."
+    big, dc, nc, dp, wp = given(a <= b, a * d == 1, y * b == 1, 0 < d, 0 < y)
+    show(y <= d)
+    m1: a * d <= b * d = by(arith, big, dp)
+    m2: 1 <= b * d = by(arith, m1, dc)
+    m3: y * 1 <= y * (b * d) = by(arith, m2, wp)
+    m4: y * (b * d) == (y * b) * d = ring
+    m5: (y * b) * d == 1 * d = by(nc)
+    return linarith(m3, m4, m5)
+
+
+@theorem(theory='convergence_modes')
+def modes_line_interval(a: real, b: real):
+    "An open interval has finite measure, its length."
+    le = given(a <= b)
+    show((real_open_interval(a, b) in real_measurable_sets) and (real_measure(real_open_interval(a, b)) == b - a))
+    rm: real_measurable(real_open_interval(a, b)) = L.real_measurable_real_interval2
+    eq = L.measure_real_in(real_open_interval(a, b))
+    mem: real_open_interval(a, b) in real_measurable_sets = by(auto, eq, rm)
+    v0: real_measure(real_open_interval(a, b)) == max(b - a, 0) = L.real_measure_real_interval2
+    v: real_measure(real_open_interval(a, b)) == b - a = by(arith, v0, le)
+    return L.conjI(mem, v)
+
+
+@theorem(theory='convergence_modes')
+def modes_moving_bump():
+    "On the line the indicators of (n, n+1) tend to 0 everywhere and not in measure (Tao, Example 1.5.2)."
+    show(all(seq_lim(lambda n: real(1) if w in real_open_interval(real(n), real(n) + 1) else real(0), real(0)) for w in real) and ~converges_in_measure(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: real(1) if w in real_open_interval(real(n), real(n) + 1) else real(0)), Fn[real, real](lambda w: real(0))))
+    h: is_measure(real_measurable_sets, real_measure) = L.is_measure_real_measure
+
+    def B(n: nat):
+        return real_open_interval(real(n), real(n) + 1)
+
+    def X(n: nat, w: real):
+        return real(1) if w in real_open_interval(real(n), real(n) + 1) else real(0)
+
+    for w in real:
+        ar = L.real_arch_simple(x=w)
+        N, hN = choose(ar)
+        for e in real:
+            if 0 < e:
+                ep: 0 < e
+                for n in nat:
+                    if N <= n:
+                        ge: N <= n
+                        le: real(N) <= real(n) = L.real_of_nat_le(ge)
+                        mi: (w in real_open_interval(real(n), real(n) + 1)) == (real(n) < w and w < real(n) + 1) = L.in_real_open_interval
+                        if w in real_open_interval(real(n), real(n) + 1):
+                            yw: w in real_open_interval(real(n), real(n) + 1)
+                            p2: real(n) < w and w < real(n) + 1 = by(mi, yw)
+                            lt: real(n) < w = L.conjD1(p2)
+                            f: False = by(arith, lt, hN, le)
+                        nw: ~(w in real_open_interval(real(n), real(n) + 1)) = auto(f)
+                        v0: X(n, w) == 0 = L.if_not_P1(nw)
+                        v: abs(X(n, w) - 0) < e = by(arith, v0, ep)
+                    q: implies(N <= n, abs(X(n, w) - 0) < e) = auto(v)
+                al: all(implies(N <= n, abs(X(n, w) - 0) < e) for n in nat) = auto(q)
+                ex: any(all(implies(N <= n, abs(X(n, w) - 0) < e) for n in nat) for N in nat) = by(al, witness=N)
+        g: all(implies(0 < e, any(all(implies(N <= n, abs(X(n, w) - 0) < e) for n in nat) for N in nat)) for e in real) = auto(ex)
+        sl: seq_lim(lambda n: X(n, w), real(0)) = by(L.seq_lim_def, g)
+    pt: all(seq_lim(lambda n: X(n, w), real(0)) for w in real) = auto(sl)
+    if converges_in_measure(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: X(n, w)), Fn[real, real](lambda w: real(0))):
+        hc: converges_in_measure(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: X(n, w)), Fn[real, real](lambda w: real(0)))
+        d = L.converges_in_measure_def(hc)
+        rest = L.conjD2(d)
+        half: 0 < real(1) / 2 = linarith
+        x = rest(real(1) / 2)
+        y: any(all(implies(N <= n, {w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))} in real_measurable_sets) for n in nat) for N in nat) and seq_lim(lambda n: real_measure({w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}), 0) = by(x, half)
+        N1, h1 = choose(L.conjD1(y))
+        near = modes_null_bound(L.conjD2(y))
+        x2: any(all(implies(N <= n, real_measure({w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}) <= real(1) / 2) for n in nat) for N in nat) = by(near(real(1) / 2), half)
+        N2, h2 = choose(x2)
+        n = N1 + N2
+        g1: N1 <= n = by(arith)
+        g2: N2 <= n = by(arith)
+        SD: {w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))} in real_measurable_sets = by(h1(n), g1)
+        sm: real_measure({w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}) <= real(1) / 2 = by(h2(n), g2)
+        le1: real(n) <= real(n) + 1 = by(arith)
+        li = modes_line_interval(le1)
+        BD: real_open_interval(real(n), real(n) + 1) in real_measurable_sets = L.conjD1(li)
+        Bm: real_measure(real_open_interval(real(n), real(n) + 1)) == (real(n) + 1) - real(n) = L.conjD2(li)
+        for w in real:
+            mc: (w in {w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}) == (real(1) / 2 <= abs(X(n, w) - real(0))) = L.member_collect
+            if w in real_open_interval(real(n), real(n) + 1):
+                yw: w in real_open_interval(real(n), real(n) + 1)
+                v1: X(n, w) == 1 = L.if_P1(yw)
+                big: real(1) / 2 <= abs(X(n, w) - real(0)) = by(arith, v1)
+                inS: w in {w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))} = by(mc, big)
+            sb: implies(w in real_open_interval(real(n), real(n) + 1), w in {w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}) = auto(inS)
+        sub: all(implies(w in real_open_interval(real(n), real(n) + 1), w in {w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}) for w in real) = auto(sb)
+        mm: real_measure(real_open_interval(real(n), real(n) + 1)) <= real_measure({w for w in real if real(1) / 2 <= abs(X(n, w) - real(0))}) = L.measure_mono(h, BD, SD, sub)
+        f2: False = by(arith, mm, sm, Bm)
+    nc: ~converges_in_measure(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: X(n, w)), Fn[real, real](lambda w: real(0))) = auto(f2)
+    return L.conjI(pt, nc)
+
+
+@theorem(theory='convergence_modes')
+def modes_spike():
+    "On the line n+1 times the indicator of (0, 1/(n+1)) tends to 0 in measure and not in L^1 (Tao, Example 1.5.4)."
+    show(converges_in_measure(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: real(n) + 1 if w in real_open_interval(real(0), real(1) / (real(n) + 1)) else real(0)), Fn[real, real](lambda w: real(0))) and ~converges_in_l1(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: real(n) + 1 if w in real_open_interval(real(0), real(1) / (real(n) + 1)) else real(0)), Fn[real, real](lambda w: real(0))))
+    h: is_measure(real_measurable_sets, real_measure) = L.is_measure_real_measure
+    sg = L.sigma_algebra_measurable_sets(h)
+
+    def Y(n: nat, w: real):
+        return real(n) + 1 if w in real_open_interval(real(0), real(1) / (real(n) + 1)) else real(0)
+
+    for n in nat:
+        sp: real(0) < real(n) + 1 = modes_one_pos(n)
+        one: real(0) < real(1) = linarith
+        wp: real(0) < real(1) / (real(n) + 1) = L.real_lt_div(one, sp)
+        wle: real(0) <= real(1) / (real(n) + 1) = linarith(wp)
+        li = modes_line_interval(wle)
+        AD: real_open_interval(real(0), real(1) / (real(n) + 1)) in real_measurable_sets = L.conjD1(li)
+        Am: real_measure(real_open_interval(real(0), real(1) / (real(n) + 1))) == real(1) / (real(n) + 1) - 0 = L.conjD2(li)
+        cn: 0 <= real(n) + 1 = linarith(sp)
+        ind = L.lebesgue_integral_indicator(h, AD, cn)
+        nz: ~(real(n) + 1 == 0) = by(arith, sp)
+        cancel: real(1) / (real(n) + 1) * (real(n) + 1) == 1 = L.real_div_rmul(nz)
+        Am2: real_measure(real_open_interval(real(0), real(1) / (real(n) + 1))) == real(1) / (real(n) + 1) = by(arith, Am)
+        v1: (real(n) + 1) * real_measure(real_open_interval(real(0), real(1) / (real(n) + 1))) == (real(n) + 1) * (real(1) / (real(n) + 1)) = by(Am2)
+        v2: (real(n) + 1) * (real(1) / (real(n) + 1)) == real(1) / (real(n) + 1) * (real(n) + 1) = ring
+        val: (real(n) + 1) * real_measure(real_open_interval(real(0), real(1) / (real(n) + 1))) == 1 = linarith(v1, v2, cancel)
+        for w in real:
+            e0: Y(n, w) == Y(n, w) = L.eq_refl
+        iy: has_lebesgue_integral(real_measurable_sets, real_measure, Y(n), real(1)) = L.lint_same(ind, e0, val)
+        for w in real:
+            yy: Y(n, w) == Y(n, w) = L.eq_refl
+            ay: abs(Y(n, w) - 0) == Y(n, w) = modes_indicator_abs(cn, yy, x=real(n) + 1, y=Y(n, w), P=w in real_open_interval(real(0), real(1) / (real(n) + 1)))
+            e1: Y(n, w) == abs(Y(n, w) - real(0)) = by(arith, ay)
+            e2: Y(n, w) == Y(n, w) - real(0) = by(arith)
+        one1: real(1) == real(1) = L.eq_refl
+        ia: has_lebesgue_integral(real_measurable_sets, real_measure, lambda w: abs(Y(n, w) - real(0)), real(1)) = L.lint_same(iy, e1, one1)
+        id0: has_lebesgue_integral(real_measurable_sets, real_measure, lambda w: Y(n, w) - real(0), real(1)) = L.lint_same(iy, e2, one1)
+        rd: random_var(measurable_sets(real_measurable_sets), lambda w: Y(n, w) - real(0)) = L.random_var_measurable_sets(id0)
+    rds: all(random_var(measurable_sets(real_measurable_sets), lambda w: Y(n, w) - real(0)) for n in nat) = auto(rd)
+    ias: all(has_lebesgue_integral(real_measurable_sets, real_measure, lambda w: abs(Y(n, w) - real(0)), 1) for n in nat) = auto(ia)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            for d in real:
+                if 0 < d:
+                    dp: 0 < d
+                    ar = L.real_arch_simple(x=real(1) / d)
+                    N, hN = choose(ar)
+                    for n in nat:
+                        if N <= n:
+                            ge: N <= n
+                            le: real(N) <= real(n) = L.real_of_nat_le(ge)
+                            sp: real(0) < real(n) + 1 = modes_one_pos(n)
+                            one: real(0) < real(1) = linarith
+                            wp: real(0) < real(1) / (real(n) + 1) = L.real_lt_div(one, sp)
+                            wle: real(0) <= real(1) / (real(n) + 1) = linarith(wp)
+                            li = modes_line_interval(wle)
+                            AD: real_open_interval(real(0), real(1) / (real(n) + 1)) in real_measurable_sets = L.conjD1(li)
+                            Am: real_measure(real_open_interval(real(0), real(1) / (real(n) + 1))) == real(1) / (real(n) + 1) - 0 = L.conjD2(li)
+                            nz: ~(d == 0) = by(arith, dp)
+                            dc: real(1) / d * d == 1 = L.real_div_rmul(nz)
+                            nz2: ~(real(n) + 1 == 0) = by(arith, sp)
+                            nc: real(1) / (real(n) + 1) * (real(n) + 1) == 1 = L.real_div_rmul(nz2)
+                            big: real(1) / d <= real(n) + 1 = by(arith, hN, le)
+                            small: real(1) / (real(n) + 1) <= d = modes_inverse_le(big, dc, nc, dp, wp)
+                            for w in real:
+                                mc: (w in {w for w in real if e <= abs(Y(n, w) - real(0))}) == (e <= abs(Y(n, w) - real(0))) = L.member_collect
+                                if e <= abs(Y(n, w) - real(0)):
+                                    bg: e <= abs(Y(n, w) - real(0))
+                                    if ~(w in real_open_interval(real(0), real(1) / (real(n) + 1))):
+                                        nw: ~(w in real_open_interval(real(0), real(1) / (real(n) + 1)))
+                                        v0: Y(n, w) == 0 = L.if_not_P1(nw)
+                                        f: False = by(arith, v0, bg, ep)
+                                    inA: w in real_open_interval(real(0), real(1) / (real(n) + 1)) = auto(f)
+                                lv: implies(e <= abs(Y(n, w) - real(0)), w in real_open_interval(real(0), real(1) / (real(n) + 1))) = auto(inA)
+                                sb: implies(w in {w for w in real if e <= abs(Y(n, w) - real(0))}, w in real_open_interval(real(0), real(1) / (real(n) + 1))) = by(auto, mc, lv)
+                            lvs: all(implies(e <= abs(Y(n, w) - real(0)), w in real_open_interval(real(0), real(1) / (real(n) + 1))) for w in real) = auto(lv)
+                            sbs: all(implies(w in {w for w in real if e <= abs(Y(n, w) - real(0))}, w in real_open_interval(real(0), real(1) / (real(n) + 1))) for w in real) = auto(sb)
+                            rdn: random_var(measurable_sets(real_measurable_sets), lambda w: Y(n, w) - real(0)) = rds(n)
+                            SD: {w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets = modes_level_in(h, rdn, AD, lvs)
+                            mm: real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= real_measure(real_open_interval(real(0), real(1) / (real(n) + 1))) = L.measure_mono(h, SD, AD, sbs)
+                            fin: real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d = by(arith, mm, Am, small)
+                            res: ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d) = L.conjI(SD, fin)
+                        v: implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) = auto(res)
+                    al: all(implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) for n in nat) = auto(v)
+                    ex: any(all(implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) for n in nat) for N in nat) = by(al, witness=N)
+                y1: implies(0 < d, any(all(implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) for n in nat) for N in nat)) = auto(ex)
+            ev: all(implies(0 < d, any(all(implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) for n in nat) for N in nat)) for d in real) = auto(y1)
+        z: implies(0 < e, all(implies(0 < d, any(all(implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) for n in nat) for N in nat)) for d in real)) = auto(ev)
+    full: all(implies(0 < e, all(implies(0 < d, any(all(implies(N <= n, ({w for w in real if e <= abs(Y(n, w) - real(0))} in real_measurable_sets) and (real_measure({w for w in real if e <= abs(Y(n, w) - real(0))}) <= d)) for n in nat) for N in nat)) for d in real)) for e in real) = auto(z)
+    cim: converges_in_measure(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: Y(n, w)), Fn[real, real](lambda w: real(0))) = modes_cim_intro(h, rds, full)
+    if converges_in_l1(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: Y(n, w)), Fn[real, real](lambda w: real(0))):
+        hl: converges_in_l1(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: Y(n, w)), Fn[real, real](lambda w: real(0)))
+        d1 = L.converges_in_l1_def(hl)
+        r, hr = choose(L.conjD2(d1))
+        r1 = L.conjD1(hr)
+        near = modes_null_bound(L.conjD2(hr))
+        half: 0 < real(1) / 2 = linarith
+        x2: any(all(implies(N <= n, r(n) <= real(1) / 2) for n in nat) for N in nat) = by(near(real(1) / 2), half)
+        N, hN = choose(x2)
+        g: N <= N = by(arith)
+        sm: r(N) <= real(1) / 2 = by(hN(N), g)
+        a1: has_lebesgue_integral(real_measurable_sets, real_measure, lambda w: abs(Y(N, w) - real(0)), r(N)) = by(r1(N))
+        a2: has_lebesgue_integral(real_measurable_sets, real_measure, lambda w: abs(Y(N, w) - real(0)), 1) = by(ias(N))
+        eq: r(N) == 1 = L.lebesgue_integral_unique(a1, a2)
+        f3: False = by(arith, eq, sm)
+    nl: ~converges_in_l1(real_measurable_sets, real_measure, Fn[nat, real, real](lambda n, w: Y(n, w)), Fn[real, real](lambda w: real(0))) = auto(f3)
+    return L.conjI(cim, nl)
+
 NEW = [
     ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
     ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
@@ -4283,4 +4507,9 @@ NEW = [
     ('modes_l1_rv', {'name': 'converges_in_l1_add', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'Y': "nat ⇒ 'a ⇒ real", 'W': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_l1 D m X Z ', '   ⟶ converges_in_l1 D m Y W ', '      ⟶ converges_in_l1 D m (λn. λw. X n w + Y n w) (λw. Z w + W w)']}),
     ('converges_in_l1_add', {'name': 'converges_in_l1_scale', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'k': 'real'}, 'prop': ['is_measure D m ', '⟶ converges_in_l1 D m X Z ⟶ converges_in_l1 D m (λn. λw. k * X n w) (λw. k * Z w)']}),
     ('converges_in_l1_scale', {'name': 'converges_in_l1_abs', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_l1 D m X Z ', '   ⟶ random_var (measurable_sets D) Z ', '      ⟶ converges_in_l1 D m (λn. λw. abs (X n w)) (λw. abs (Z w))']}),
+    ('converges_in_l1_abs', {'name': 'modes_indicator_abs', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real', 'P': 'bool'}, 'prop': '0 ≤ x ⟶ y = (if P then x else 0) ⟶ abs (y - 0) = y'}),
+    ('modes_indicator_abs', {'name': 'modes_inverse_le', 'ty': 'thm', 'vars': {'a': 'real', 'b': 'real', 'x': 'real', 'y': 'real', 'd': 'real'}, 'prop': 'a ≤ b ⟶ a * d = 1 ⟶ y * b = 1 ⟶ 0 < d ⟶ 0 < y ⟶ y ≤ d'}),
+    ('modes_inverse_le', {'name': 'modes_line_interval', 'ty': 'thm', 'vars': {'a': 'real', 'b': 'real'}, 'prop': ['a ≤ b ', '⟶ real_open_interval a b ∈ real_measurable_sets ∧ ', '   real_measure (real_open_interval a b) = b - a']}),
+    ('modes_line_interval', {'name': 'modes_moving_bump', 'ty': 'thm', 'vars': {}, 'prop': ['(∀w. seq_lim (λn. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) ', '     0) ∧ ', '¬(converges_in_measure real_measurable_sets real_measure ', '   (λn. λw. if w ∈ real_open_interval (of_nat n) (of_nat n + 1) then 1 else 0) ', '   (λw. 0))']}),
+    ('modes_moving_bump', {'name': 'modes_spike', 'ty': 'thm', 'vars': {}, 'prop': ['converges_in_measure real_measurable_sets real_measure ', '  (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) ', '  (λw. 0) ∧ ', '¬(converges_in_l1 real_measurable_sets real_measure ', '   (λn. λw. if w ∈ real_open_interval 0 (1 / (of_nat n + 1)) then of_nat n + 1 else 0) ', '   (λw. 0))']}),
 ]
