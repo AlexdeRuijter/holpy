@@ -4013,6 +4013,423 @@ def compact_in_euclideanreal(s: Set[real]):
     return by(blast, one, two)
 
 
+# Products of compact sets: the tube lemma.
+
+@register_domain("ab_points")
+def ab_points_domain():
+    return Domain(TConst("prod", TVar("a"), TVar("b")))
+
+
+@theorem(theory="spaces")
+def spaces_tube(top: "'a topology", top2: "'b topology", t: Set[b], W: Set["('a, 'b) prod set"], a9: a):
+    """The tube lemma: a finite cover of a slice of a product covers a whole tube around it."""
+    given(ht=compact_in(top2, t), hx=a9 in topspace(top), wo=all(implies(w in W, open_in(prod_topology(top, top2), w)) for w in pair_sets), cv={p for p in pair_points if pair_fst(p) == a9 and pair_snd(p) in t} <= Union(W))
+    show(any(open_in(top, u) and a9 in u and any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V) for V in pair_families) for u in subsets))
+    P = prod_topology(top, top2)
+    S = {p for p in pair_points if pair_fst(p) == a9 and pair_snd(p) in t}
+    c1: continuous_map(top2, top, lambda y: a9) = by(L.continuous_map_const, hx)
+    c2: continuous_map(top2, top2, lambda y: y) = L.continuous_map_id
+    j = Fn[b, "('a, 'b) prod"](lambda y: Pair(a9, y))
+    cj0: continuous_map(top2, P, lambda y: Pair(a9, y)) == (continuous_map(top2, top, lambda y: a9) and continuous_map(top2, top2, lambda y: y)) = L.continuous_map_pair
+    cj: continuous_map(top2, P, j) = by(blast, cj0, c1, c2)
+    K = image(j, t)
+    ck: compact_in(P, K) = by(L.compact_in_image, cj, ht)
+    for p in pair_points:
+        if p in K:
+            mk: (p in image(j, t)) == any(p == j(y) and y in t for y in bpoints) = L.in_image
+            pk: p in K = auto
+            ex: any(p == j(y) and y in t for y in bpoints) = by(blast, mk, pk)
+            y, hy = choose(ex)
+            pe: p == j(y) = auto
+            yt: y in t = auto
+            je: j(y) == Pair(a9, y) = auto
+            pe2: p == Pair(a9, y) = by(pe, je)
+            g1: pair_fst(Pair(a9, y)) == a9 = L.pair_fst_def_1
+            g2: pair_snd(Pair(a9, y)) == y = L.pair_snd_def_1
+            f1: pair_fst(p) == a9 = by(pe2, g1)
+            f2: pair_snd(p) == y = by(pe2, g2)
+            ms: (p in S) == (pair_fst(p) == a9 and pair_snd(p) in t) = L.member_collect
+            st: pair_snd(p) in t = by(f2, yt)
+            r: p in S = by(blast, ms, f1, st)
+    KS: K <= S = L.subset_def
+    KW: K <= Union(W) = L.subset_trans
+    fin: any(finite(V) and V <= W and K <= Union(V) for V in pair_families) = by(L.compact_in_subcover, ck, wo, KW)
+    V, hV = choose(fin)
+    fV: finite(V) = auto
+    VW: V <= W = auto
+    KV: K <= Union(V) = auto
+    for w in pair_sets:
+        if w in V:
+            wW: w in W = by(L.subsetE, VW)
+            r: open_in(P, w) = wo(w)
+    vo: all(implies(w in V, open_in(P, w)) for w in pair_sets) = auto
+    N = Union(V)
+    oN: open_in(P, N) = by(L.open_in_Union, vo)
+    rect: all(implies(p in N, any(any(open_in(top, a0) and open_in(top2, b0) and pair_fst(p) in a0 and pair_snd(p) in b0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for b0 in bsubsets) for a0 in subsets)) for p in pair_points) = by(L.open_in_prod_topology, oN)
+    B = {b0 for b0 in bsubsets if open_in(top2, b0) and any(open_in(top, a0) and a9 in a0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for a0 in subsets)}
+    for b0 in bsubsets:
+        if b0 in B:
+            mb: (b0 in B) == (open_in(top2, b0) and any(open_in(top, a0) and a9 in a0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for a0 in subsets)) = L.member_collect
+            b1: b0 in B = auto
+            r: open_in(top2, b0) = by(blast, mb, b1)
+    Bo: all(implies(b0 in B, open_in(top2, b0)) for b0 in bsubsets) = auto
+    for y in bpoints:
+        if y in t:
+            yt: y in t = auto
+            mi: (j(y) in image(j, t)) == any(j(y) == j(z) and z in t for z in bpoints) = L.in_image
+            wi: any(j(y) == j(z) and z in t for z in bpoints) = by(blast, yt)
+            jK: j(y) in K = by(mi, wi)
+            jN: j(y) in N = by(L.subsetE, KV, jK)
+            je: j(y) == Pair(a9, y) = auto
+            pN: Pair(a9, y) in N = by(je, jN)
+            rr: implies(Pair(a9, y) in N, any(any(open_in(top, a0) and open_in(top2, b0) and pair_fst(Pair(a9, y)) in a0 and pair_snd(Pair(a9, y)) in b0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for b0 in bsubsets) for a0 in subsets)) = rect(Pair(a9, y))
+            ea: any(any(open_in(top, a0) and open_in(top2, b0) and pair_fst(Pair(a9, y)) in a0 and pair_snd(Pair(a9, y)) in b0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for b0 in bsubsets) for a0 in subsets) = by(rr, pN)
+            a0, ha = choose(ea)
+            eb: any(open_in(top, a0) and open_in(top2, b0) and pair_fst(Pair(a9, y)) in a0 and pair_snd(Pair(a9, y)) in b0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for b0 in bsubsets) = auto
+            b0, hb = choose(eb)
+            o1: open_in(top, a0) = auto
+            o2: open_in(top2, b0) = auto
+            g1: pair_fst(Pair(a9, y)) == a9 = L.pair_fst_def_1
+            g2: pair_snd(Pair(a9, y)) == y = L.pair_snd_def_1
+            m1: pair_fst(Pair(a9, y)) in a0 = auto
+            m2: pair_snd(Pair(a9, y)) in b0 = auto
+            xa: a9 in a0 = by(g1, m1)
+            yb: y in b0 = by(g2, m2)
+            rc: all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points) = auto
+            mb: (b0 in B) == (open_in(top2, b0) and any(open_in(top, a1) and a9 in a1 and all(implies(pair_fst(q) in a1, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for a1 in subsets)) = L.member_collect
+            wa: any(open_in(top, a1) and a9 in a1 and all(implies(pair_fst(q) in a1, implies(pair_snd(q) in b0, q in N)) for q in pair_points) for a1 in subsets) = by(blast, o1, xa, rc)
+            bB: b0 in B = by(blast, mb, o2, wa)
+            mu: (y in Union(B)) == any(y in A and A in B for A in bsubsets) = L.member_Union
+            wu: any(y in A and A in B for A in bsubsets) = by(blast, yb, bB)
+            r: y in Union(B) = by(mu, wu)
+    tB: t <= Union(B) = L.subset_def
+    finb: any(finite(H) and H <= B and t <= Union(H) for H in bfamilies) = by(L.compact_in_subcover, ht, Bo, tB)
+    H, hH = choose(finb)
+    fH: finite(H) = auto
+    HB: H <= B = auto
+    tH: t <= Union(H) = auto
+    if Set[Set[b]]() <= B:
+        o0: open_in(top, topspace(top)) = L.open_in_topspace
+        for b0 in bsubsets:
+            if b0 in Set[Set[b]]():
+                e1: b0 in Set[Set[b]]() = auto
+                e2: ~(b0 in Set[Set[b]]()) = L.member_empty
+                fl: False = auto
+                r: all(implies(pair_fst(q) in topspace(top), implies(pair_snd(q) in b0, q in N)) for q in pair_points) = auto
+        al: all(implies(b0 in Set[Set[b]](), all(implies(pair_fst(q) in topspace(top), implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) = auto
+        r: any(open_in(top, a0) and a9 in a0 and all(implies(b0 in Set[Set[b]](), all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) for a0 in subsets) = by(blast, o0, hx, al)
+    for y in bsubsets:
+        for r in bfamilies:
+            if implies(r <= B, any(open_in(top, a0) and a9 in a0 and all(implies(b0 in r, all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) for a0 in subsets)):
+                if insert(y, r) <= B:
+                    iy: insert(y, r) <= B = auto
+                    my: (y in insert(y, r)) == (y == y or y in r) = L.member_insert
+                    y1: y in insert(y, r) = auto
+                    yB: y in B = by(L.subsetE, iy, y1)
+                    for z in bsubsets:
+                        if z in r:
+                            mz: (z in insert(y, r)) == (z == y or z in r) = L.member_insert
+                            z1: z in insert(y, r) = auto
+                            s: z in B = by(L.subsetE, iy, z1)
+                    rB: r <= B = L.subset_def
+                    ex: any(open_in(top, a0) and a9 in a0 and all(implies(b0 in r, all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) for a0 in subsets) = auto
+                    a1, h1 = choose(ex)
+                    mb: (y in B) == (open_in(top2, y) and any(open_in(top, a0) and a9 in a0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in y, q in N)) for q in pair_points) for a0 in subsets)) = L.member_collect
+                    ey: any(open_in(top, a0) and a9 in a0 and all(implies(pair_fst(q) in a0, implies(pair_snd(q) in y, q in N)) for q in pair_points) for a0 in subsets) = by(blast, mb, yB)
+                    a2, h2 = choose(ey)
+                    a3 = a1 & a2
+                    o1: open_in(top, a1) = auto
+                    o2: open_in(top, a2) = auto
+                    o3: open_in(top, a3) = by(L.open_in_inter, o1, o2)
+                    x1: a9 in a1 = auto
+                    x2: a9 in a2 = auto
+                    mx: (a9 in a1 & a2) == (a9 in a1 and a9 in a2) = L.member_inter_iff
+                    x3: a9 in a3 = by(blast, mx, x1, x2)
+                    c1h: all(implies(b0 in r, all(implies(pair_fst(q) in a1, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) = auto
+                    c2h: all(implies(pair_fst(q) in a2, implies(pair_snd(q) in y, q in N)) for q in pair_points) = auto
+                    for b0 in bsubsets:
+                        if b0 in insert(y, r):
+                            mb0: (b0 in insert(y, r)) == (b0 == y or b0 in r) = L.member_insert
+                            either: b0 == y or b0 in r = auto
+                            for q in pair_points:
+                                if pair_fst(q) in a3:
+                                    mq: (pair_fst(q) in a1 & a2) == (pair_fst(q) in a1 and pair_fst(q) in a2) = L.member_inter_iff
+                                    qa: pair_fst(q) in a3 = auto
+                                    qb: pair_fst(q) in a1 and pair_fst(q) in a2 = by(blast, mq, qa)
+                                    q1: pair_fst(q) in a1 = auto
+                                    q2: pair_fst(q) in a2 = auto
+                                    if pair_snd(q) in b0:
+                                        sb: pair_snd(q) in b0 = auto
+                                        if b0 == y:
+                                            e: b0 == y = auto
+                                            sy: pair_snd(q) in y = by(e, sb)
+                                            u1: implies(pair_fst(q) in a2, implies(pair_snd(q) in y, q in N)) = c2h(q)
+                                            g: q in N = by(blast, u1, q2, sy)
+                                        if ~(b0 == y):
+                                            ne: ~(b0 == y) = auto
+                                            br: b0 in r = by(blast, either, ne)
+                                            v0: implies(b0 in r, all(implies(pair_fst(q) in a1, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) = c1h(b0)
+                                            v1: all(implies(pair_fst(q) in a1, implies(pair_snd(q) in b0, q in N)) for q in pair_points) = by(v0, br)
+                                            v2: implies(pair_fst(q) in a1, implies(pair_snd(q) in b0, q in N)) = v1(q)
+                                            g2: q in N = by(blast, v2, q1, sb)
+                                        r2: q in N = auto
+                            z: all(implies(pair_fst(q) in a3, implies(pair_snd(q) in b0, q in N)) for q in pair_points) = auto
+                    al: all(implies(b0 in insert(y, r), all(implies(pair_fst(q) in a3, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) = auto
+                    p9: open_in(top, a3) and a9 in a3 and all(implies(b0 in insert(y, r), all(implies(pair_fst(q) in a3, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) = auto
+                    g: any(open_in(top, a0) and a9 in a0 and all(implies(b0 in insert(y, r), all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) for a0 in subsets) = by(witness=a3)
+    res: implies(H <= B, any(open_in(top, a0) and a9 in a0 and all(implies(b0 in H, all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) for a0 in subsets)) = induct(L.finite_induct, H)
+    ea: any(open_in(top, a0) and a9 in a0 and all(implies(b0 in H, all(implies(pair_fst(q) in a0, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) for a0 in subsets) = by(res, HB)
+    u, hu = choose(ea)
+    uo: open_in(top, u) = auto
+    xu: a9 in u = auto
+    uc: all(implies(b0 in H, all(implies(pair_fst(q) in u, implies(pair_snd(q) in b0, q in N)) for q in pair_points)) for b0 in bsubsets) = auto
+    T = {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t}
+    for q in pair_points:
+        if q in T:
+            mt: (q in T) == (pair_fst(q) in u and pair_snd(q) in t) = L.member_collect
+            qT: q in T = auto
+            qq: pair_fst(q) in u and pair_snd(q) in t = by(blast, mt, qT)
+            q1: pair_fst(q) in u = auto
+            q2: pair_snd(q) in t = auto
+            q3: pair_snd(q) in Union(H) = by(L.subsetE, tH, q2)
+            mu: (pair_snd(q) in Union(H)) == any(pair_snd(q) in A and A in H for A in bsubsets) = L.member_Union
+            eA: any(pair_snd(q) in A and A in H for A in bsubsets) = by(mu, q3)
+            A, hA = choose(eA)
+            sA: pair_snd(q) in A = auto
+            AH: A in H = auto
+            v0: implies(A in H, all(implies(pair_fst(q) in u, implies(pair_snd(q) in A, q in N)) for q in pair_points)) = uc(A)
+            v1: all(implies(pair_fst(q) in u, implies(pair_snd(q) in A, q in N)) for q in pair_points) = by(v0, AH)
+            v2: implies(pair_fst(q) in u, implies(pair_snd(q) in A, q in N)) = v1(q)
+            r: q in N = by(blast, v2, q1, sA)
+    TN: T <= Union(V) = L.subset_def
+    ev: any(finite(V0) and V0 <= W and T <= Union(V0) for V0 in pair_families) = by(blast, fV, VW, TN)
+    return by(blast, uo, xu, ev)
+
+
+@theorem(theory="spaces")
+def compact_in_prod(top: "'a topology", top2: "'b topology", s: Set[a], t: Set[b]):
+    """A product of two compact sets is compact."""
+    given(hs=compact_in(top, s), ht=compact_in(top2, t))
+    show(compact_in(prod_topology(top, top2), {p for p in pair_points if pair_fst(p) in s and pair_snd(p) in t}))
+    P = prod_topology(top, top2)
+    R = {p for p in pair_points if pair_fst(p) in s and pair_snd(p) in t}
+    s1: s <= topspace(top) = L.compact_in_subset_topspace
+    t1: t <= topspace(top2) = L.compact_in_subset_topspace
+    tp: topspace(P) == {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = L.topspace_prod_topology
+    for p in pair_points:
+        if p in R:
+            mr: (p in R) == (pair_fst(p) in s and pair_snd(p) in t) = L.member_collect
+            pr: p in R = auto
+            both: pair_fst(p) in s and pair_snd(p) in t = by(blast, mr, pr)
+            a1: pair_fst(p) in s = auto
+            a2: pair_snd(p) in t = auto
+            b1: pair_fst(p) in topspace(top) = by(L.subsetE, s1, a1)
+            b2: pair_snd(p) in topspace(top2) = by(L.subsetE, t1, a2)
+            mt: (p in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)}) == (pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)) = L.member_collect
+            m1: p in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = by(blast, mt, b1, b2)
+            r: p in topspace(P) = by(tp, m1)
+    sub: R <= topspace(P) = L.subset_def
+    for W in pair_families:
+        if all(implies(w in W, open_in(P, w)) for w in pair_sets):
+            if R <= Union(W):
+                wo: all(implies(w in W, open_in(P, w)) for w in pair_sets) = auto
+                cv: R <= Union(W) = auto
+                G = {u for u in subsets if open_in(top, u) and any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V) for V in pair_families)}
+                for u in subsets:
+                    if u in G:
+                        mg: (u in G) == (open_in(top, u) and any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V) for V in pair_families)) = L.member_collect
+                        u1: u in G = auto
+                        r: open_in(top, u) = by(blast, mg, u1)
+                Go: all(implies(u in G, open_in(top, u)) for u in subsets) = auto
+                for x in points:
+                    if x in s:
+                        xs: x in s = auto
+                        xt: x in topspace(top) = by(L.subsetE, s1, xs)
+                        S = {p for p in pair_points if pair_fst(p) == x and pair_snd(p) in t}
+                        for p in pair_points:
+                            if p in S:
+                                ms: (p in S) == (pair_fst(p) == x and pair_snd(p) in t) = L.member_collect
+                                ps: p in S = auto
+                                pp: pair_fst(p) == x and pair_snd(p) in t = by(blast, ms, ps)
+                                p1: pair_fst(p) == x = auto
+                                p2: pair_snd(p) in t = auto
+                                p3: pair_fst(p) in s = by(p1, xs)
+                                mr: (p in R) == (pair_fst(p) in s and pair_snd(p) in t) = L.member_collect
+                                r: p in R = by(blast, mr, p3, p2)
+                        SR: S <= R = L.subset_def
+                        SW: S <= Union(W) = L.subset_trans
+                        tube: any(open_in(top, u) and x in u and any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V) for V in pair_families) for u in subsets) = by(L.spaces_tube, ht, xt, wo, SW)
+                        u, hu = choose(tube)
+                        uo: open_in(top, u) = auto
+                        xu: x in u = auto
+                        uv: any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V) for V in pair_families) = auto
+                        mg: (u in G) == (open_in(top, u) and any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V) for V in pair_families)) = L.member_collect
+                        uG: u in G = by(blast, mg, uo, uv)
+                        mu: (x in Union(G)) == any(x in A and A in G for A in subsets) = L.member_Union
+                        wu: any(x in A and A in G for A in subsets) = by(blast, xu, uG)
+                        r: x in Union(G) = by(mu, wu)
+                sG: s <= Union(G) = L.subset_def
+                fing: any(finite(H) and H <= G and s <= Union(H) for H in families) = by(L.compact_in_subcover, hs, Go, sG)
+                H, hH = choose(fing)
+                fH: finite(H) = auto
+                HG: H <= G = auto
+                sH: s <= Union(H) = auto
+                if Set[Set[a]]() <= G:
+                    f0: finite(Set["('a, 'b) prod set"]()) = L.finite_empty
+                    s0: Set["('a, 'b) prod set"]() <= W = L.subset_empty
+                    for u in subsets:
+                        if u in Set[Set[a]]():
+                            e1: u in Set[Set[a]]() = auto
+                            e2: ~(u in Set[Set[a]]()) = L.member_empty
+                            fl: False = auto
+                            r: {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(Set["('a, 'b) prod set"]()) = auto
+                    al: all(implies(u in Set[Set[a]](), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(Set["('a, 'b) prod set"]())) for u in subsets) = auto
+                    p8: finite(Set["('a, 'b) prod set"]()) and Set["('a, 'b) prod set"]() <= W and all(implies(u in Set[Set[a]](), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(Set["('a, 'b) prod set"]())) for u in subsets) = auto
+                    base: any(finite(V) and V <= W and all(implies(u in Set[Set[a]](), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) for V in pair_families) = by(witness=Set["('a, 'b) prod set"]())
+                for y in subsets:
+                    for r in families:
+                        if implies(r <= G, any(finite(V) and V <= W and all(implies(u in r, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) for V in pair_families)):
+                            if insert(y, r) <= G:
+                                iy: insert(y, r) <= G = auto
+                                my: (y in insert(y, r)) == (y == y or y in r) = L.member_insert
+                                y1: y in insert(y, r) = auto
+                                yG: y in G = by(L.subsetE, iy, y1)
+                                for z in subsets:
+                                    if z in r:
+                                        mz: (z in insert(y, r)) == (z == y or z in r) = L.member_insert
+                                        z1: z in insert(y, r) = auto
+                                        s2: z in G = by(L.subsetE, iy, z1)
+                                rG: r <= G = L.subset_def
+                                ex: any(finite(V) and V <= W and all(implies(u in r, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) for V in pair_families) = auto
+                                V1, h1 = choose(ex)
+                                mg: (y in G) == (open_in(top, y) and any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in y and pair_snd(p) in t} <= Union(V) for V in pair_families)) = L.member_collect
+                                ey: any(finite(V) and V <= W and {p for p in pair_points if pair_fst(p) in y and pair_snd(p) in t} <= Union(V) for V in pair_families) = by(blast, mg, yG)
+                                V2, h2 = choose(ey)
+                                V3 = V1 | V2
+                                f1: finite(V1) = auto
+                                f2: finite(V2) = auto
+                                fu: finite(V1 | V2) == (finite(V1) and finite(V2)) = L.finite_union
+                                f3: finite(V3) = by(blast, fu, f1, f2)
+                                w1: V1 <= W = auto
+                                w2: V2 <= W = auto
+                                for w in pair_sets:
+                                    if w in V3:
+                                        mw: (w in V1 | V2) == (w in V1 or w in V2) = L.member_union_iff
+                                        wv: w in V3 = auto
+                                        eo: w in V1 or w in V2 = by(blast, mw, wv)
+                                        if w in V1:
+                                            g1: w in W = by(L.subsetE, w1)
+                                        if w in V2:
+                                            g2: w in W = by(L.subsetE, w2)
+                                        g: w in W = auto
+                                w3: V3 <= W = L.subset_def
+                                uu: Union(V1 | V2) == Union(V1) | Union(V2) = L.Union_union
+                                c1h: all(implies(u in r, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V1)) for u in subsets) = auto
+                                c2h: {p for p in pair_points if pair_fst(p) in y and pair_snd(p) in t} <= Union(V2) = auto
+                                for u in subsets:
+                                    if u in insert(y, r):
+                                        mu0: (u in insert(y, r)) == (u == y or u in r) = L.member_insert
+                                        either: u == y or u in r = auto
+                                        for q in pair_points:
+                                            if q in {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t}:
+                                                qq: q in {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} = auto
+                                                um: (q in Union(V1) | Union(V2)) == (q in Union(V1) or q in Union(V2)) = L.member_union_iff
+                                                if u == y:
+                                                    e: u == y = auto
+                                                    qy: q in {p for p in pair_points if pair_fst(p) in y and pair_snd(p) in t} = by(e, qq)
+                                                    q2v: q in Union(V2) = by(L.subsetE, c2h, qy)
+                                                    r1: q in Union(V1) | Union(V2) = by(blast, um, q2v)
+                                                if ~(u == y):
+                                                    ne: ~(u == y) = auto
+                                                    ur: u in r = by(blast, either, ne)
+                                                    cu0: implies(u in r, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V1)) = c1h(u)
+                                                    cu: {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V1) = by(cu0, ur)
+                                                    q1v: q in Union(V1) = by(L.subsetE, cu, qq)
+                                                    r2: q in Union(V1) | Union(V2) = by(blast, um, q1v)
+                                                r3: q in Union(V1) | Union(V2) = auto
+                                                r4: q in Union(V3) = by(uu, r3)
+                                        g: {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V3) = L.subset_def
+                                al: all(implies(u in insert(y, r), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V3)) for u in subsets) = auto
+                                p9: finite(V3) and V3 <= W and all(implies(u in insert(y, r), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V3)) for u in subsets) = auto
+                                goal: any(finite(V) and V <= W and all(implies(u in insert(y, r), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) for V in pair_families) = by(witness=V3)
+                res: implies(H <= G, any(finite(V) and V <= W and all(implies(u in H, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) for V in pair_families)) = induct(L.finite_induct, H)
+                ev: any(finite(V) and V <= W and all(implies(u in H, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) for V in pair_families) = by(res, HG)
+                V, hV = choose(ev)
+                fV: finite(V) = auto
+                VW: V <= W = auto
+                Vc: all(implies(u in H, {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in t} <= Union(V)) for u in subsets) = auto
+                for p in pair_points:
+                    if p in R:
+                        mr: (p in R) == (pair_fst(p) in s and pair_snd(p) in t) = L.member_collect
+                        pr: p in R = auto
+                        both: pair_fst(p) in s and pair_snd(p) in t = by(blast, mr, pr)
+                        a1: pair_fst(p) in s = auto
+                        a2: pair_snd(p) in t = auto
+                        a3: pair_fst(p) in Union(H) = by(L.subsetE, sH, a1)
+                        mu: (pair_fst(p) in Union(H)) == any(pair_fst(p) in A and A in H for A in subsets) = L.member_Union
+                        eA: any(pair_fst(p) in A and A in H for A in subsets) = by(mu, a3)
+                        A, hA = choose(eA)
+                        pA: pair_fst(p) in A = auto
+                        AH: A in H = auto
+                        cA0: implies(A in H, {p for p in pair_points if pair_fst(p) in A and pair_snd(p) in t} <= Union(V)) = Vc(A)
+                        cA: {p for p in pair_points if pair_fst(p) in A and pair_snd(p) in t} <= Union(V) = by(cA0, AH)
+                        mc: (p in {p for p in pair_points if pair_fst(p) in A and pair_snd(p) in t}) == (pair_fst(p) in A and pair_snd(p) in t) = L.member_collect
+                        pc: p in {p for p in pair_points if pair_fst(p) in A and pair_snd(p) in t} = by(blast, mc, pA, a2)
+                        r: p in Union(V) = by(L.subsetE, cA, pc)
+                RV: R <= Union(V) = L.subset_def
+                goal: any(finite(V0) and V0 <= W and R <= Union(V0) for V0 in pair_families) = by(blast, fV, VW, RV)
+    al: all(implies(all(implies(w in W, open_in(P, w)) for w in pair_sets), implies(R <= Union(W), any(finite(V) and V <= W and R <= Union(V) for V in pair_families))) for W in pair_families) = auto
+    return by(L.compact_in_intro, sub, al)
+
+
+@theorem(theory="spaces")
+def compact_space_homeomorphism(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'b ⇒ 'a"):
+    """A continuous bijection from a compact space to a Hausdorff space has a continuous inverse."""
+    given(hk=compact_space(top), hh=hausdorff_space(top2), hf=continuous_map(top, top2, f), gm=all(implies(y in topspace(top2), g(y) in topspace(top)) for y in bpoints), gf=all(implies(x in topspace(top), g(f(x)) == x) for x in points), fg=all(implies(y in topspace(top2), f(g(y)) == y) for y in bpoints))
+    show(homeomorphic_maps(top, top2, f, g))
+    ct: compact_in(top, topspace(top)) = by(L.compact_space_def, hk)
+    for c in subsets:
+        if closed_in(top, c):
+            cc: closed_in(top, c) = auto
+            sub: c <= topspace(top) = L.closed_in_subset
+            k1: compact_in(top, c) = by(L.compact_in_closed_subset, ct, cc, sub)
+            k2: compact_in(top2, image(f, c)) = by(L.compact_in_image, hf, k1)
+            k3: closed_in(top2, image(f, c)) = by(L.closed_in_compact, hh, k2)
+            E = {y for y in bpoints if y in topspace(top2) and g(y) in c}
+            for y in bpoints:
+                me: (y in E) == (y in topspace(top2) and g(y) in c) = L.member_collect
+                mi: (y in image(f, c)) == any(y == f(x) and x in c for x in points) = L.in_image
+                if y in E:
+                    yE: y in E = auto
+                    b: y in topspace(top2) and g(y) in c = by(blast, me, yE)
+                    b1: y in topspace(top2) = auto
+                    b2: g(y) in c = auto
+                    e1: f(g(y)) == y = by(fg, b1)
+                    w: any(y == f(x) and x in c for x in points) = by(blast, e1, b2)
+                    r: y in image(f, c) = by(mi, w)
+                if y in image(f, c):
+                    yi: y in image(f, c) = auto
+                    ex: any(y == f(x) and x in c for x in points) = by(mi, yi)
+                    x, hx = choose(ex)
+                    ye: y == f(x) = auto
+                    xc: x in c = auto
+                    xt: x in topspace(top) = by(L.subsetE, sub, xc)
+                    fx: f(x) in topspace(top2) = by(L.continuous_map_in_topspace, hf, xt)
+                    yt: y in topspace(top2) = by(ye, fx)
+                    g1: g(f(x)) == x = by(gf, xt)
+                    g2: g(y) == x = by(ye, g1)
+                    gc: g(y) in c = by(g2, xc)
+                    r2: y in E = by(blast, me, yt, gc)
+                iff: (y in E) == (y in image(f, c)) = auto
+            eq: E == image(f, c) = L.member_ext
+            r: closed_in(top2, E) = by(eq, k3)
+    cl: all(implies(closed_in(top, c), closed_in(top2, {y for y in bpoints if y in topspace(top2) and g(y) in c})) for c in subsets) = auto
+    cg0: continuous_map(top2, top, g) == (all(implies(y in topspace(top2), g(y) in topspace(top)) for y in bpoints) and all(implies(closed_in(top, c), closed_in(top2, {y for y in bpoints if y in topspace(top2) and g(y) in c})) for c in subsets)) = L.continuous_map_closed_preimage
+    cg: continuous_map(top2, top, g) = by(blast, cg0, gm, cl)
+    d: homeomorphic_maps(top, top2, f, g) == (continuous_map(top, top2, f) and continuous_map(top2, top, g) and all(implies(x in topspace(top), g(f(x)) == x) for x in points) and all(implies(y in topspace(top2), f(g(y)) == y) for y in bpoints)) = L.homeomorphic_maps_def
+    return by(blast, d, hf, cg, gf, fg)
+
+
 # Statements of the theorems above (generated).
 NEW += [
     ('prod_topology', {'name': 'open_in_subopen', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))'}),
@@ -4108,4 +4525,7 @@ NEW += [
     ('spaces_finite_attains', {'name': 'compact_in_attains_sup', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 's': "'a set"}, 'prop': 'continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))'}),
     ('compact_in_attains_sup', {'name': 'compact_in_attains_inf', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 's': "'a set"}, 'prop': 'continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))'}),
     ('compact_in_attains_inf', {'name': 'compact_in_euclideanreal', 'ty': 'thm', 'vars': {'s': 'real set'}, 'prop': 'compact_in euclideanreal s ⟷ real_compact s'}),
+    ('compact_in_euclideanreal', {'name': 'spaces_tube', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 't': "'b set", 'W': "('a, 'b) prod set set", 'a9': "'a"}, 'prop': 'compact_in top2 t ⟶ a9 ∈ topspace top ⟶ (∀w. w ∈ W ⟶ open_in (prod_topology top top2) w) ⟶ {p. pair_fst p = a9 ∧ pair_snd p ∈ t} ⊆ ⋃W ⟶ (∃u. open_in top u ∧ a9 ∈ u ∧ (∃V. finite V ∧ V ⊆ W ∧ {p. pair_fst p ∈ u ∧ pair_snd p ∈ t} ⊆ ⋃V))'}),
+    ('spaces_tube', {'name': 'compact_in_prod', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 's': "'a set", 't': "'b set"}, 'prop': 'compact_in top s ⟶ compact_in top2 t ⟶ compact_in (prod_topology top top2) ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})'}),
+    ('compact_in_prod', {'name': 'compact_space_homeomorphism', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'g': "'b ⇒ 'a"}, 'prop': 'compact_space top ⟶ hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ (∀y. y ∈ topspace top2 ⟶ g y ∈ topspace top) ⟶ (∀x. x ∈ topspace top ⟶ g (f x) = x) ⟶ (∀y. y ∈ topspace top2 ⟶ f (g y) = y) ⟶ homeomorphic_maps top top2 f g'}),
 ]
