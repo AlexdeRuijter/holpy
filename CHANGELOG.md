@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The theory `martingale_l1`: the conditional expectations of an integrable variable are
+  uniformly integrable; a martingale is uniformly integrable exactly when it converges in L¹,
+  and then its limit closes it; uniformly integrable submartingales converge almost surely and
+  in L¹; Lévy's theorem and zero-one law; and a martingale on [0, 1] with mean 1 that tends to 0
+  everywhere.
 - `probability`: `submartingale_convergence`, until now the one statement imported from Lean, has a
   proof. With it come the maximal inequality over the event (`kolmogorov_doob`), upcrossings
   (`upcross_held`, `upcrossings`) and the bound on their expected number (`upcross_expect`,
