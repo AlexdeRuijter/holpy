@@ -6,9 +6,49 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
+151 are imported from HOL Light (150) and Lean (1), and no proof contains a `sorry`. In 0.4.0,
+1,000 had neither. 23 statements that were false or could not be proved are corrected.
+
+The library also has much more mathematics. Probability has proofs of its own: monotone and
+dominated convergence, products, independence, Cramér's theorem and the ergodic theorems of
+Birkhoff and Kingman. New are measures that may be infinite with the Lebesgue integral,
+conditional expectation and Doob's decomposition of a submartingale (`measures`), and normed
+spaces with the derivative in several variables (`vectors`). `int`, `rat`, nets, topologies and
+metric spaces are constructed or defined, where they were types and constants without a meaning.
+No library proof uses Z3 any more, and two ways to prove `false` with a theory file are closed.
+In pyproof, `by(blast)` proves first-order goals that needed `by(z3)`, and arithmetic works on int
+and rat.
+
+When upgrading from 0.4.0:
+
+- **Proofs stored with 0.5.0 may not load in 0.4.0**: they can use macros that are new in this
+  release (such as `int_linarith` and `rat_linarith`). Proofs stored with 0.4.0 still check, unless
+  they cite something in this list.
+- **`int` is loaded after `real`.** A theory that uses ints next to reals has to import `int`.
+  `of_int` and the `real_of_int_*` theorems moved there.
+- **`topology` is a type.** `is_topology` became `istopology`, `top_total_space` became `topspace`,
+  and `open_empty` and `open_union` became `open_in_empty` and `open_in_union`, without the
+  premise `is_topology S`.
+- **The theories `verit` and `integral` are gone** (see "Removed"). A theory that imports
+  `integral` imports `realintegral` instead.
+- **23 library statements are corrected**, most by a new or corrected premise: 20 on calculus and
+  three on int, listed under "Fixed".
+- **`fubini` moved** to `product_probability`, and `hoeffding_series` and `azuma_series` moved to
+  `concentration`.
+- **Some theory files no longer load**: a definition that uses something not defined yet, a
+  constant declared `overloaded` twice, and a datatype whose constructors do not fit it.
+- **pyproof refuses a variable with the name of a constant**, such as `one` or, with
+  `transcendentals`, `pi`; and `by(auto)` stops at a work limit where it ran on.
+
+The kernel (`holpy/kernel`) is unchanged. The trusted loader (`holpy/server/items.py`) has the new
+item `type.def` and the checks above.
+
 ### Added
 
-- **Measures and the Lebesgue integral** (library, new theory `measures`; definitions). A measure
+- **Measures and the Lebesgue integral** (library, new theory `measures`). A measure
   is the family of the sets of finite measure with a real number for each; a set of infinite
   measure is not in the family. `has_lebesgue_integral` is the integral, with the lower sums of
   `probability`. Which sets are measurable follows from the family (`measurable_sets`), or is
@@ -279,7 +319,6 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `real_continuous_on_cases` and `real_continuous_on_cases_open` were false: they asked `f`, not
   `g`, to be continuous on the second set. They now say what HOL Light's theorems say.
-
 - **17 wrong rules on calculus corrected** (library: `realseries`, `transcendentals`,
   `realintegral`). None of them had a proof: 15 are false, and
   `real_integral_lmul2` and `real_integral_lmul3` cannot be proved. 11 were rules that the integral checker
@@ -380,6 +419,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **The theory `verit`** (library). It held 145 rules for replaying proofs of the veriT solver, 139
   of them without a proof. The code that replays such proofs is not part of this distribution, so
   nothing used them. Replay of Z3 proofs uses `smt`.
+
+### Known issues
+
+- Library replay of all 4,871 theorem rows (`docs/library_check.tsv`, 2026-12-29, Python 3.13) gives
+  `ok` 4,720, `noproof` 151, `gaps` 0 and `fail` 0. The test suite passes on Python 3.10 to 3.13.
+- The 151 statements without a stored proof are the certified imports: HOL Light or Lean proves them,
+  and the release workflow checks that again. `submartingale_convergence` is the one from Lean.
+- pyproof's API may still change. The trusted oracle macros, the experimental
+  `holpy.integral`, and geometry issue #18 from earlier releases still apply.
 
 ## [0.4.0] - 2026-12-25
 
@@ -1309,7 +1357,8 @@ First alpha release. The public API may change before 1.0.
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
 
-[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.1.0...v0.2.0
