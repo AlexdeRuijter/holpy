@@ -1817,3 +1817,208 @@ def mlim_reverse_martingale(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[
     cond: filtration(M, H) and all(random_var(H(j), lambda w: X(I(j), w) - X(n, w)) for j in nat) and all(any(has_expect(M, P, lambda w: X(I(j), w) - X(n, w), r) for r in real) for j in nat) and all(has_cond_expect(M, M, P, H(j), lambda w: X(I(Suc(j)), w) - X(n, w), lambda w: X(I(j), w) - X(n, w)) for j in nat) = by(auto, fil, rvv, exv, ce)
     eq = L.martingale_cond_expect(M, P, H, V)
     return by(auto, eq, cond)
+
+
+@theorem(theory='martingale_limits')
+def mlim_event_window(M: Set[Set[a]], X: Fn[nat, a, real], c: real, m: nat, n: nat):
+    "The event that the path moves at least c from time m, before time n."
+    sg, rv = given(sigma_algebra(M), all(random_var(M, X(k)) for k in nat))
+    show({w for w in a if any(m <= k and k <= n and c <= abs(X(k, w) - X(m, w)) for k in nat)} in M)
+
+    def Q(k: nat, w: a):
+        return m <= k and k <= n and c <= abs(X(k, w) - X(m, w))
+
+    for k in nat:
+        rk: random_var(M, X(k)) = rv
+        rm: random_var(M, X(m)) = rv
+        rd: random_var(M, lambda w: abs(X(k, w) - X(m, w))) = L.rv_abs(sg, L.rv_sub(sg, rk, rm))
+        e1: {w for w in a if m <= k} in M = L.event_const(sg, c=m <= k)
+        e2: {w for w in a if k <= n} in M = L.event_const(sg, c=k <= n)
+        e3: {w for w in a if c <= abs(X(k, w) - X(m, w))} in M = L.rv_ge(sg, rd, c=c)
+        q: {w for w in a if Q(k, w)} in M = L.event_and(sg, e1, L.event_and(sg, e2, e3))
+    r: {w for w in a if any(Q(k, w) for k in nat)} in M = L.event_ex(sg, q)
+    return r
+
+
+@theorem(theory='martingale_limits')
+def mlim_ae_cauchy(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real]):
+    "A sequence whose later oscillations are unlikely converges almost surely."
+    hp, rv, hc = given(prob_space(M, P), all(random_var(M, X(n)) for n in nat),
+        all(all(implies(0 < e, implies(0 < d, any(all(P({w for w in a if any(m <= k and k <= n and e <= abs(X(k, w) - X(m, w)) for k in nat)}) <= d for n in nat) for m in nat))) for d in real) for e in real))
+    show(P({w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)}) == 1)
+    sg = L.prob_space_sigma(hp)
+
+    C = {w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)}
+
+    cm: {w for w in a if any(seq_lim(lambda n: X(n, w), l) for l in real)} in M = L.event_converges(sg, rv)
+
+    def e(k: nat):
+        return real(1) / (real(k) + 1)
+
+    def E(k: nat, m: nat, n: nat):
+        return {w for w in a if any(m <= j and j <= n and e(k) <= abs(X(j, w) - X(m, w)) for j in nat)}
+
+    def U(k: nat, m: nat):
+        return {w for w in a if any(m <= j and e(k) <= abs(X(j, w) - X(m, w)) for j in nat)}
+
+    def B(k: nat):
+        return {w for w in a if all(w in U(k, m) for m in nat)}
+
+    for k in nat:
+        ep: 0 < e(k) = L.small_inverse_pos
+        for m in nat:
+            for n in nat:
+                emn: E(k, m, n) in M = L.mlim_event_window(sg, rv, c=e(k), m=m, n=n)
+                for w in a:
+                    m1: (w in E(k, m, n)) == any(m <= j and j <= n and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = L.member_collect
+                    m2: (w in E(k, m, Suc(n))) == any(m <= j and j <= Suc(n) and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = L.member_collect
+                    if w in E(k, m, n):
+                        y: w in E(k, m, n)
+                        ex1: any(m <= j and j <= n and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = by(auto, m1, y)
+                        j, hj = choose(ex1)
+                        j1: m <= j = L.conjD1(hj)
+                        j2: j <= n = L.conjD1(L.conjD2(hj))
+                        j3: e(k) <= abs(X(j, w) - X(m, w)) = L.conjD2(L.conjD2(hj))
+                        j4: j <= Suc(n) = linarith(j2)
+                        cj: (m <= j) and (j <= Suc(n)) and (e(k) <= abs(X(j, w) - X(m, w))) = by(auto, j1, j4, j3)
+                        ex2: any(m <= j and j <= Suc(n) and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = by(cj, witness=j)
+                        z: w in E(k, m, Suc(n)) = by(auto, m2, ex2)
+                    up: implies(w in E(k, m, n), w in E(k, m, Suc(n))) = auto
+            for w in a:
+                mu_: (w in U(k, m)) == any(m <= j and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = L.member_collect
+                if w in U(k, m):
+                    y: w in U(k, m)
+                    ex1: any(m <= j and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = by(auto, mu_, y)
+                    j, hj = choose(ex1)
+                    j1: m <= j = L.conjD1(hj)
+                    j3: e(k) <= abs(X(j, w) - X(m, w)) = L.conjD2(hj)
+                    jj: j <= j = linarith
+                    cj2: (m <= j) and (j <= j) and (e(k) <= abs(X(j, w) - X(m, w))) = by(auto, j1, jj, j3)
+                    ex2: any(m <= i and i <= j and e(k) <= abs(X(i, w) - X(m, w)) for i in nat) = by(cj2, witness=j)
+                    mm: (w in E(k, m, j)) == any(m <= i and i <= j and e(k) <= abs(X(i, w) - X(m, w)) for i in nat) = L.member_collect
+                    z: w in E(k, m, j) = by(auto, mm, ex2)
+                    r1: any(w in E(k, m, n) for n in nat) = by(z, witness=j)
+                fw: implies(w in U(k, m), any(w in E(k, m, n) for n in nat)) = auto
+                if any(w in E(k, m, n) for n in nat):
+                    ex3: any(w in E(k, m, n) for n in nat)
+                    n, hn = choose(ex3)
+                    mn_: (w in E(k, m, n)) == any(m <= j and j <= n and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = L.member_collect
+                    ex4: any(m <= j and j <= n and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = by(auto, mn_, hn)
+                    j, hj = choose(ex4)
+                    j1: m <= j = L.conjD1(hj)
+                    j3: e(k) <= abs(X(j, w) - X(m, w)) = L.conjD2(L.conjD2(hj))
+                    cj5: (m <= j) and (e(k) <= abs(X(j, w) - X(m, w))) = by(auto, j1, j3)
+                    ex5: any(m <= j and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = by(cj5, witness=j)
+                    r2: w in U(k, m) = by(auto, mu_, ex5)
+                bw: implies(any(w in E(k, m, n) for n in nat), w in U(k, m)) = auto
+                iff_: (w in U(k, m)) == any(w in E(k, m, n) for n in nat) = by(auto, fw, bw)
+            for n in nat:
+                en_: E(k, m, n) in M = emn
+                em_: {w for w in a if w in E(k, m, n)} in M = L.event_member(en_)
+            ex_: {w for w in a if any(w in E(k, m, n) for n in nat)} in M = L.event_ex(sg, em_)
+            for w in a:
+                iff2: any(w in E(k, m, n) for n in nat) == (w in U(k, m)) = by(iff_)
+            us_: {w for w in a if w in U(k, m)} in M = L.event_same(ex_, iff2)
+            um: U(k, m) in M = L.event_set(us_)
+        for m in nat:
+            umm: {w for w in a if w in U(k, m)} in M = L.event_member(um)
+        bm: {w for w in a if all(w in U(k, m) for m in nat)} in M = L.event_all(sg, umm)
+        bm2: B(k) in M = bm
+
+        # B k has probability zero
+        for d in real:
+            if 0 < d:
+                dp: 0 < d
+                hh: any(all(P({w for w in a if any(m <= j and j <= n and e(k) <= abs(X(j, w) - X(m, w)) for j in nat)}) <= d for n in nat) for m in nat) = by(hc, ep, dp)
+                m, hm = choose(hh)
+                for n in nat:
+                    le_: P(E(k, m, n)) <= d = hm
+                    emn2: E(k, m, n) in M = L.mlim_event_window(sg, rv, c=e(k), m=m, n=n)
+                for n in nat:
+                    for w in a:
+                        up2: implies(w in E(k, m, n), w in E(k, m, Suc(n))) = by(auto, up)
+                for w in a:
+                    iff3: (w in U(k, m)) == any(w in E(k, m, n) for n in nat) = iff_
+                lim_ = L.prob_increasing(hp, emn2, up2, iff3, A=lambda n: E(k, m, n), C=U(k, m))
+                cl_: seq_lim(lambda n: d, d) = L.seq_lim_const
+                pu: P(U(k, m)) <= d = L.seq_lim_le(lim_, cl_, le_)
+                for w in a:
+                    mb: (w in B(k)) == all(w in U(k, m1) for m1 in nat) = L.member_collect
+                    if w in B(k):
+                        y: w in B(k)
+                        al: all(w in U(k, m1) for m1 in nat) = by(auto, mb, y)
+                        z: w in U(k, m) = al
+                    sb: implies(w in B(k), w in U(k, m)) = auto
+                um2: U(k, m) in M = um
+                pb: P(B(k)) <= P(U(k, m)) = L.prob_mono(hp, bm2, um2, sb)
+                r: P(B(k)) <= d = linarith(pb, pu)
+            pd: implies(0 < d, P(B(k)) <= d) = auto
+        nn: 0 <= P(B(k)) = L.prob_nonneg(hp, bm2)
+        if 0 < P(B(k)):
+            y: 0 < P(B(k))
+            half: 0 < P(B(k)) / 2 = linarith(y)
+            h2: P(B(k)) <= P(B(k)) / 2 = by(pd, half)
+            fls: False = linarith(h2, y)
+        no: ~(0 < P(B(k))) = auto
+        zero: P(B(k)) == 0 = linarith(no, nn)
+
+    BB = {w for w in a if any(w in B(k) for k in nat)}
+
+    for w in a:
+        mbb: (w in BB) == any(w in B(k) for k in nat) = L.member_collect
+    for k in nat:
+        bk_: {w for w in a if w in B(k)} in M = L.event_member(bm2)
+    bbm: BB in M = L.event_ex(sg, bk_)
+    for n in nat:
+        z0: psum(lambda i: P(B(i)), n) == 0 = L.psum_zero(zero)
+        s0: psum(lambda i: P(B(i)), n) <= 0 = linarith(z0)
+    pbb: P(BB) <= 0 = L.prob_union_bound(hp, bm2, mbb, s0)
+
+    # off the set of convergence, some B k occurs
+    for w in a:
+        mc: (w in C) == any(seq_lim(lambda n: X(n, w), l) for l in real) = L.member_collect
+        mn_: (w in {w1 for w1 in a if ~(w1 in C)}) == ~(w in C) = L.member_collect
+        if w in {w1 for w1 in a if ~(w1 in C)}:
+            y: w in {w1 for w1 in a if ~(w1 in C)}
+            nc: ~any(seq_lim(lambda n: X(n, w), l) for l in real) = by(auto, mn_, mc, y)
+            if ~(w in BB):
+                out: ~(w in BB)
+                for k in nat:
+                    if ~any(~(w in U(k, m)) for m in nat):
+                        none: ~any(~(w in U(k, m)) for m in nat)
+                        for m in nat:
+                            if ~(w in U(k, m)):
+                                nu: ~(w in U(k, m))
+                                ex0: any(~(w in U(k, m1)) for m1 in nat) = by(nu, witness=m)
+                                f0: False = by(auto, ex0, none)
+                            wu: w in U(k, m) = auto
+                        mb: (w in B(k)) == all(w in U(k, m1) for m1 in nat) = L.member_collect
+                        wb: w in B(k) = by(auto, mb, wu)
+                        exb: any(w in B(j) for j in nat) = by(wb, witness=k)
+                        z: w in BB = by(auto, mbb, exb)
+                        f1: False = by(auto, z, out)
+                    exm: any(~(w in U(k, m)) for m in nat) = auto
+                    m, hm = choose(exm)
+                    for n in nat:
+                        if m <= n:
+                            mn: m <= n
+                            if ~(abs(X(n, w) - X(m, w)) <= e(k)):
+                                big: ~(abs(X(n, w) - X(m, w)) <= e(k))
+                                n3: e(k) <= abs(X(n, w) - X(m, w)) = linarith(big)
+                                cj3: (m <= n) and (e(k) <= abs(X(n, w) - X(m, w))) = by(auto, mn, n3)
+                                ex3: any(m <= j and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = by(cj3, witness=n)
+                                mu_: (w in U(k, m)) == any(m <= j and e(k) <= abs(X(j, w) - X(m, w)) for j in nat) = L.member_collect
+                                wu2: w in U(k, m) = by(auto, mu_, ex3)
+                                f2: False = by(auto, wu2, hm)
+                            sm: abs(X(n, w) - X(m, w)) <= e(k) = auto
+                        sm2: implies(m <= n, abs(X(n, w) - X(m, w)) <= real(1) / (real(k) + 1)) = auto
+                    cN: any(all(implies(N <= n, abs(X(n, w) - X(N, w)) <= real(1) / (real(k) + 1)) for n in nat) for N in nat) = by(sm2, witness=m)
+                cv_: any(seq_lim(lambda n: X(n, w), l) for l in real) = L.seq_lim_cauchy(cN, u=lambda n: X(n, w))
+                fl: False = by(auto, cv_, nc)
+            z2: w in BB = auto
+        sub_: implies(w in {w1 for w1 in a if ~(w1 in C)}, w in BB) = auto
+    nm: {w for w in a if ~(w in C)} in M = L.event_not(sg, L.event_member(cm))
+    pn: P({w for w in a if ~(w in C)}) <= P(BB) = L.prob_mono(hp, nm, bbm, sub_)
+    co: P({w for w in a if ~(w in C)}) == 1 - P(C) = L.prob_compl(hp, cm)
+    up_: P(C) <= 1 = L.prob_le_1(hp, cm)
+    return linarith(pn, pbb, co, up_)
