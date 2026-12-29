@@ -113,6 +113,30 @@ class CheckLibraryTest(unittest.TestCase):
             after = {row["name"]: row["status"] for row in rows}
             self.assertEqual(after, {**before, corrupted: "fail"})
 
+    def test_a_proof_of_another_statement_fails(self) -> None:
+        """A proof that checks but does not prove what the theorem says is a failure."""
+        with tempfile.TemporaryDirectory() as tmp:
+            library = Path(tmp) / "library"
+            library.mkdir()
+            shutil.copy2(LIBRARY_DIR / "logic_base.json", library / "logic_base.json")
+            data: dict[str, Any] = json.loads(
+                (LIBRARY_DIR / "logic.json").read_text(encoding="utf-8")
+            )
+            for raw in data["content"]:
+                if raw.get("ty") == "thm" and raw.get("name") == "conj_comm":
+                    raw["prop"] = "A ∧ B ⟷ A"
+            (library / "logic.json").write_text(
+                json.dumps(data, ensure_ascii=False), encoding="utf-8"
+            )
+            out = Path(tmp) / "out.tsv"
+            result = self.run_script(
+                "logic", "--out", str(out), env={"HOLPY_LIBRARY_DIR": str(library)}
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            row = next(r for r in self.read_rows(out) if r["name"] == "conj_comm")
+            self.assertEqual((row["status"], row["error_type"]), ("fail", "CheckProofException"))
+            self.assertIn("not the stated", row["message"])
+
     def test_compare_self_and_changed_status(self) -> None:
         """Compare exits 0 for identical files and 1 for an ok-to-fail change."""
         fields = (
