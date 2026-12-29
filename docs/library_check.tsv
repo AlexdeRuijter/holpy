@@ -5383,3 +5383,26 @@ cond_expectation	cexp_part_event	ok		prob_space M P ⟶ (∀i. B i ∈ M) ⟶ (�
 cond_expectation	cexp_abs_nested	ok		abs (if P then if Q then x else 0 else 0) ≤ abs x	1037		0.15	
 cond_expectation	cexp_part_bound	ok		prob_space M P ⟶ (∀i. B i ∈ M) ⟶ (∀i. ∀j. ∀w1. w1 ∈ B i ∧ w1 ∈ B j ⟶ i = j) ⟶ (∀i. ∀w. w ∈ B i ⟶ Y w = c i) ⟶ (∀i. has_expect M P (λw. if w ∈ B i then X w else 0) (c i * P (B i))) ⟶ has_expect M P (λw. abs (X w)) s0 ⟶ (∃r1. has_expect M P (λw. if ∃i. i < n ∧ w ∈ B i then abs (Y w) else 0) r1 ∧ r1 ≤ s0)	308		0.14	
 cond_expectation	cexp_partition	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∀i. B i ∈ F) ⟶ (∀i. ∀A. A ∈ F ⟶ (∀w. w ∈ B i ⟶ w ∈ A) ∨ (∀w. w ∈ B i ⟶ ¬(w ∈ A))) ⟶ (∀i. ∀j. ∀w. w ∈ B i ∧ w ∈ B j ⟶ i = j) ⟶ (∀w. ∃i. w ∈ B i) ⟶ has_expect M P X q ⟶ (∀i. ∀w. w ∈ B i ⟶ Y w = c i) ⟶ (∀i. has_expect M P (λw. if w ∈ B i then X w else 0) (c i * P (B i))) ⟶ has_cond_expect M M P F X Y	2032		0.71	
+martingale_l1	ml1_lint	ok		prob_space M P ⟶ has_lebesgue_integral M P X r ⟷ has_expect M P X r	156		0.07	
+martingale_l1	ml1_family	ok		has_expect M P Z z ⟶ (∀i. has_cond_expect M M P (G i) Z (Y i)) ⟶ uniformly_integrable M P Y	2613		1.18	
+martingale_l1	ml1_prob_off	ok		prob_space M P ⟶ N ∈ M ⟶ P N = 0 ⟶ E ∈ M ⟶ P E = 1 ⟶ G ∈ M ⟶ (∀w. w ∈ E ∧ ¬(w ∈ N) ⟶ w ∈ G) ⟶ P G = 1	489		0.11	
+martingale_l1	ml1_null_of_one	ok		prob_space M P ⟶ A ∈ M ⟶ random_var M D ⟶ P ({w. D w = 0}) = 1 ⟶ (∀w. D w = 0 ⟶ ¬(w ∈ A)) ⟶ P A = 0	311		0.06	
+martingale_l1	ml1_msets	ok		prob_space M P ⟶ random_var M X ⟶ random_var (measurable_sets M) X	24		0.01	
+martingale_l1	ml1_ae	ok		prob_space M P ⟶ {w. Q w} ∈ M ⟶ P ({w. Q w}) = 1 ⟶ almost_everywhere M P (λw. Q w)	206		0.04	
+martingale_l1	ml1_set_limit	ok		prob_space M P ⟶ converges_in_l1 M P X Z ⟶ A ∈ M ⟶ (∀n. has_expect M P (λw. if w ∈ A then X n w else 0) (e n)) ⟶ has_expect M P (λw. if w ∈ A then Z w else 0) z ⟶ seq_lim e z	2192		0.37	
+martingale_l1	ml1_sub_later	ok		submartingale M P F X ⟶ A ∈ F n ⟶ n ≤ m ⟶ has_expect M P (λw. if w ∈ A then X n w else 0) p ⟶ has_expect M P (λw. if w ∈ A then X m w else 0) q ⟶ p ≤ q	1148		0.20	
+martingale_l1	ml1_ui_limit	ok		submartingale M P F X ⟶ uniformly_integrable M P X ⟶ (∃Z. random_var M Z ∧ (∃z. has_expect M P Z z) ∧ P ({w. seq_lim (λn. X n w) (Z w)}) = 1 ∧ converges_in_l1 M P X Z)	233		0.16	
+martingale_l1	ml1_ui_submartingale	ok		submartingale M P F X ⟶ uniformly_integrable M P X ⟶ (∃Z. random_var M Z ∧ (∃z. has_expect M P Z z) ∧ P ({w. seq_lim (λn. X n w) (Z w)}) = 1 ∧ converges_in_l1 M P X Z ∧ (∀n. ∀V. has_cond_expect M M P (F n) Z V ⟶ (∃N. N ∈ F n ∧ P N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ X n w ≤ V w))))	2262		1.04	
+martingale_l1	ml1_ui_martingale	ok		martingale M P F X ⟶ uniformly_integrable M P X ⟶ (∃Z. random_var M Z ∧ (∃z. has_expect M P Z z) ∧ P ({w. seq_lim (λn. X n w) (Z w)}) = 1 ∧ converges_in_l1 M P X Z ∧ (∀n. has_cond_expect M M P (F n) Z (X n)))	415		0.29	
+martingale_l1	ml1_ui_l1	ok		martingale M P F X ⟶ uniformly_integrable M P X ⟶ (∃Z. random_var M Z ∧ converges_in_l1 M P X Z)	66		0.04	
+martingale_l1	ml1_l1_ui	ok		martingale M P F X ⟶ converges_in_l1 M P X Z ⟶ uniformly_integrable M P X	314		0.07	
+martingale_l1	ml1_l1_closed	ok		martingale M P F X ⟶ converges_in_l1 M P X Y ⟶ (∃Z. random_var M Z ∧ (∃z. has_expect M P Z z) ∧ P ({w. seq_lim (λn. X n w) (Z w)}) = 1 ∧ converges_in_l1 M P X Z ∧ (∀n. has_cond_expect M M P (F n) Z (X n)))	14		0.01	
+martingale_l1	ml1_closed_ui	ok		has_expect M P Y y ⟶ (∀n. has_cond_expect M M P (F n) Y (X n)) ⟶ uniformly_integrable M P X	9		0.01	
+martingale_l1	ml1_cond_martingale	ok		has_expect M P Y y ⟶ filtration M F ⟶ (∀n. has_cond_expect M M P (F n) Y (X n)) ⟶ martingale M P F X ∧ uniformly_integrable M P X	21		0.01	
+martingale_l1	ml1_limit_function	ok		sigma_algebra G ⟶ (∀n. random_var G (X n)) ⟶ (∃V. random_var G V ∧ (∀w. (∃l. seq_lim (λn. X n w) l) ⟶ seq_lim (λn. X n w) (V w)))	536		0.33	
+martingale_l1	ml1_levy	ok		has_expect M P Z z ⟶ filtration M F ⟶ (∀n. has_cond_expect M M P (F n) Z (X n)) ⟶ has_cond_expect M M P (F_inf F) Z W ⟶ converges_in_l1 M P X W ∧ P ({w. seq_lim (λn. X n w) (W w)}) = 1	2396		1.50	
+martingale_l1	ml1_levy_measurable	ok		has_expect M P Z z ⟶ filtration M F ⟶ (∀n. has_cond_expect M M P (F n) Z (X n)) ⟶ random_var (F_inf F) Z ⟶ converges_in_l1 M P X Z ∧ P ({w. seq_lim (λn. X n w) (Z w)}) = 1	94		0.04	
+martingale_l1	ml1_levy_zero_one	ok		prob_space M P ⟶ filtration M F ⟶ A ∈ F_inf F ⟶ (∀n. has_cond_expect M M P (F n) (λw. if w ∈ A then 1 else 0) (X n)) ⟶ converges_in_l1 M P X (λw. if w ∈ A then 1 else 0) ∧ P ({w. seq_lim (λn. X n w) (if w ∈ A then 1 else 0)}) = 1	134		0.03	
+martingale_l1	ml1_ifx	ok		x = 0 ⟶ (if Q then x else 0) = x	141		0.02	
+martingale_l1	ml1_ifz	ok		x = 0 ⟶ (if Q then x else 0) = 0	141		0.02	
+martingale_l1	ml1_spike	ok		(∀n. ∀A. A ∈ F n ⟷ A ∈ borel_reals ∧ ((∀t. 0 < t ∧ t ≤ (1 / 2) ^ n ⟶ t ∈ A) ∨ (∀t. 0 < t ∧ t ≤ (1 / 2) ^ n ⟶ ¬(t ∈ A)))) ⟶ (∀n. ∀t. X n t = (if 0 < t ∧ t ≤ (1 / 2) ^ n then 2 ^ n else 0)) ⟶ martingale borel_reals (uniform_prob 0 1) F X ∧ (∀n. has_expect borel_reals (uniform_prob 0 1) (X n) 1) ∧ (∀t. seq_lim (λn. X n t) 0) ∧ ¬(uniformly_integrable borel_reals (uniform_prob 0 1) X)	6910		3.03	
