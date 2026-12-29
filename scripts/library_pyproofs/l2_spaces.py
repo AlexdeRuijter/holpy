@@ -17,6 +17,8 @@ register_domain('l2sets')(lambda _c, _e: Domain(L2SET))
 register_domain('l2funs')(lambda _c, _e: Domain(L2FUN))
 register_domain('l2seqs')(lambda _c, _e: Domain(TFun(NatType, L2FUN)))
 register_domain('l2natfuns')(lambda _c, _e: Domain(TFun(NatType, NatType)))
+register_domain('l2nsets')(lambda _c, _e: Domain(TConst('set', NatType)))
+register_domain('l2nfuns')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 register_domain('l2coeffs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 
 
@@ -1223,3 +1225,287 @@ def l2_cond_expect(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a,
     ce: has_cond_expect(M, M, P, F, X, Y) = L.cond_expect_intro(sg, sub, ix, iy, yf, cnd)
     res2 = L.conjI(ce, L.conjI(yf, L.conjI(yl, orth)))
     return by(res2, witness=Y)
+
+
+# --- square summable sequences ---------------------------------------------------------------------
+
+
+@theorem(theory='l2_spaces')
+def is_measure_counting():
+    "The finite sets of naturals with their number of elements are a measure; every set is measurable for it."
+    show(is_measure({A for A in l2nsets if finite(A)}, lambda A: real(card(A)))
+         and all(A in measurable_sets({A for A in l2nsets if finite(A)}) for A in l2nsets))
+    D = {A for A in l2nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    F = {A for A in l2nsets if all(implies(~(w == 0), (w in A) == (nat(1) in A)) for w in nat)}
+    A1 = insert(nat(1), Set[nat]())
+
+    def X(w: nat):
+        return real(1) if w in A1 else 0
+
+    ex: measure_on(Set[Set[nat]].univ, D, lambda A: m(A)) and sigma_algebra(F) and has_integral_on(Set[Set[nat]].univ, D, lambda A: m(A), lambda w: X(w), 1) and ~any(has_cond_expect(Set[Set[nat]].univ, D, lambda A: m(A), F, lambda w: X(w), Y) for Y in l2nfuns) = L.cond_expect_none
+    mo = L.conjD1(ex)
+    g: is_measure(D, m) = L.conjD1(L.measure_on_parts(mo))
+    for A in l2nsets:
+        for B in l2nsets:
+            if B in D:
+                bD: B in D
+                mb: (B in D) == finite(B) = L.member_collect
+                fb: finite(B) = by(auto, mb, bD)
+                for x in nat:
+                    mi0: (x in A & B) == ((x in A) and (x in B)) = L.member_inter_iff
+                    s0: implies(x in A & B, x in B) = by(auto, mi0)
+                sb: all(implies(x in A & B, x in B) for x in nat) = auto(s0)
+                ss: A & B <= B = by(L.subset_def, sb)
+                fi: finite(A & B) = L.finite_subset(fb, ss)
+                mi: (A & B in D) == finite(A & B) = L.member_collect
+                r: A & B in D = by(auto, mi, fi)
+            t: implies(B in D, A & B in D) = auto(r)
+        ts: all(implies(B in D, A & B in D) for B in l2nsets) = auto(t)
+        am: A in measurable_sets(D) = by(L.measure_measurable_in, ts)
+    ams: all(A in measurable_sets(D) for A in l2nsets) = auto(am)
+    return L.conjI(g, ams)
+
+
+@theorem(theory='l2_spaces')
+def is_hilbert_l2_sequences():
+    "The square summable sequences are a Hilbert space: the case of the counting measure on the naturals."
+    show(is_hilbert(l2_space({A for A in l2nsets if finite(A)}, lambda A: real(card(A)))))
+    D = {A for A in l2nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    c = is_measure_counting()
+    g: is_measure(D, m) = L.conjD1(c)
+    return is_hilbert_l2_space(g)
+
+
+@theorem(theory='l2_spaces')
+def l2_single_integral(x: "nat ⇒ real", k: nat):
+    "For the counting measure the integral of a function that is 0 off one point is its value there."
+    show(has_lebesgue_integral({A for A in l2nsets if finite(A)}, lambda A: real(card(A)), lambda w: x(k) * x(k) if w == k else 0, x(k) * x(k)))
+    D = {A for A in l2nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    c = is_measure_counting()
+    g: is_measure(D, m) = L.conjD1(c)
+    K = insert(k, Set[nat]())
+    fe: finite(Set[nat]()) = L.finite_empty
+    fk: finite(K) = L.finite_insert(fe)
+    mk: (K in D) == finite(K) = L.member_collect
+    kD: K in D = by(auto, mk, fk)
+    ne: ~(k in Set[nat]()) = L.member_empty
+    ci: card(K) == (card(Set[nat]()) if k in Set[nat]() else Suc(card(Set[nat]()))) = L.card_insert(fe)
+    ci2: (card(Set[nat]()) if k in Set[nat]() else Suc(card(Set[nat]()))) == Suc(card(Set[nat]())) = L.if_not_P1(ne)
+    c0: card(Set[nat]()) == 0 = L.card_empty
+    c1: card(K) == 1 = by(auto, ci, ci2, c0)
+    m1: m(K) == 1 = by(auto, c1)
+    sq: 0 <= x(k) * x(k) = L.real_le_square
+    i1 = L.lebesgue_integral_indicator(g, kD, sq)
+    for w in nat:
+        e0: (w in K) == ((w == k) or (w in Set[nat]())) = L.member_insert
+        ne2: ~(w in Set[nat]()) = L.member_empty
+        e: (w in K) == (w == k) = by(auto, e0, ne2)
+        v: (x(k) * x(k) if w in K else 0) == (x(k) * x(k) if w == k else 0) = by(e)
+    q0: x(k) * x(k) * m(K) == x(k) * x(k) * 1 = by(m1)
+    q1: x(k) * x(k) * 1 == x(k) * x(k) = ring
+    q: x(k) * x(k) * m(K) == x(k) * x(k) = linarith(q0, q1)
+    return L.lint_same(i1, v, q)
+
+
+@theorem(theory='l2_spaces')
+def l2_psum_single(x: "nat ⇒ real", n: nat, w: nat):
+    show(psum(lambda k: x(k) * x(k) if w == k else 0, n) == (x(w) * x(w) if w < n else 0))
+    match n:
+        case 0:
+            z: psum(lambda k: x(k) * x(k) if w == k else 0, 0) == 0 = L.psum_def_1
+            nl: ~(w < 0) = by(arith)
+            z2: (x(w) * x(w) if w < 0 else 0) == 0 = L.if_not_P1(nl)
+            return by(auto, z, z2)
+        case Suc(j):
+            ih = l2_psum_single(x, j, w)
+            es: j + 1 == Suc(j) = by(arith)
+            st0: psum(lambda k: x(k) * x(k) if w == k else 0, Suc(j)) == psum(lambda k: x(k) * x(k) if w == k else 0, j) + (x(j) * x(j) if w == j else 0) = L.psum_def_2
+            st: psum(lambda k: x(k) * x(k) if w == k else 0, j + 1) == psum(lambda k: x(k) * x(k) if w == k else 0, j) + (x(j) * x(j) if w == j else 0) = by(es, st0)
+            if w < j:
+                lt: w < j
+                ne: ~(w == j) = by(arith, lt)
+                fj: (x(j) * x(j) if w == j else 0) == 0 = L.if_not_P1(ne)
+                lt1: w < j + 1 = by(arith, lt)
+                a1: (x(w) * x(w) if w < j else 0) == x(w) * x(w) = L.if_P1(lt)
+                a2: (x(w) * x(w) if w < j + 1 else 0) == x(w) * x(w) = L.if_P1(lt1)
+                r1: psum(lambda k: x(k) * x(k) if w == k else 0, j + 1) == (x(w) * x(w) if w < j + 1 else 0) = linarith(st, fj, ih, a1, a2)
+            else:
+                nl: ~(w < j)
+                a1: (x(w) * x(w) if w < j else 0) == 0 = L.if_not_P1(nl)
+                if w == j:
+                    eq: w == j
+                    fj: (x(j) * x(j) if w == j else 0) == x(j) * x(j) = L.if_P1(eq)
+                    lt1: w < j + 1 = by(arith, eq)
+                    a2: (x(w) * x(w) if w < j + 1 else 0) == x(w) * x(w) = L.if_P1(lt1)
+                    sq: x(w) * x(w) == x(j) * x(j) = by(eq)
+                    q1: psum(lambda k: x(k) * x(k) if w == k else 0, j + 1) == (x(w) * x(w) if w < j + 1 else 0) = linarith(st, fj, ih, a1, a2, sq)
+                else:
+                    ne: ~(w == j)
+                    fj: (x(j) * x(j) if w == j else 0) == 0 = L.if_not_P1(ne)
+                    nl1: ~(w < j + 1) = by(arith, nl, ne)
+                    a2: (x(w) * x(w) if w < j + 1 else 0) == 0 = L.if_not_P1(nl1)
+                    q2: psum(lambda k: x(k) * x(k) if w == k else 0, j + 1) == (x(w) * x(w) if w < j + 1 else 0) = linarith(st, fj, ih, a1, a2)
+                r2: psum(lambda k: x(k) * x(k) if w == k else 0, j + 1) == (x(w) * x(w) if w < j + 1 else 0) = by(blast, q1, q2)
+            return by(blast, r1, r2)
+
+
+@theorem(theory='l2_spaces')
+def l2_first_integral(x: "nat ⇒ real", n: nat):
+    "The integral of the squares of the first n terms is their sum."
+    show(has_lebesgue_integral({A for A in l2nsets if finite(A)}, lambda A: real(card(A)), lambda w: x(w) * x(w) if w < n else 0, psum(lambda k: x(k) * x(k), n)))
+    D = {A for A in l2nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    c = is_measure_counting()
+    g: is_measure(D, m) = L.conjD1(c)
+
+    def t(k: nat):
+        return x(k) * x(k)
+
+    def X(k: nat, w: nat):
+        return x(k) * x(k) if w == k else 0
+
+    def p(k: nat):
+        return x(k) * x(k)
+
+    for k in nat:
+        si: has_lebesgue_integral(D, m, X(k), p(k)) = l2_single_integral(x, k)
+    sis: all(has_lebesgue_integral(D, m, X(k), p(k)) for k in nat) = auto(si)
+    s = L.ae_psum_integral(g, sis, k=n)
+    for w in nat:
+        e: psum(lambda k: X(k, w), n) == (x(w) * x(w) if w < n else 0) = l2_psum_single(x, n, w)
+    q: psum(p, n) == psum(lambda k: x(k) * x(k), n) = auto
+    return L.lint_same(s, e, q)
+
+
+@theorem(theory='l2_spaces')
+def l2_sequences_mem(x: "nat ⇒ real"):
+    "A sequence is in L2 of the counting measure exactly when the partial sums of its squares are bounded."
+    show((x in iset(l2_space({A for A in l2nsets if finite(A)}, lambda A: real(card(A))))) == any(all(psum(lambda k: x(k) * x(k), n) <= b for n in nat) for b in real))
+    D = {A for A in l2nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    c = is_measure_counting()
+    g: is_measure(D, m) = L.conjD1(c)
+    meas = L.conjD2(c)
+    sg = L.sigma_algebra_measurable_sets(g)
+
+    def p(n: nat):
+        return psum(lambda k: x(k) * x(k), n)
+
+    def X(n: nat, w: nat):
+        return x(w) * x(w) if w < n else 0
+
+    def Y(w: nat):
+        return x(w) * x(w)
+
+    for n in nat:
+        fi: has_lebesgue_integral(D, m, X(n), p(n)) = l2_first_integral(x, n)
+    fis: all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat) = auto(fi)
+
+    for c0 in real:
+        r1: {w for w in nat if x(w) <= c0} in measurable_sets(D) = meas
+    rvx: random_var(measurable_sets(D), x) = by(L.random_var_def, r1)
+
+    mem: (x in iset(l2_space(D, m))) == (random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real)) = l2_mem(D, m, x)
+    if x in iset(l2_space(D, m)):
+        hx: x in iset(l2_space(D, m))
+        px: random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real) = by(mem, hx)
+        r, hr = choose(L.conjD2(px))
+        hry: has_lebesgue_integral(D, m, Y, r) = by(hr)
+        for n in nat:
+            for w in nat:
+                sq: 0 <= x(w) * x(w) = L.real_le_square
+                if w < n:
+                    lt: w < n
+                    e: X(n, w) == x(w) * x(w) = L.if_P1(lt)
+                    l1: X(n, w) <= Y(w) = linarith(e)
+                else:
+                    nl: ~(w < n)
+                    e0: X(n, w) == 0 = L.if_not_P1(nl)
+                    l2: X(n, w) <= Y(w) = linarith(e0, sq)
+                le: X(n, w) <= Y(w) = by(blast, l1, l2)
+            les: all(X(n, w) <= Y(w) for w in nat) = auto(le)
+            fin: has_lebesgue_integral(D, m, X(n), p(n)) = l2_first_integral(x, n)
+            pr: p(n) <= r = L.lebesgue_integral_mono(fin, hry, les)
+        bd: all(p(n) <= r for n in nat) = auto(pr)
+        fw: any(all(p(n) <= b for n in nat) for b in real) = by(bd, witness=r)
+    fwd: implies(x in iset(l2_space(D, m)), any(all(p(n) <= b for n in nat) for b in real)) = auto(fw)
+    if any(all(p(n) <= b for n in nat) for b in real):
+        hb: any(all(p(n) <= b for n in nat) for b in real)
+        b, hbb = choose(hb)
+        for n in nat:
+            sq: 0 <= x(n) * x(n) = L.real_le_square
+            st: p(Suc(n)) == p(n) + x(n) * x(n) = L.psum_def_2
+            up: p(n) <= p(Suc(n)) = linarith(st, sq)
+        ups: all(p(n) <= p(Suc(n)) for n in nat) = auto(up)
+        for n in nat:
+            bn: p(n) <= b = hbb
+        bds: all(p(n) <= b for n in nat) = auto(bn)
+        ex = L.seq_lim_increasing(ups, bds, u=Fn[nat, real](lambda n: p(n)))
+        r, hr = choose(ex)
+        pl: seq_lim(lambda n: p(n), r) = L.conjD1(hr)
+        for n in nat:
+            for w in nat:
+                sq: 0 <= x(w) * x(w) = L.real_le_square
+                if w < n:
+                    lt: w < n
+                    ls: w < Suc(n) = by(arith, lt)
+                    e1: X(n, w) == x(w) * x(w) = L.if_P1(lt)
+                    e2: X(Suc(n), w) == x(w) * x(w) = L.if_P1(ls)
+                    u1: X(n, w) <= X(Suc(n), w) = linarith(e1, e2)
+                else:
+                    nl: ~(w < n)
+                    e0: X(n, w) == 0 = L.if_not_P1(nl)
+                    if w < Suc(n):
+                        ls: w < Suc(n)
+                        e3: X(Suc(n), w) == x(w) * x(w) = L.if_P1(ls)
+                        v1: X(n, w) <= X(Suc(n), w) = linarith(e0, e3, sq)
+                    else:
+                        ns: ~(w < Suc(n))
+                        e4: X(Suc(n), w) == 0 = L.if_not_P1(ns)
+                        v2: X(n, w) <= X(Suc(n), w) = linarith(e0, e4)
+                    u2: X(n, w) <= X(Suc(n), w) = by(blast, v1, v2)
+                st: X(n, w) <= X(Suc(n), w) = by(blast, u1, u2)
+        sts: all(X(n, w) <= X(Suc(n), w) for n in nat for w in nat) = auto(st)
+        for w in nat:
+            for e in real:
+                if 0 < e:
+                    ep: 0 < e
+                    for n in nat:
+                        if Suc(w) <= n:
+                            ge: Suc(w) <= n
+                            lt: w < n = by(arith, ge)
+                            e1: X(n, w) == Y(w) = L.if_P1(lt)
+                            z: abs(X(n, w) - Y(w)) == 0 = by(auto, e1)
+                            near: abs(X(n, w) - Y(w)) < e = linarith(z, ep)
+                        t: implies(Suc(w) <= n, abs(X(n, w) - Y(w)) < e) = auto(near)
+                    al: all(implies(Suc(w) <= n, abs(X(n, w) - Y(w)) < e) for n in nat) = auto(t)
+                    exn: any(all(implies(N <= n, abs(X(n, w) - Y(w)) < e) for n in nat) for N in nat) = by(al, witness=Suc(w))
+                c1: implies(0 < e, any(all(implies(N <= n, abs(X(n, w) - Y(w)) < e) for n in nat) for N in nat)) = auto(exn)
+            near2: all(implies(0 < e, any(all(implies(N <= n, abs(X(n, w) - Y(w)) < e) for n in nat) for N in nat)) for e in real) = auto(c1)
+            lim: seq_lim(lambda n: X(n, w), Y(w)) = by(L.seq_lim_def, near2)
+        lims: all(seq_lim(lambda n: X(n, w), Y(w)) for w in nat) = auto(lim)
+        pl2: seq_lim(psum(lambda k: x(k) * x(k)), r) = by(pl)
+        iy: has_lebesgue_integral(D, m, Y, r) = L.lebesgue_integral_monotone(fis, sts, lims, pl2)
+        iy2: has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) = by(iy)
+        exr: any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real) = by(iy2, witness=r)
+        bw: x in iset(l2_space(D, m)) = by(mem, L.conjI(rvx, exr))
+    bwd: implies(any(all(p(n) <= b for n in nat) for b in real), x in iset(l2_space(D, m))) = auto(bw)
+    return by(blast, fwd, bwd)
