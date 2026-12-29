@@ -19,6 +19,7 @@ register_domain('mfuns')(lambda _c, _e: Domain(TFun(TVar('a'), RealType)))
 register_domain('mcoeffs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 register_domain('msetseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('mclasses')(lambda _c, _e: Domain(TConst('set', SET)))
+register_domain('mprocs')(lambda _c, _e: Domain(TFun(NatType, TFun(TVar('a'), RealType))))
 
 
 # ---------------------------------------------------------------- the past of a sequence
@@ -3209,3 +3210,224 @@ def mlim_split_mean(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]]
     le_: q <= ((ec(n) - ec(m)) / s + s) / 2 + 2 * r = linarith(qle, fm, lm, ln)
     fin: has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= ((ec(n) - ec(m)) / s + s) / 2 + 2 * r) = L.conjI(hq, le_)
     return by(fin, witness=q)
+
+
+@theorem(theory='martingale_limits')
+def mlim_quarter(x: real):
+    h = given(0 < x)
+    show(0 < x / 4)
+    return linarith(h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_positive_half(x: real):
+    h = given(0 < x)
+    show(0 < x / 2)
+    return linarith(h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_four_quarters(e: real):
+    show(4 * (e / 4) == e)
+    return by(ring)
+
+
+@theorem(theory='martingale_limits')
+def mlim_scale_bound(r: real, c: real, d: real):
+    h, cp = given(r <= c * d / 4, 0 < c)
+    show(2 * r * c <= c * c * d / 2)
+    a1: 0 <= 2 * c = linarith(cp)
+    a2: 2 * c * r <= 2 * c * (c * d / 4) = L.real_le_lmul(a1, h)
+    a3: 2 * c * r == 2 * r * c = by(ring)
+    a4: 2 * c * (c * d / 4) == c * c * d / 2 = by(ring)
+    return linarith(a2, a3, a4)
+
+
+@theorem(theory='martingale_limits')
+def mlim_window_total(x: real, p: real, q: real, l: real, k: real, t: real):
+    sw, lw, le1, nr, r2 = given(x <= (p - q) + t, l <= q, p - l <= abs(p - l), abs(p - l) < k / 2, t <= k / 2)
+    show(x <= k)
+    return linarith(sw, lw, le1, nr, r2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_swap_factor(c: real, p: real, d: real):
+    h = given(c * p <= c * d)
+    show(p * c <= d * c)
+    a1: p * c == c * p = by(ring)
+    a2: d * c == c * d = by(ring)
+    return linarith(h, a1, a2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_div_le(x: real, s: real):
+    sp, h = given(0 < s, x <= s * s)
+    show(x / s <= s)
+    j: (x / s <= s) == (x <= s * s) = L.real_le_ldiv_eq(sp)
+    return by(j, h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_reverse_uniform(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], z: real):
+    "A reversed martingale of an integrable variable is uniformly Cauchy in probability and in mean."
+    hz, sg, sub, hd, hc = given(has_expect(M, P, Z, z), all(sigma_algebra(G(k)) for k in nat),
+        all(all(implies(B in G(k), B in M) for B in msets) for k in nat),
+        all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat))
+    show(all(all(implies(0 < e, implies(0 < d, any(all(P({w for w in a if any(m <= k and k <= n and e <= abs(X(k, w) - X(m, w)) for k in nat)}) <= d for n in nat) for m in nat))) for d in real) for e in real)
+        and all(implies(0 < t, any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat)) for t in real))
+    hp: prob_space(M, P) = L.expect_space(hz)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+    for k in nat:
+        cn0: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+        cp = L.cond_expect_parts(cn0)
+        am: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(cp))
+        rk: random_var(G(k), X(k)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+        rvk: random_var(M, X(k)) = L.mlim_rv_up_sigma(rk, am)
+
+    for e in real:
+        for d in real:
+            if 0 < e and 0 < d:
+                ed: 0 < e and 0 < d
+                ep: 0 < e = L.conjD1(ed)
+                dp: 0 < d = L.conjD2(ed)
+                c = e / 4
+                cp0: 0 < e / 4 = linarith(ep)
+                t0: 0 < (e / 4) * d / 4 = L.mlim_quarter(L.real_lt_mul(cp0, dp))
+                cut = L.mlim_cut(hz, t0)
+                k0, h0 = choose(cut)
+                zc, h1 = choose(h0)
+                pc, h2 = choose(h1)
+                r, h3 = choose(h2)
+                def Zc(w: a):
+                    return max(-real(k0), min(Z(w), real(k0)))
+
+                hzc: has_expect(M, P, lambda w: Zc(w), zc) = L.conjD1(h3)
+                hzc2: has_expect(M, P, lambda w: Zc(w) * Zc(w), pc) = L.conjD1(L.conjD2(h3))
+                hr: has_expect(M, P, lambda w: abs(Z(w) - Zc(w)), r) = L.conjD1(L.conjD2(L.conjD2(h3)))
+                rle: r <= (e / 4) * d / 4 = L.conjD2(L.conjD2(L.conjD2(h3)))
+                for k in nat:
+                    sgk: sigma_algebra(G(k)) = sg
+                    cnx: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+                    amk: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(L.cond_expect_parts(cnx)))
+                    ex0: any(has_cond_expect(M, M, P, G(k), lambda w: Zc(w), Y) for Y in mfuns) = L.cond_expect_exists(hzc, sgk, amk)
+                sk: any(all(has_cond_expect(M, M, P, G(k), lambda w: Zc(w), Xc(k)) for k in nat) for Xc in mprocs) = by(L.skolem_thm, ex0)
+                Xc, hxc = choose(sk)
+                sq = L.mlim_square_means(hzc, hzc2, sg, sub, hd, hxc, G=G, X=Xc)
+                ec, h4 = choose(sq)
+                he: all(has_expect(M, P, lambda w: Xc(k, w) * Xc(k, w), ec(k)) for k in nat) = L.conjD1(h4)
+                hpair: all(all(implies(i <= j, has_expect(M, P, lambda w: (Xc(i, w) - Xc(j, w)) * (Xc(i, w) - Xc(j, w)), ec(i) - ec(j))) for i in nat) for j in nat) = L.conjD1(L.conjD2(h4))
+                hl: any(seq_lim(ec, l) and all(l <= ec(n) for n in nat) for l in real) = L.conjD2(L.conjD2(h4))
+                l, h5 = choose(hl)
+                lim: seq_lim(ec, l) = L.conjD1(h5)
+                low: all(l <= ec(n) for n in nat) = L.conjD2(h5)
+                t1: 0 < (e / 4) * (e / 4) * d / 2 = L.mlim_positive_half(L.real_lt_mul(L.real_lt_mul(cp0, cp0), dp))
+                N1, near = choose(L.seq_lim_near(lim, t1))
+                nn: N1 <= N1 = linarith
+                nr: abs(ec(N1) - l) < (e / 4) * (e / 4) * d / 2 = near
+                le1: ec(N1) - l <= abs(ec(N1) - l) = L.mlim_le_abs
+                for n in nat:
+                    mx: max(N1, n) == (n if N1 <= n else N1) = L.max_def
+                    if N1 <= n:
+                        c1: N1 <= n
+                        e1: max(N1, n) == n = by(mx, L.if_P(c1))
+                        o1a: N1 <= max(N1, n) = linarith(e1, c1)
+                        o1b: n <= max(N1, n) = linarith(e1)
+                        o1: N1 <= max(N1, n) and n <= max(N1, n) = L.conjI(o1a, o1b)
+                    else:
+                        c2: ~(N1 <= n)
+                        e2: max(N1, n) == N1 = by(mx, L.if_not_P(c2))
+                        c3: n <= N1 = linarith(c2)
+                        o2a: N1 <= max(N1, n) = linarith(e2)
+                        o2b: n <= max(N1, n) = linarith(e2, c3)
+                        o2: N1 <= max(N1, n) and n <= max(N1, n) = L.conjI(o2a, o2b)
+                    both: N1 <= max(N1, n) and n <= max(N1, n) = by(auto, o1, o2)
+                    hm1: N1 <= max(N1, n) = L.conjD1(both)
+                    hm2: n <= max(N1, n) = L.conjD2(both)
+                    c1pos: 0 < e / 4 = cp0
+                    sw: (e / 4) * (e / 4) * P({w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)}) <= (ec(N1) - ec(max(N1, n))) + 2 * r * (e / 4) = L.mlim_split_window(hz, hzc, sg, sub, hd, hc, hxc, hr, he, hpair, c1pos, hm1, G=G, X=X, Xc=Xc, ec=ec, c=e / 4, m=N1, n=max(N1, n))
+                    lw: l <= ec(max(N1, n)) = low
+                    r2: 2 * r * (e / 4) <= (e / 4) * (e / 4) * d / 2 = L.mlim_scale_bound(rle, cp0)
+                    tot: (e / 4) * (e / 4) * P({w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)}) <= (e / 4) * (e / 4) * d = L.mlim_window_total(sw, lw, le1, nr, r2)
+                    for k in nat:
+                        rk2: random_var(M, X(k)) = rvk
+                    big: {w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)} in M = L.mlim_event_window(s, rk2, c=4 * (e / 4), m=N1, n=max(N1, n))
+                    small: {w for w in a if any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat)} in M = L.mlim_event_window(s, rk2, c=e, m=N1, n=n)
+                    four: 4 * (e / 4) == e = L.mlim_four_quarters
+                    for w in a:
+                        i1: (w in {w for w in a if any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat)}) == any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat) = L.member_collect
+                        i2: (w in {w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)}) == any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat) = L.member_collect
+                        if any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat):
+                            ex1: any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat)
+                            k, hk = choose(ex1)
+                            k1: N1 <= k = L.conjD1(hk)
+                            k2: k <= n = L.conjD1(L.conjD2(hk))
+                            k3: e <= abs(X(k, w) - X(N1, w)) = L.conjD2(L.conjD2(hk))
+                            k4: k <= max(N1, n) = linarith(k2, hm2)
+                            k5: 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) = linarith(k3, four)
+                            cj: (N1 <= k) and (k <= max(N1, n)) and (4 * (e / 4) <= abs(X(k, w) - X(N1, w))) = L.conjI(k1, L.conjI(k4, k5))
+                            ex2: any(N1 <= j and j <= max(N1, n) and 4 * (e / 4) <= abs(X(j, w) - X(N1, w)) for j in nat) = by(cj, witness=k)
+                        imp: implies(any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat), any(N1 <= j and j <= max(N1, n) and 4 * (e / 4) <= abs(X(j, w) - X(N1, w)) for j in nat)) = auto
+                        sb: implies(w in {w for w in a if any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat)}, w in {w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)}) = by(auto, i1, i2, imp)
+                    pm: P({w for w in a if any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat)}) <= P({w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)}) = L.prob_mono(hp, small, big, sb)
+                    cc: 0 < (e / 4) * (e / 4) = L.real_lt_mul(cp0, cp0)
+                    dv: P({w for w in a if any(N1 <= k and k <= max(N1, n) and 4 * (e / 4) <= abs(X(k, w) - X(N1, w)) for k in nat)}) <= d = L.mlim_cancel_le(cc, L.mlim_swap_factor(tot))
+                    res: P({w for w in a if any(N1 <= k and k <= n and e <= abs(X(k, w) - X(N1, w)) for k in nat)}) <= d = linarith(pm, dv)
+                A1: any(all(P({w for w in a if any(m <= k and k <= n and e <= abs(X(k, w) - X(m, w)) for k in nat)}) <= d for n in nat) for m in nat) = by(res, witness=N1)
+            A2: implies(0 < e, implies(0 < d, any(all(P({w for w in a if any(m <= k and k <= n and e <= abs(X(k, w) - X(m, w)) for k in nat)}) <= d for n in nat) for m in nat))) = auto
+
+    for t in real:
+        if 0 < t:
+            tp: 0 < t
+            qp: 0 < t / 4 = linarith(tp)
+            cut2 = L.mlim_cut(hz, qp)
+            k0, h0 = choose(cut2)
+            zc, h1 = choose(h0)
+            pc, h2 = choose(h1)
+            r, h3 = choose(h2)
+            def Zd(w: a):
+                return max(-real(k0), min(Z(w), real(k0)))
+
+            hzc: has_expect(M, P, lambda w: Zd(w), zc) = L.conjD1(h3)
+            hzc2: has_expect(M, P, lambda w: Zd(w) * Zd(w), pc) = L.conjD1(L.conjD2(h3))
+            hr: has_expect(M, P, lambda w: abs(Z(w) - Zd(w)), r) = L.conjD1(L.conjD2(L.conjD2(h3)))
+            rle: r <= t / 4 = L.conjD2(L.conjD2(L.conjD2(h3)))
+            for k in nat:
+                sgk: sigma_algebra(G(k)) = sg
+                cnx: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+                amk: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(L.cond_expect_parts(cnx)))
+                ex0: any(has_cond_expect(M, M, P, G(k), lambda w: Zd(w), Y) for Y in mfuns) = L.cond_expect_exists(hzc, sgk, amk)
+            sk: any(all(has_cond_expect(M, M, P, G(k), lambda w: Zd(w), Xc(k)) for k in nat) for Xc in mprocs) = by(L.skolem_thm, ex0)
+            Xc, hxc = choose(sk)
+            sq = L.mlim_square_means(hzc, hzc2, sg, sub, hd, hxc, G=G, X=Xc)
+            ec, h4 = choose(sq)
+            hpair: all(all(implies(i <= j, has_expect(M, P, lambda w: (Xc(i, w) - Xc(j, w)) * (Xc(i, w) - Xc(j, w)), ec(i) - ec(j))) for i in nat) for j in nat) = L.conjD1(L.conjD2(h4))
+            hl: any(seq_lim(ec, l) and all(l <= ec(n) for n in nat) for l in real) = L.conjD2(L.conjD2(h4))
+            l, h5 = choose(hl)
+            lim: seq_lim(ec, l) = L.conjD1(h5)
+            low: all(l <= ec(n) for n in nat) = L.conjD2(h5)
+            hs: 0 < t / 2 = linarith(tp)
+            sq2: 0 < (t / 2) * (t / 2) = L.real_lt_mul(hs, hs)
+            N2, near2 = choose(L.seq_lim_near(lim, sq2))
+            for n in nat:
+                for m in nat:
+                    if N2 <= n and n <= m:
+                        cnd: N2 <= n and n <= m
+                        o1: N2 <= n = L.conjD1(cnd)
+                        o2: n <= m = L.conjD2(cnd)
+                        nr2: abs(ec(n) - l) < (t / 2) * (t / 2) = near2
+                        le2: ec(n) - l <= abs(ec(n) - l) = L.mlim_le_abs
+                        lm: l <= ec(m) = low
+                        dl: ec(n) - ec(m) <= (t / 2) * (t / 2) = linarith(nr2, le2, lm)
+                        dv2: (ec(n) - ec(m)) / (t / 2) <= t / 2 = L.mlim_div_le(hs, dl)
+                        sm = L.mlim_split_mean(hz, hzc, hc, hxc, hr, hpair, hs, o2, G=G, X=X, Xc=Xc, ec=ec, s=t / 2, m=m, n=n)
+                        q, hq = choose(sm)
+                        hq1: has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) = L.conjD1(hq)
+                        hq2: q <= ((ec(n) - ec(m)) / (t / 2) + t / 2) / 2 + 2 * r = L.conjD2(hq)
+                        hq3: q <= t = linarith(hq2, dv2, rle)
+                        cj: has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) = L.conjI(hq1, hq3)
+                        ex3: any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), y) and (y <= t) for y in real) = by(cj, witness=q)
+                    imp2: implies(N2 <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), y) and (y <= t) for y in real))) = by(auto, ex3)
+            B1: any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat) = by(imp2, witness=N2)
+        B2: implies(0 < t, any(all(all(implies(N <= n, implies(n <= m, any(has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q) and (q <= t) for q in real))) for m in nat) for n in nat) for N in nat)) = auto
+    return L.conjI(A2, B2)
