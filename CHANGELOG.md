@@ -26,12 +26,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with Mazur's theorem and the compactness of bounded sequences, finite-dimensional Euclidean space
   and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
   orthonormal sequences.
-
 - **Banach spaces** (library, `banach_spaces`). Limits and Cauchy sequences in a normed space, the
   series test for completeness, the reals, R^J, closed subspaces and bounded continuous functions as
   Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
   extension from a dense subspace and the uniform boundedness principle of Banach and Steinhaus.
-- **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
 - **Extension of measures** (library, `measure_extension`, 112 theorems). Carathéodory's theorem,
   the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
   Lebesgue-Stieltjes measure of an increasing right continuous function: its values on points and
@@ -48,6 +46,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Dominated convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
   everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
   variables under an image measure, the completion of a measure, and sigma finite measures.
+### Fixed
+
+- **A stored proof must prove its own statement** (`scripts/check_library.py`,
+  `holpy.server.monitor`). Both replayed a proof without comparing its result with the statement
+  it is stored under, so a valid proof of something else passed as `ok`. Now it is a `fail`. The
+  library had one such theorem, `natseg_rrec` (`iterate`): its proof was of the form with `n + 1`
+  for `n`. The statement is true and has a proof of its own now. pyproof's `recheck_theory`
+  always made this comparison.
 
 ## [0.5.0] - 2026-12-29
 
