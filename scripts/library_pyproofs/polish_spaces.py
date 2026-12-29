@@ -93,6 +93,18 @@ def _seqs_of_seqs(_compiler, _node):
     return Domain(TFun(NatType, TFun(NatType, TVar("a"))))
 
 
+@register_domain("nat_pairs")
+def _nat_pairs(_compiler, _node):
+    """``p in nat_pairs``: ``p`` ranges over the pairs of naturals."""
+    return Domain(TConst("prod", NatType, NatType))
+
+
+@register_domain("pair_seqs")
+def _pair_seqs(_compiler, _node):
+    """``f in pair_seqs``: ``f`` ranges over the sequences of pairs of naturals."""
+    return Domain(TFun(NatType, TConst("prod", NatType, NatType)))
+
+
 @register_domain("nat_sets")
 def _nat_sets(_compiler, _node):
     """``J in nat_sets``: ``J`` ranges over the sets of naturals."""
@@ -3468,6 +3480,523 @@ def compact_uniformly_continuous(m: "'a metric", m2: "'b metric", f: Fn[a, b]):
             res3: any(0 < c and all(implies(x in mspace(m) and y in mspace(m) and mdist(m, Pair(x, y)) < c, mdist(m2, Pair(f(x), f(y))) < e) for x in pts_a for y in pts_a) for c in real) = by(both2, witness=d)
     return auto
 
+
+@theorem(theory="polish_spaces")
+def polish_reach_diagonal(u: Fn[nat, "(nat, nat) prod"]):
+    given(u0=u(0) == Pair(0, 0), us=all(u(n + 1) == (Pair(pair_snd(u(n)) + 1, 0) if pair_fst(u(n)) == 0 else Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1)) for n in nat))
+    show(all(all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat) for d in nat))
+    # walk along one diagonal from its start
+    for d in nat:
+        if any(u(n) == Pair(d, 0) for n in nat):
+            st: any(u(n) == Pair(d, 0) for n in nat) = auto
+            z0: d - 0 == d = by(arith)
+            n0, hn0 = choose(st)
+            q0: u(n0) == Pair(d - 0, 0) = by(hn0, z0)
+            ex0: any(u(n) == Pair(d - 0, 0) for n in nat) = by(q0, witness=n0)
+            base: implies(0 <= d, any(u(n) == Pair(d - 0, 0) for n in nat)) = by(blast, ex0)
+            for j in nat:
+                if implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)):
+                    ih: implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) = auto
+                    if Suc(j) <= d:
+                        le: j <= d = linarith
+                        ex: any(u(n) == Pair(d - j, j) for n in nat) = by(ih, le)
+                        n, hn = choose(ex)
+                        f1: pair_fst(Pair(d - j, j)) == d - j = L.pair_fst_def_1
+                        f2: pair_snd(Pair(d - j, j)) == j = L.pair_snd_def_1
+                        a0: pair_fst(u(n)) == d - j = by(hn, f1)
+                        b0: pair_snd(u(n)) == j = by(hn, f2)
+                        sle: Suc(j) <= d = auto
+                        pos: 0 < d - j = linarith(sle)
+                        nz: ~(pair_fst(u(n)) == 0) = linarith(a0, pos)
+                        nx: u(n + 1) == (Pair(pair_snd(u(n)) + 1, 0) if pair_fst(u(n)) == 0 else Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1)) = us(n)
+                        v: (Pair(pair_snd(u(n)) + 1, 0) if pair_fst(u(n)) == 0 else Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1)) == Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1) = L.if_not_P(nz)
+                        sub: d - j - 1 == d - Suc(j) = by(arith)
+                        sj: j + 1 == Suc(j) = L.add_1_right
+                        eq: u(n + 1) == Pair(d - Suc(j), Suc(j)) = by(auto, nx, v, a0, b0, sub, sj)
+                        res: any(u(k) == Pair(d - Suc(j), Suc(j)) for k in nat) = by(eq, witness=n + 1)
+            stp: all(implies(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)), implies(Suc(j) <= d, any(u(n) == Pair(d - Suc(j), Suc(j)) for n in nat))) for j in nat) = auto
+            for j in nat:
+                if j <= d:
+                    le: j <= d = auto
+                    all_j: any(u(n) == Pair(d - j, j) for n in nat) = L.nat_induct(base, stp, le, P=lambda k: implies(k <= d, any(u(n) == Pair(d - k, k) for n in nat)), n=j)
+    walk: all(implies(any(u(n) == Pair(d, 0) for n in nat), all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat)) for d in nat) = auto
+    start0: any(u(n) == Pair(0, 0) for n in nat) = by(u0, witness=0)
+    for d in nat:
+        if any(u(n) == Pair(d, 0) for n in nat):
+            st: any(u(n) == Pair(d, 0) for n in nat) = auto
+            w: implies(any(u(n) == Pair(d, 0) for n in nat), all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat)) = walk(d)
+            al: all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat) = by(w, st)
+            last: implies(d <= d, any(u(n) == Pair(d - d, d) for n in nat)) = al(d)
+            le: d <= d = linarith
+            ex: any(u(n) == Pair(d - d, d) for n in nat) = by(last, le)
+            n, hn = choose(ex)
+            z: d - d == 0 = by(arith)
+            f1: pair_fst(Pair(d - d, d)) == d - d = L.pair_fst_def_1
+            f2: pair_snd(Pair(d - d, d)) == d = L.pair_snd_def_1
+            a0: pair_fst(u(n)) == 0 = by(hn, z, f1)
+            b0: pair_snd(u(n)) == d = by(hn, f2)
+            nx: u(n + 1) == (Pair(pair_snd(u(n)) + 1, 0) if pair_fst(u(n)) == 0 else Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1)) = us(n)
+            v: (Pair(pair_snd(u(n)) + 1, 0) if pair_fst(u(n)) == 0 else Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1)) == Pair(pair_snd(u(n)) + 1, 0) = L.if_P(a0)
+            sd: d + 1 == Suc(d) = L.add_1_right
+            eq: u(n + 1) == Pair(Suc(d), 0) = by(auto, nx, v, b0, sd)
+            nxt: any(u(k) == Pair(Suc(d), 0) for k in nat) = by(eq, witness=n + 1)
+    dst: all(implies(any(u(n) == Pair(d, 0) for n in nat), any(u(n) == Pair(Suc(d), 0) for n in nat)) for d in nat) = auto
+    for d in nat:
+        have: any(u(n) == Pair(d, 0) for n in nat) = L.nat_induct(start0, dst, P=lambda k: any(u(n) == Pair(k, 0) for n in nat), n=d)
+        w: implies(any(u(n) == Pair(d, 0) for n in nat), all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat)) = walk(d)
+        res: all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat) = by(w, have)
+    return auto
+
+
+# Separable metric spaces.
+
+@theorem(theory="polish_spaces")
+def polish_pairs_countable():
+    show(countable(Set["(nat, nat) prod"].univ))
+    step = Fn[nat, "(nat, nat) prod ⇒ (nat, nat) prod"](lambda n: Fn["(nat, nat) prod", "(nat, nat) prod"](lambda p: Pair(pair_snd(p) + 1, 0) if pair_fst(p) == 0 else Pair(pair_fst(p) - 1, pair_snd(p) + 1)))
+    u = Fn[nat, "(nat, nat) prod"](lambda n: polish_rec(step, Pair(0, 0), n))
+    b0: polish_rec(step, Pair(0, 0), 0) == Pair(0, 0) = L.polish_rec_def_1
+    u0: u(0) == Pair(0, 0) = by(b0)
+    for n in nat:
+        rs: polish_rec(step, Pair(0, 0), n + 1) == step(n, polish_rec(step, Pair(0, 0), n)) = L.polish_rec_add1
+        us: u(n + 1) == (Pair(pair_snd(u(n)) + 1, 0) if pair_fst(u(n)) == 0 else Pair(pair_fst(u(n)) - 1, pair_snd(u(n)) + 1)) = by(rs)
+    reach: all(all(implies(j <= d, any(u(n) == Pair(d - j, j) for n in nat)) for j in nat) for d in nat) = L.polish_reach_diagonal(u0, us)
+    for p in nat_pairs:
+        a = pair_fst(p)
+        b = pair_snd(p)
+        r1: all(implies(j <= pair_fst(p) + pair_snd(p), any(u(n) == Pair(pair_fst(p) + pair_snd(p) - j, j) for n in nat)) for j in nat) = reach(pair_fst(p) + pair_snd(p))
+        le: pair_snd(p) <= pair_fst(p) + pair_snd(p) = linarith
+        r2: implies(pair_snd(p) <= pair_fst(p) + pair_snd(p), any(u(n) == Pair(pair_fst(p) + pair_snd(p) - pair_snd(p), pair_snd(p)) for n in nat)) = r1(pair_snd(p))
+        r3: any(u(n) == Pair(pair_fst(p) + pair_snd(p) - pair_snd(p), pair_snd(p)) for n in nat) = by(r2, le)
+        n, hn = choose(r3)
+        sub: pair_fst(p) + pair_snd(p) - pair_snd(p) == pair_fst(p) = by(arith)
+        f1: pair_fst(Pair(pair_fst(p), pair_snd(p))) == pair_fst(p) = L.pair_fst_def_1
+        f2: pair_snd(Pair(pair_fst(p), pair_snd(p))) == pair_snd(p) = L.pair_snd_def_1
+        sp: Pair(pair_fst(p), pair_snd(p)) == p = by(L.polish_pair_split, f1, f2)
+        eq: u(n) == p = by(auto, hn, sub, sp)
+        res: any(u(k) == p for k in nat) = by(eq, witness=n)
+    al: all(implies(p in Set["(nat, nat) prod"].univ, any(u(k) == p for k in nat)) for p in nat_pairs) = auto
+    ex: any(all(implies(p in Set["(nat, nat) prod"].univ, any(f(k) == p for k in nat)) for p in nat_pairs) for f in pair_seqs) = by(al, witness=u)
+    return by(L.countable_def, ex)
+
+
+@theorem(theory="polish_spaces")
+def polish_picked(B2: Set[Set[a]]):
+    given(m2=all((v in B2) == (v in B2 and any(x in v for x in pts_a)) for v in polish_sets))
+    show(all(implies(v in B2, Some(Pred[a](lambda x: x in v)) in v and Some(Pred[a](lambda x: x in v)) in image(lambda w: Some(Pred[a](lambda x: x in w)), B2)) for v in polish_sets))
+    for v in polish_sets:
+        if v in B2:
+            vb: v in B2 = auto
+            e1: (v in B2) == (v in B2 and any(x in v for x in pts_a)) = m2(v)
+            ne: any(x in v for x in pts_a) = by(auto, e1, vb)
+            w, hw = choose(ne)
+            sm: Some(Pred[a](lambda x: x in v)) in v = L.someI(hw, P=Pred[a](lambda x: x in v), x=w)
+            im: (Some(Pred[a](lambda x: x in v)) in image(lambda w: Some(Pred[a](lambda x: x in w)), B2)) == any(Some(Pred[a](lambda x: x in v)) == Some(Pred[a](lambda x: x in z)) and z in B2 for z in polish_sets) = L.in_image
+            q: Some(Pred[a](lambda x: x in v)) == Some(Pred[a](lambda x: x in v)) and v in B2 = by(auto, vb)
+            ex: any(Some(Pred[a](lambda x: x in v)) == Some(Pred[a](lambda x: x in z)) and z in B2 for z in polish_sets) = by(q, witness=v)
+            ii: Some(Pred[a](lambda x: x in v)) in image(lambda w: Some(Pred[a](lambda x: x in w)), B2) = by(auto, im, ex)
+            res: Some(Pred[a](lambda x: x in v)) in v and Some(Pred[a](lambda x: x in v)) in image(lambda w: Some(Pred[a](lambda x: x in w)), B2) = L.conjI(sm, ii)
+    return auto
+
+
+@theorem(theory="polish_spaces")
+def polish_second_countable_imp_separable(top: "'a topology"):
+    given(h=second_countable(top))
+    show(separable_space(top))
+    d: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in polish_sets) and all(all(implies(open_in(top, w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) for B in set_families) = by(L.second_countable_def, h)
+    B, hB = choose(d)
+    cB: countable(B) = auto
+    op: all(implies(v in B, open_in(top, v)) for v in polish_sets) = auto
+    base: all(all(implies(open_in(top, w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) = auto
+    pick = Fn["'a set", "'a"](lambda v: Some(Pred[a](lambda x: x in v)))
+    B2 = {v for v in polish_sets if v in B and any(x in v for x in pts_a)}
+    C = image(pick, B2)
+    for v in polish_sets:
+        m2: (v in B2) == (v in B and any(x in v for x in pts_a)) = L.member_collect
+    for v in polish_sets:
+        if v in B2:
+            v0: v in B2 = auto
+            mm: (v in B2) == (v in B and any(x in v for x in pts_a)) = L.member_collect
+            both0: v in B and any(x in v for x in pts_a) = by(auto, mm, v0)
+            vv: v in B = L.conjD1(both0)
+    s2: all(implies(v in B2, v in B) for v in polish_sets) = auto
+    sub: B2 <= B = by(L.subsetI, s2)
+    cB2: countable(B2) = L.countable_subset(cB, sub)
+    cC: countable(C) = L.countable_image(cB2)
+    for v in polish_sets:
+        nv: (v in B2) == (v in B2 and any(x in v for x in pts_a)) = by(blast, m2)
+    ne: all((v in B2) == (v in B2 and any(x in v for x in pts_a)) for v in polish_sets) = auto
+    picked: all(implies(v in B2, pick(v) in v and pick(v) in C) for v in polish_sets) = L.polish_picked(ne)
+    for y in pts_a:
+        if y in C:
+            im: (y in image(pick, B2)) == any(y == pick(v) and v in B2 for v in polish_sets) = L.in_image
+            yc: y in C = auto
+            ex: any(y == pick(v) and v in B2 for v in polish_sets) = by(auto, im, yc)
+            v, hv = choose(ex)
+            vb: v in B2 = auto
+            p: implies(v in B2, pick(v) in v and pick(v) in C) = picked(v)
+            p2: pick(v) in v and pick(v) in C = by(p, vb)
+            pv: pick(v) in v = L.conjD1(p2)
+            v2: v in B and any(x in v for x in pts_a) = by(auto, m2, vb)
+            vB: v in B = L.conjD1(v2)
+            i: implies(v in B, open_in(top, v)) = op(v)
+            ov: open_in(top, v) = by(i, vB)
+            ss: v <= topspace(top) = L.open_in_subset(ov)
+            pt: pick(v) in topspace(top) = by(L.subsetE, ss, pv)
+            yt: y in topspace(top) = by(auto, pt, hv)
+    ct0: all(implies(y in C, y in topspace(top)) for y in pts_a) = auto
+    ct: C <= topspace(top) = by(L.subsetI, ct0)
+    for x in pts_a:
+        if x in topspace(top):
+            xt: x in topspace(top) = auto
+            for w in polish_sets:
+                if open_in(top, w) and x in w:
+                    ow: open_in(top, w) and x in w = auto
+                    ba: all(implies(open_in(top, w), implies(z in w, any(v in B and z in v and v <= w for v in polish_sets))) for z in pts_a) = base(w)
+                    bx: implies(open_in(top, w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) = ba(x)
+                    ow1: open_in(top, w) = L.conjD1(ow)
+                    ow2: x in w = L.conjD2(ow)
+                    ex: any(v in B and x in v and v <= w for v in polish_sets) = by(bx, ow1, ow2)
+                    v, hv = choose(ex)
+                    vB: v in B = auto
+                    xv: x in v = auto
+                    vw: v <= w = auto
+                    ne: any(z in v for z in pts_a) = by(xv, witness=x)
+                    both: v in B and any(z in v for z in pts_a) = L.conjI(vB, ne)
+                    vb2: v in B2 = by(auto, m2, both)
+                    p: implies(v in B2, pick(v) in v and pick(v) in C) = picked(v)
+                    p2: pick(v) in v and pick(v) in C = by(p, vb2)
+                    pv: pick(v) in v = L.conjD1(p2)
+                    pc: pick(v) in C = L.conjD2(p2)
+                    pw: pick(v) in w = by(L.subsetE, vw, pv)
+                    q: pick(v) in C and pick(v) in w = L.conjI(pc, pw)
+                    res: any(y in C and y in w for y in pts_a) = by(q, witness=pick(v))
+            every: all(implies(open_in(top, w) and x in w, any(y in C and y in w for y in pts_a)) for w in polish_sets) = auto
+            ev2: all(implies(open_in(top, w), implies(x in w, any(y in C and y in w for y in pts_a))) for w in polish_sets) = by(auto, every)
+            ic: (x in closure_of(top, C)) == (x in topspace(top) and all(implies(open_in(top, w), implies(x in w, any(y in C and y in w for y in pts_a))) for w in polish_sets)) = L.in_closure_of
+            inc: x in closure_of(top, C) = by(auto, ic, xt, ev2)
+    a1: all(implies(x in topspace(top), x in closure_of(top, C)) for x in pts_a) = auto
+    s1: topspace(top) <= closure_of(top, C) = by(L.subsetI, a1)
+    s3: closure_of(top, C) <= topspace(top) = L.closure_of_subset_topspace
+    eq: closure_of(top, C) == topspace(top) = by(L.subset_antisym, s3, s1)
+    all3: countable(C) and C <= topspace(top) and closure_of(top, C) == topspace(top) = by(auto, cC, ct, eq)
+    ex3: any(countable(c) and c <= topspace(top) and closure_of(top, c) == topspace(top) for c in polish_sets) = by(all3, witness=C)
+    return by(L.separable_space_def, ex3)
+
+
+@theorem(theory="polish_spaces")
+def polish_separable_imp_second_countable(m: "'a metric"):
+    given(h=separable_space(mtopology(m)))
+    show(second_countable(mtopology(m)))
+    tp: topspace(mtopology(m)) == mspace(m) = L.topspace_mtopology
+    d: any(countable(c) and c <= topspace(mtopology(m)) and closure_of(mtopology(m), c) == topspace(mtopology(m)) for c in polish_sets) = by(L.separable_space_def, h)
+    C, hC = choose(d)
+    cC: countable(C) = auto
+    dense: closure_of(mtopology(m), C) == topspace(mtopology(m)) = auto
+    en: any(all(implies(x in C, any(e(n) == x for n in nat)) for x in pts_a) for e in pt_seqs) = by(L.countable_def, cC)
+    e, he = choose(en)
+    ball = Fn["(nat, nat) prod", "'a set"](lambda p: mball(m, Pair(e(pair_fst(p)), 1 / (real(pair_snd(p)) + 1))))
+    B = image(ball, Set["(nat, nat) prod"].univ)
+    cU: countable(Set["(nat, nat) prod"].univ) = L.polish_pairs_countable
+    cB: countable(B) = L.countable_image(cU)
+    for v in polish_sets:
+        if v in B:
+            vb: v in B = auto
+            im: (v in image(ball, Set["(nat, nat) prod"].univ)) == any(v == ball(p) and p in Set["(nat, nat) prod"].univ for p in nat_pairs) = L.in_image
+            ex: any(v == ball(p) and p in Set["(nat, nat) prod"].univ for p in nat_pairs) = by(auto, im, vb)
+            p, hp = choose(ex)
+            eq: v == mball(m, Pair(e(pair_fst(p)), 1 / (real(pair_snd(p)) + 1))) = auto
+            ob: open_in(mtopology(m), mball(m, Pair(e(pair_fst(p)), 1 / (real(pair_snd(p)) + 1)))) = L.open_in_mball
+            ov: open_in(mtopology(m), v) = by(ob, eq)
+    op: all(implies(v in B, open_in(mtopology(m), v)) for v in polish_sets) = auto
+    for w in polish_sets:
+        for x in pts_a:
+            if open_in(mtopology(m), w):
+                if x in w:
+                    ow: open_in(mtopology(m), w) = auto
+                    xw: x in w = auto
+                    od: w <= mspace(m) and all(implies(z in w, any(0 < r and mball(m, Pair(z, r)) <= w for r in real)) for z in pts_a) = by(L.open_in_mtopology, ow)
+                    wm: w <= mspace(m) = L.conjD1(od)
+                    od2: all(implies(z in w, any(0 < r and mball(m, Pair(z, r)) <= w for r in real)) for z in pts_a) = L.conjD2(od)
+                    i1: implies(x in w, any(0 < r and mball(m, Pair(x, r)) <= w for r in real)) = od2(x)
+                    ex: any(0 < r and mball(m, Pair(x, r)) <= w for r in real) = by(i1, xw)
+                    r, hr = choose(ex)
+                    r0: 0 < r = auto
+                    rb: mball(m, Pair(x, r)) <= w = auto
+                    h2: 0 < r / 2 = linarith
+                    si: any(1 / (real(k) + 1) < r / 2 for k in nat) = L.polish_small_inv(h2)
+                    k, hk = choose(si)
+                    iv: 0 < 1 / (real(k) + 1) and 1 / (real(k) + 1) <= 1 = L.polish_inv_suc
+                    iv1: 0 < 1 / (real(k) + 1) = L.conjD1(iv)
+                    xm: x in mspace(m) = by(L.subsetE, wm, xw)
+                    xt: x in topspace(mtopology(m)) = by(xm, tp)
+                    ic: (x in closure_of(mtopology(m), C)) == (x in topspace(mtopology(m)) and all(implies(open_in(mtopology(m), t), implies(x in t, any(y in C and y in t for y in pts_a))) for t in polish_sets)) = L.in_closure_of
+                    xc: x in closure_of(mtopology(m), C) = by(dense, xt)
+                    d2: x in topspace(mtopology(m)) and all(implies(open_in(mtopology(m), t), implies(x in t, any(y in C and y in t for y in pts_a))) for t in polish_sets) = by(auto, ic, xc)
+                    d3: all(implies(open_in(mtopology(m), t), implies(x in t, any(y in C and y in t for y in pts_a))) for t in polish_sets) = L.conjD2(d2)
+                    j1: implies(open_in(mtopology(m), mball(m, Pair(x, 1 / (real(k) + 1)))), implies(x in mball(m, Pair(x, 1 / (real(k) + 1))), any(y in C and y in mball(m, Pair(x, 1 / (real(k) + 1))) for y in pts_a))) = d3(mball(m, Pair(x, 1 / (real(k) + 1))))
+                    ob: open_in(mtopology(m), mball(m, Pair(x, 1 / (real(k) + 1)))) = L.open_in_mball
+                    cx: x in mball(m, Pair(x, 1 / (real(k) + 1))) = L.polish_centre_in_mball(xm, iv1)
+                    ey: any(y in C and y in mball(m, Pair(x, 1 / (real(k) + 1))) for y in pts_a) = by(j1, ob, cx)
+                    y, hy = choose(ey)
+                    yc: y in C = auto
+                    yb: y in mball(m, Pair(x, 1 / (real(k) + 1))) = auto
+                    ib: (y in mball(m, Pair(x, 1 / (real(k) + 1)))) == (x in mspace(m) and y in mspace(m) and mdist(m, Pair(x, y)) < 1 / (real(k) + 1)) = L.in_mball
+                    yd: x in mspace(m) and y in mspace(m) and mdist(m, Pair(x, y)) < 1 / (real(k) + 1) = by(auto, ib, yb)
+                    ym: y in mspace(m) = by(blast, yd)
+                    dxy: mdist(m, Pair(x, y)) < 1 / (real(k) + 1) = by(blast, yd)
+                    ei: implies(y in C, any(e(n) == y for n in nat)) = he(y)
+                    en2: any(e(n) == y for n in nat) = by(ei, yc)
+                    n, hn = choose(en2)
+                    p = Pair(n, k)
+                    f1: pair_fst(Pair(n, k)) == n = L.pair_fst_def_1
+                    f2: pair_snd(Pair(n, k)) == k = L.pair_snd_def_1
+                    bv: ball(Pair(n, k)) == mball(m, Pair(y, 1 / (real(k) + 1))) = by(auto, f1, f2, hn)
+                    mu: Pair(n, k) in Set["(nat, nat) prod"].univ = L.member_univ
+                    im: (ball(Pair(n, k)) in image(ball, Set["(nat, nat) prod"].univ)) == any(ball(Pair(n, k)) == ball(q) and q in Set["(nat, nat) prod"].univ for q in nat_pairs) = L.in_image
+                    q0: ball(Pair(n, k)) == ball(Pair(n, k)) and Pair(n, k) in Set["(nat, nat) prod"].univ = by(auto, mu)
+                    ex2: any(ball(Pair(n, k)) == ball(q) and q in Set["(nat, nat) prod"].univ for q in nat_pairs) = by(q0, witness=Pair(n, k))
+                    inB: ball(Pair(n, k)) in B = by(auto, im, ex2)
+                    vB: mball(m, Pair(y, 1 / (real(k) + 1))) in B = by(inB, bv)
+                    sy: mdist(m, Pair(y, x)) == mdist(m, Pair(x, y)) = L.mdist_sym(ym, xm)
+                    yx: mdist(m, Pair(y, x)) < 1 / (real(k) + 1) = by(sy, dxy)
+                    ib2: (x in mball(m, Pair(y, 1 / (real(k) + 1)))) == (y in mspace(m) and x in mspace(m) and mdist(m, Pair(y, x)) < 1 / (real(k) + 1)) = L.in_mball
+                    xv: x in mball(m, Pair(y, 1 / (real(k) + 1))) = by(auto, ib2, ym, xm, yx)
+                    for z in pts_a:
+                        if z in mball(m, Pair(y, 1 / (real(k) + 1))):
+                            zb: z in mball(m, Pair(y, 1 / (real(k) + 1))) = auto
+                            ib3: (z in mball(m, Pair(y, 1 / (real(k) + 1)))) == (y in mspace(m) and z in mspace(m) and mdist(m, Pair(y, z)) < 1 / (real(k) + 1)) = L.in_mball
+                            zd: y in mspace(m) and z in mspace(m) and mdist(m, Pair(y, z)) < 1 / (real(k) + 1) = by(auto, ib3, zb)
+                            zm: z in mspace(m) = by(blast, zd)
+                            dyz: mdist(m, Pair(y, z)) < 1 / (real(k) + 1) = by(blast, zd)
+                            tr: mdist(m, Pair(x, z)) <= mdist(m, Pair(x, y)) + mdist(m, Pair(y, z)) = L.mdist_triangle(xm, ym, zm)
+                            lt: mdist(m, Pair(x, z)) < r = linarith(tr, dxy, dyz, hk)
+                            ib4: (z in mball(m, Pair(x, r))) == (x in mspace(m) and z in mspace(m) and mdist(m, Pair(x, z)) < r) = L.in_mball
+                            zr: z in mball(m, Pair(x, r)) = by(auto, ib4, xm, zm, lt)
+                            zw: z in w = by(L.subsetE, rb, zr)
+                    s0: all(implies(z in mball(m, Pair(y, 1 / (real(k) + 1))), z in w) for z in pts_a) = auto
+                    sw: mball(m, Pair(y, 1 / (real(k) + 1))) <= w = by(L.subsetI, s0)
+                    all3: mball(m, Pair(y, 1 / (real(k) + 1))) in B and x in mball(m, Pair(y, 1 / (real(k) + 1))) and mball(m, Pair(y, 1 / (real(k) + 1))) <= w = by(auto, vB, xv, sw)
+                    res: any(v in B and x in v and v <= w for v in polish_sets) = by(all3, witness=mball(m, Pair(y, 1 / (real(k) + 1))))
+    base: all(all(implies(open_in(mtopology(m), w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) = auto
+    all4: countable(B) and all(implies(v in B, open_in(mtopology(m), v)) for v in polish_sets) and all(all(implies(open_in(mtopology(m), w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) = by(auto, cB, op, base)
+    ex4: any(countable(Z) and all(implies(v in Z, open_in(mtopology(m), v)) for v in polish_sets) and all(all(implies(open_in(mtopology(m), w), implies(x in w, any(v in Z and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) for Z in set_families) = by(all4, witness=B)
+    return by(L.second_countable_def, ex4)
+
+
+@theorem(theory="polish_spaces")
+def separable_space_eq_second_countable(m: "'a metric"):
+    show(separable_space(mtopology(m)) == second_countable(mtopology(m)))
+    if separable_space(mtopology(m)):
+        s1: separable_space(mtopology(m)) = auto
+        r1: second_countable(mtopology(m)) = L.polish_separable_imp_second_countable(s1)
+    if second_countable(mtopology(m)):
+        s2: second_countable(mtopology(m)) = auto
+        r2: separable_space(mtopology(m)) = L.polish_second_countable_imp_separable(s2)
+    return auto
+
+
+@theorem(theory="polish_spaces")
+def polish_second_countable_subtopology(top: "'a topology", s: Set[a]):
+    given(h=second_countable(top))
+    show(second_countable(subtopology(top, s)))
+    d: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in polish_sets) and all(all(implies(open_in(top, w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) for B in set_families) = by(L.second_countable_def, h)
+    B, hB = choose(d)
+    cB: countable(B) = auto
+    op: all(implies(v in B, open_in(top, v)) for v in polish_sets) = auto
+    base: all(all(implies(open_in(top, w), implies(x in w, any(v in B and x in v and v <= w for v in polish_sets))) for x in pts_a) for w in polish_sets) = auto
+    cut = Fn["'a set", "'a set"](lambda v: v & s)
+    B2 = image(cut, B)
+    cB2: countable(B2) = L.countable_image(cB)
+    for u in polish_sets:
+        if u in B2:
+            ub: u in B2 = auto
+            im: (u in image(cut, B)) == any(u == cut(v) and v in B for v in polish_sets) = L.in_image
+            ex: any(u == cut(v) and v in B for v in polish_sets) = by(auto, im, ub)
+            v, hv = choose(ex)
+            vB: v in B = auto
+            eq: u == v & s = auto
+            i: implies(v in B, open_in(top, v)) = op(v)
+            ov: open_in(top, v) = by(i, vB)
+            q: any(open_in(top, t) and u == t & s for t in polish_sets) = by(auto, ov, eq, witness=v)
+            ou: open_in(subtopology(top, s), u) = by(L.open_in_subtopology, q)
+    op2: all(implies(u in B2, open_in(subtopology(top, s), u)) for u in polish_sets) = auto
+    for w in polish_sets:
+        for x in pts_a:
+            if open_in(subtopology(top, s), w):
+                if x in w:
+                    ow: open_in(subtopology(top, s), w) = auto
+                    xw: x in w = auto
+                    ex: any(open_in(top, t) and w == t & s for t in polish_sets) = by(L.open_in_subtopology, ow)
+                    t, ht = choose(ex)
+                    ot: open_in(top, t) = auto
+                    we: w == t & s = auto
+                    mi: (x in t & s) == (x in t and x in s) = L.member_inter_iff
+                    xts: x in t and x in s = by(auto, mi, xw, we)
+                    xt: x in t = L.conjD1(xts)
+                    xs: x in s = L.conjD2(xts)
+                    ba: all(implies(open_in(top, t), implies(z in t, any(v in B and z in v and v <= t for v in polish_sets))) for z in pts_a) = base(t)
+                    bx: implies(open_in(top, t), implies(x in t, any(v in B and x in v and v <= t for v in polish_sets))) = ba(x)
+                    ev: any(v in B and x in v and v <= t for v in polish_sets) = by(bx, ot, xt)
+                    v, hv = choose(ev)
+                    vB: v in B = auto
+                    xv: x in v = auto
+                    vt: v <= t = auto
+                    im: (v & s in image(cut, B)) == any(v & s == cut(z) and z in B for z in polish_sets) = L.in_image
+                    q0: v & s == cut(v) and v in B = by(auto, vB)
+                    ex2: any(v & s == cut(z) and z in B for z in polish_sets) = by(q0, witness=v)
+                    inB: v & s in B2 = by(auto, im, ex2)
+                    mi2: (x in v & s) == (x in v and x in s) = L.member_inter_iff
+                    xvs: x in v & s = by(auto, mi2, xv, xs)
+                    for z in pts_a:
+                        if z in v & s:
+                            zv: z in v & s = auto
+                            mi3: (z in v & s) == (z in v and z in s) = L.member_inter_iff
+                            z1: z in v and z in s = by(auto, mi3, zv)
+                            z2: z in v = L.conjD1(z1)
+                            z3: z in s = L.conjD2(z1)
+                            z4: z in t = by(L.subsetE, vt, z2)
+                            mi4: (z in t & s) == (z in t and z in s) = L.member_inter_iff
+                            z5: z in w = by(auto, mi4, z4, z3, we)
+                    s0: all(implies(z in v & s, z in w) for z in pts_a) = auto
+                    sw: v & s <= w = by(L.subsetI, s0)
+                    all3: v & s in B2 and x in v & s and v & s <= w = by(auto, inB, xvs, sw)
+                    res: any(u in B2 and x in u and u <= w for u in polish_sets) = by(all3, witness=v & s)
+    base2: all(all(implies(open_in(subtopology(top, s), w), implies(x in w, any(u in B2 and x in u and u <= w for u in polish_sets))) for x in pts_a) for w in polish_sets) = auto
+    all4: countable(B2) and all(implies(u in B2, open_in(subtopology(top, s), u)) for u in polish_sets) and all(all(implies(open_in(subtopology(top, s), w), implies(x in w, any(u in B2 and x in u and u <= w for u in polish_sets))) for x in pts_a) for w in polish_sets) = by(auto, cB2, op2, base2)
+    ex4: any(countable(Z) and all(implies(u in Z, open_in(subtopology(top, s), u)) for u in polish_sets) and all(all(implies(open_in(subtopology(top, s), w), implies(x in w, any(u in Z and x in u and u <= w for u in polish_sets))) for x in pts_a) for w in polish_sets) for Z in set_families) = by(all4, witness=B2)
+    return by(L.second_countable_def, ex4)
+
+
+@theorem(theory="polish_spaces")
+def separable_space_submetric(m: "'a metric", s: Set[a]):
+    given(h=separable_space(mtopology(m)))
+    show(separable_space(mtopology(submetric(m, s))))
+    sc: second_countable(mtopology(m)) = L.polish_separable_imp_second_countable(h)
+    sc2: second_countable(subtopology(mtopology(m), s)) = L.polish_second_countable_subtopology(sc)
+    eq: mtopology(submetric(m, s)) == subtopology(mtopology(m), s) = L.mtopology_submetric
+    sc3: second_countable(mtopology(submetric(m, s))) = by(sc2, eq)
+    res: separable_space(mtopology(submetric(m, s))) = L.polish_second_countable_imp_separable(sc3)
+
+
+@theorem(theory="polish_spaces")
+def totally_bounded_in_imp_separable_space(m: "'a metric"):
+    given(tb=totally_bounded_in(m, mspace(m)))
+    show(separable_space(mtopology(m)))
+    tp: topspace(mtopology(m)) == mspace(m) = L.topspace_mtopology
+    tbd: all(implies(0 < e, any(finite(k) and k <= mspace(m) and all(implies(x in mspace(m), any(c in k and x in mball(m, Pair(c, e)) for c in pts_a)) for x in pts_a) for k in polish_sets)) for e in real) = by(L.totally_bounded_in_def, tb)
+    net = Fn[nat, "'a set"](lambda n: Some(Pred["'a set"](lambda f: finite(f) and f <= mspace(m) and all(implies(x in mspace(m), any(c in f and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a))))
+    for n in nat:
+        iv: 0 < 1 / (real(n) + 1) and 1 / (real(n) + 1) <= 1 = L.polish_inv_suc
+        iv1: 0 < 1 / (real(n) + 1) = L.conjD1(iv)
+        ie: implies(0 < 1 / (real(n) + 1), any(finite(f) and f <= mspace(m) and all(implies(x in mspace(m), any(c in f and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a) for f in polish_sets)) = tbd(1 / (real(n) + 1))
+        ex: any(finite(f) and f <= mspace(m) and all(implies(x in mspace(m), any(c in f and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a) for f in polish_sets) = by(ie, iv1)
+        f, hf = choose(ex)
+        sm: finite(net(n)) and net(n) <= mspace(m) and all(implies(x in mspace(m), any(c in net(n) and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a) = L.someI(hf, P=Pred["'a set"](lambda f: finite(f) and f <= mspace(m) and all(implies(x in mspace(m), any(c in f and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a)), x=f)
+    nets: all(finite(net(n)) and net(n) <= mspace(m) and all(implies(x in mspace(m), any(c in net(n) and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a) for n in nat) = auto
+    enum = Fn[nat, "nat ⇒ 'a"](lambda n: Some(Pred["nat ⇒ 'a"](lambda e: all(implies(x in net(n), any(e(k) == x for k in nat)) for x in pts_a))))
+    for n in nat:
+        sn: finite(net(n)) and net(n) <= mspace(m) and all(implies(x in mspace(m), any(c in net(n) and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for x in pts_a) = nets(n)
+        fn: finite(net(n)) = L.conjD1(sn)
+        cn: countable(net(n)) = L.finite_imp_countable(fn)
+        en: any(all(implies(x in net(n), any(e(k) == x for k in nat)) for x in pts_a) for e in pt_seqs) = by(L.countable_def, cn)
+        e, he = choose(en)
+        sm: all(implies(x in net(n), any(enum(n)(k) == x for k in nat)) for x in pts_a) = L.someI(he, P=Pred["nat ⇒ 'a"](lambda e: all(implies(x in net(n), any(e(k) == x for k in nat)) for x in pts_a)), x=e)
+    enums: all(all(implies(x in net(n), any(enum(n)(k) == x for k in nat)) for x in pts_a) for n in nat) = auto
+    g = Fn["(nat, nat) prod", "'a"](lambda p: enum(pair_fst(p))(pair_snd(p)))
+    D = image(g, Set["(nat, nat) prod"].univ)
+    cU: countable(Set["(nat, nat) prod"].univ) = L.polish_pairs_countable
+    cD: countable(D) = L.countable_image(cU)
+    C = {x for x in pts_a if x in D and any(x in net(n) for n in nat)}
+    cC: countable(C) = L.countable_restrict(cD)
+    for x in pts_a:
+        if x in C:
+            mc: (x in C) == (x in D and any(x in net(n) for n in nat)) = L.member_collect
+            xc: x in C = auto
+            both: x in D and any(x in net(n) for n in nat) = by(auto, mc, xc)
+            exn: any(x in net(n) for n in nat) = L.conjD2(both)
+            n, hn = choose(exn)
+            sn: finite(net(n)) and net(n) <= mspace(m) and all(implies(z in mspace(m), any(c in net(n) and z in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for z in pts_a) = nets(n)
+            sub: net(n) <= mspace(m) = by(blast, sn)
+            xm: x in mspace(m) = by(L.subsetE, sub, hn)
+            xt: x in topspace(mtopology(m)) = by(xm, tp)
+    ct0: all(implies(x in C, x in topspace(mtopology(m))) for x in pts_a) = auto
+    ct: C <= topspace(mtopology(m)) = by(L.subsetI, ct0)
+    for x in pts_a:
+        if x in topspace(mtopology(m)):
+            xt: x in topspace(mtopology(m)) = auto
+            xm: x in mspace(m) = by(xt, tp)
+            for w in polish_sets:
+                if open_in(mtopology(m), w):
+                    if x in w:
+                        ow: open_in(mtopology(m), w) = auto
+                        xw: x in w = auto
+                        od: w <= mspace(m) and all(implies(z in w, any(0 < r and mball(m, Pair(z, r)) <= w for r in real)) for z in pts_a) = by(L.open_in_mtopology, ow)
+                        od2: all(implies(z in w, any(0 < r and mball(m, Pair(z, r)) <= w for r in real)) for z in pts_a) = L.conjD2(od)
+                        i1: implies(x in w, any(0 < r and mball(m, Pair(x, r)) <= w for r in real)) = od2(x)
+                        ex: any(0 < r and mball(m, Pair(x, r)) <= w for r in real) = by(i1, xw)
+                        r, hr = choose(ex)
+                        r0: 0 < r = auto
+                        rb: mball(m, Pair(x, r)) <= w = auto
+                        si: any(1 / (real(n) + 1) < r for n in nat) = L.polish_small_inv(r0)
+                        n, hn = choose(si)
+                        sn: finite(net(n)) and net(n) <= mspace(m) and all(implies(z in mspace(m), any(c in net(n) and z in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for z in pts_a) = nets(n)
+                        cov: all(implies(z in mspace(m), any(c in net(n) and z in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) for z in pts_a) = by(blast, sn)
+                        sub: net(n) <= mspace(m) = by(blast, sn)
+                        i2: implies(x in mspace(m), any(c in net(n) and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a)) = cov(x)
+                        ex2: any(c in net(n) and x in mball(m, Pair(c, 1 / (real(n) + 1))) for c in pts_a) = by(i2, xm)
+                        c, hc = choose(ex2)
+                        cn: c in net(n) = auto
+                        xb: x in mball(m, Pair(c, 1 / (real(n) + 1))) = auto
+                        e0: all(implies(z in net(n), any(enum(n)(k) == z for k in nat)) for z in pts_a) = enums(n)
+                        e1: implies(c in net(n), any(enum(n)(k) == c for k in nat)) = e0(c)
+                        e2: any(enum(n)(k) == c for k in nat) = by(e1, cn)
+                        k, hk = choose(e2)
+                        f1: pair_fst(Pair(n, k)) == n = L.pair_fst_def_1
+                        f2: pair_snd(Pair(n, k)) == k = L.pair_snd_def_1
+                        gv: g(Pair(n, k)) == c = by(auto, f1, f2, hk)
+                        mu: Pair(n, k) in Set["(nat, nat) prod"].univ = L.member_univ
+                        im: (c in image(g, Set["(nat, nat) prod"].univ)) == any(c == g(q) and q in Set["(nat, nat) prod"].univ for q in nat_pairs) = L.in_image
+                        q0: c == g(Pair(n, k)) and Pair(n, k) in Set["(nat, nat) prod"].univ = by(auto, gv, mu)
+                        ex3: any(c == g(q) and q in Set["(nat, nat) prod"].univ for q in nat_pairs) = by(q0, witness=Pair(n, k))
+                        cD1: c in D = by(auto, im, ex3)
+                        cnet: any(c in net(j) for j in nat) = by(cn, witness=n)
+                        mc: (c in C) == (c in D and any(c in net(j) for j in nat)) = L.member_collect
+                        cC1: c in C = by(auto, mc, cD1, cnet)
+                        cm: c in mspace(m) = by(L.subsetE, sub, cn)
+                        ib: (x in mball(m, Pair(c, 1 / (real(n) + 1)))) == (c in mspace(m) and x in mspace(m) and mdist(m, Pair(c, x)) < 1 / (real(n) + 1)) = L.in_mball
+                        xd: c in mspace(m) and x in mspace(m) and mdist(m, Pair(c, x)) < 1 / (real(n) + 1) = by(auto, ib, xb)
+                        dcx: mdist(m, Pair(c, x)) < 1 / (real(n) + 1) = by(blast, xd)
+                        sy: mdist(m, Pair(x, c)) == mdist(m, Pair(c, x)) = L.mdist_sym(xm, cm)
+                        lt: mdist(m, Pair(x, c)) < r = linarith(sy, dcx, hn)
+                        ib2: (c in mball(m, Pair(x, r))) == (x in mspace(m) and c in mspace(m) and mdist(m, Pair(x, c)) < r) = L.in_mball
+                        cr: c in mball(m, Pair(x, r)) = by(auto, ib2, xm, cm, lt)
+                        cw: c in w = by(L.subsetE, rb, cr)
+                        q: c in C and c in w = L.conjI(cC1, cw)
+                        res: any(y in C and y in w for y in pts_a) = by(q, witness=c)
+            every: all(implies(open_in(mtopology(m), w), implies(x in w, any(y in C and y in w for y in pts_a))) for w in polish_sets) = auto
+            ic: (x in closure_of(mtopology(m), C)) == (x in topspace(mtopology(m)) and all(implies(open_in(mtopology(m), w), implies(x in w, any(y in C and y in w for y in pts_a))) for w in polish_sets)) = L.in_closure_of
+            inc: x in closure_of(mtopology(m), C) = by(auto, ic, xt, every)
+    a1: all(implies(x in topspace(mtopology(m)), x in closure_of(mtopology(m), C)) for x in pts_a) = auto
+    s1: topspace(mtopology(m)) <= closure_of(mtopology(m), C) = by(L.subsetI, a1)
+    s3: closure_of(mtopology(m), C) <= topspace(mtopology(m)) = L.closure_of_subset_topspace
+    eq: closure_of(mtopology(m), C) == topspace(mtopology(m)) = by(L.subset_antisym, s3, s1)
+    all3: countable(C) and C <= topspace(mtopology(m)) and closure_of(mtopology(m), C) == topspace(mtopology(m)) = by(auto, cC, ct, eq)
+    ex4: any(countable(c) and c <= topspace(mtopology(m)) and closure_of(mtopology(m), c) == topspace(mtopology(m)) for c in polish_sets) = by(all3, witness=C)
+    return by(L.separable_space_def, ex4)
+
+
+@theorem(theory="polish_spaces")
+def compact_space_imp_separable_space(m: "'a metric"):
+    given(h=compact_space(mtopology(m)))
+    show(separable_space(mtopology(m)))
+    tp: topspace(mtopology(m)) == mspace(m) = L.topspace_mtopology
+    cs: compact_in(mtopology(m), topspace(mtopology(m))) = by(L.compact_space_def, h)
+    cs2: compact_in(mtopology(m), mspace(m)) = by(cs, tp)
+    sq: seq_compact_in(mtopology(m), mspace(m)) = L.compact_in_imp_seq_compact_in(cs2)
+    tb: totally_bounded_in(m, mspace(m)) = L.seq_compact_in_imp_totally_bounded_in(sq)
+    res: separable_space(mtopology(m)) = L.totally_bounded_in_imp_separable_space(tb)
+
 NEW += [
     ('polish_rec', {'name': 'is_metric_space_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'is_metric_space (Pair (s ∩ mspace m) (mdist m))'}),
     ('is_metric_space_submetric', {'name': 'mspace_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'mspace (submetric m s) = s ∩ mspace m'}),
@@ -3550,4 +4079,14 @@ NEW += [
     ('totally_bounded_in_mcomplete_imp_seq_compact_in', {'name': 'compact_in_eq_seq_compact_in', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'compact_in (mtopology m) s ⟷ seq_compact_in (mtopology m) s'}),
     ('compact_in_eq_seq_compact_in', {'name': 'compact_in_eq_totally_bounded_mcomplete', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': ['s ⊆ mspace m ', '⟶ compact_in (mtopology m) s ⟷ totally_bounded_in m s ∧ mcomplete (submetric m s)']}),
     ('compact_in_eq_totally_bounded_mcomplete', {'name': 'compact_uniformly_continuous', 'ty': 'thm', 'vars': {'m': "'a metric", 'm2': "'b metric", 'f': "'a ⇒ 'b"}, 'prop': ['compact_space (mtopology m) ', '⟶ continuous_map (mtopology m) (mtopology m2) f ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∃d. 0 < d ∧ ', '               (∀x. ∀y. x ∈ mspace m ∧ y ∈ mspace m ∧ mdist m (Pair x y) < d ', '                    ⟶ mdist m2 (Pair (f x) (f y)) < e)))']}),
+    ('compact_uniformly_continuous', {'name': 'polish_reach_diagonal', 'ty': 'thm', 'vars': {'u': 'nat ⇒ (nat, nat) prod'}, 'prop': ['u 0 = Pair 0 0 ', '⟶ (∀n. u (n + 1) = ', '      (if pair_fst (u n) = 0 then ', '         Pair (pair_snd (u n) + 1) 0', '       else ', '         Pair (pair_fst (u n) - 1) (pair_snd (u n) + 1))) ', '   ⟶ (∀d. ∀j. j ≤ d ⟶ (∃n. u n = Pair (d - j) j))']}),
+    ('polish_reach_diagonal', {'name': 'polish_pairs_countable', 'ty': 'thm', 'vars': {}, 'prop': 'countable (univ::(nat, nat) prod set)'}),
+    ('polish_pairs_countable', {'name': 'polish_picked', 'ty': 'thm', 'vars': {'B2': "'a set set"}, 'prop': ['(∀v. v ∈ B2 ⟷ v ∈ B2 ∧ (∃x. x ∈ v)) ', '⟶ (∀v. v ∈ B2 ⟶ (SOME x. x ∈ v) ∈ v ∧ (SOME x. x ∈ v) ∈ image (λw. SOME x. x ∈ w) B2)']}),
+    ('polish_picked', {'name': 'polish_second_countable_imp_separable', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'second_countable top ⟶ separable_space top'}),
+    ('polish_second_countable_imp_separable', {'name': 'polish_separable_imp_second_countable', 'ty': 'thm', 'vars': {'m': "'a metric"}, 'prop': 'separable_space (mtopology m) ⟶ second_countable (mtopology m)'}),
+    ('polish_separable_imp_second_countable', {'name': 'separable_space_eq_second_countable', 'ty': 'thm', 'vars': {'m': "'a metric"}, 'prop': 'separable_space (mtopology m) ⟷ second_countable (mtopology m)'}),
+    ('separable_space_eq_second_countable', {'name': 'polish_second_countable_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'second_countable top ⟶ second_countable (subtopology top s)'}),
+    ('polish_second_countable_subtopology', {'name': 'separable_space_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'separable_space (mtopology m) ⟶ separable_space (mtopology (submetric m s))'}),
+    ('separable_space_submetric', {'name': 'totally_bounded_in_imp_separable_space', 'ty': 'thm', 'vars': {'m': "'a metric"}, 'prop': 'totally_bounded_in m (mspace m) ⟶ separable_space (mtopology m)'}),
+    ('totally_bounded_in_imp_separable_space', {'name': 'compact_space_imp_separable_space', 'ty': 'thm', 'vars': {'m': "'a metric"}, 'prop': 'compact_space (mtopology m) ⟶ separable_space (mtopology m)'}),
 ]
