@@ -17,6 +17,9 @@ register_domain("times")(lambda _c, _e: Domain(TVar("t")))
 register_domain("subsets")(lambda _c, _e: Domain(TConst("set", TVar("a"))))
 register_domain("families")(lambda _c, _e: Domain(TConst("set", TConst("set", TVar("a")))))
 register_domain("vecsA")(lambda _c, _e: Domain(TFun(TVar("a"), RealType)))
+register_domain("realsets")(lambda _c, _e: Domain(TConst("set", RealType)))
+register_domain("funs")(lambda _c, _e: Domain(TFun(TVar("a"), RealType)))
+register_domain("funseqs")(lambda _c, _e: Domain(TFun(NatType, TFun(TVar("a"), RealType))))
 register_domain("seqs")(lambda _c, _e: Domain(TFun(NatType, TVar("a"))))
 
 
@@ -1561,6 +1564,760 @@ def banach_subspace_banach(V: "('a set, 'a ⇒ real) prod", S: "'a set"):
     return by(L.is_banach_def, fin)
 
 
+# --- continuous bounded functions ----------------------------------------------------------------
+
+
+@theorem(theory="banach_spaces")
+def banach_abs_tri(a0: real, b0: real, c0: real):
+    show(abs(a0 - c0) <= abs(a0 - b0) + abs(b0 - c0))
+    k1: abs(a0 - b0) <= abs(a0 - b0) = linarith
+    b1: -(abs(a0 - b0)) <= a0 - b0 and a0 - b0 <= abs(a0 - b0) = by(L.real_abs_bounds, k1)
+    k2: abs(b0 - c0) <= abs(b0 - c0) = linarith
+    b2: -(abs(b0 - c0)) <= b0 - c0 and b0 - c0 <= abs(b0 - c0) = by(L.real_abs_bounds, k2)
+    lo: -(abs(a0 - b0)) <= a0 - b0 = L.conjD1(b1)
+    hi: a0 - b0 <= abs(a0 - b0) = L.conjD2(b1)
+    lo2: -(abs(b0 - c0)) <= b0 - c0 = L.conjD1(b2)
+    hi2: b0 - c0 <= abs(b0 - c0) = L.conjD2(b2)
+    l: -(abs(a0 - b0) + abs(b0 - c0)) <= a0 - c0 = by(linarith, lo, lo2)
+    u: a0 - c0 <= abs(a0 - b0) + abs(b0 - c0) = by(linarith, hi, hi2)
+    both: -(abs(a0 - b0) + abs(b0 - c0)) <= a0 - c0 and a0 - c0 <= abs(a0 - b0) + abs(b0 - c0) = L.conjI(l, u)
+    return by(L.real_abs_bounds, both)
+
+
+@theorem(theory="banach_spaces")
+def banach_continuous_real(top: "'a topology", f: "'a ⇒ real"):
+    """A real function is continuous when near each point it stays within every distance."""
+    show(continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va))
+    cm: continuous_map(top, euclideanreal, f) == (all(implies(x in topspace(top), f(x) in topspace(euclideanreal)) for x in va) and all(implies(open_in(euclideanreal, u), open_in(top, {x for x in va if x in topspace(top) and f(x) in u})) for u in realsets)) = L.continuous_map_def
+    if continuous_map(top, euclideanreal, f):
+        hc: continuous_map(top, euclideanreal, f)
+        dd: all(implies(x in topspace(top), f(x) in topspace(euclideanreal)) for x in va) and all(implies(open_in(euclideanreal, u), open_in(top, {x for x in va if x in topspace(top) and f(x) in u})) for u in realsets) = by(cm, hc)
+        op: all(implies(open_in(euclideanreal, u), open_in(top, {x for x in va if x in topspace(top) and f(x) in u})) for u in realsets) = L.conjD2(dd)
+        for x in va:
+            if x in topspace(top):
+                xt: x in topspace(top)
+                for e in real:
+                    if 0 < e:
+                        e0: 0 < e
+                        J = {z for z in real if abs(z - f(x)) < e}
+                        for z in real:
+                            jm: (z in J) == (abs(z - f(x)) < e) = L.member_collect
+                        for z in real:
+                            if z in J:
+                                zj: z in J
+                                zz: abs(z - f(x)) < e = by(jm, zj)
+                                pos: 0 < e - abs(z - f(x)) = by(linarith, zz)
+                                for z1 in real:
+                                    if abs(z1 - z) < e - abs(z - f(x)):
+                                        d: abs(z1 - z) < e - abs(z - f(x))
+                                        tr: abs(z1 - f(x)) <= abs(z1 - z) + abs(z - f(x)) = banach_abs_tri(a0=z1, b0=z, c0=f(x))
+                                        lt: abs(z1 - f(x)) < e = by(linarith, tr, d)
+                                        i: z1 in J = by(jm, lt)
+                                al: all(implies(abs(z1 - z) < e - abs(z - f(x)), z1 in J) for z1 in real) = auto(i)
+                                both: 0 < e - abs(z - f(x)) and all(implies(abs(z1 - z) < e - abs(z - f(x)), z1 in J) for z1 in real) = L.conjI(pos, al)
+                                g: any(0 < d and all(implies(abs(z1 - z) < d, z1 in J) for z1 in real) for d in real) = by(both, witness=e - abs(z - f(x)))
+                        ro_: all(implies(z in J, any(0 < d and all(implies(abs(z1 - z) < d, z1 in J) for z1 in real) for d in real)) for z in real) = auto(g)
+                        ro: real_open(J) = by(L.real_open_def, ro_)
+                        oj: open_in(euclideanreal, J) = by(L.open_in_euclideanreal, ro)
+                        U = {w for w in va if w in topspace(top) and f(w) in J}
+                        k = op(J)
+                        ou: open_in(top, {w for w in va if w in topspace(top) and f(w) in J}) = by(k, oj)
+                        for y in va:
+                            um: (y in U) == (y in topspace(top) and f(y) in J) = L.member_collect
+                        z0: f(x) - f(x) == 0 = ring
+                        z1a: abs(real(0)) == 0 = L.real_abs_0
+                        self_: abs(f(x) - f(x)) < e = by(linarith, z0, z1a, e0)
+                        fj: f(x) in J = by(jm, self_)
+                        xj: x in topspace(top) and f(x) in J = L.conjI(xt, fj)
+                        xu: x in U = by(um, xj)
+                        for y in va:
+                            if y in U:
+                                yu: y in U
+                                q: y in topspace(top) and f(y) in J = by(um, yu)
+                                qj: f(y) in J = L.conjD2(q)
+                                lt2: abs(f(y) - f(x)) < e = by(jm, qj)
+                        al2: all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) = auto(lt2)
+                        r3: open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) = L.conjI(ou, L.conjI(xu, al2))
+                        g2: any(open_in(top, W) and x in W and all(implies(y in W, abs(f(y) - f(x)) < e) for y in va) for W in subsets) = by(r3, witness=U)
+                pt: all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real) = auto(g2)
+        fwd: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = auto(pt)
+    if all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va):
+        hp: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va)
+        for x in va:
+            tt: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+            fi: f(x) in topspace(euclideanreal) = by(tt, L.member_univ)
+        c1: all(implies(x in topspace(top), f(x) in topspace(euclideanreal)) for x in va) = auto(fi)
+        for u in realsets:
+            if open_in(euclideanreal, u):
+                ou0: open_in(euclideanreal, u)
+                ro: real_open(u) = by(L.open_in_euclideanreal, ou0)
+                rr: all(implies(z in u, any(0 < d and all(implies(abs(z1 - z) < d, z1 in u) for z1 in real) for d in real)) for z in real) = by(L.real_open_def, ro)
+                W = {w for w in va if w in topspace(top) and f(w) in u}
+                for y in va:
+                    wm: (y in W) == (y in topspace(top) and f(y) in u) = L.member_collect
+                C = {V for V in subsets if open_in(top, V) and V <= W}
+                for V in subsets:
+                    cm2: (V in C) == (open_in(top, V) and V <= W) = L.member_collect
+                for V in subsets:
+                    if V in C:
+                        vc: V in C
+                        vv: open_in(top, V) and V <= W = by(cm2, vc)
+                        vo: open_in(top, V) = L.conjD1(vv)
+                cl: all(implies(V in C, open_in(top, V)) for V in subsets) = auto(vo)
+                un: open_in(top, Union(C)) = L.open_in_Union(cl)
+                for x in va:
+                    if x in W:
+                        xw: x in W
+                        d0: x in topspace(top) and f(x) in u = by(wm, xw)
+                        xt: x in topspace(top) = L.conjD1(d0)
+                        fu: f(x) in u = L.conjD2(d0)
+                        ex1: any(0 < d and all(implies(abs(z1 - f(x)) < d, z1 in u) for z1 in real) for d in real) = rr
+                        d, hd = choose(ex1)
+                        dp: 0 < d = auto
+                        ball: all(implies(abs(z1 - f(x)) < d, z1 in u) for z1 in real) = auto
+                        h5: all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real) = by(hp, xt)
+                        ex2: any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < d) for y in va) for U in subsets) = by(h5, dp)
+                        U, hU = choose(ex2)
+                        uo: open_in(top, U) = auto
+                        xu: x in U = auto
+                        near: all(implies(y in U, abs(f(y) - f(x)) < d) for y in va) = auto
+                        sb: U <= topspace(top) = L.open_in_subset
+                        for y in va:
+                            if y in U:
+                                yu: y in U
+                                yt: y in topspace(top) = by(blast, sb, yu)
+                                lt: abs(f(y) - f(x)) < d = near
+                                fy: f(y) in u = by(ball, lt)
+                                j: y in topspace(top) and f(y) in u = L.conjI(yt, fy)
+                                yw: y in W = by(wm, j)
+                        sub2: U <= W = by(L.subset_def, auto(yw))
+                        cond: open_in(top, U) and U <= W = L.conjI(uo, sub2)
+                        uc: U in C = by(cm2, cond)
+                        s3: U <= Union(C) = by(L.subset_Union, uc)
+                        xin: x in Union(C) = by(blast, s3, xu)
+                wsub: W <= Union(C) = by(L.subset_def, auto(xin))
+                for x in va:
+                    if x in Union(C):
+                        xc: x in Union(C)
+                        exa: any(x in V and V in C for V in subsets) = by(L.member_Union, xc)
+                        V, hV = choose(exa)
+                        xv: x in V = auto
+                        vc2: V in C = auto
+                        vv2: open_in(top, V) and V <= W = by(cm2, vc2)
+                        vs: V <= W = L.conjD2(vv2)
+                        xw2: x in W = by(blast, vs, xv)
+                csub: Union(C) <= W = by(L.subset_def, auto(xw2))
+                eq: Union(C) == W = by(blast, wsub, csub)
+                wo: open_in(top, W) = by(eq, un)
+        c2: all(implies(open_in(euclideanreal, u), open_in(top, {x for x in va if x in topspace(top) and f(x) in u})) for u in realsets) = auto(wo)
+        bwd: continuous_map(top, euclideanreal, f) = by(cm, L.conjI(c1, c2))
+    return auto(fwd, bwd)
+
+
+@theorem(theory="banach_spaces")
+def banach_nonempty(S: "real set", x: real):
+    h = given(x in S)
+    show(~(S == Set[real]()))
+    if S == Set[real]():
+        e: S == Set[real]()
+        a: x in Set[real]() = by(e, h)
+        b: ~(x in Set[real]()) = L.member_empty
+        bad: False = auto(a, b)
+    return auto(bad)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_parts(top: "'a topology"):
+    show(all((f in nset(cont_space(top))) == (continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) for b in real)) for f in funs) and all(nnorm(cont_space(top), f) == inf({b for b in real if 0 <= b and all(implies(x in topspace(top), abs(f(x)) <= b) for x in va)}) for f in funs))
+    es: nset(cont_space(top)) == {f for f in funs if continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) for b in real)} = by((L.nset_def, L.cont_space_def, L.pair_fst_def_1))
+    en: nnorm(cont_space(top)) == (lambda f: inf({b for b in real if 0 <= b and all(implies(x in topspace(top), abs(f(x)) <= b) for x in va)})) = by((L.nnorm_def, L.cont_space_def, L.pair_snd_def_1))
+    for f in funs:
+        m: (f in {f for f in funs if continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) for b in real)}) == (continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) for b in real)) = L.member_collect
+        a: (f in nset(cont_space(top))) == (continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) for b in real)) = by(es, m)
+        n: nnorm(cont_space(top), f) == inf({b for b in real if 0 <= b and all(implies(x in topspace(top), abs(f(x)) <= b) for x in va)}) = by(en)
+    aa: all((f in nset(cont_space(top))) == (continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) for b in real)) for f in funs) = auto(a)
+    nn: all(nnorm(cont_space(top), f) == inf({b for b in real if 0 <= b and all(implies(x in topspace(top), abs(f(x)) <= b) for x in va)}) for f in funs) = auto(n)
+    return L.conjI(aa, nn)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_bounds(top: "'a topology", f: "'a ⇒ real", b: real):
+    """The norm of a bounded function is the least nonnegative bound."""
+    b0, bd = given(0 <= b, all(implies(x in topspace(top), abs(f(x)) <= b) for x in va))
+    show(0 <= nnorm(cont_space(top), f) and nnorm(cont_space(top), f) <= b and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va))
+    pp = banach_cont_parts(top=top)
+    nf: all(nnorm(cont_space(top), g) == inf({c for c in real if 0 <= c and all(implies(x in topspace(top), abs(g(x)) <= c) for x in va)}) for g in funs) = L.conjD2(pp)
+    S = {c for c in real if 0 <= c and all(implies(x in topspace(top), abs(f(x)) <= c) for x in va)}
+    ne: nnorm(cont_space(top), f) == inf({c for c in real if 0 <= c and all(implies(x in topspace(top), abs(f(x)) <= c) for x in va)}) = nf
+    for c in real:
+        mm: (c in S) == (0 <= c and all(implies(x in topspace(top), abs(f(x)) <= c) for x in va)) = L.member_collect
+    jj: 0 <= b and all(implies(x in topspace(top), abs(f(x)) <= b) for x in va) = L.conjI(b0, bd)
+    bin: b in S = by(mm, jj)
+    for c in real:
+        if c in S:
+            cs: c in S
+            q: 0 <= c and all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) = by(mm, cs)
+            c0: 0 <= c = L.conjD1(q)
+    low: all(implies(c in S, 0 <= c) for c in real) = auto(c0)
+    snem: ~(S == Set[real]()) = banach_nonempty(bin)
+    rb: b <= b = L.real_le_refl
+    up: inf(S) <= b = L.real_inf_le(bin, rb, low)
+    g0: 0 <= inf(S) = L.real_le_inf(snem, low)
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            for c in real:
+                if c in S:
+                    cs: c in S
+                    q: 0 <= c and all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) = by(mm, cs)
+                    q2: all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) = L.conjD2(q)
+                    le: abs(f(x)) <= c = q2
+            lx: all(implies(c in S, abs(f(x)) <= c) for c in real) = auto(le)
+            r: abs(f(x)) <= inf(S) = L.real_le_inf(snem, lx)
+    px: all(implies(x in topspace(top), abs(f(x)) <= inf(S)) for x in va) = auto(r)
+    a1: 0 <= nnorm(cont_space(top), f) = by(ne, g0)
+    a2: nnorm(cont_space(top), f) <= b = by(ne, up)
+    a3: all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = by(ne, px)
+    return L.conjI(a1, L.conjI(a2, a3))
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_in(top: "'a topology", f: "'a ⇒ real", b: real):
+    cf, bd = given(continuous_map(top, euclideanreal, f), all(implies(x in topspace(top), abs(f(x)) <= b) for x in va))
+    show(f in nset(cont_space(top)))
+    pp = banach_cont_parts(top=top)
+    mf: all((g in nset(cont_space(top))) == (continuous_map(top, euclideanreal, g) and any(all(implies(x in topspace(top), abs(g(x)) <= c) for x in va) for c in real)) for g in funs) = L.conjD1(pp)
+    ex: any(all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) for c in real) = by(bd, witness=b)
+    j: continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) for c in real) = L.conjI(cf, ex)
+    e: (f in nset(cont_space(top))) == (continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) for c in real)) = mf
+    return by(e, j)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_mem(top: "'a topology", f: "'a ⇒ real"):
+    """A member of the space is continuous and bounded by its norm."""
+    h = given(f in nset(cont_space(top)))
+    show(continuous_map(top, euclideanreal, f) and 0 <= nnorm(cont_space(top), f) and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va))
+    pp = banach_cont_parts(top=top)
+    mf: all((g in nset(cont_space(top))) == (continuous_map(top, euclideanreal, g) and any(all(implies(x in topspace(top), abs(g(x)) <= c) for x in va) for c in real)) for g in funs) = L.conjD1(pp)
+    e: (f in nset(cont_space(top))) == (continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) for c in real)) = mf
+    j: continuous_map(top, euclideanreal, f) and any(all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) for c in real) = by(e, h)
+    cf: continuous_map(top, euclideanreal, f) = L.conjD1(j)
+    ex: any(all(implies(x in topspace(top), abs(f(x)) <= c) for x in va) for c in real) = L.conjD2(j)
+    c, hc = choose(ex)
+    d = max(c, 0)
+    zz: real(0) <= 0 = auto
+    zo: real(0) <= c or real(0) <= 0 = auto(zz)
+    d0: 0 <= max(c, 0) = by(L.real_le_max, zo)
+    for x in va:
+        if x in topspace(top):
+            a: abs(f(x)) <= c = hc
+            o: abs(f(x)) <= c or abs(f(x)) <= 0 = auto(a)
+            r: abs(f(x)) <= max(c, 0) = by(L.real_le_max, o)
+    bd: all(implies(x in topspace(top), abs(f(x)) <= max(c, 0)) for x in va) = auto(r)
+    q = banach_cont_bounds(top=top, f=f, b=max(c, 0))
+    qq: 0 <= nnorm(cont_space(top), f) and nnorm(cont_space(top), f) <= max(c, 0) and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = by(q, d0, bd)
+    n0: 0 <= nnorm(cont_space(top), f) = L.conjD1(qq)
+    al: all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = L.conjD2(L.conjD2(qq))
+    return L.conjI(cf, L.conjI(n0, al))
+
+
+@theorem(theory="banach_spaces")
+def banach_abs_add(x: real, y: real):
+    show(abs(x + y) <= abs(x) + abs(y))
+    t = banach_abs_tri(a0=x + y, b0=y, c0=real(0))
+    a1: x + y - y == x = ring
+    a2: x + y - 0 == x + y = ring
+    a3: y - 0 == y = ring
+    b1: abs(x + y - y) == abs(x) = by(a1)
+    b2: abs(x + y - 0) == abs(x + y) = by(a2)
+    b3: abs(y - 0) == abs(y) = by(a3)
+    return by(linarith, t, b1, b2, b3)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_add(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    """A sum of continuous real functions is continuous."""
+    cf, cg = given(continuous_map(top, euclideanreal, f), continuous_map(top, euclideanreal, g))
+    show(continuous_map(top, euclideanreal, f + g))
+    ch = banach_continuous_real(top=top, f=f)
+    cff: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = by(ch, cf)
+    ch2 = banach_continuous_real(top=top, f=g)
+    cgg: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(g(y) - g(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = by(ch2, cg)
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e
+                    e2: 0 < e / 2 = by(linarith, e0)
+                    k1 = cff(x)
+                    k2: all(implies(0 < d, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < d) for y in va) for U in subsets)) for d in real) = by(k1, xt)
+                    k3 = cgg(x)
+                    k4: all(implies(0 < d, any(open_in(top, U) and x in U and all(implies(y in U, abs(g(y) - g(x)) < d) for y in va) for U in subsets)) for d in real) = by(k3, xt)
+                    ex1: any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e / 2) for y in va) for U in subsets) = by(k2, e2)
+                    ex2: any(open_in(top, U) and x in U and all(implies(y in U, abs(g(y) - g(x)) < e / 2) for y in va) for U in subsets) = by(k4, e2)
+                    U1, h1 = choose(ex1)
+                    U2, h2 = choose(ex2)
+                    o1: open_in(top, U1) = L.conjD1(h1)
+                    x1: x in U1 = L.conjD1(L.conjD2(h1))
+                    a1: all(implies(y in U1, abs(f(y) - f(x)) < e / 2) for y in va) = L.conjD2(L.conjD2(h1))
+                    o2: open_in(top, U2) = L.conjD1(h2)
+                    x2: x in U2 = L.conjD1(L.conjD2(h2))
+                    a2: all(implies(y in U2, abs(g(y) - g(x)) < e / 2) for y in va) = L.conjD2(L.conjD2(h2))
+                    oi: open_in(top, U1 & U2) = L.open_in_inter(o1, o2)
+                    for y in va:
+                        im: (y in U1 & U2) == (y in U1 and y in U2) = L.member_inter_iff
+                    xx: x in U1 and x in U2 = L.conjI(x1, x2)
+                    im2: (x in U1 & U2) == (x in U1 and x in U2) = L.member_inter_iff
+                    xi: x in U1 & U2 = by(im2, xx)
+                    for y in va:
+                        if y in U1 & U2:
+                            yi: y in U1 & U2
+                            q: y in U1 and y in U2 = by(im, yi)
+                            y1: y in U1 = L.conjD1(q)
+                            y2: y in U2 = L.conjD2(q)
+                            b1: abs(f(y) - f(x)) < e / 2 = by(a1, y1)
+                            b2: abs(g(y) - g(x)) < e / 2 = by(a2, y2)
+                            p1: (f + g)(y) == f(y) + g(y) = L.vec_plus_at
+                            p2: (f + g)(x) == f(x) + g(x) = L.vec_plus_at
+                            r1: (f + g)(y) - (f + g)(x) == (f(y) - f(x)) + (g(y) - g(x)) = by(linarith, p1, p2)
+                            tr: abs((f(y) - f(x)) + (g(y) - g(x))) <= abs(f(y) - f(x)) + abs(g(y) - g(x)) = banach_abs_add(x=f(y) - f(x), y=g(y) - g(x))
+                            lt: abs((f(y) - f(x)) + (g(y) - g(x))) < e = by(linarith, tr, b1, b2)
+                            res: abs((f + g)(y) - (f + g)(x)) < e = by(r1, lt)
+                    al: all(implies(y in U1 & U2, abs((f + g)(y) - (f + g)(x)) < e) for y in va) = auto(res)
+                    r3: open_in(top, U1 & U2) and x in U1 & U2 and all(implies(y in U1 & U2, abs((f + g)(y) - (f + g)(x)) < e) for y in va) = L.conjI(oi, L.conjI(xi, al))
+                    g2: any(open_in(top, W) and x in W and all(implies(y in W, abs((f + g)(y) - (f + g)(x)) < e) for y in va) for W in subsets) = by(r3, witness=U1 & U2)
+            pt: all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs((f + g)(y) - (f + g)(x)) < e) for y in va) for U in subsets)) for e in real) = auto(g2)
+    fwd: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs((f + g)(y) - (f + g)(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = auto(pt)
+    ch3 = banach_continuous_real(top=top, f=f + g)
+    return by(ch3, fwd)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_scale(top: "'a topology", f: "'a ⇒ real", s: real):
+    """A multiple of a continuous real function is continuous."""
+    cf = given(continuous_map(top, euclideanreal, f))
+    show(continuous_map(top, euclideanreal, scale(s, f)))
+    ch = banach_continuous_real(top=top, f=f)
+    cff: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = by(ch, cf)
+    d = abs(s) + 1
+    a0: 0 <= abs(s) = L.real_abs_pos
+    dp: 0 < abs(s) + 1 = by(linarith, a0)
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e
+                    ed: 0 < e / (abs(s) + 1) = L.real_lt_div(e0, dp)
+                    k1 = cff(x)
+                    k2: all(implies(0 < c, any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < c) for y in va) for U in subsets)) for c in real) = by(k1, xt)
+                    ex1: any(open_in(top, U) and x in U and all(implies(y in U, abs(f(y) - f(x)) < e / (abs(s) + 1)) for y in va) for U in subsets) = by(k2, ed)
+                    U1, h1 = choose(ex1)
+                    o1: open_in(top, U1) = L.conjD1(h1)
+                    x1: x in U1 = L.conjD1(L.conjD2(h1))
+                    a1: all(implies(y in U1, abs(f(y) - f(x)) < e / (abs(s) + 1)) for y in va) = L.conjD2(L.conjD2(h1))
+                    for y in va:
+                        if y in U1:
+                            y1: y in U1
+                            b1: abs(f(y) - f(x)) < e / (abs(s) + 1) = by(a1, y1)
+                            p1: scale(s, f)(y) == s * f(y) = L.vec_scale_at
+                            p2: scale(s, f)(x) == s * f(x) = L.vec_scale_at
+                            d1: s * (f(y) - f(x)) == s * f(y) - s * f(x) = ring
+                            r1: scale(s, f)(y) - scale(s, f)(x) == s * (f(y) - f(x)) = by(linarith, p1, p2, d1)
+                            am: abs(s * (f(y) - f(x))) == abs(s) * abs(f(y) - f(x)) = L.real_abs_mul
+                            n0: 0 <= abs(f(y) - f(x)) = L.real_abs_pos
+                            le0: abs(f(y) - f(x)) <= e / (abs(s) + 1) = by(linarith, b1)
+                            m1: abs(s) * abs(f(y) - f(x)) <= abs(s) * (e / (abs(s) + 1)) = L.real_le_lmul(a0, le0)
+                            nz: ~(abs(s) + 1 == 0) = by(linarith, dp)
+                            m3: (abs(s) + 1) * (e / (abs(s) + 1)) == e = L.real_div_lmul(nz)
+                            m4: (abs(s) + 1) * (e / (abs(s) + 1)) == abs(s) * (e / (abs(s) + 1)) + e / (abs(s) + 1) = ring
+                            lt: abs(s * (f(y) - f(x))) < e = by(linarith, am, m1, m3, m4, ed)
+                            res: abs(scale(s, f)(y) - scale(s, f)(x)) < e = by(r1, lt)
+                    al: all(implies(y in U1, abs(scale(s, f)(y) - scale(s, f)(x)) < e) for y in va) = auto(res)
+                    r3: open_in(top, U1) and x in U1 and all(implies(y in U1, abs(scale(s, f)(y) - scale(s, f)(x)) < e) for y in va) = L.conjI(o1, L.conjI(x1, al))
+                    g2: any(open_in(top, W) and x in W and all(implies(y in W, abs(scale(s, f)(y) - scale(s, f)(x)) < e) for y in va) for W in subsets) = by(r3, witness=U1)
+            pt: all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(scale(s, f)(y) - scale(s, f)(x)) < e) for y in va) for U in subsets)) for e in real) = auto(g2)
+    fwd: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(scale(s, f)(y) - scale(s, f)(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = auto(pt)
+    ch3 = banach_continuous_real(top=top, f=scale(s, f))
+    return by(ch3, fwd)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_zero(top: "'a topology"):
+    show(all(implies(x in topspace(top), abs(real(0)) <= 0) for x in va) and continuous_map(top, euclideanreal, Fn[a, real](lambda x: real(0))))
+    z: abs(real(0)) == 0 = L.real_abs_0
+    zz: abs(real(0)) <= 0 = by(linarith, z)
+    b: all(implies(x in topspace(top), abs(real(0)) <= 0) for x in va) = auto(zz)
+    k = Fn[a, real](lambda x: real(0))
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e
+                    ou: open_in(top, topspace(top)) = L.open_in_topspace
+                    for y in va:
+                        if y in topspace(top):
+                            yt: y in topspace(top)
+                            d0: k(y) - k(x) == 0 = auto
+                            lt: abs(k(y) - k(x)) < e = by(linarith, d0, z, e0)
+                    al: all(implies(y in topspace(top), abs(k(y) - k(x)) < e) for y in va) = auto(lt)
+                    r3: open_in(top, topspace(top)) and x in topspace(top) and all(implies(y in topspace(top), abs(k(y) - k(x)) < e) for y in va) = L.conjI(ou, L.conjI(xt, al))
+                    g2: any(open_in(top, W) and x in W and all(implies(y in W, abs(k(y) - k(x)) < e) for y in va) for W in subsets) = by(r3, witness=topspace(top))
+            pt: all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(k(y) - k(x)) < e) for y in va) for U in subsets)) for e in real) = auto(g2)
+    fwd: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, U) and x in U and all(implies(y in U, abs(k(y) - k(x)) < e) for y in va) for U in subsets)) for e in real)) for x in va) = auto(pt)
+    ch = banach_continuous_real(top=top, f=k)
+    c: continuous_map(top, euclideanreal, k) = by(ch, fwd)
+    return L.conjI(b, c)
+
+
+@theorem(theory="banach_spaces")
+def is_nspace_cont_space(top: "'a topology"):
+    """The bounded continuous functions with the supremum norm form a normed space."""
+    show(is_nspace(cont_space(top)))
+    N = nnorm(cont_space(top))
+    zc = banach_cont_zero(top=top)
+    zb: all(implies(x in topspace(top), abs(real(0)) <= 0) for x in va) = L.conjD1(zc)
+    zz: continuous_map(top, euclideanreal, Fn[a, real](lambda x: real(0))) = L.conjD2(zc)
+    for x in va:
+        if x in topspace(top):
+            z1: abs(Fn[a, real](lambda y: real(0))(x)) <= 0 = by(zb, beta)
+    zb2: all(implies(x in topspace(top), abs(Fn[a, real](lambda y: real(0))(x)) <= 0) for x in va) = auto(z1)
+    zin: (Fn[a, real](lambda x: real(0))) in nset(cont_space(top)) = banach_cont_in(top=top, f=Fn[a, real](lambda x: real(0)), b=0)
+    ne: any(f in nset(cont_space(top)) for f in funs) = by(zin, witness=Fn[a, real](lambda x: real(0)))
+    for f in funs:
+        for g in funs:
+            if f in nset(cont_space(top)):
+                if g in nset(cont_space(top)):
+                    fm: f in nset(cont_space(top))
+                    gm: g in nset(cont_space(top))
+                    pf = banach_cont_mem(top=top, f=f)
+                    qf: continuous_map(top, euclideanreal, f) and 0 <= nnorm(cont_space(top), f) and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = by(pf, fm)
+                    pg = banach_cont_mem(top=top, f=g)
+                    qg: continuous_map(top, euclideanreal, g) and 0 <= nnorm(cont_space(top), g) and all(implies(x in topspace(top), abs(g(x)) <= nnorm(cont_space(top), g)) for x in va) = by(pg, gm)
+                    cf: continuous_map(top, euclideanreal, f) = L.conjD1(qf)
+                    cg: continuous_map(top, euclideanreal, g) = L.conjD1(qg)
+                    nf: 0 <= nnorm(cont_space(top), f) = L.conjD1(L.conjD2(qf))
+                    ng: 0 <= nnorm(cont_space(top), g) = L.conjD1(L.conjD2(qg))
+                    bf: all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = L.conjD2(L.conjD2(qf))
+                    bg: all(implies(x in topspace(top), abs(g(x)) <= nnorm(cont_space(top), g)) for x in va) = L.conjD2(L.conjD2(qg))
+                    cs: continuous_map(top, euclideanreal, f + g) = banach_cont_add(top=top, f=f, g=g)
+                    for x in va:
+                        if x in topspace(top):
+                            xt: x in topspace(top)
+                            h1: abs(f(x)) <= nnorm(cont_space(top), f) = by(bf, xt)
+                            h2: abs(g(x)) <= nnorm(cont_space(top), g) = by(bg, xt)
+                            p: (f + g)(x) == f(x) + g(x) = L.vec_plus_at
+                            pa: abs((f + g)(x)) == abs(f(x) + g(x)) = by(p)
+                            tr: abs(f(x) + g(x)) <= abs(f(x)) + abs(g(x)) = banach_abs_add(x=f(x), y=g(x))
+                            le: abs((f + g)(x)) <= nnorm(cont_space(top), f) + nnorm(cont_space(top), g) = by(linarith, pa, tr, h1, h2)
+                    bs: all(implies(x in topspace(top), abs((f + g)(x)) <= nnorm(cont_space(top), f) + nnorm(cont_space(top), g)) for x in va) = auto(le)
+                    sin: f + g in nset(cont_space(top)) = banach_cont_in(top=top, f=f + g, b=nnorm(cont_space(top), f) + nnorm(cont_space(top), g))
+                    s0: 0 <= nnorm(cont_space(top), f) + nnorm(cont_space(top), g) = by(linarith, nf, ng)
+                    sb = banach_cont_bounds(top=top, f=f + g, b=nnorm(cont_space(top), f) + nnorm(cont_space(top), g))
+                    sq: 0 <= nnorm(cont_space(top), f + g) and nnorm(cont_space(top), f + g) <= nnorm(cont_space(top), f) + nnorm(cont_space(top), g) and all(implies(x in topspace(top), abs((f + g)(x)) <= nnorm(cont_space(top), f + g)) for x in va) = by(sb, s0, bs)
+                    tri: nnorm(cont_space(top), f + g) <= nnorm(cont_space(top), f) + nnorm(cont_space(top), g) = L.conjD1(L.conjD2(sq))
+    ca: all(implies(f in nset(cont_space(top)), implies(g in nset(cont_space(top)), f + g in nset(cont_space(top)))) for f in funs for g in funs) = auto(sin)
+    ct: all(implies(f in nset(cont_space(top)), implies(g in nset(cont_space(top)), nnorm(cont_space(top), f + g) <= nnorm(cont_space(top), f) + nnorm(cont_space(top), g))) for f in funs for g in funs) = auto(tri)
+    for s in real:
+        for f in funs:
+            if f in nset(cont_space(top)):
+                fm: f in nset(cont_space(top))
+                pf = banach_cont_mem(top=top, f=f)
+                qf: continuous_map(top, euclideanreal, f) and 0 <= nnorm(cont_space(top), f) and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = by(pf, fm)
+                cf: continuous_map(top, euclideanreal, f) = L.conjD1(qf)
+                nf: 0 <= nnorm(cont_space(top), f) = L.conjD1(L.conjD2(qf))
+                bf: all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = L.conjD2(L.conjD2(qf))
+                cs: continuous_map(top, euclideanreal, scale(s, f)) = banach_cont_scale(top=top, f=f, s=s)
+                sa: 0 <= abs(s) = L.real_abs_pos
+                p0: 0 <= abs(s) * nnorm(cont_space(top), f) = L.real_le_mul(sa, nf)
+                for x in va:
+                    if x in topspace(top):
+                        xt: x in topspace(top)
+                        h1: abs(f(x)) <= nnorm(cont_space(top), f) = by(bf, xt)
+                        p: scale(s, f)(x) == s * f(x) = L.vec_scale_at
+                        pa: abs(scale(s, f)(x)) == abs(s * f(x)) = by(p)
+                        am: abs(s * f(x)) == abs(s) * abs(f(x)) = L.real_abs_mul
+                        m1: abs(s) * abs(f(x)) <= abs(s) * nnorm(cont_space(top), f) = L.real_le_lmul(sa, h1)
+                        le: abs(scale(s, f)(x)) <= abs(s) * nnorm(cont_space(top), f) = by(linarith, pa, am, m1)
+                bs: all(implies(x in topspace(top), abs(scale(s, f)(x)) <= abs(s) * nnorm(cont_space(top), f)) for x in va) = auto(le)
+                sin: scale(s, f) in nset(cont_space(top)) = banach_cont_in(top=top, f=scale(s, f), b=abs(s) * nnorm(cont_space(top), f))
+                sb = banach_cont_bounds(top=top, f=scale(s, f), b=abs(s) * nnorm(cont_space(top), f))
+                sq: 0 <= nnorm(cont_space(top), scale(s, f)) and nnorm(cont_space(top), scale(s, f)) <= abs(s) * nnorm(cont_space(top), f) and all(implies(x in topspace(top), abs(scale(s, f)(x)) <= nnorm(cont_space(top), scale(s, f))) for x in va) = by(sb, p0, bs)
+                up: nnorm(cont_space(top), scale(s, f)) <= abs(s) * nnorm(cont_space(top), f) = L.conjD1(L.conjD2(sq))
+                g0: 0 <= nnorm(cont_space(top), scale(s, f)) = L.conjD1(sq)
+                gb: all(implies(x in topspace(top), abs(scale(s, f)(x)) <= nnorm(cont_space(top), scale(s, f))) for x in va) = L.conjD2(L.conjD2(sq))
+                if s == 0:
+                    s0: s == 0
+                    az0: abs(s) == abs(real(0)) = by(s0)
+                    z00: abs(real(0)) == 0 = L.real_abs_0
+                    az: abs(s) == 0 = by(linarith, az0, z00)
+                    mz0: abs(s) * nnorm(cont_space(top), f) == 0 * nnorm(cont_space(top), f) = by(az)
+                    mz1: 0 * nnorm(cont_space(top), f) == 0 = ring
+                    mz: abs(s) * nnorm(cont_space(top), f) == 0 = by(linarith, mz0, mz1)
+                    eqa: nnorm(cont_space(top), scale(s, f)) == abs(s) * nnorm(cont_space(top), f) = by(linarith, up, g0, mz)
+                if ~(s == 0):
+                    sn: ~(s == 0)
+                    ap: 0 < abs(s) = L.real_abs_nz(sn)
+                    an: ~(abs(s) == 0) = by(linarith, ap)
+                    qz: 0 * abs(s) == 0 = ring
+                    qz2: 0 * abs(s) <= nnorm(cont_space(top), scale(s, f)) = by(linarith, qz, g0)
+                    qe: (0 <= nnorm(cont_space(top), scale(s, f)) / abs(s)) == (0 * abs(s) <= nnorm(cont_space(top), scale(s, f))) = L.real_le_rdiv_eq(ap)
+                    q0: 0 <= nnorm(cont_space(top), scale(s, f)) / abs(s) = by(qe, qz2)
+                    for x in va:
+                        if x in topspace(top):
+                            xt: x in topspace(top)
+                            h2: abs(scale(s, f)(x)) <= nnorm(cont_space(top), scale(s, f)) = by(gb, xt)
+                            p: scale(s, f)(x) == s * f(x) = L.vec_scale_at
+                            pa: abs(scale(s, f)(x)) == abs(s * f(x)) = by(p)
+                            am: abs(s * f(x)) == abs(s) * abs(f(x)) = L.real_abs_mul
+                            cm: abs(f(x)) * abs(s) == abs(s) * abs(f(x)) = ring
+                            k: abs(f(x)) * abs(s) <= nnorm(cont_space(top), scale(s, f)) = by(linarith, h2, pa, am, cm)
+                            qe1: (abs(f(x)) <= nnorm(cont_space(top), scale(s, f)) / abs(s)) == (abs(f(x)) * abs(s) <= nnorm(cont_space(top), scale(s, f))) = L.real_le_rdiv_eq(ap)
+                            le2: abs(f(x)) <= nnorm(cont_space(top), scale(s, f)) / abs(s) = by(qe1, k)
+                    bs2: all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), scale(s, f)) / abs(s)) for x in va) = auto(le2)
+                    fb = banach_cont_bounds(top=top, f=f, b=nnorm(cont_space(top), scale(s, f)) / abs(s))
+                    fq: 0 <= nnorm(cont_space(top), f) and nnorm(cont_space(top), f) <= nnorm(cont_space(top), scale(s, f)) / abs(s) and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = by(fb, q0, bs2)
+                    fu: nnorm(cont_space(top), f) <= nnorm(cont_space(top), scale(s, f)) / abs(s) = L.conjD1(L.conjD2(fq))
+                    qe2: (nnorm(cont_space(top), f) <= nnorm(cont_space(top), scale(s, f)) / abs(s)) == (nnorm(cont_space(top), f) * abs(s) <= nnorm(cont_space(top), scale(s, f))) = L.real_le_rdiv_eq(ap)
+                    m2: nnorm(cont_space(top), f) * abs(s) <= nnorm(cont_space(top), scale(s, f)) = by(qe2, fu)
+                    cm2: nnorm(cont_space(top), f) * abs(s) == abs(s) * nnorm(cont_space(top), f) = ring
+                    eqb: nnorm(cont_space(top), scale(s, f)) == abs(s) * nnorm(cont_space(top), f) = by(linarith, up, m2, cm2)
+                eqq: nnorm(cont_space(top), scale(s, f)) == abs(s) * nnorm(cont_space(top), f) = by(taut, eqa, eqb)
+    cc: all(implies(f in nset(cont_space(top)), scale(s, f) in nset(cont_space(top))) for s in real for f in funs) = auto(sin)
+    cn: all(implies(f in nset(cont_space(top)), nnorm(cont_space(top), scale(s, f)) == abs(s) * nnorm(cont_space(top), f)) for s in real for f in funs) = auto(eqq)
+    for f in funs:
+        if f in nset(cont_space(top)):
+            fm: f in nset(cont_space(top))
+            pf = banach_cont_mem(top=top, f=f)
+            qf: continuous_map(top, euclideanreal, f) and 0 <= nnorm(cont_space(top), f) and all(implies(x in topspace(top), abs(f(x)) <= nnorm(cont_space(top), f)) for x in va) = by(pf, fm)
+            nf: 0 <= nnorm(cont_space(top), f) = L.conjD1(L.conjD2(qf))
+    cz: all(implies(f in nset(cont_space(top)), 0 <= nnorm(cont_space(top), f)) for f in funs) = auto(nf)
+    r0: is_vset(Set[real].univ) = L.is_vset_real
+    f0: is_vset(Set[Fn[a, real]].univ) = L.is_vset_fun(r0)
+    vs: is_vset(nset(cont_space(top))) = L.vs_subset(f0, ne, ca, cc)
+    nm: is_norm(nset(cont_space(top)), nnorm(cont_space(top))) = L.nm_intro(cz, ct, cn)
+    return L.ns_intro(vs, nm)
+
+
+@theorem(theory="banach_spaces")
+def banach_abs_sym(x: real, y: real):
+    show(abs(x - y) == abs(y - x))
+    a: x - y == -(y - x) = ring
+    b: abs(x - y) == abs(-(y - x)) = by(a)
+    c: abs(-(y - x)) == abs(y - x) = L.real_abs_neg
+    return by(b, c)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_diff(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real", x: a):
+    """Values differ by at most the norm of the difference."""
+    fm, gm, xt = given(f in nset(cont_space(top)), g in nset(cont_space(top)), x in topspace(top))
+    show(abs(f(x) - g(x)) <= nnorm(cont_space(top), f - g))
+    sv: is_nspace(cont_space(top)) = is_nspace_cont_space(top=top)
+    dm: f - g in nset(cont_space(top)) = L.ns_sub(sv, fm, gm)
+    k = banach_cont_mem(top=top, f=f - g)
+    q: continuous_map(top, euclideanreal, f - g) and 0 <= nnorm(cont_space(top), f - g) and all(implies(y in topspace(top), abs((f - g)(y)) <= nnorm(cont_space(top), f - g)) for y in va) = by(k, dm)
+    b: all(implies(y in topspace(top), abs((f - g)(y)) <= nnorm(cont_space(top), f - g)) for y in va) = L.conjD2(L.conjD2(q))
+    h: abs((f - g)(x)) <= nnorm(cont_space(top), f - g) = by(b, xt)
+    p: (f - g)(x) == f(x) - g(x) = L.vec_minus_at
+    pa: abs((f - g)(x)) == abs(f(x) - g(x)) = by(p)
+    return by(linarith, h, pa)
+
+
+@theorem(theory="banach_spaces")
+def banach_cont_complete(top: "'a topology", u: "nat ⇒ 'a ⇒ real"):
+    """A Cauchy sequence of bounded continuous functions converges in the space."""
+    cu = given(ncauchy(cont_space(top), u))
+    show(any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs))
+    sv: is_nspace(cont_space(top)) = is_nspace_cont_space(top=top)
+    pp = banach_ncauchy_parts(cu)
+    um: all(u(n) in nset(cont_space(top)) for n in nat) = L.conjD1(pp)
+    cc: all(implies(0 < e, any(all(all(implies(N <= i, implies(N <= j, nnorm(cont_space(top), u(i) - u(j)) < e)) for j in nat) for i in nat) for N in nat)) for e in real) = L.conjD2(pp)
+    for i in nat:
+        for j in nat:
+            for x in va:
+                if x in topspace(top):
+                    xt: x in topspace(top)
+                    mi: u(i) in nset(cont_space(top)) = um
+                    mj: u(j) in nset(cont_space(top)) = um
+                    dd: abs(u(i)(x) - u(j)(x)) <= nnorm(cont_space(top), u(i) - u(j)) = banach_cont_diff(top=top, f=u(i), g=u(j), x=x)
+    dif: all(all(all(implies(x in topspace(top), abs(u(i)(x) - u(j)(x)) <= nnorm(cont_space(top), u(i) - u(j))) for x in va) for j in nat) for i in nat) = auto(dd)
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            rv: is_nspace(real_line) = L.is_nspace_real_line
+            for n in nat:
+                m: u(n)(x) in nset(real_line) = by(L.rl_nset, L.member_univ)
+            rm: all(u(n)(x) in nset(real_line) for n in nat) = auto(m)
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e
+                    ex: any(all(all(implies(N <= i, implies(N <= j, nnorm(cont_space(top), u(i) - u(j)) < e)) for j in nat) for i in nat) for N in nat) = by(cc, e0)
+                    N, hN = choose(ex)
+                    for i in nat:
+                        for j in nat:
+                            if N <= i:
+                                if N <= j:
+                                    s: nnorm(cont_space(top), u(i) - u(j)) < e = hN
+                                    c: abs(u(i)(x) - u(j)(x)) <= nnorm(cont_space(top), u(i) - u(j)) = by(dif, xt)
+                                    nm: nnorm(real_line, u(i)(x) - u(j)(x)) == abs(u(i)(x) - u(j)(x)) = L.rl_norm
+                                    fin: nnorm(real_line, u(i)(x) - u(j)(x)) < e = by(linarith, nm, c, s)
+                    w: any(all(all(implies(N <= i, implies(N <= j, nnorm(real_line, u(i)(x) - u(j)(x)) < e)) for j in nat) for i in nat) for N in nat) = by(witness=N)
+            rc: all(implies(0 < e, any(all(all(implies(N <= i, implies(N <= j, nnorm(real_line, u(i)(x) - u(j)(x)) < e)) for j in nat) for i in nat) for N in nat)) for e in real) = auto(w)
+            both: all(u(n)(x) in nset(real_line) for n in nat) and all(implies(0 < e, any(all(all(implies(N <= i, implies(N <= j, nnorm(real_line, u(i)(x) - u(j)(x)) < e)) for j in nat) for i in nat) for N in nat)) for e in real) = L.conjI(rm, rc)
+            cu1: ncauchy(real_line, lambda n: u(n)(x)) = by(L.ncauchy_def, both)
+            lim: any(tendsto_real(lambda n: u(n)(x), l, sequentially) for l in real) = banach_real_cauchy(cu1)
+            l, hl = choose(lim)
+            w1: any(implies(x in topspace(top), tendsto_real(lambda n: u(n)(x), m, sequentially)) for m in real) = by(auto(hl), witness=l)
+        if ~(x in topspace(top)):
+            nx: ~(x in topspace(top))
+            im0: implies(x in topspace(top), tendsto_real(lambda n: u(n)(x), 0, sequentially)) = auto(nx)
+            w2: any(implies(x in topspace(top), tendsto_real(lambda n: u(n)(x), m, sequentially)) for m in real) = by(im0, witness=0)
+        w3: any(implies(x in topspace(top), tendsto_real(lambda n: u(n)(x), m, sequentially)) for m in real) = by(taut, w1, w2)
+    ex1: all(any(implies(x in topspace(top), tendsto_real(lambda n: u(n)(x), m, sequentially)) for m in real) for x in va) = auto(w3)
+    sk: any(all(implies(x in topspace(top), tendsto_real(lambda n: u(n)(x), g(x), sequentially)) for x in va) for g in funs) = by(L.skolem_thm, ex1)
+    g, hg = choose(sk)
+    for e in real:
+        if 0 < e:
+            e0: 0 < e
+            ex2: any(all(all(implies(N <= i, implies(N <= j, nnorm(cont_space(top), u(i) - u(j)) < e)) for j in nat) for i in nat) for N in nat) = by(cc, e0)
+            N, hN = choose(ex2)
+            for i in nat:
+                if N <= i:
+                    iN: N <= i
+                    for x in va:
+                        if x in topspace(top):
+                            xt: x in topspace(top)
+                            t0: tendsto_real(lambda n: u(n)(x), g(x), sequentially) = by(hg, xt)
+                            t1: tendsto_real(lambda n: u(i)(x), u(i)(x), sequentially) = L.reallim_const
+                            t2: tendsto_real(lambda n: u(i)(x) - u(n)(x), u(i)(x) - g(x), sequentially) = L.reallim_sub(t1, t0)
+                            t3: tendsto_real(lambda n: abs(u(i)(x) - u(n)(x)), abs(u(i)(x) - g(x)), sequentially) = L.reallim_abs(t2)
+                            for j in nat:
+                                if N <= j:
+                                    jN: N <= j
+                                    s: nnorm(cont_space(top), u(i) - u(j)) < e = by(hN, iN, jN)
+                                    c: abs(u(i)(x) - u(j)(x)) <= nnorm(cont_space(top), u(i) - u(j)) = by(dif, xt)
+                                    le: abs(u(i)(x) - u(j)(x)) <= e = by(linarith, s, c)
+                            al: all(implies(N <= j, abs(u(i)(x) - u(j)(x)) <= e) for j in nat) = auto(le)
+                            evx: any(all(implies(M <= j, abs(u(i)(x) - u(j)(x)) <= e) for j in nat) for M in nat) = by(al, witness=N)
+                            ev: eventually(lambda j: abs(u(i)(x) - u(j)(x)) <= e, sequentially) = by(L.eventually_sequentially, evx)
+                            nt: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+                            r: abs(u(i)(x) - g(x)) <= e = L.reallim_ubound(t3, nt, ev)
+            unif: all(all(implies(N <= i, implies(x in topspace(top), abs(u(i)(x) - g(x)) <= e)) for x in va) for i in nat) = auto(r)
+            unx: any(all(all(implies(N <= i, implies(x in topspace(top), abs(u(i)(x) - g(x)) <= e)) for x in va) for i in nat) for N in nat) = by(unif, witness=N)
+    U: all(implies(0 < e, any(all(all(implies(N <= i, implies(x in topspace(top), abs(u(i)(x) - g(x)) <= e)) for x in va) for i in nat) for N in nat)) for e in real) = auto(unx)
+    ch = banach_continuous_real(top=top, f=g)
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            for e in real:
+                if 0 < e:
+                    e0: 0 < e
+                    e4: 0 < e / 4 = by(linarith, e0)
+                    ex3: any(all(all(implies(N <= i, implies(x1 in topspace(top), abs(u(i)(x1) - g(x1)) <= e / 4)) for x1 in va) for i in nat) for N in nat) = by(U, e4)
+                    N, hN = choose(ex3)
+                    mN: u(N) in nset(cont_space(top)) = um
+                    km = banach_cont_mem(top=top, f=u(N))
+                    q: continuous_map(top, euclideanreal, u(N)) and 0 <= nnorm(cont_space(top), u(N)) and all(implies(y in topspace(top), abs(u(N)(y)) <= nnorm(cont_space(top), u(N))) for y in va) = by(km, mN)
+                    cN: continuous_map(top, euclideanreal, u(N)) = L.conjD1(q)
+                    ch2 = banach_continuous_real(top=top, f=u(N))
+                    cff: all(implies(z in topspace(top), all(implies(0 < d, any(open_in(top, W) and z in W and all(implies(y in W, abs(u(N)(y) - u(N)(z)) < d) for y in va) for W in subsets)) for d in real)) for z in va) = by(ch2, cN)
+                    k1 = cff(x)
+                    k2: all(implies(0 < d, any(open_in(top, W) and x in W and all(implies(y in W, abs(u(N)(y) - u(N)(x)) < d) for y in va) for W in subsets)) for d in real) = by(k1, xt)
+                    ex4: any(open_in(top, W) and x in W and all(implies(y in W, abs(u(N)(y) - u(N)(x)) < e / 4) for y in va) for W in subsets) = by(k2, e4)
+                    W, hW = choose(ex4)
+                    ow: open_in(top, W) = L.conjD1(hW)
+                    xw: x in W = L.conjD1(L.conjD2(hW))
+                    aw: all(implies(y in W, abs(u(N)(y) - u(N)(x)) < e / 4) for y in va) = L.conjD2(L.conjD2(hW))
+                    ws: W <= topspace(top) = L.open_in_subset(ow)
+                    nn: N <= N = arith
+                    bx: abs(u(N)(x) - g(x)) <= e / 4 = by(hN, nn, xt)
+                    for y in va:
+                        if y in W:
+                            yw: y in W
+                            yt: y in topspace(top) = by(blast, ws, yw)
+                            by_: abs(u(N)(y) - g(y)) <= e / 4 = by(hN, nn, yt)
+                            my: abs(u(N)(y) - u(N)(x)) < e / 4 = by(aw, yw)
+                            s1: abs(g(y) - g(x)) <= abs(g(y) - u(N)(y)) + abs(u(N)(y) - g(x)) = banach_abs_tri(a0=g(y), b0=u(N)(y), c0=g(x))
+                            s2: abs(u(N)(y) - g(x)) <= abs(u(N)(y) - u(N)(x)) + abs(u(N)(x) - g(x)) = banach_abs_tri(a0=u(N)(y), b0=u(N)(x), c0=g(x))
+                            s3: abs(g(y) - u(N)(y)) == abs(u(N)(y) - g(y)) = banach_abs_sym(x=g(y), y=u(N)(y))
+                            res: abs(g(y) - g(x)) < e = by(linarith, s1, s2, s3, by_, my, bx, e0)
+                    al: all(implies(y in W, abs(g(y) - g(x)) < e) for y in va) = auto(res)
+                    r3: open_in(top, W) and x in W and all(implies(y in W, abs(g(y) - g(x)) < e) for y in va) = L.conjI(ow, L.conjI(xw, al))
+                    g2: any(open_in(top, V) and x in V and all(implies(y in V, abs(g(y) - g(x)) < e) for y in va) for V in subsets) = by(r3, witness=W)
+            pt: all(implies(0 < e, any(open_in(top, V) and x in V and all(implies(y in V, abs(g(y) - g(x)) < e) for y in va) for V in subsets)) for e in real) = auto(g2)
+    fwd: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, V) and x in V and all(implies(y in V, abs(g(y) - g(x)) < e) for y in va) for V in subsets)) for e in real)) for x in va) = auto(pt)
+    cg: continuous_map(top, euclideanreal, g) = by(ch, fwd)
+    one: real(0) < 1 = auto
+    ex5: any(all(all(implies(N <= i, implies(x in topspace(top), abs(u(i)(x) - g(x)) <= 1)) for x in va) for i in nat) for N in nat) = by(U, one)
+    N, hN = choose(ex5)
+    mN: u(N) in nset(cont_space(top)) = um
+    km = banach_cont_mem(top=top, f=u(N))
+    q: continuous_map(top, euclideanreal, u(N)) and 0 <= nnorm(cont_space(top), u(N)) and all(implies(y in topspace(top), abs(u(N)(y)) <= nnorm(cont_space(top), u(N))) for y in va) = by(km, mN)
+    bN: all(implies(y in topspace(top), abs(u(N)(y)) <= nnorm(cont_space(top), u(N))) for y in va) = L.conjD2(L.conjD2(q))
+    nn: N <= N = arith
+    for x in va:
+        if x in topspace(top):
+            xt: x in topspace(top)
+            d: abs(u(N)(x) - g(x)) <= 1 = by(hN, nn, xt)
+            b: abs(u(N)(x)) <= nnorm(cont_space(top), u(N)) = by(bN, xt)
+            t: abs(g(x) - 0) <= abs(g(x) - u(N)(x)) + abs(u(N)(x) - 0) = banach_abs_tri(a0=g(x), b0=u(N)(x), c0=0)
+            e1: g(x) - 0 == g(x) = ring
+            e2: u(N)(x) - 0 == u(N)(x) = ring
+            a1: abs(g(x) - 0) == abs(g(x)) = by(e1)
+            a2: abs(u(N)(x) - 0) == abs(u(N)(x)) = by(e2)
+            a3: abs(g(x) - u(N)(x)) == abs(u(N)(x) - g(x)) = banach_abs_sym(x=g(x), y=u(N)(x))
+            res: abs(g(x)) <= nnorm(cont_space(top), u(N)) + 1 = by(linarith, t, a1, a2, a3, d, b)
+    bg: all(implies(x in topspace(top), abs(g(x)) <= nnorm(cont_space(top), u(N)) + 1) for x in va) = auto(res)
+    gin: g in nset(cont_space(top)) = banach_cont_in(top=top, f=g, b=nnorm(cont_space(top), u(N)) + 1)
+    for e in real:
+        if 0 < e:
+            e0: 0 < e
+            e2: 0 < e / 2 = by(linarith, e0)
+            ex6: any(all(all(implies(M <= i, implies(x in topspace(top), abs(u(i)(x) - g(x)) <= e / 2)) for x in va) for i in nat) for M in nat) = by(U, e2)
+            M, hM = choose(ex6)
+            for n in nat:
+                if M <= n:
+                    nM: M <= n
+                    for x in va:
+                        if x in topspace(top):
+                            xt: x in topspace(top)
+                            d1: abs(u(n)(x) - g(x)) <= e / 2 = by(hM, nM, xt)
+                            p: (u(n) - g)(x) == u(n)(x) - g(x) = L.vec_minus_at
+                            pa: abs((u(n) - g)(x)) == abs(u(n)(x) - g(x)) = by(p)
+                            le: abs((u(n) - g)(x)) <= e / 2 = by(linarith, d1, pa)
+                    bs: all(implies(x in topspace(top), abs((u(n) - g)(x)) <= e / 2) for x in va) = auto(le)
+                    h0: 0 <= e / 2 = by(linarith, e0)
+                    sb = banach_cont_bounds(top=top, f=u(n) - g, b=e / 2)
+                    sq: 0 <= nnorm(cont_space(top), u(n) - g) and nnorm(cont_space(top), u(n) - g) <= e / 2 and all(implies(x in topspace(top), abs((u(n) - g)(x)) <= nnorm(cont_space(top), u(n) - g)) for x in va) = by(sb, h0, bs)
+                    up: nnorm(cont_space(top), u(n) - g) <= e / 2 = L.conjD1(L.conjD2(sq))
+                    lt: nnorm(cont_space(top), u(n) - g) < e = by(linarith, up, e0)
+            al: all(implies(M <= n, nnorm(cont_space(top), u(n) - g) < e) for n in nat) = auto(lt)
+            exn: any(all(implies(K <= n, nnorm(cont_space(top), u(n) - g) < e) for n in nat) for K in nat) = by(al, witness=M)
+    lm: all(implies(0 < e, any(all(implies(K <= n, nnorm(cont_space(top), u(n) - g) < e) for n in nat) for K in nat)) for e in real) = auto(exn)
+    d = banach_nlimit_sequentially(sv, um, gin)
+    nl: nlimit(cont_space(top), u, g, sequentially) = by(d, lm)
+    j: g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) = L.conjI(gin, nl)
+    return by(j, witness=g)
+
+
+@theorem(theory="banach_spaces")
+def is_banach_cont_space(top: "'a topology"):
+    """The bounded continuous real functions with the supremum norm are complete."""
+    show(is_banach(cont_space(top)))
+    sv: is_nspace(cont_space(top)) = is_nspace_cont_space(top=top)
+    for u in funseqs:
+        if ncauchy(cont_space(top), u):
+            cu: ncauchy(cont_space(top), u)
+            r: any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs) = banach_cont_complete(top, u)
+    cp: all(implies(ncauchy(cont_space(top), u), any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs)) for u in funseqs) = auto(r)
+    both: is_nspace(cont_space(top)) and all(implies(ncauchy(cont_space(top), u), any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs)) for u in funseqs) = L.conjI(sv, cp)
+    return by(L.is_banach_def, both)
+
+
 NEW = [
     ('ntopology', {'name': 'banach_norm_diff', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)']}),
     ('banach_norm_diff', {'name': 'banach_nlimit_squeeze', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'g': "'t ⇒ real", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net']}),
@@ -1611,4 +2368,20 @@ NEW = [
     ('is_banach_vec_space', {'name': 'is_banach_coord_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_banach (coord_space J)'}),
     ('is_banach_coord_space', {'name': 'banach_subspace_nspace', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'S': "'a set"}, 'prop': ['is_nspace V ', '⟶ S ⊆ nset V ', '   ⟶ (∃x. x ∈ S) ', '      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ', '         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))']}),
     ('banach_subspace_nspace', {'name': 'banach_subspace_banach', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'S': "'a set"}, 'prop': ['is_banach V ', '⟶ S ⊆ nset V ', '   ⟶ (∃x. x ∈ S) ', '      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ', '         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ', '            ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ', '               ⟶ is_banach (Pair S (nnorm V))']}),
+    ('banach_subspace_banach', {'name': 'banach_abs_tri', 'ty': 'thm', 'vars': {'a0': 'real', 'b0': 'real', 'c0': 'real'}, 'prop': 'abs (a0 - c0) ≤ abs (a0 - b0) + abs (b0 - c0)'}),
+    ('banach_abs_tri', {'name': 'banach_continuous_real', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real"}, 'prop': ['continuous_map top euclideanreal f ⟷ ', '(∀x. x ∈ topspace top ', '   ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))']}),
+    ('banach_continuous_real', {'name': 'banach_nonempty', 'ty': 'thm', 'vars': {'S': 'real set', 'x': 'real'}, 'prop': 'x ∈ S ⟶ ¬(S = ∅)'}),
+    ('banach_nonempty', {'name': 'banach_cont_parts', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': ['(∀f. f ∈ nset (cont_space top) ⟷ ', '   continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)) ∧ ', '(∀f. nnorm (cont_space top) f = ', '   inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))']}),
+    ('banach_cont_parts', {'name': 'banach_cont_bounds', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'b': 'real'}, 'prop': ['0 ≤ b ', '⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ', '   ⟶ 0 ≤ nnorm (cont_space top) f ∧ ', '      nnorm (cont_space top) f ≤ b ∧ ', '      (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)']}),
+    ('banach_cont_bounds', {'name': 'banach_cont_in', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'b': 'real'}, 'prop': ['continuous_map top euclideanreal f ', '⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ f ∈ nset (cont_space top)']}),
+    ('banach_cont_in', {'name': 'banach_cont_mem', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real"}, 'prop': ['f ∈ nset (cont_space top) ', '⟶ continuous_map top euclideanreal f ∧ ', '   0 ≤ nnorm (cont_space top) f ∧ ', '   (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)']}),
+    ('banach_cont_mem', {'name': 'banach_abs_add', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': 'abs (x + y) ≤ abs x + abs y'}),
+    ('banach_abs_add', {'name': 'banach_cont_add', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': ['continuous_map top euclideanreal f ', '⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (f + g)']}),
+    ('banach_cont_add', {'name': 'banach_cont_scale', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 's': 'real'}, 'prop': ['continuous_map top euclideanreal f ', '⟶ continuous_map top euclideanreal (scale s f)']}),
+    ('banach_cont_scale', {'name': 'banach_cont_zero', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': ['(∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0) ∧ ', 'continuous_map top euclideanreal (λx. 0)']}),
+    ('banach_cont_zero', {'name': 'is_nspace_cont_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'is_nspace (cont_space top)'}),
+    ('is_nspace_cont_space', {'name': 'banach_abs_sym', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': 'abs (x - y) = abs (y - x)'}),
+    ('banach_abs_sym', {'name': 'banach_cont_diff', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real", 'x': "'a"}, 'prop': ['f ∈ nset (cont_space top) ', '⟶ g ∈ nset (cont_space top) ', '   ⟶ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)']}),
+    ('banach_cont_diff', {'name': 'banach_cont_complete', 'ty': 'thm', 'vars': {'top': "'a topology", 'u': "nat ⇒ 'a ⇒ real"}, 'prop': ['ncauchy (cont_space top) u ', '⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)']}),
+    ('banach_cont_complete', {'name': 'is_banach_cont_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'is_banach (cont_space top)'}),
 ]
