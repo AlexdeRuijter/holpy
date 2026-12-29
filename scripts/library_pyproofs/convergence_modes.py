@@ -3143,6 +3143,548 @@ def uniformly_integrable_l2(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a 
     tl: all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real) = auto(ex)
     return modes_ui_prob_back(hp, hi, tl)
 
+
+@theorem(theory='convergence_modes')
+def modes_fast_step(u: "nat ⇒ real", K: nat, n: nat):
+    "Steps below 2^-k add up to less than twice the first bound."
+    st = given(all(implies(K <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) for k in nat))
+    show(abs(u(K + n) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), n))
+    match n:
+        case 0:
+            z: K + 0 == K = by(arith)
+            a0: psum(lambda j: power(real(1) / 2, K + j), 0) == 0 = L.psum_def_1
+            a1: abs(u(K) - u(K)) == 0 = by(arith)
+            r: abs(u(K) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), 0) = linarith(a0, a1)
+            return by(z, r)
+        case Suc(k):
+            ih: abs(u(K + k) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), k) = modes_fast_step(u=u, K=K, n=k)
+            ge: K <= K + k = by(arith)
+            s1: abs(u(Suc(K + k)) - u(K + k)) <= power(real(1) / 2, K + k) = by(st(K + k), ge)
+            a1: psum(lambda j: power(real(1) / 2, K + j), Suc(k)) == psum(lambda j: power(real(1) / 2, K + j), k) + power(real(1) / 2, K + k) = L.psum_def_2
+            t: abs(u(Suc(K + k)) - u(K)) <= abs(u(Suc(K + k)) - u(K + k)) + abs(u(K + k) - u(K)) = by(arith)
+            r0: abs(u(Suc(K + k)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), Suc(k)) = linarith(t, ih, s1, a1)
+            z: K + Suc(k) == Suc(K + k) = by(arith)
+            r: abs(u(K + Suc(k)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), Suc(k)) = by(z, r0)
+            e1: Suc(k) == k + 1 = by(arith)
+            return by(e1, r)
+
+
+@theorem(theory='convergence_modes')
+def modes_fast_tail(u: "nat ⇒ real", K: nat):
+    "After the index K a sequence with steps below 2^-k moves by at most 2^(1-K)."
+    st = given(all(implies(K <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) for k in nat))
+    show(all(implies(K <= n, abs(u(n) - u(K)) <= 2 * power(real(1) / 2, K)) for n in nat))
+    for n in nat:
+        if K <= n:
+            ge: K <= n
+            b = modes_fast_step(st, n=n - K)
+            g = modes_geo_tail(K=K, n=n - K)
+            e1: K + (n - K) == n = by(arith, ge)
+            hp = L.banach_half_powers(n=K + (n - K))
+            pos: 0 < power(real(1) / 2, K + (n - K)) = L.conjD1(hp)
+            b2: abs(u(n) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), n - K) = by(e1, b)
+            r: abs(u(n) - u(K)) <= 2 * power(real(1) / 2, K) = linarith(b2, g, pos)
+        q: implies(K <= n, abs(u(n) - u(K)) <= 2 * power(real(1) / 2, K)) = auto(r)
+    return auto(q)
+
+
+@theorem(theory='convergence_modes')
+def modes_one_pos(j: nat):
+    "A successor is positive."
+    show(real(0) < real(j) + 1)
+    z: 0 <= real(j) = modes_nat_nonneg(j)
+    return linarith(z)
+
+
+@theorem(theory='convergence_modes')
+def modes_fast_limit(u: "nat ⇒ real", K0: nat):
+    "A sequence with steps below 2^-k converges."
+    st = given(all(implies(K0 <= k, abs(u(Suc(k)) - u(k)) < power(real(1) / 2, k)) for k in nat))
+    show(any(seq_lim(u, l) for l in real))
+    for j in nat:
+        one: real(0) < real(1) = linarith
+        sp: real(0) < real(j) + 1 = modes_one_pos(j)
+        bk: real(0) < real(1) / (real(j) + 1) = L.real_lt_div(one, sp)
+        x: 0 < real(1) / (real(j) + 1) / 2 = linarith(bk)
+        hs = modes_half_small(x)
+        N0, hN0 = choose(hs)
+        hj = modes_half_le(n=N0, j=K0)
+        for k in nat:
+            if N0 + K0 <= k:
+                ge: N0 + K0 <= k
+                g0: K0 <= k = by(arith, ge)
+                y: abs(u(Suc(k)) - u(k)) < power(real(1) / 2, k) = by(st(k), g0)
+                z: abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k) = linarith(y)
+            w: implies(N0 + K0 <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) = auto(z)
+        st2: all(implies(N0 + K0 <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) for k in nat) = auto(w)
+        tl = modes_fast_tail(st2)
+        small: 2 * power(real(1) / 2, N0 + K0) <= real(1) / (real(j) + 1) = linarith(hj, hN0)
+        for n in nat:
+            if N0 + K0 <= n:
+                ge2: N0 + K0 <= n
+                t1: abs(u(n) - u(N0 + K0)) <= 2 * power(real(1) / 2, N0 + K0) = by(tl(n), ge2)
+                t2: abs(u(n) - u(N0 + K0)) <= real(1) / (real(j) + 1) = linarith(t1, small)
+            q: implies(N0 + K0 <= n, abs(u(n) - u(N0 + K0)) <= real(1) / (real(j) + 1)) = auto(t2)
+        al: all(implies(N0 + K0 <= n, abs(u(n) - u(N0 + K0)) <= real(1) / (real(j) + 1)) for n in nat) = auto(q)
+        ex: any(all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(j) + 1)) for n in nat) for N in nat) = by(al, witness=N0 + K0)
+    c: all(any(all(implies(N <= n, abs(u(n) - u(N)) <= real(1) / (real(j) + 1)) for n in nat) for N in nat) for j in nat) = auto(ex)
+    return L.seq_lim_cauchy(c)
+
+
+@theorem(theory='convergence_modes')
+def modes_limit_close(u: "nat ⇒ real", l: real, K: nat, c: real):
+    "A limit of numbers within c of a value is within c of it."
+    lim, near = given(seq_lim(u, l), all(implies(K <= n, abs(u(n) - u(K)) <= c) for n in nat))
+    show(abs(l - u(K)) <= c)
+    ul = L.seq_lim_def(lim)
+    if ~(abs(l - u(K)) <= c):
+        ng: ~(abs(l - u(K)) <= c)
+        ep: 0 < abs(l - u(K)) - c = by(arith, ng)
+        ux = ul(abs(l - u(K)) - c)
+        x: any(all(implies(N <= n, abs(u(n) - l) < abs(l - u(K)) - c) for n in nat) for N in nat) = by(ux, ep)
+        N, hN = choose(x)
+        g1: N <= N + K = by(arith)
+        g2: K <= N + K = by(arith)
+        a1: abs(u(N + K) - l) < abs(l - u(K)) - c = by(hN(N + K), g1)
+        a2: abs(u(N + K) - u(K)) <= c = by(near(N + K), g2)
+        f: False = by(arith, a1, a2)
+    return auto(f)
+
+
+@theorem(theory='convergence_modes')
+def modes_le_of_increasing(r: "nat ⇒ nat", k: nat):
+    "Strictly increasing indices are at least their position."
+    inc = given(all(r(n) < r(Suc(n)) for n in nat))
+    show(k <= r(k))
+    match k:
+        case 0:
+            return by(arith)
+        case Suc(j):
+            ih = modes_le_of_increasing(r=r, k=j)
+            s: r(j) < r(Suc(j)) = by(inc(j))
+            t: j + 1 <= r(Suc(j)) = by(arith, ih, s)
+            e: Suc(j) == j + 1 = by(arith)
+            return by(e, t)
+
+
+@theorem(theory='convergence_modes')
+def modes_seq_lim_const(u: "nat ⇒ real", c: real):
+    "A constant sequence converges to its value."
+    eq = given(all(u(n) == c for n in nat))
+    show(seq_lim(u, c))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            for n in nat:
+                if 0 <= n:
+                    v0: u(n) == c = by(eq(n))
+                    v: abs(u(n) - c) < e = by(arith, v0, ep)
+                q: implies(0 <= n, abs(u(n) - c) < e) = auto(v)
+            al: all(implies(0 <= n, abs(u(n) - c) < e) for n in nat) = auto(q)
+            ex: any(all(implies(N <= n, abs(u(n) - c) < e) for n in nat) for N in nat) = by(al, witness=nat(0))
+    g: all(implies(0 < e, any(all(implies(N <= n, abs(u(n) - c) < e) for n in nat) for N in nat)) for e in real) = auto(ex)
+    return by(L.seq_lim_def, g)
+
+
+@theorem(theory='convergence_modes')
+def modes_inter_small(D: Set[Set[a]], m: "'a set ⇒ real", A: "nat ⇒ 'a set"):
+    "Sets of measures below 2^-j have a common part of measure zero."
+    h, AD, Am = given(is_measure(D, m), all(A(j) in D for j in nat), all(m(A(j)) <= power(real(1) / 2, j) for j in nat))
+    show(any((B in D) and (m(B) == 0) and all(implies(~(w in B), any(~(w in A(j)) for j in nat)) for w in a) and all(implies(~(w in A(j)), ~(w in B)) for w in a for j in nat) for B in sets))
+    a0: A(0) in D = AD(0)
+
+    def S(j: nat):
+        return diff(A(0), A(j))
+
+    for j in nat:
+        aj: A(j) in D = AD(j)
+        sj: S(j) in D = L.measure_diff(h, a0, aj)
+        for w in a:
+            e1: (w in diff(A(0), A(j))) == ((w in A(0)) and ~(w in A(j))) = L.member_diff
+            sub1: implies(w in S(j), w in A(0)) = by(auto, e1)
+    SD: all(S(j) in D for j in nat) = auto(sj)
+    ssub: all(implies(w in S(j), w in A(0)) for j in nat for w in a) = auto(sub1)
+    U = {w for w in a if any(w in S(j) for j in nat)}
+    UD: U in D = L.measure_bounded_union(h, SD, a0, ssub)
+    B = diff(A(0), U)
+    BD: B in D = L.measure_diff(h, a0, UD)
+    for w in a:
+        e1: (w in diff(A(0), U)) == ((w in A(0)) and ~(w in U)) = L.member_diff
+        e2: (w in U) == any(w in S(j) for j in nat) = L.member_collect
+        for j in nat:
+            e3: (w in diff(A(0), A(j))) == ((w in A(0)) and ~(w in A(j))) = L.member_diff
+            if w in B:
+                yb: w in B
+                p1: (w in A(0)) and ~(w in U) = by(e1, yb)
+                a0w: w in A(0) = L.conjD1(p1)
+                nu: ~(w in U) = L.conjD2(p1)
+                if ~(w in A(j)):
+                    na: ~(w in A(j))
+                    sjw: w in S(j) = by(e3, L.conjI(a0w, na))
+                    ex: any(w in S(i) for i in nat) = by(sjw, witness=j)
+                    uw: w in U = by(e2, ex)
+                    f: False = by(auto, uw, nu)
+                inA: w in A(j) = auto(f)
+            t: implies(w in B, w in A(j)) = auto(inA)
+            t2: implies(~(w in A(j)), ~(w in B)) = by(auto, t)
+        al: all(implies(w in B, w in A(j)) for j in nat) = auto(t)
+        if ~(w in B):
+            nb: ~(w in B)
+            if ~any(~(w in A(j)) for j in nat):
+                none: ~any(~(w in A(j)) for j in nat)
+                for j in nat:
+                    if ~(w in A(j)):
+                        na: ~(w in A(j))
+                        ex1: any(~(w in A(i)) for i in nat) = by(na, witness=j)
+                        f1: False = by(auto, ex1, none)
+                    ya: w in A(j) = auto(f1)
+                every: all(w in A(j) for j in nat) = auto(ya)
+                a0w: w in A(0) = every(0)
+                if w in U:
+                    uw: w in U
+                    ex2: any(w in S(j) for j in nat) = by(e2, uw)
+                    j, hj = choose(ex2)
+                    e4: (w in diff(A(0), A(j))) == ((w in A(0)) and ~(w in A(j))) = L.member_diff
+                    p2: (w in A(0)) and ~(w in A(j)) = by(e4, hj)
+                    f2: False = by(auto, L.conjD2(p2), every(j))
+                nu: ~(w in U) = auto(f2)
+                yb: w in B = by(e1, L.conjI(a0w, nu))
+                f3: False = by(auto, yb, nb)
+            x: any(~(w in A(j)) for j in nat) = auto(f3)
+        out: implies(~(w in B), any(~(w in A(j)) for j in nat)) = auto(x)
+    outs: all(implies(~(w in B), any(~(w in A(j)) for j in nat)) for w in a) = auto(out)
+    ins: all(implies(~(w in A(j)), ~(w in B)) for w in a for j in nat) = auto(t2)
+    ins2: all(implies(w in B, w in A(j)) for w in a for j in nat) = auto(t)
+    for j in nat:
+        aj: A(j) in D = AD(j)
+        sb: all(implies(w in B, w in A(j)) for w in a) = auto(ins2)
+        le: m(B) <= m(A(j)) = L.measure_mono(h, BD, aj, sb)
+        le2: m(B) <= power(real(1) / 2, j) = linarith(le, Am(j))
+    les: all(m(B) <= power(real(1) / 2, j) for j in nat) = auto(le2)
+    pos: 0 <= m(B) = L.measure_nonneg(h, BD)
+    if ~(m(B) == 0):
+        nz: ~(m(B) == 0)
+        bp: 0 < m(B) = by(arith, pos, nz)
+        hs = modes_half_small(bp)
+        j, hj = choose(hs)
+        f4: False = linarith(les(j), hj)
+    mz: m(B) == 0 = auto(f4)
+    return by(L.conjI(BD, L.conjI(mz, L.conjI(outs, ins))), witness=B)
+
+
+@theorem(theory='convergence_modes')
+def modes_two_cover(D: Set[Set[a]], m: "'a set ⇒ real", Y: "'a ⇒ real", e: real, d: real, P: Set[a], Q: Set[a]):
+    "A level set covered by two small sets is small."
+    h, rv, hP, hQ, sub, mP, mQ = given(is_measure(D, m), random_var(measurable_sets(D), Y), P in D, Q in D,
+        all(implies(e <= abs(Y(w)), (w in P) or (w in Q)) for w in a), m(P) <= d / 2, m(Q) <= d / 2)
+    show(({w for w in a if e <= abs(Y(w))} in D) and (m({w for w in a if e <= abs(Y(w))}) <= d))
+    U = {w for w in a if (w in P) or (w in Q)}
+    for w in a:
+        mu: (w in U) == ((w in P) or (w in Q)) = L.member_collect
+        sb: implies(e <= abs(Y(w)), w in U) = by(auto, mu, sub)
+    us: all(implies(e <= abs(Y(w)), w in U) for w in a) = auto(sb)
+    mus: all((w in U) == ((w in P) or (w in Q)) for w in a) = auto(mu)
+    un = L.measure_union(h, hP, hQ, mus)
+    UD: U in D = L.conjD1(un)
+    mu_eq: m(U) == m(P) + m(diff(Q, P)) = L.conjD2(un)
+    dD: diff(Q, P) in D = L.measure_diff(h, hQ, hP)
+    for w in a:
+        md: (w in diff(Q, P)) == ((w in Q) and ~(w in P)) = L.member_diff
+        dq: implies(w in diff(Q, P), w in Q) = by(auto, md)
+    dqs: all(implies(w in diff(Q, P), w in Q) for w in a) = auto(dq)
+    le1: m(diff(Q, P)) <= m(Q) = L.measure_mono(h, dD, hQ, dqs)
+    SD: {w for w in a if e <= abs(Y(w))} in D = modes_level_in(h, rv, UD, us)
+    for w in a:
+        ms: (w in {w for w in a if e <= abs(Y(w))}) == (e <= abs(Y(w))) = L.member_collect
+        if w in {w for w in a if e <= abs(Y(w))}:
+            inS: w in {w for w in a if e <= abs(Y(w))}
+            y: e <= abs(Y(w)) = by(ms, inS)
+            inU: w in U = by(us(w), y)
+        su: implies(w in {w for w in a if e <= abs(Y(w))}, w in U) = auto(inU)
+    sus: all(implies(w in {w for w in a if e <= abs(Y(w))}, w in U) for w in a) = auto(su)
+    le2: m({w for w in a if e <= abs(Y(w))}) <= m(U) = L.measure_mono(h, SD, UD, sus)
+    fin: m({w for w in a if e <= abs(Y(w))}) <= d = linarith(le2, mu_eq, le1, mP, mQ)
+    return L.conjI(SD, fin)
+
+
+@theorem(theory='convergence_modes')
+def modes_cim_intro(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", Z: "'a ⇒ real"):
+    "Convergence in measure from the statement with two positive numbers."
+    h, rds, full = given(is_measure(D, m), all(random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) for n in nat),
+        all(implies(0 < e, all(implies(0 < d, any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat)) for d in real)) for e in real))
+    show(converges_in_measure(D, m, X, Z))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            f1: all(implies(0 < d, any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat)) for d in real) = by(full(e), ep)
+            one: 0 < real(1) = linarith
+            x1: any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= 1)) for n in nat) for N in nat) = by(f1(1), one)
+            N1, h1 = choose(x1)
+            for n in nat:
+                if N1 <= n:
+                    g1: N1 <= n
+                    y: ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= 1) = by(h1(n), g1)
+                    yD: {w for w in a if e <= abs(X(n, w) - Z(w))} in D = L.conjD1(y)
+                q1: implies(N1 <= n, {w for w in a if e <= abs(X(n, w) - Z(w))} in D) = auto(yD)
+            al1: all(implies(N1 <= n, {w for w in a if e <= abs(X(n, w) - Z(w))} in D) for n in nat) = auto(q1)
+            first: any(all(implies(N <= n, {w for w in a if e <= abs(X(n, w) - Z(w))} in D) for n in nat) for N in nat) = by(al1, witness=N1)
+
+            def V(n: nat):
+                return m({w for w in a if e <= abs(X(n, w) - Z(w))})
+
+            for d in real:
+                if 0 < d:
+                    dp: 0 < d
+                    d2: 0 < d / 2 = linarith(dp)
+                    x2: any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d / 2)) for n in nat) for N in nat) = by(f1(d / 2), d2)
+                    N2, h2 = choose(x2)
+                    for n in nat:
+                        if N2 <= n:
+                            g2: N2 <= n
+                            y2: ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d / 2) = by(h2(n), g2)
+                            pos: 0 <= m({w for w in a if e <= abs(X(n, w) - Z(w))}) = L.measure_nonneg(h, L.conjD1(y2))
+                            v: abs(V(n) - 0) < d = by(arith, pos, L.conjD2(y2), dp)
+                        q2: implies(N2 <= n, abs(V(n) - 0) < d) = auto(v)
+                    al2: all(implies(N2 <= n, abs(V(n) - 0) < d) for n in nat) = auto(q2)
+                    ex2: any(all(implies(N <= n, abs(V(n) - 0) < d) for n in nat) for N in nat) = by(al2, witness=N2)
+            near: all(implies(0 < d, any(all(implies(N <= n, abs(V(n) - 0) < d) for n in nat) for N in nat)) for d in real) = auto(ex2)
+            sl: seq_lim(V, 0) = by(L.seq_lim_def, near)
+            both: any(all(implies(N <= n, {w for w in a if e <= abs(X(n, w) - Z(w))} in D) for n in nat) for N in nat) and seq_lim(lambda n: m({w for w in a if e <= abs(X(n, w) - Z(w))}), 0) = by(L.conjI(first, sl))
+        b: implies(0 < e, any(all(implies(N <= n, {w for w in a if e <= abs(X(n, w) - Z(w))} in D) for n in nat) for N in nat) and seq_lim(lambda n: m({w for w in a if e <= abs(X(n, w) - Z(w))}), 0)) = auto(both)
+    rest: all(implies(0 < e, any(all(implies(N <= n, {w for w in a if e <= abs(X(n, w) - Z(w))} in D) for n in nat) for N in nat) and seq_lim(lambda n: m({w for w in a if e <= abs(X(n, w) - Z(w))}), 0)) for e in real) = auto(b)
+    return by(L.converges_in_measure_def, L.conjI(rds, rest))
+
+
+@theorem(theory='convergence_modes')
+def converges_in_measure_cauchy(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real"):
+    "A sequence of measurable functions that is Cauchy in measure converges in measure to a measurable function (Tao, Exercise 1.5.10)."
+    h, rvx, cau = given(is_measure(D, m), all(random_var(measurable_sets(D), X(n)) for n in nat),
+        all(implies(0 < e, all(implies(0 < d, any(all(implies(N <= p, implies(N <= q, ({w for w in a if e <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if e <= abs(X(p, w) - X(q, w))}) <= d))) for p in nat for q in nat) for N in nat)) for d in real)) for e in real))
+    show(any(random_var(measurable_sets(D), Z) and converges_in_measure(D, m, X, Z) for Z in funs))
+    sg = L.sigma_algebra_measurable_sets(h)
+
+    def Q(j: nat, n: nat) -> bool:
+        return all(implies(n <= p, implies(n <= q, ({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))}) <= power(real(1) / 2, j)))) for p in nat for q in nat)
+
+    for j in nat:
+        hp = L.banach_half_powers(n=j)
+        pj: 0 < power(real(1) / 2, j) = L.conjD1(hp)
+        c1 = cau(power(real(1) / 2, j))
+        c2: all(implies(0 < d, any(all(implies(N <= p, implies(N <= q, ({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))}) <= d))) for p in nat for q in nat) for N in nat)) for d in real) = by(c1, pj)
+        c3 = c2(power(real(1) / 2, j))
+        c4: any(all(implies(N <= p, implies(N <= q, ({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))}) <= power(real(1) / 2, j)))) for p in nat for q in nat) for N in nat) = by(c3, pj)
+        N, hN = choose(c4)
+        for n in nat:
+            if N <= n:
+                ge: N <= n
+                for p in nat:
+                    for q in nat:
+                        if n <= p:
+                            np: n <= p
+                            if n <= q:
+                                nq: n <= q
+                                gp: N <= p = by(arith, ge, np)
+                                gq: N <= q = by(arith, ge, nq)
+                                r: ({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))}) <= power(real(1) / 2, j)) = by(hN(p, q), gp, gq)
+                        t: implies(n <= p, implies(n <= q, ({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if power(real(1) / 2, j) <= abs(X(p, w) - X(q, w))}) <= power(real(1) / 2, j)))) = auto(r)
+                qn: Q(j, n) = auto(t)
+            u: implies(N <= n, Q(j, n)) = auto(qn)
+        al: all(implies(N <= n, Q(j, n)) for n in nat) = auto(u)
+        ex: any(all(implies(N <= n, Q(j, n)) for n in nat) for N in nat) = by(al, witness=N)
+    exs: all(any(all(implies(N <= n, Q(j, n)) for n in nat) for N in nat) for j in nat) = auto(ex)
+    ch: any(all(r(k) < r(Suc(k)) and Q(k, r(k)) for k in nat) for r in natfuns) = modes_increasing_choice(exs, P=Fn[nat, nat, bool](lambda j, n: Q(j, n)))
+    r, hr = choose(ch)
+
+    def Y(k: nat, w: a):
+        return X(r(Suc(k)), w) - X(r(k), w)
+
+    for k in nat:
+        hk: (r(k) < r(Suc(k))) and Q(k, r(k)) = by(hr(k))
+        qk: Q(k, r(k)) = L.conjD2(hk)
+        lt: r(k) < r(Suc(k)) = L.conjD1(hk)
+        g1: r(k) <= r(Suc(k)) = by(arith, lt)
+        g2: r(k) <= r(k) = by(arith)
+        y: ({w for w in a if power(real(1) / 2, k) <= abs(X(r(Suc(k)), w) - X(r(k), w))} in D) and (m({w for w in a if power(real(1) / 2, k) <= abs(X(r(Suc(k)), w) - X(r(k), w))}) <= power(real(1) / 2, k)) = by(qk, g1, g2)
+        y1: {w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))} in D = L.conjD1(y)
+        y2: m({w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))}) <= power(real(1) / 2, k) = L.conjD2(y)
+    inc: all(r(k) < r(Suc(k)) for k in nat) = auto(lt)
+    mem: all({w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))} in D for k in nat) = auto(y1)
+    sml: all(m({w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))}) <= power(real(1) / 2, k) for k in nat) = auto(y2)
+    for j in nat:
+        hp = L.banach_half_powers(n=j)
+        pj: 0 < power(real(1) / 2, j) = L.conjD1(hp)
+        fu = modes_fast_union(h, mem, sml, pj)
+        ex: any((A in D) and (m(A) <= power(real(1) / 2, j)) and any(all(all(implies(K <= k, implies(~(w in A), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) for A in sets) = by(fu)
+    exa: all(any((A in D) and (m(A) <= power(real(1) / 2, j)) and any(all(all(implies(K <= k, implies(~(w in A), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) for A in sets) for j in nat) = auto(ex)
+    pa: any(all((A(j) in D) and (m(A(j)) <= power(real(1) / 2, j)) and any(all(all(implies(K <= k, implies(~(w in A(j)), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) for j in nat) for A in setseqs) = by(L.skolem_thm, exa)
+    A, hA = choose(pa)
+    for j in nat:
+        aj: (A(j) in D) and (m(A(j)) <= power(real(1) / 2, j)) and any(all(all(implies(K <= k, implies(~(w in A(j)), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) = by(hA(j))
+        aD: A(j) in D = L.conjD1(aj)
+        am: m(A(j)) <= power(real(1) / 2, j) = L.conjD1(L.conjD2(aj))
+        ak: any(all(all(implies(K <= k, implies(~(w in A(j)), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) = L.conjD2(L.conjD2(aj))
+    AD: all(A(j) in D for j in nat) = auto(aD)
+    Am: all(m(A(j)) <= power(real(1) / 2, j) for j in nat) = auto(am)
+    Ak: all(any(all(all(implies(K <= k, implies(~(w in A(j)), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) for j in nat) = auto(ak)
+    bx = modes_inter_small(h, AD, Am)
+    B, hB = choose(bx)
+    BD: B in D = L.conjD1(hB)
+    B0: m(B) == 0 = L.conjD1(L.conjD2(hB))
+    Bm = L.conjD2(L.conjD2(hB))
+    Bm1 = L.conjD1(Bm)
+    Bm2 = L.conjD2(Bm)
+    Bms: B in measurable_sets(D) = L.measure_measurable_finite(h, BD)
+
+    def W(k: nat, w: a):
+        return X(r(k), w)
+
+    for w in a:
+        if ~(w in B):
+            nb: ~(w in B)
+            x: any(~(w in A(j)) for j in nat) = by(Bm1(w), nb)
+            j, hj = choose(x)
+            kk: any(all(all(implies(K <= k, implies(~(v in A(j)), abs(Y(k, v)) < power(real(1) / 2, k))) for v in a) for k in nat) for K in nat) = by(Ak(j))
+            K, hK = choose(kk)
+            for k in nat:
+                if K <= k:
+                    ge: K <= k
+                    z: abs(X(r(Suc(k)), w) - X(r(k), w)) < power(real(1) / 2, k) = by(hK(k, w), ge, hj)
+                s: implies(K <= k, abs(W(Suc(k), w) - W(k, w)) < power(real(1) / 2, k)) = auto(z)
+            st: all(implies(K <= k, abs(W(Suc(k), w) - W(k, w)) < power(real(1) / 2, k)) for k in nat) = auto(s)
+            fl = modes_fast_limit(st, u=Fn[nat, real](lambda k: W(k, w)), K0=K)
+            l0, hl = choose(fl)
+            yes: any(implies(~(w in B), seq_lim(lambda k: W(k, w), l)) and implies(w in B, l == real(0)) for l in real) = by(auto, hl, nb, witness=l0)
+        else:
+            yb: w in B = by(auto)
+            zz: real(0) == real(0) = L.eq_refl
+            yes2: implies(~(w in B), seq_lim(lambda k: W(k, w), real(0))) and implies(w in B, real(0) == real(0)) = by(auto, yb, zz)
+            yes: any(implies(~(w in B), seq_lim(lambda k: W(k, w), l)) and implies(w in B, l == real(0)) for l in real) = by(yes2, witness=real(0))
+    lx: all(any(implies(~(w in B), seq_lim(lambda k: W(k, w), l)) and implies(w in B, l == real(0)) for l in real) for w in a) = auto(yes)
+    pz: any(all(implies(~(w in B), seq_lim(lambda k: W(k, w), Z(w))) and implies(w in B, Z(w) == real(0)) for w in a) for Z in funs) = by(L.skolem_thm, lx)
+    Z, hZ = choose(pz)
+
+    def V(k: nat, w: a):
+        return 0 if w in B else X(r(k), w)
+
+    cB: {w for w in a if ~(w in B)} in measurable_sets(D) = L.event_not(sg, L.event_member(Bms))
+    for k in nat:
+        rk: random_var(measurable_sets(D), X(r(k))) = rvx(r(k))
+        rc: random_var(measurable_sets(D), lambda w: X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) = L.rv_restrict(sg, cB, rk)
+        for w in a:
+            mc: (w in {w for w in a if ~(w in B)}) == ~(w in B) = L.member_collect
+            if w in B:
+                yb: w in B
+                n1: ~(w in {w for w in a if ~(w in B)}) = by(auto, mc, yb)
+                v1: (X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == 0 = L.if_not_P1(n1)
+                v2: V(k, w) == 0 = L.if_P1(yb)
+                ev: (X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == V(k, w) = by(v1, v2)
+            else:
+                nb: ~(w in B)
+                y1: w in {w for w in a if ~(w in B)} = by(mc, nb)
+                v1: (X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == X(r(k), w) = L.if_P1(y1)
+                v2: V(k, w) == X(r(k), w) = L.if_not_P1(nb)
+                ev: (X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == V(k, w) = by(v1, v2)
+            ev2: (X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == V(k, w) = ev
+        evs: all((X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == V(k, w) for w in a) = auto(ev2)
+        fe: (lambda w: X(r(k), w) if w in {w for w in a if ~(w in B)} else 0) == V(k) = L.extension(evs)
+        rv: random_var(measurable_sets(D), V(k)) = by(fe, rc)
+    rvs: all(random_var(measurable_sets(D), V(k)) for k in nat) = auto(rv)
+    for w in a:
+        hz: implies(~(w in B), seq_lim(lambda k: W(k, w), Z(w))) and implies(w in B, Z(w) == real(0)) = by(hZ(w))
+        if w in B:
+            yb: w in B
+            h2 = L.conjD2(hz)
+            z0: Z(w) == real(0) = by(h2, yb)
+            for k in nat:
+                v2: V(k, w) == 0 = L.if_P1(yb)
+                c: V(k, w) == Z(w) = by(v2, z0)
+            cs: all(V(k, w) == Z(w) for k in nat) = auto(c)
+            sl: seq_lim(lambda k: V(k, w), Z(w)) = modes_seq_lim_const(cs)
+        else:
+            nb: ~(w in B)
+            h1 = L.conjD1(hz)
+            l1: seq_lim(lambda k: W(k, w), Z(w)) = by(h1, nb)
+            for k in nat:
+                v2: V(k, w) == X(r(k), w) = L.if_not_P1(nb)
+            es: all(V(k, w) == W(k, w) for k in nat) = auto(v2)
+            fe: (lambda k: V(k, w)) == (lambda k: W(k, w)) = L.extension(es)
+            sl: seq_lim(lambda k: V(k, w), Z(w)) = by(fe, l1)
+        sl2: seq_lim(lambda k: V(k, w), Z(w)) = sl
+    cv: all(seq_lim(lambda k: V(k, w), Z(w)) for w in a) = auto(sl2)
+    rZ: random_var(measurable_sets(D), Z) = L.rv_limit(sg, rvs, cv)
+    for n in nat:
+        rd: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = L.rv_sub(sg, rvx(n), rZ)
+    rds: all(random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) for n in nat) = auto(rd)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            e2: 0 < e / 2 = linarith(ep)
+            e4: 0 < e / 4 = linarith(ep)
+            for d in real:
+                if 0 < d:
+                    dp: 0 < d
+                    d2: 0 < d / 2 = linarith(dp)
+                    c1: all(implies(0 < t, any(all(implies(N <= p, implies(N <= q, ({w for w in a if e / 2 <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if e / 2 <= abs(X(p, w) - X(q, w))}) <= t))) for p in nat for q in nat) for N in nat)) for t in real) = by(cau(e / 2), e2)
+                    c2: any(all(implies(N <= p, implies(N <= q, ({w for w in a if e / 2 <= abs(X(p, w) - X(q, w))} in D) and (m({w for w in a if e / 2 <= abs(X(p, w) - X(q, w))}) <= d / 2))) for p in nat for q in nat) for N in nat) = by(c1(d / 2), d2)
+                    Nc, hNc = choose(c2)
+                    s1 = modes_half_small(d2)
+                    j1, hj1 = choose(s1)
+                    s2 = modes_half_small(e4)
+                    j2, hj2 = choose(s2)
+                    kk: any(all(all(implies(K <= k, implies(~(w in A(j1)), abs(Y(k, w)) < power(real(1) / 2, k))) for w in a) for k in nat) for K in nat) = by(Ak(j1))
+                    K0, hK0 = choose(kk)
+                    KK = K0 + j2 + Nc
+                    g0: K0 <= KK = by(arith)
+                    gc: Nc <= KK = by(arith)
+                    hle = modes_half_le(n=j2, j=K0 + Nc)
+                    eK: j2 + (K0 + Nc) == KK = by(arith)
+                    hK2: power(real(1) / 2, KK) <= power(real(1) / 2, j2) = by(eK, hle)
+                    rk: KK <= r(KK) = modes_le_of_increasing(inc, k=KK)
+                    qK: Nc <= r(KK) = by(arith, gc, rk)
+                    AmJ: m(A(j1)) <= d / 2 = linarith(Am(j1), hj1)
+                    for n in nat:
+                        if Nc <= n:
+                            gn: Nc <= n
+                            ca: ({w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))} in D) and (m({w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))}) <= d / 2) = by(hNc(n, r(KK)), gn, qK)
+                            C1: {w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))} in D = L.conjD1(ca)
+                            C2: m({w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))}) <= d / 2 = L.conjD2(ca)
+                            for w in a:
+                                if e <= abs(X(n, w) - Z(w)):
+                                    big: e <= abs(X(n, w) - Z(w))
+                                    if ~(w in A(j1)):
+                                        na: ~(w in A(j1))
+                                        nb: ~(w in B) = by(Bm2(w, j1), na)
+                                        for k in nat:
+                                            if KK <= k:
+                                                gk: KK <= k
+                                                g3: K0 <= k = by(arith, g0, gk)
+                                                z: abs(X(r(Suc(k)), w) - X(r(k), w)) < power(real(1) / 2, k) = by(hK0(k, w), g3, na)
+                                                z2: abs(W(Suc(k), w) - W(k, w)) <= power(real(1) / 2, k) = linarith(z)
+                                            sk: implies(KK <= k, abs(W(Suc(k), w) - W(k, w)) <= power(real(1) / 2, k)) = auto(z2)
+                                        st: all(implies(KK <= k, abs(W(Suc(k), w) - W(k, w)) <= power(real(1) / 2, k)) for k in nat) = auto(sk)
+                                        tl = modes_fast_tail(st, u=Fn[nat, real](lambda k: W(k, w)), K=KK)
+                                        hz3: implies(~(w in B), seq_lim(lambda k: W(k, w), Z(w))) and implies(w in B, Z(w) == real(0)) = by(hZ(w))
+                                        h4 = L.conjD1(hz3)
+                                        l1: seq_lim(lambda k: W(k, w), Z(w)) = by(h4, nb)
+                                        cl: abs(Z(w) - W(KK, w)) <= 2 * power(real(1) / 2, KK) = modes_limit_close(l1, tl, u=Fn[nat, real](lambda k: W(k, w)), l=Z(w), K=KK, c=2 * power(real(1) / 2, KK))
+                                        big2: e / 2 <= abs(X(n, w) - X(r(KK), w)) = by(arith, big, cl, hK2, hj2)
+                                    imp: implies(~(w in A(j1)), e / 2 <= abs(X(n, w) - X(r(KK), w))) = auto(big2)
+                                mm: (w in {w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))}) == (e / 2 <= abs(X(n, w) - X(r(KK), w))) = L.member_collect
+                                t: implies(e <= abs(X(n, w) - Z(w)), (w in {w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))}) or (w in A(j1))) = by(auto, imp, mm)
+                            sub: all(implies(e <= abs(X(n, w) - Z(w)), (w in {w for w in a if e / 2 <= abs(X(n, w) - X(r(KK), w))}) or (w in A(j1))) for w in a) = auto(t)
+                            rdn: random_var(measurable_sets(D), lambda w: X(n, w) - Z(w)) = rds(n)
+                            AjD: A(j1) in D = AD(j1)
+                            res: ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d) = modes_two_cover(h, rdn, C1, AjD, sub, C2, AmJ)
+                        v: implies(Nc <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) = auto(res)
+                    al: all(implies(Nc <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) = auto(v)
+                    ex: any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat) = by(al, witness=Nc)
+                y: implies(0 < d, any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat)) = auto(ex)
+            ev: all(implies(0 < d, any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat)) for d in real) = auto(y)
+        z: implies(0 < e, all(implies(0 < d, any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat)) for d in real)) = auto(ev)
+    full: all(implies(0 < e, all(implies(0 < d, any(all(implies(N <= n, ({w for w in a if e <= abs(X(n, w) - Z(w))} in D) and (m({w for w in a if e <= abs(X(n, w) - Z(w))}) <= d)) for n in nat) for N in nat)) for d in real)) for e in real) = auto(z)
+    cim: converges_in_measure(D, m, X, Z) = modes_cim_intro(h, rds, full)
+    return by(L.conjI(rZ, cim), witness=Z)
+
 NEW = [
     ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
     ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
@@ -3212,4 +3754,15 @@ NEW = [
     ('modes_ui_sets_back', {'name': 'uniformly_integrable_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ', '                ⟶ r ≤ e))']}),
     ('uniformly_integrable_prob', {'name': 'uniformly_integrable_prob_sets', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∃b. ∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃d. 0 < d ∧ ', '            (∀i. ∀A. ∀r. A ∈ M ', '                   ⟶ P A ≤ d ', '                      ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e)))']}),
     ('uniformly_integrable_prob_sets', {'name': 'uniformly_integrable_l2', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀i. ∃r. has_lebesgue_integral M P (λw. X i w * X i w) r) ', '      ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. X i w * X i w) r ⟶ r ≤ b) ', '         ⟶ uniformly_integrable M P X']}),
+    ('uniformly_integrable_l2', {'name': 'modes_fast_step', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat', 'n': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (Suc k) - u k) ≤ (1 / 2) ^ k) ', '⟶ abs (u (K + n) - u K) ≤ psum (λj. (1 / 2) ^ (K + j)) n']}),
+    ('modes_fast_step', {'name': 'modes_fast_tail', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (Suc k) - u k) ≤ (1 / 2) ^ k) ', '⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ 2 * (1 / 2) ^ K)']}),
+    ('modes_fast_tail', {'name': 'modes_one_pos', 'ty': 'thm', 'vars': {'j': 'nat'}, 'prop': '(0::real) < of_nat j + 1'}),
+    ('modes_one_pos', {'name': 'modes_fast_limit', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K0': 'nat'}, 'prop': '(∀k. K0 ≤ k ⟶ abs (u (Suc k) - u k) < (1 / 2) ^ k) ⟶ (∃l. seq_lim u l)'}),
+    ('modes_fast_limit', {'name': 'modes_limit_close', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real', 'K': 'nat', 'c': 'real'}, 'prop': 'seq_lim u l ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ c) ⟶ abs (l - u K) ≤ c'}),
+    ('modes_limit_close', {'name': 'modes_le_of_increasing', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀n. r n < r (Suc n)) ⟶ k ≤ r k'}),
+    ('modes_le_of_increasing', {'name': 'modes_seq_lim_const', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'c': 'real'}, 'prop': '(∀n. u n = c) ⟶ seq_lim u c'}),
+    ('modes_seq_lim_const', {'name': 'modes_inter_small', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "nat ⇒ 'a set"}, 'prop': ['is_measure D m ', '⟶ (∀j. A j ∈ D) ', '   ⟶ (∀j. m (A j) ≤ (1 / 2) ^ j) ', '      ⟶ (∃B. B ∈ D ∧ ', '            m B = 0 ∧ (∀w. ¬(w ∈ B) ⟶ (∃j. ¬(w ∈ A j))) ∧ (∀w. ∀j. ¬(w ∈ A j) ⟶ ¬(w ∈ B)))']}),
+    ('modes_inter_small', {'name': 'modes_two_cover', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'e': 'real', 'd': 'real', 'P': "'a set", 'Q': "'a set"}, 'prop': ['is_measure D m ', '⟶ random_var (measurable_sets D) Y ', '   ⟶ P ∈ D ', '      ⟶ Q ∈ D ', '         ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ P ∨ w ∈ Q) ', '            ⟶ m P ≤ d / 2 ⟶ m Q ≤ d / 2 ⟶ {w. e ≤ abs (Y w)} ∈ D ∧ m ({w. e ≤ abs (Y w)}) ≤ d']}),
+    ('modes_two_cover', {'name': 'modes_cim_intro', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. random_var (measurable_sets D) (λw. X n w - Z w)) ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∀d. 0 < d ', '               ⟶ (∃N. ∀n. N ≤ n ⟶ {w. e ≤ abs (X n w - Z w)} ∈ D ∧ m ({w. e ≤ abs (X n w - Z w)}) ≤ d))) ', '      ⟶ converges_in_measure D m X Z']}),
+    ('modes_cim_intro', {'name': 'converges_in_measure_cauchy', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ (∀n. random_var (measurable_sets D) (X n)) ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∀d. 0 < d ', '               ⟶ (∃N. ∀p. ∀q. N ≤ p ', '                         ⟶ N ≤ q ⟶ {w. e ≤ abs (X p w - X q w)} ∈ D ∧ m ({w. e ≤ abs (X p w - X q w)}) ≤ d))) ', '      ⟶ (∃Z. random_var (measurable_sets D) Z ∧ converges_in_measure D m X Z)']}),
 ]
