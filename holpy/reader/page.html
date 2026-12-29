@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>@@TITLE@@</title>
+<meta name="claude:search" content="Theorem statements set as formulas, each with its variables, assumptions and conclusion. A reader opens the definition behind every name, step by step, compares the statement with a description in words, and marks what is read. A plain black and white reference page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#111,#eee);--soft:light-dark(#5a5a5a,#a8a8a8);--line:light-dark(#d4d4d4,#3a3a3a);--field:light-dark(#f4f4f2,#212121);--mark:light-dark(#8a3b00,#ffb27a);--link:light-dark(#0b4aa2,#8ebcff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1160px;margin:auto;padding:0 max(16px,4vw)}
+header{padding-top:28px}h1{font-size:32px;line-height:1.1;margin:0 0 8px}header p{max-width:70ch;margin:6px 0;color:var(--soft)}
+.bar{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0}
+.bar input[type=search]{flex:1 1 200px;height:44px;padding:0 12px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px}
+.bar label{display:flex;gap:6px;align-items:center;min-height:44px}.bar select{height:44px;font:inherit;max-width:100%;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px}
+article{border-bottom:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 36px}
+article.plain{grid-template-columns:minmax(0,1fr)}
+@media(max-width:860px){article{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:19px;line-height:1.3;margin:0 0 6px}.about p{margin:0 0 10px;max-width:70ch}.soft{color:var(--soft);font-size:14px}
+.read{min-height:44px;padding:0 12px;font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer}.read[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{margin-bottom:22px}h3{font:600 14px/1.4 ui-monospace,monospace;margin:0 0 6px;overflow-wrap:anywhere}h3 span{font:14px system-ui,sans-serif;color:var(--soft)}
+.st{overflow-x:auto;padding:2px 0}.st p{margin:4px 0}.st ol{margin:4px 0;padding-left:28px}.st b{font-weight:600}
+.katex{font-size:1.08em}.katex .base{margin-block:2px}
+.uses{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.uses button{min-height:36px;padding:2px 10px;font:13px ui-monospace,monospace;color:var(--link);background:none;border:1px solid var(--line);border-radius:18px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}.uses button[aria-expanded=true]{background:var(--field);border-color:var(--link)}.uses button.open{color:var(--mark)}
+.def{background:var(--field);border-radius:6px;padding:10px 14px;margin:8px 0}.def .def{background:var(--bg)}
+.mind{color:var(--mark)}details summary{cursor:pointer;min-height:32px;font-size:14px;color:var(--soft)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:4px 0}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>@@TITLE@@</h1>
+<p>@@ABOUT@@</p>
+<p>The formulas are made from the statements that the kernel checks. Press a name under a statement to see its definition. Orange marks a name without a definition, and what is easy to misread.</p>
+</header>
+<main>
+<div class="bar"><input type="search" id="find" placeholder="Search names, titles and text" aria-label="Search"><select id="label" aria-label="Kind"></select><label><input type="checkbox" id="unread"> Only unread</label><span id="count" class="soft" role="status"></span></div>
+<div id="list"></div>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id);
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const tex = t => { const s = el('span'); if (window.katex) katex.render('\\displaystyle ' + t, s, {throwOnError: false, strict: false}); else s.textContent = t; return s; };
+const words = t => t.split(/\$([^$]+)\$/).map((x, i) => i % 2 ? tex(x) : x);
+const KEY = 'holpy-reader-read';
+let read = {}; try { read = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+
+function statement(s) {
+  const out = el('div', 'st');
+  if (s.let.length) { const p = el('p', '', el('b', '', 'Let ')); s.let.forEach((v, i) => p.append(i ? ', \u2003' : '', tex(v))); out.append(p); }
+  if (s.assume.length) out.append(el('p', '', el('b', '', 'Assume')), el('ol', '', ...s.assume.map(a => el('li', '', tex(a)))));
+  out.append(el('p', '', s.assume.length ? el('b', '', 'Then ') : '', tex(s.then)));
+  return out;
+}
+function uses(keys) {
+  const row = el('div', 'uses'), box = el('div'), open = {};
+  for (const k of keys) {
+    const m = D.meanings[k], b = el('button', m.kind.startsWith('not defined') ? 'open' : '', k.slice(k.indexOf('.') + 1));
+    b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => {
+      if (open[k]) { open[k].remove(); delete open[k]; } else box.append(open[k] = meaning(k));
+      b.setAttribute('aria-expanded', String(!!open[k]));
+    };
+    row.append(b);
+  }
+  return keys.length ? el('div', '', row, box) : '';
+}
+function meaning(k) {
+  const m = D.meanings[k], out = el('div', 'def', el('h3', '', k), el('p', 'soft', tex(m.symbol), ' \u2002', m.kind));
+  out.append(...m.lines.map(statement));
+  if (m.note) out.append(el('p', 'mind', ...words(m.note), m.by.length ? ' (' + m.by.join(', ') + ')' : ''));
+  out.append(uses(m.uses));
+  return out;
+}
+// What is marked as read is the theorems with all definitions behind them: after a change of one
+// of these the entry is unread again.
+const id = e => {
+  const keys = new Set(e.theorems.flatMap(t => t.uses)); for (const k of keys) D.meanings[k].uses.forEach(u => keys.add(u));
+  const all = JSON.stringify([e.theorems.map(t => [t.key, t.hol, t.proof]), [...keys].sort().map(k => [k, D.meanings[k].kind, D.meanings[k].lines])]);
+  let h = 5381n; for (let i = 0; i < all.length; i++) h = (h * 33n ^ BigInt(all.charCodeAt(i))) & 0xffffffffffffffn;
+  return (e.theorems[0]?.key || e.title) + '#' + h.toString(36);
+};
+const cards = D.entries.map(e => {
+  const art = el('article', e.title || e.text ? '' : 'plain'), about = el('div', 'about'), right = el('div');
+  if (e.title) about.append(el('h2', '', e.title));
+  if (e.label) about.append(el('p', 'soft', e.label));
+  if (e.text) about.append(...e.text.split('\n').map(t => el('p', '', t)));
+  const key = id(e), b = el('button', 'read'); b.type = 'button';
+  const show = () => { b.setAttribute('aria-pressed', String(!!read[key])); b.textContent = read[key] ? 'Read' : 'Mark as read'; };
+  b.onclick = () => { if (read[key]) delete read[key]; else read[key] = 1; try { localStorage.setItem(KEY, JSON.stringify(read)); } catch {} show(); count(); };
+  show();
+  const draw = () => {
+    for (const t of e.theorems) {
+      const h = el('h3', '', t.key, ' ', el('span', '', t.source)), d = el('details', '', el('summary', '', 'As stored'), el('pre', '', t.hol));
+      right.append(el('section', '', h, t.proof ? '' : el('p', 'mind', 'Stored without a proof.'), statement(t), uses(t.uses), d));
+    }
+  };
+  (e.title || e.text ? about : right).append(b); art.append(...(e.title || e.text ? [about] : []), right);
+  const text = [e.title, e.text, ...e.theorems.flatMap(t => [t.key, t.source, t.hol])].join(' ').toLowerCase();
+  return {e, key, art, draw, text, drawn: false};
+});
+const seen = new IntersectionObserver(all => { for (const x of all) if (x.isIntersecting) { const c = cards.find(c => c.art === x.target); if (!c.drawn) { c.drawn = true; c.draw(); } seen.unobserve(x.target); } }, {rootMargin: '1500px'});
+$('list').append(...cards.map(c => c.art)); cards.forEach((c, i) => { if (i < 12) { c.drawn = true; c.draw(); } else { c.art.style.minHeight = '220px'; seen.observe(c.art); } });
+const labels = [...new Set(D.entries.map(e => e.label).filter(Boolean))].sort();
+$('label').append(el('option', '', 'All kinds'), ...labels.map(l => el('option', '', l))); $('label').hidden = !labels.length;
+function count() { $('count').textContent = cards.filter(c => !c.art.hidden).length + ' shown, ' + cards.filter(c => read[c.key]).length + ' of ' + cards.length + ' read'; }
+function filter() {
+  const q = $('find').value.toLowerCase().trim(), l = $('label').selectedIndex ? $('label').value : '';
+  for (const c of cards) c.art.hidden = !(c.text.includes(q) && (!l || c.e.label === l) && (!$('unread').checked || !read[c.key]));
+  count();
+}
+for (const i of ['find', 'label', 'unread']) $(i).addEventListener('input', filter);
+count();
+}
+</script>
+</body>
+</html>
