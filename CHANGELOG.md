@@ -35,7 +35,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Banach spaces** (library, `banach_spaces`). Limits and Cauchy sequences in a normed space, the
   series test for completeness, the reals, R^J, closed subspaces and bounded continuous functions as
   Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
-  extension from a dense subspace and the uniform boundedness principle of Banach and Steinhaus.
+  extension from a dense subspace, the uniform boundedness principle of Banach and Steinhaus, the
+  open mapping theorem, the closed graph theorem and the Neumann series.
 - **Extension of measures** (library, `measure_extension`, 112 theorems). Carathéodory's theorem,
   the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
   Lebesgue-Stieltjes measure of an increasing right continuous function: its values on points and
