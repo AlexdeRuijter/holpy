@@ -10,10 +10,12 @@ no proof is found stays, and is listed.
 
 Usage, from the repository root::
 
-    python scripts/replace_z3.py [--check] [--jobs N] [--dir DIR] [--hints FILE] [THEORY ...]
+    python scripts/replace_z3.py [--check] [--jobs N] [--dir DIR] [--hints FILE] [--rule RULE]
+        [THEORY ...]
 
 ``--check`` changes no file. ``--dir`` names a directory of theory files other than the
-library, as in ``scripts/shorten_proofs.py``.
+library, as in ``scripts/shorten_proofs.py``. ``--rule`` names another macro that is evaluated on
+trust, such as ``real_norm``, whose lines are replaced instead of the ``z3`` lines.
 
 ``--hints`` names a Python file for the lines that the search does not close alone. Its
 dictionary ``HINTS`` gives for ``(theory, theorem, line)`` a list of statements to prove first
@@ -248,8 +250,8 @@ def prove_line(goal: Term, prevs: list[ProofTerm], avoid: set[str],
 
 
 def replace(thy_name: str, name: str, lines: list[dict], variables: dict,
-            hints: dict | None = None) -> Outcome:
-    """The proof of one theorem without its ``z3`` lines, in the current theory."""
+            hints: dict | None = None, rule: str = "z3") -> Outcome:
+    """The proof of one theorem without its ``rule`` lines, in the current theory."""
     hints = hints or {}
     out = Outcome(name, before=len(lines), after=len(lines))
     with context.fresh_context(vars=dict(variables)):
@@ -290,7 +292,7 @@ def replace(thy_name: str, name: str, lines: list[dict], variables: dict,
                     raise ValueError("the proof has a gap")
                 else:
                     pt = ProofTerm(line.rule, line.args, prevs, th=line.th)
-                    if line.rule == "z3":
+                    if line.rule == rule:
                         try:
                             pt = prove_line(line.args, prevs, names, done, hints.get(
                                 (thy_name, name.strip(), str(line.id)), []))
@@ -314,7 +316,7 @@ def replace(thy_name: str, name: str, lines: list[dict], variables: dict,
             out.seconds = time.time() - start
             if th2 != th or rpt.gaps:
                 raise ValueError(f"proves {th2}")
-            allowed = old.macros_eval - (set() if out.left else {"z3"})
+            allowed = old.macros_eval - (set() if out.left else {rule})
             if not rpt.macros_eval <= allowed:
                 raise ValueError(f"evaluates {rpt.macros_eval - allowed}")
             primitive_lines(new, ProofContext(vars=dict(variables), thy=theory.thy), th)
@@ -328,8 +330,9 @@ def replace(thy_name: str, name: str, lines: list[dict], variables: dict,
         return out
 
 
-def run_shard(thy_name: str, shard: int, shards: int, hints: dict | None = None) -> dict[int, Outcome]:
-    """Every ``shards``-th proof with a ``z3`` line, each with only what precedes it loaded."""
+def run_shard(thy_name: str, shard: int, shards: int, hints: dict | None = None,
+              rule: str = "z3") -> dict[int, Outcome]:
+    """Every ``shards``-th proof with a ``rule`` line, each with only what precedes it loaded."""
     basic.load_theory(thy_name, limit="start")
     data = basic.load_json_data(thy_name)
     out: dict[int, Outcome] = {}
@@ -337,28 +340,29 @@ def run_shard(thy_name: str, shard: int, shards: int, hints: dict | None = None)
     for pos, raw in enumerate(data["content"]):
         item = items.parse_item(copy.deepcopy(raw))  # parse_item changes its argument
         if item.ty == "thm" and item.error is None and any(
-                line["rule"] == "z3" for line in raw.get("proof") or []):
+                line["rule"] == rule for line in raw.get("proof") or []):
             if todo % shards == shard:
-                out[pos] = replace(thy_name, raw["name"], raw["proof"], item.vars, hints)
+                out[pos] = replace(thy_name, raw["name"], raw["proof"], item.vars, hints, rule)
             todo += 1
         if item.error is None:
             theory.thy.unchecked_extend(item.get_extension())
     return out
 
 
-def _worker(job: tuple[str, int, int, dict]) -> tuple[str, dict[int, Outcome]]:
+def _worker(job: tuple[str, int, int, dict, str]) -> tuple[str, dict[int, Outcome]]:
     sys.setrecursionlimit(20000)
     return job[0], run_shard(*job)
 
 
 def main() -> int:
-    """Entry point. The exit code is 1 if a ``z3`` line is left."""
+    """Entry point. The exit code is 1 if a line of the rule is left."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("theories", nargs="*", metavar="THEORY", help="default: every theory")
     ap.add_argument("--check", action="store_true", help="report only, change no file")
     ap.add_argument("--jobs", type=int, default=1, help="number of processes (default 1)")
     ap.add_argument("--dir", type=Path, help="directory of the theory files (default: library)")
     ap.add_argument("--hints", type=Path, help="Python file with the dictionary HINTS")
+    ap.add_argument("--rule", default="z3", help="the macro whose lines to replace (default z3)")
     args = ap.parse_args()
     hints = runpy.run_path(str(args.hints))["HINTS"] if args.hints else {}
     folder = args.dir or library_dir()
@@ -371,10 +375,10 @@ def main() -> int:
     data = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items()}
     jobs = []
     for name in names:
-        n = sum(line["rule"] == "z3" for x in data[name].get("content", [])
+        n = sum(line["rule"] == args.rule for x in data[name].get("content", [])
                 for line in x.get("proof") or [])
         shards = min(args.jobs, 1 + n // 25)
-        jobs += [(n / shards, (name, i, shards, hints)) for i in range(shards) if n]
+        jobs += [(n / shards, (name, i, shards, hints, args.rule)) for i in range(shards) if n]
     jobs.sort(key=lambda j: -j[0])
     results: dict[str, dict[int, Outcome]] = {}
     with multiprocessing.Pool(args.jobs, maxtasksperchild=1) as pool:
