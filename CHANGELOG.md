@@ -20,6 +20,30 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Theory `cond_expectation`: conditional expectation for a probability. It has taking out what is known, the
   conditional convergence theorems, Jensen, Hölder, Minkowski, orthogonality and the conditional variance,
   and the formula for a countable partition.
+- **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
+  closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
+  totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
+  spaces and inner products, where a norm may be 0 on a nonzero vector, so that L¹ is one without
+  classes of functions. `convergence_theorems`, `convergence_modes`: almost everywhere, images and
+  completions of measures, convergence in measure and in L¹, uniform integrability.
+  `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
+  `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.
+- **Hilbert spaces** (library, `hilbert_spaces`): the Cauchy-Schwarz inequality, the projection
+  onto complete convex sets and closed subspaces, the Riesz representation theorem, weak limits
+  with Mazur's theorem and the compactness of bounded sequences, finite-dimensional Euclidean space
+  and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
+  orthonormal sequences.
+
+- **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
+  the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
+  Lebesgue-Stieltjes measure of an increasing right continuous function.
+- **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
+  measures is a measure on the pairs, with the expected value on rectangles, unique on the
+  generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
+  a nonnegative or of an integrable function on the product is the integral of its integrals over
+  the slices (Tao, Theorems 1.7.15 and 1.7.21), in either order. Conversely, a function with
+  measurable level sets whose iterated integral of the absolute value is finite is integrable on
+  the product (Corollary 1.7.19).
 
 ## [0.5.0] - 2026-12-29
 

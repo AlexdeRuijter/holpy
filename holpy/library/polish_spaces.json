@@ -1,0 +1,13 @@
+{"content": [
+    {"name": "mcauchy", "prop": "mcauchy m u ⟷ (∀n. u n ∈ mspace m) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ mdist m (Pair (u i) (u j)) < e))", "ty": "def", "type": "'a metric ⇒ (nat ⇒ 'a) ⇒ bool"},
+    {"name": "mcomplete", "prop": "mcomplete m ⟷ (∀u. mcauchy m u ⟶ (∃l. limitin (mtopology m) u l sequentially))", "ty": "def", "type": "'a metric ⇒ bool"},
+    {"name": "mbounded", "prop": "mbounded m s ⟷ (∃c. ∃b. s ⊆ mball m (Pair c b)) ∨ s = ∅", "ty": "def", "type": "'a metric ⇒ 'a set ⇒ bool"},
+    {"name": "totally_bounded_in", "prop": "totally_bounded_in m s ⟷ (∀e. 0 < e ⟶ (∃k. finite k ∧ k ⊆ s ∧ (∀x. x ∈ s ⟶ (∃c. c ∈ k ∧ x ∈ mball m (Pair c e)))))", "ty": "def", "type": "'a metric ⇒ 'a set ⇒ bool"},
+    {"name": "seq_compact_in", "prop": "seq_compact_in top s ⟷ s ⊆ topspace top ∧ (∀u::nat ⇒ 'a. (∀n. u n ∈ s) ⟶ (∃l. ∃r. l ∈ s ∧ (∀i::nat. ∀j. i < j ⟶ r i < r j) ∧ limitin top (λn. u (r n)) l sequentially))", "ty": "def", "type": "'a topology ⇒ 'a set ⇒ bool"},
+    {"name": "submetric", "prop": "submetric m s = mk_metric (Pair (s ∩ mspace m) (mdist m))", "ty": "def", "type": "'a metric ⇒ 'a set ⇒ 'a metric"},
+    {"name": "prod_metric", "prop": "prod_metric m k = mk_metric (Pair {p. pair_fst p ∈ mspace m ∧ pair_snd p ∈ mspace k} (λq. max (mdist m (Pair (pair_fst (pair_fst q)) (pair_fst (pair_snd q)))) (mdist k (Pair (pair_snd (pair_fst q)) (pair_snd (pair_snd q))))))", "ty": "def", "type": "'a metric ⇒ 'b metric ⇒ ('a, 'b) prod metric"},
+    {"name": "seq_metric", "prop": "seq_metric m = mk_metric (Pair {x. ∀n. x n ∈ mspace (m n)} (λp. sup {r. ∃n::nat. r = min (mdist (m n) (Pair (pair_fst p n) (pair_snd p n))) (1 / (of_nat n + 1))}))", "ty": "def", "type": "(nat ⇒ 'a metric) ⇒ (nat ⇒ 'a) metric"},
+    {"name": "metrizable_space", "prop": "metrizable_space top ⟷ (∃m. top = mtopology m)", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "completely_metrizable_space", "prop": "completely_metrizable_space top ⟷ (∃m. mcomplete m ∧ top = mtopology m)", "ty": "def", "type": "'a topology ⇒ bool"},
+    {"name": "polish_space", "prop": "polish_space top ⟷ separable_space top ∧ completely_metrizable_space top", "ty": "def", "type": "'a topology ⇒ bool"}
+  ], "description": "Metric spaces: complete, totally bounded, compact, Polish", "imports": ["spaces"], "name": "polish_spaces"}

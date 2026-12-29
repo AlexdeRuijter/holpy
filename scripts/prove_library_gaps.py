@@ -873,6 +873,10 @@ PYPROOF_THEORIES = [
     "prime",
     "pair",
     "topology",
+    "spaces",
+    "polish_spaces",
+    "banach_spaces",
+    "hilbert_spaces",
     "trig_series",
     "trig_exp_log",
     "trig_sin_cos",
@@ -885,6 +889,11 @@ PYPROOF_THEORIES = [
     "ergodic",
     "stopping_times",
     "cond_expectation",
+    "convergence_theorems",
+    "convergence_modes",
+    "l2_spaces",
+    "measure_extension",
+    "product_measures",
 ]
 
 
