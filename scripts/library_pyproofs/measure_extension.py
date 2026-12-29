@@ -1358,3 +1358,416 @@ def extend_fdu_union(R: Set[Set[a]], A: Set[a], B: Set[a], C: Set[a]):
             u: (w in A) | (w in B) = u1
         cv: (w in C) == any(w in T(k) for k in nat) = by(auto, cc, ex1, ex2, u)
     return extend_fdu_intro(t, dj, tl, cv, T=lambda i: T(i))
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_unionn(R: Set[Set[a]], E: Fn[nat, Set[a]], n: nat):
+    h, hE, dj = given(is_semiring(R), all(extend_fdu(R, E(k)) for k in nat), all(implies((w in E(i)) & (w in E(j)), i == j) for i in nat for j in nat for w in a))
+    show(extend_fdu(R, {w for w in a if any((k < n) & (w in E(k)) for k in nat)}))
+    match n:
+        case 0:
+            for w in a:
+                e1: (w in {w for w in a if any((k < 0) & (w in E(k)) for k in nat)}) == any((k < 0) & (w in E(k)) for k in nat) = L.member_collect
+                if any((k < 0) & (w in E(k)) for k in nat):
+                    k, hk = choose(any((k < 0) & (w in E(k)) for k in nat))
+                    b: False = linarith(L.conjD1(hk))
+                e2: ~(w in Set[a]()) = L.member_empty
+                e: (w in {w for w in a if any((k < 0) & (w in E(k)) for k in nat)}) == (w in Set[a]()) = by(auto, e1, e2, b)
+            q: {w for w in a if any((k < 0) & (w in E(k)) for k in nat)} == Set[a]() = L.member_ext(e)
+            c0 = extend_fdu_empty(h)
+            return by(q, c0)
+        case Suc(j):
+            ih = extend_fdu_unionn(R, E, j)
+            fj: extend_fdu(R, E(j)) = hE
+            for w in a:
+                e1: (w in {w for w in a if any((k < Suc(j)) & (w in E(k)) for k in nat)}) == any((k < Suc(j)) & (w in E(k)) for k in nat) = L.member_collect
+                e2: (w in {w for w in a if any((k < j) & (w in E(k)) for k in nat)}) == any((k < j) & (w in E(k)) for k in nat) = L.member_collect
+                e3: any((k < Suc(j)) & (w in E(k)) for k in nat) == (any((k < j) & (w in E(k)) for k in nat) | (w in E(j))) = L.measure_ex_below_step(Q=lambda k: w in E(k))
+                c: (w in {w for w in a if any((k < Suc(j)) & (w in E(k)) for k in nat)}) == ((w in {w for w in a if any((k < j) & (w in E(k)) for k in nat)}) | (w in E(j))) = by(auto, e1, e2, e3)
+                if (w in {w for w in a if any((k < j) & (w in E(k)) for k in nat)}) & (w in E(j)):
+                    x: (w in {w for w in a if any((k < j) & (w in E(k)) for k in nat)}) & (w in E(j))
+                    x1 = L.conjD1(x)
+                    x2: w in E(j) = L.conjD2(x)
+                    z: any((k < j) & (w in E(k)) for k in nat) = by(auto, x1, e2)
+                    k, hk = choose(z)
+                    lt: k < j = L.conjD1(hk)
+                    ek: w in E(k) = L.conjD2(hk)
+                    both: (w in E(k)) & (w in E(j)) = L.conjI(ek, x2)
+                    d = dj(k, j, w)
+                    eq: k == j = by(d, both)
+                    bad: False = linarith(lt, eq)
+                ap: ~((w in {w for w in a if any((k < j) & (w in E(k)) for k in nat)}) & (w in E(j))) = by(auto, bad)
+            sk: Suc(j) == j + 1 = linarith
+            f = extend_fdu_union(ih, fj, ap, c)
+            return by(sk, f)
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_inter_set(R: Set[Set[a]], A: Set[a], B: Set[a], C: Set[a]):
+    h, fa, hB, c = given(is_semiring(R), extend_fdu(R, A), B in R, all((w in C) == ((w in A) & (w in B)) for w in a))
+    show(extend_fdu(R, C))
+    T1, h1 = choose(extend_fdu_elim(fa))
+    n, k1 = choose(h1)
+    t1 = L.conjD1(k1)
+    d1 = L.conjD1(L.conjD2(k1))
+    l1 = L.conjD1(L.conjD2(L.conjD2(k1)))
+    c1 = L.conjD2(L.conjD2(L.conjD2(k1)))
+    cl = L.conjD2(extend_semi_parts(h))
+
+    def T(i: nat):
+        return T1(i) & B
+
+    for i in nat:
+        for w in a:
+            m: (w in T(i)) == ((w in T1(i)) & (w in B)) = L.member_inter_iff
+        a1: T1(i) in R = t1
+        both: (T1(i) in R) & (B in R) = L.conjI(a1, hB)
+        k = cl(T1(i), B)
+        t: T(i) in R = by(k, both)
+        if n <= i:
+            le: n <= i
+            e: T1(i) == Set[a]() = by(l1, le)
+            for w in a:
+                m: (w in T(i)) == ((w in T1(i)) & (w in B)) = L.member_inter_iff
+                em: ~(w in Set[a]()) = L.member_empty
+                z: (w in T(i)) == (w in Set[a]()) = by(auto, m, e, em)
+            r: T(i) == Set[a]() = L.member_ext(z)
+        tl: implies(n <= i, T(i) == Set[a]()) = auto
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in T(i)) & (w in T(j)):
+                    x: (w in T(i)) & (w in T(j))
+                    mi: (w in T(i)) == ((w in T1(i)) & (w in B)) = L.member_inter_iff
+                    mj: (w in T(j)) == ((w in T1(j)) & (w in B)) = L.member_inter_iff
+                    x1: w in T(i) = L.conjD1(x)
+                    x2: w in T(j) = L.conjD2(x)
+                    y1: w in T1(i) = by(auto, mi, x1)
+                    y2: w in T1(j) = by(auto, mj, x2)
+                    both: (w in T1(i)) & (w in T1(j)) = L.conjI(y1, y2)
+                    d = d1(i, j, w)
+                    e: i == j = by(d, both)
+                dj: implies((w in T(i)) & (w in T(j)), i == j) = by(auto, e)
+    for w in a:
+        cc: (w in C) == ((w in A) & (w in B)) = c
+        ca: (w in A) == any(w in T1(i) for i in nat) = c1
+        for i in nat:
+            m: (w in T(i)) == ((w in T1(i)) & (w in B)) = L.member_inter_iff
+        e: any(w in T(i) for i in nat) == (any(w in T1(i) for i in nat) & (w in B)) = by(blast, m)
+        cv: (w in C) == any(w in T(i) for i in nat) = by(auto, cc, ca, e)
+    return extend_fdu_intro(t, dj, tl, cv, T=lambda i: T(i))
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_inter(R: Set[Set[a]], A: Set[a], B: Set[a], C: Set[a]):
+    h, fa, fb, c = given(is_semiring(R), extend_fdu(R, A), extend_fdu(R, B), all((w in C) == ((w in A) & (w in B)) for w in a))
+    show(extend_fdu(R, C))
+    T2, h2 = choose(extend_fdu_elim(fb))
+    m, k2 = choose(h2)
+    t2 = L.conjD1(k2)
+    d2 = L.conjD1(L.conjD2(k2))
+    l2 = L.conjD1(L.conjD2(L.conjD2(k2)))
+    c2 = L.conjD2(L.conjD2(L.conjD2(k2)))
+
+    def E(j: nat):
+        return A & T2(j)
+
+    for j in nat:
+        for w in a:
+            e1: (w in E(j)) == ((w in A) & (w in T2(j))) = L.member_inter_iff
+        a1: T2(j) in R = t2
+        f: extend_fdu(R, E(j)) = extend_fdu_inter_set(h, fa, a1, e1)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in E(i)) & (w in E(j)):
+                    x: (w in E(i)) & (w in E(j))
+                    mi: (w in E(i)) == ((w in A) & (w in T2(i))) = L.member_inter_iff
+                    mj: (w in E(j)) == ((w in A) & (w in T2(j))) = L.member_inter_iff
+                    x1: w in E(i) = L.conjD1(x)
+                    x2: w in E(j) = L.conjD2(x)
+                    y1: w in T2(i) = by(auto, mi, x1)
+                    y2: w in T2(j) = by(auto, mj, x2)
+                    both: (w in T2(i)) & (w in T2(j)) = L.conjI(y1, y2)
+                    d = d2(i, j, w)
+                    e: i == j = by(d, both)
+                dj: implies((w in E(i)) & (w in E(j)), i == j) = by(auto, e)
+    u = extend_fdu_unionn(h, f, dj, n=m, E=lambda j: E(j))
+    for w in a:
+        cc: (w in C) == ((w in A) & (w in B)) = c
+        cb: (w in B) == any(w in T2(i) for i in nat) = c2
+        em: (w in {w for w in a if any((k < m) & (w in E(k)) for k in nat)}) == any((k < m) & (w in E(k)) for k in nat) = L.member_collect
+        if any((k < m) & (w in E(k)) for k in nat):
+            k, hk = choose(any((k < m) & (w in E(k)) for k in nat))
+            ek: w in E(k) = L.conjD2(hk)
+            me: (w in E(k)) == ((w in A) & (w in T2(k))) = L.member_inter_iff
+            y1: w in A = by(auto, me, ek)
+            y2: w in T2(k) = by(auto, me, ek)
+            ex3: any(w in T2(i) for i in nat) = by(y2, witness=k)
+            y3: w in B = by(auto, cb, ex3)
+            r1: (w in A) & (w in B) = L.conjI(y1, y3)
+        if (w in A) & (w in B):
+            x: (w in A) & (w in B)
+            xa: w in A = L.conjD1(x)
+            xb: w in B = L.conjD2(x)
+            ex: any(w in T2(i) for i in nat) = by(auto, cb, xb)
+            k, hk = choose(ex)
+            if ~(k < m):
+                z: ~(k < m)
+                ge: m <= k = linarith(z)
+                e: T2(k) == Set[a]() = by(l2, ge)
+                y: w in Set[a]() = by(e, hk)
+                emp: ~(w in Set[a]()) = L.member_empty
+                bad: False = by(auto, y, emp)
+            lt: k < m = by(auto, bad)
+            me: (w in E(k)) == ((w in A) & (w in T2(k))) = L.member_inter_iff
+            ek: w in E(k) = by(auto, me, xa, hk)
+            r2: any((k < m) & (w in E(k)) for k in nat) = by(L.conjI(lt, ek), witness=k)
+        q: (w in C) == (w in {w for w in a if any((k < m) & (w in E(k)) for k in nat)}) = by(auto, cc, em, r1, r2)
+    eq: C == {w for w in a if any((k < m) & (w in E(k)) for k in nat)} = L.member_ext(q)
+    return by(eq, u)
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_diff_pair(R: Set[Set[a]], A: Set[a], B: Set[a], C: Set[a]):
+    h, hA, hB, c = given(is_semiring(R), A in R, B in R, all((w in C) == ((w in A) & ~(w in B)) for w in a))
+    show(extend_fdu(R, C))
+    d = L.is_semiring_def(h)
+    k = L.conjD2(L.conjD2(d))
+    kk = k(A, B)
+    ex: any(any(all(T(i) in R for i in nat) & (all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a) & (diff(A, B) == {w for w in a if any((i < n) & (w in T(i)) for i in nat)})) for n in nat) for T in setseqs) = by(kk, hA, hB)
+    T1, h1 = choose(ex)
+    n, k1 = choose(h1)
+    t1 = L.conjD1(k1)
+    d1 = L.conjD1(L.conjD2(k1))
+    eq = L.conjD2(L.conjD2(k1))
+    e0 = L.conjD1(extend_semi_parts(h))
+
+    def T(i: nat):
+        return T1(i) if i < n else Set[a]()
+
+    for i in nat:
+        if i < n:
+            z: i < n
+            v: T(i) == T1(i) = L.if_P1(z)
+            a1: T1(i) in R = t1
+            r1: T(i) in R = by(v, a1)
+        else:
+            z: ~(i < n)
+            v: T(i) == Set[a]() = L.if_not_P1(z)
+            r1: T(i) in R = by(v, e0)
+        t: T(i) in R = r1
+        if n <= i:
+            le: n <= i
+            z: ~(i < n) = linarith(le)
+            r: T(i) == Set[a]() = L.if_not_P1(z)
+        tl: implies(n <= i, T(i) == Set[a]()) = auto
+    for i in nat:
+        for w in a:
+            if w in T(i):
+                y: w in T(i)
+                if ~(i < n):
+                    z: ~(i < n)
+                    v: T(i) == Set[a]() = L.if_not_P1(z)
+                    y1: w in Set[a]() = by(v, y)
+                    emp: ~(w in Set[a]()) = L.member_empty
+                    bad: False = by(auto, y1, emp)
+                lt: i < n = by(auto, bad)
+                v: T(i) == T1(i) = L.if_P1(lt)
+                y2: w in T1(i) = by(v, y)
+                r: (i < n) & (w in T1(i)) = L.conjI(lt, y2)
+            sd: implies(w in T(i), (i < n) & (w in T1(i))) = auto
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in T(i)) & (w in T(j)):
+                    x: (w in T(i)) & (w in T(j))
+                    x1: w in T(i) = L.conjD1(x)
+                    x2: w in T(j) = L.conjD2(x)
+                    s1 = sd(i, w)
+                    s2 = sd(j, w)
+                    y1: (i < n) & (w in T1(i)) = by(s1, x1)
+                    y2: (j < n) & (w in T1(j)) = by(s2, x2)
+                    both: (w in T1(i)) & (w in T1(j)) = L.conjI(L.conjD2(y1), L.conjD2(y2))
+                    d = d1(i, j, w)
+                    e: i == j = by(d, both)
+                dj: implies((w in T(i)) & (w in T(j)), i == j) = by(auto, e)
+    for w in a:
+        cc: (w in C) == ((w in A) & ~(w in B)) = c
+        m1: (w in diff(A, B)) == ((w in A) & ~(w in B)) = L.member_diff
+        m2: (w in {w for w in a if any((i < n) & (w in T1(i)) for i in nat)}) == any((i < n) & (w in T1(i)) for i in nat) = L.member_collect
+        m3: (w in diff(A, B)) == any((i < n) & (w in T1(i)) for i in nat) = by(eq, m2)
+        if any(w in T(i) for i in nat):
+            i, hi = choose(any(w in T(i) for i in nat))
+            s1 = sd(i, w)
+            y1: (i < n) & (w in T1(i)) = by(s1, hi)
+            r1: any((i < n) & (w in T1(i)) for i in nat) = by(y1, witness=i)
+        if any((i < n) & (w in T1(i)) for i in nat):
+            i, hi = choose(any((i < n) & (w in T1(i)) for i in nat))
+            v: T(i) == T1(i) = L.if_P1(L.conjD1(hi))
+            y1: w in T1(i) = L.conjD2(hi)
+            y2: w in T(i) = by(v, y1)
+            r2: any(w in T(i) for i in nat) = by(y2, witness=i)
+        cv: (w in C) == any(w in T(i) for i in nat) = by(auto, cc, m1, m3, r1, r2)
+    return extend_fdu_intro(t, dj, tl, cv, T=lambda i: T(i))
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_diff_set(R: Set[Set[a]], A: Set[a], B: Set[a], C: Set[a]):
+    h, fa, hB, c = given(is_semiring(R), extend_fdu(R, A), B in R, all((w in C) == ((w in A) & ~(w in B)) for w in a))
+    show(extend_fdu(R, C))
+    T1, h1 = choose(extend_fdu_elim(fa))
+    n, k1 = choose(h1)
+    t1 = L.conjD1(k1)
+    d1 = L.conjD1(L.conjD2(k1))
+    l1 = L.conjD1(L.conjD2(L.conjD2(k1)))
+    c1 = L.conjD2(L.conjD2(L.conjD2(k1)))
+
+    def E(i: nat):
+        return diff(T1(i), B)
+
+    for i in nat:
+        for w in a:
+            e1: (w in E(i)) == ((w in T1(i)) & ~(w in B)) = L.member_diff
+        a1: T1(i) in R = t1
+        f: extend_fdu(R, E(i)) = extend_fdu_diff_pair(h, a1, hB, e1)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in E(i)) & (w in E(j)):
+                    x: (w in E(i)) & (w in E(j))
+                    mi: (w in E(i)) == ((w in T1(i)) & ~(w in B)) = L.member_diff
+                    mj: (w in E(j)) == ((w in T1(j)) & ~(w in B)) = L.member_diff
+                    x1: w in E(i) = L.conjD1(x)
+                    x2: w in E(j) = L.conjD2(x)
+                    y1: w in T1(i) = by(auto, mi, x1)
+                    y2: w in T1(j) = by(auto, mj, x2)
+                    both: (w in T1(i)) & (w in T1(j)) = L.conjI(y1, y2)
+                    d = d1(i, j, w)
+                    e: i == j = by(d, both)
+                dj: implies((w in E(i)) & (w in E(j)), i == j) = by(auto, e)
+    u = extend_fdu_unionn(h, f, dj, n=n, E=lambda i: E(i))
+    for w in a:
+        cc: (w in C) == ((w in A) & ~(w in B)) = c
+        ca: (w in A) == any(w in T1(i) for i in nat) = c1
+        em: (w in {w for w in a if any((k < n) & (w in E(k)) for k in nat)}) == any((k < n) & (w in E(k)) for k in nat) = L.member_collect
+        if any((k < n) & (w in E(k)) for k in nat):
+            k, hk = choose(any((k < n) & (w in E(k)) for k in nat))
+            ek: w in E(k) = L.conjD2(hk)
+            me: (w in E(k)) == ((w in T1(k)) & ~(w in B)) = L.member_diff
+            y1: w in T1(k) = by(auto, me, ek)
+            y2: ~(w in B) = by(auto, me, ek)
+            ex1: any(w in T1(i) for i in nat) = by(y1, witness=k)
+            y3: w in A = by(auto, ca, ex1)
+            r1: (w in A) & ~(w in B) = L.conjI(y3, y2)
+        if (w in A) & ~(w in B):
+            x: (w in A) & ~(w in B)
+            xa: w in A = L.conjD1(x)
+            xb: ~(w in B) = L.conjD2(x)
+            ex: any(w in T1(i) for i in nat) = by(auto, ca, xa)
+            k, hk = choose(ex)
+            if ~(k < n):
+                z: ~(k < n)
+                ge: n <= k = linarith(z)
+                e: T1(k) == Set[a]() = by(l1, ge)
+                y: w in Set[a]() = by(e, hk)
+                emp: ~(w in Set[a]()) = L.member_empty
+                bad: False = by(auto, y, emp)
+            lt: k < n = by(auto, bad)
+            me: (w in E(k)) == ((w in T1(k)) & ~(w in B)) = L.member_diff
+            ek: w in E(k) = by(auto, me, xb, hk)
+            r2: any((k < n) & (w in E(k)) for k in nat) = by(L.conjI(lt, ek), witness=k)
+        q: (w in C) == (w in {w for w in a if any((k < n) & (w in E(k)) for k in nat)}) = by(auto, cc, em, r1, r2)
+    eq: C == {w for w in a if any((k < n) & (w in E(k)) for k in nat)} = L.member_ext(q)
+    return by(eq, u)
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_minus(R: Set[Set[a]], A: Set[a], S: Fn[nat, Set[a]], C: Set[a], n: nat):
+    "A finite disjoint union of sets of R minus finitely many sets of R is again one."
+    h, fa, hS = given(is_semiring(R), extend_fdu(R, A), all(S(k) in R for k in nat))
+    show(extend_fdu(R, {w for w in a if (w in A) & ~any((k < n) & (w in S(k)) for k in nat)}))
+    match n:
+        case 0:
+            for w in a:
+                e1: (w in {w for w in a if (w in A) & ~any((k < 0) & (w in S(k)) for k in nat)}) == ((w in A) & ~any((k < 0) & (w in S(k)) for k in nat)) = L.member_collect
+                if any((k < 0) & (w in S(k)) for k in nat):
+                    k, hk = choose(any((k < 0) & (w in S(k)) for k in nat))
+                    b: False = linarith(L.conjD1(hk))
+                e: (w in {w for w in a if (w in A) & ~any((k < 0) & (w in S(k)) for k in nat)}) == (w in A) = by(auto, e1, b)
+            q: {w for w in a if (w in A) & ~any((k < 0) & (w in S(k)) for k in nat)} == A = L.member_ext(e)
+            return by(q, fa)
+        case Suc(j):
+            ih = extend_fdu_minus(R, A, S, C, j)
+            sj: S(j) in R = hS
+            for w in a:
+                e1: (w in {w for w in a if (w in A) & ~any((k < Suc(j)) & (w in S(k)) for k in nat)}) == ((w in A) & ~any((k < Suc(j)) & (w in S(k)) for k in nat)) = L.member_collect
+                e2: (w in {w for w in a if (w in A) & ~any((k < j) & (w in S(k)) for k in nat)}) == ((w in A) & ~any((k < j) & (w in S(k)) for k in nat)) = L.member_collect
+                e3: any((k < Suc(j)) & (w in S(k)) for k in nat) == (any((k < j) & (w in S(k)) for k in nat) | (w in S(j))) = L.measure_ex_below_step(Q=lambda k: w in S(k))
+                c: (w in {w for w in a if (w in A) & ~any((k < Suc(j)) & (w in S(k)) for k in nat)}) == ((w in {w for w in a if (w in A) & ~any((k < j) & (w in S(k)) for k in nat)}) & ~(w in S(j))) = by(auto, e1, e2, e3)
+            f = extend_fdu_diff_set(h, ih, sj, c)
+            sk: Suc(j) == j + 1 = linarith
+            return by(sk, f)
+
+
+@theorem(theory='measure_extension')
+def extend_fdu_cover(R: Set[Set[a]], S: Fn[nat, Set[a]], n: nat):
+    "A finite union of sets of R is a finite disjoint union of sets of R."
+    h, hS = given(is_semiring(R), all(S(k) in R for k in nat))
+    show(extend_fdu(R, {w for w in a if any((k < n) & (w in S(k)) for k in nat)}))
+
+    def E(k: nat):
+        return diff(S(k), {w for w in a if any((l < k) & (w in S(l)) for l in nat)})
+
+    for k in nat:
+        sk: S(k) in R = hS
+        f1 = extend_fdu_single(h, sk)
+        m = extend_fdu_minus(h, f1, hS, C=Set[a](), n=k)
+        for w in a:
+            e1: (w in E(k)) == ((w in S(k)) & ~(w in {w for w in a if any((l < k) & (w in S(l)) for l in nat)})) = L.member_diff
+            e2: (w in {w for w in a if any((l < k) & (w in S(l)) for l in nat)}) == any((l < k) & (w in S(l)) for l in nat) = L.member_collect
+            e3: (w in {w for w in a if (w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat)}) == ((w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat)) = L.member_collect
+            e: (w in E(k)) == (w in {w for w in a if (w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat)}) = by(auto, e1, e2, e3)
+        q: E(k) == {w for w in a if (w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat)} = L.member_ext(e)
+        f: extend_fdu(R, E(k)) = by(q, m)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in E(i)) & (w in E(j)):
+                    x: (w in E(i)) & (w in E(j))
+                    x1: w in E(i) = L.conjD1(x)
+                    x2: w in E(j) = L.conjD2(x)
+                    y1: ~(i < j) = L.measure_new_apart(x1, x2)
+                    y2: ~(j < i) = L.measure_new_apart(x2, x1)
+                    e: i == j = linarith(y1, y2)
+                dj: implies((w in E(i)) & (w in E(j)), i == j) = by(auto, e)
+    u = extend_fdu_unionn(h, f, dj, n=n, E=lambda k: E(k))
+    for w in a:
+        em: (w in {w for w in a if any((k < n) & (w in E(k)) for k in nat)}) == any((k < n) & (w in E(k)) for k in nat) = L.member_collect
+        em2: (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == any((k < n) & (w in S(k)) for k in nat) = L.member_collect
+        if any((k < n) & (w in E(k)) for k in nat):
+            k, hk = choose(any((k < n) & (w in E(k)) for k in nat))
+            me: (w in E(k)) == ((w in S(k)) & ~(w in {w for w in a if any((l < k) & (w in S(l)) for l in nat)})) = L.member_diff
+            ek: w in E(k) = L.conjD2(hk)
+            y1: w in S(k) = by(auto, me, ek)
+            r1: any((k < n) & (w in S(k)) for k in nat) = by(L.conjI(L.conjD1(hk), y1), witness=k)
+        if any((k < n) & (w in S(k)) for k in nat):
+            k0, h0 = choose(any((k < n) & (w in S(k)) for k in nat))
+            h00: w in S(k0) = L.conjD2(h0)
+            fi: any((w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat) for k in nat) = L.first_index(h00, Q=lambda k: w in S(k))
+            k, hk = choose(fi)
+            first: w in S(k) = L.conjD1(hk)
+            nob: ~any((l < k) & (w in S(l)) for l in nat) = L.conjD2(hk)
+            if ~(k < n):
+                z: ~(k < n)
+                lt: k0 < k = linarith(z, L.conjD1(h0))
+                bad0: any((l < k) & (w in S(l)) for l in nat) = by(L.conjI(lt, h00), witness=k0)
+                bad: False = by(auto, bad0, nob)
+            ltk: k < n = by(auto, bad)
+            me: (w in E(k)) == ((w in S(k)) & ~(w in {w for w in a if any((l < k) & (w in S(l)) for l in nat)})) = L.member_diff
+            mc: (w in {w for w in a if any((l < k) & (w in S(l)) for l in nat)}) == any((l < k) & (w in S(l)) for l in nat) = L.member_collect
+            ek: w in E(k) = by(auto, me, mc, first, nob)
+            r2: any((k < n) & (w in E(k)) for k in nat) = by(L.conjI(ltk, ek), witness=k)
+        q: (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == (w in {w for w in a if any((k < n) & (w in E(k)) for k in nat)}) = by(auto, em, em2, r1, r2)
+    eq: {w for w in a if any((k < n) & (w in S(k)) for k in nat)} == {w for w in a if any((k < n) & (w in E(k)) for k in nat)} = L.member_ext(q)
+    return by(eq, u)
