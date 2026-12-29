@@ -10,7 +10,7 @@ from holpy._paths import add_theory_path, find_theory, theory_path
 try:
     __version__ = version("holpy")
 except PackageNotFoundError:  # running from a source checkout
-    __version__ = "0.5.0"
+    __version__ = "0.5.1"
 
 __all__ = [
     "data",
