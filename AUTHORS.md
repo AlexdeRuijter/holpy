@@ -18,7 +18,8 @@ and ongoing maintenance. The original author approved this direction
 (publishing on PyPI and streamlining the distribution).
 
 [`docs/contributions.md`](docs/contributions.md) says which parts of the code and the library come from
-the original project and which from this fork.
+the original project and which from this fork. It also describes the use of Claude (Anthropic),
+an AI assistant, in this fork.
 
 ## Contributors
 

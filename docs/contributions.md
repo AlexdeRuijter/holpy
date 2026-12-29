@@ -61,6 +61,16 @@ By name, 3,477 of the theorems now in the library are upstream's and 1,394 are n
 
 Many upstream statements, and many of the new ones in real analysis, follow HOL Light's library.
 
+## Use of an AI assistant
+
+This fork was developed with Claude (Anthropic), an AI assistant, which wrote much of the code, proofs and
+documentation under the author's direction. Stored proofs are checked by HolPy's kernel. The kernel doesn't check
+whether definitions and statements express what is intended. The author read most of them before merging, but not
+all. The author takes full responsibility for the content.
+
+*The author* here is the maintainer of this fork, Alex de Ruijter. Upstream's work is not meant.
+[`trust.md`](trust.md) says exactly what has to be trusted for a theorem.
+
 ## How to repeat this
 
 ```bash
