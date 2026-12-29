@@ -12,6 +12,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `real_norm`, which accepts an identity after computing both sides, without a proof. They use
   `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
   which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
+### Added
+
+- **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
+  with the state of their certificates, oracles, and anything without a proof. It replays the
+  proofs and follows the citations, also those that a macro makes when it is expanded.
+  `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
+  library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
+  an oracle.
 
 ### Fixed
 
@@ -21,6 +29,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   library had one such theorem, `natseg_rrec` (`iterate`): its proof was of the form with `n + 1`
   for `n`. The statement is true and has a proof of its own now. pyproof's `recheck_theory`
   always made this comparison.
+- **`recheck_theory` and `CompiledModule.check` refuse a proof with a hypothesis left**
+  (`holpy.pyproof`). They compared only the propositions, so a stored proof of `P ⊢ P` passed as a
+  proof of `P`.
 
 ## [0.5.0] - 2026-12-29
 

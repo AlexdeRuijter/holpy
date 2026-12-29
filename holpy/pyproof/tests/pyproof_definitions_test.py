@@ -60,6 +60,19 @@ class DefinitionTest(ModuleTestCase):
         # the verdict comes from the reloaded proof: no oracle, no trusted macro anywhere
         self.assertFalse(any(v.trusted for v in verdicts.values()), verdicts)
 
+    def test_recheck_rejects_a_proof_that_still_has_a_hypothesis(self) -> None:
+        path = compile_module(defs, name="pp_defs").save(self.dir.name)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        # "n = 0 ⊢ n = 0" has the stated proposition, but it does not prove it
+        data["content"].append({
+            "ty": "thm", "name": "all_zero", "vars": {"n": "nat"}, "prop": "n = 0",
+            "num_gaps": 0, "steps": [],
+            "proof": [{"id": "0", "rule": "assume", "args": "n = 0", "prevs": [], "th": ""}]})
+        path.write_text(json.dumps(data), encoding="utf-8")
+        refresh_paths()
+        with self.assertRaisesRegex(PyProofError, "all_zero"):
+            recheck_theory("pp_defs")
+
     def test_saved_names_are_citable_as_L_name_after_loading(self) -> None:
         compile_module(defs, name="pp_defs").save(self.dir.name)
         refresh_paths()

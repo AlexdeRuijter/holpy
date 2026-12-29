@@ -542,7 +542,7 @@ def _verdict_of_proof(name: str, vars_: dict[str, Any], proof: list[dict[str, An
     except Exception as err:
         raise PyProofError(f"{name}: the proof does not check: "
                            f"{type(err).__name__} {err}") from None
-    if th is None or th.prop != prop:
+    if th is None or th.prop != prop or th.hyps:
         raise PyProofError(f"{name}: the proof proves {th}, not the stated {prop}")
     found = sorted({rule for _, rule in levels.oracles(proof)})
     return Verdict("checked", tuple(found), tuple(sorted(rpt.macros_eval)),
@@ -562,7 +562,7 @@ def recheck_theory(name: str, *, username: str = "master") -> dict[str, Verdict]
     ------
     PyProofError
         If an item fails to parse, a proof does not check, has gaps, or proves another
-        statement than the item claims.
+        statement than the item claims, also if it proves it only under a hypothesis.
     """
     basic.load_theory(name, limit="start", username=username)
     cache = basic.theory_cache[username][name]
