@@ -14,6 +14,7 @@ SET = TConst('set', TVar('a'))
 register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET))))
+register_domain('setfams')(lambda _c, _e: Domain(TConst('set', SET)))
 
 NEW = []
 
@@ -2504,7 +2505,7 @@ def extend_outer_countable(R: Set[Set[a]], p: "'a set ⇒ real", S: Fn[nat, Set[
 
 
 @theorem(theory='measure_extension')
-def extend_outer_is(R: Set[Set[a]], p: "'a set ⇒ real"):
+def is_outer_measure_outer_value(R: Set[Set[a]], p: "'a set ⇒ real"):
     "The outer value of a premeasure is an outer measure."
     h = given(is_premeasure(R, p))
     show(is_outer_measure(outer_sets(R, p), outer_value(R, p)))
@@ -2861,7 +2862,7 @@ def extend_outer_cuts(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a]):
     "Every set of the semiring is measurable for the outer value."
     h, hA = given(is_premeasure(R, p), A in R)
     show(A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)))
-    om = extend_outer_is(h)
+    om = is_outer_measure_outer_value(h)
     s = L.conjD1(extend_pre_parts(h))
     pn = L.conjD2(L.conjD2(extend_pre_parts(h)))
     cl = L.conjD2(extend_semi_parts(s))
@@ -3032,3 +3033,40 @@ def extend_outer_cuts(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a]):
             fin: outer_value(R, p, E & A) + outer_value(R, p, diff(E, A)) <= outer_value(R, p, E) = L.measure_le_all(z1, lq)
         res: implies(E in outer_sets(R, p), outer_value(R, p, E & A) + outer_value(R, p, diff(E, A)) <= outer_value(R, p, E)) = auto
     return extend_car_intro(om, res)
+
+
+@theorem(theory='measure_extension')
+def premeasure_extension(R: Set[Set[a]], p: "'a set ⇒ real"):
+    "Hahn-Kolmogorov: the outer value of a premeasure is a measure on the extension sets, which contain the semiring, and it agrees with the premeasure there. Every set of the generated sigma algebra is measurable. Tao, Theorem 1.7.8."
+    h = given(is_premeasure(R, p))
+    show(all(implies(A in R, (A in extension_sets(R, p)) & (outer_value(R, p, A) == p(A))) for A in sets) & (is_measure(extension_sets(R, p), outer_value(R, p)) & all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams), A in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for A in sets)))
+    om = is_outer_measure_outer_value(h)
+    ct = caratheodory(om)
+    sm = L.conjD1(ct)
+    sg = L.conjD1(sm)
+    mo = L.conjD2(sm)
+    mm = L.conjD1(L.measure_on_parts(mo))
+    ed: extension_sets(R, p) == outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = L.extension_sets_def
+    ms: is_measure(extension_sets(R, p), outer_value(R, p)) = by(auto, mm, ed)
+    for B in sets:
+        if B in R:
+            hB: B in R
+            ct1: B in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = extend_outer_cuts(h, hB)
+    for A in sets:
+        if A in R:
+            hA: A in R
+            ag = extend_outer_agrees(h, hA)
+            a1: A in outer_sets(R, p) = L.conjD1(ag)
+            a2: outer_value(R, p, A) == p(A) = L.conjD2(ag)
+            a3: A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = extend_outer_cuts(h, hA)
+            mi: (A in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p))) == ((A in outer_sets(R, p)) & (A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)))) = L.member_inter_iff
+            a4: A in extension_sets(R, p) = by(auto, a1, a3, mi, ed)
+            a5: (A in extension_sets(R, p)) & (outer_value(R, p, A) == p(A)) = L.conjI(a4, a2)
+    q1: all(implies(A in R, (A in extension_sets(R, p)) & (outer_value(R, p, A) == p(A))) for A in sets) = auto
+    for A in sets:
+        if all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams):
+            hg: all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams)
+            both = L.conjI(sg, ct1)
+            res: A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(hg, both)
+    q3: all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams), A in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for A in sets) = auto
+    return L.conjI(q1, L.conjI(ms, q3))
