@@ -1019,7 +1019,7 @@ def mlim_kronecker(x: Fn[nat, real], b: Fn[nat, real], s: real):
                     bn: 0 < b(n) = hb
                     big: 4 * c0 / e + 1 <= b(n) = by(hM, om)
                     nm: N + (n - N) == n = linarith(on)
-                    tb: abs(U(N + (n - N)) - U(N)) <= e / 4 * (b(N + (n - N)) - b(N)) = L.mlim_tail_bound(b, lambda k: S(Suc(k)) - s, e / 4, N, n - N, hm, tail)
+                    tb: abs(U(N + (n - N)) - U(N)) <= e / 4 * (b(N + (n - N)) - b(N)) = L.mlim_tail_bound(hm, tail, b=b, y=lambda k: S(Suc(k)) - s, e=e / 4, N=N, m=n - N)
                     tb2: abs(U(n) - U(N)) <= e / 4 * (b(n) - b(N)) = by(nm, tb)
                     bN: 0 < b(N) = hb
                     w1: e / 4 * (b(n) - b(N)) == e / 4 * b(n) - e / 4 * b(N) = by(ring)
@@ -1027,8 +1027,8 @@ def mlim_kronecker(x: Fn[nat, real], b: Fn[nat, real], s: real):
                     bN0: 0 <= b(N) = linarith(bN)
                     w2: 0 <= e / 4 * b(N) = L.real_le_mul(q0, bN0)
                     nn: abs(U(n)) <= abs(U(N)) + e / 4 * b(n) = linarith(tb2, w1, w2)
-                    ab: psum(x, n) == b(n) * S(n) - T(n) = L.mlim_abel(x, b, S, n, hb, sk)
-                    ws: U(n) == T(n) - (b(n) - b(0)) * s = L.mlim_weights_sum(b, s, lambda k: S(Suc(k)), n)
+                    ab: psum(x, n) == b(n) * S(n) - T(n) = L.mlim_abel(hb, sk, x=x, b=b, S=S, n=n)
+                    ws: U(n) == T(n) - (b(n) - b(0)) * s = L.mlim_weights_sum(b=b, s=s, y=lambda k: S(Suc(k)), n=n)
                     r1: b(n) * (S(n) - s) == b(n) * S(n) - b(n) * s = by(ring)
                     r2: (b(n) - b(0)) * s == b(n) * s - b(0) * s = by(ring)
                     id1: psum(x, n) == b(n) * (S(n) - s) - U(n) + b(0) * s = linarith(ab, ws, r1, r2)
