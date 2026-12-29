@@ -24,6 +24,8 @@ register_domain("psetseqs")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TV
 register_domain("ppsets")(lambda _c, _e: Domain(TConst("set", TConst("prod", TVar("a"), TVar("b")))))
 register_domain("pfunseqs")(lambda _c, _e: Domain(TFun(NatType, TFun(TVar("a"), RealType))))
 register_domain("pfunseqs2")(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, TFun(TVar("a"), RealType)))))
+register_domain("ppsets2")(lambda _c, _e: Domain(TConst("set", TConst("prod", TVar("b"), TVar("a")))))
+register_domain("pfunsb")(lambda _c, _e: Domain(TFun(TVar("b"), RealType)))
 register_domain("pfuns")(lambda _c, _e: Domain(TFun(TVar("a"), RealType)))
 register_domain("pairs")(lambda _c, _e: Domain(TConst("prod", TVar("a"), TVar("b"))))
 register_domain("psetseqs2")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TConst("prod", TVar("a"), TVar("b"))))))
@@ -117,6 +119,12 @@ NEW = [
      {"name": "product_tonelli", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ (∀z. 0 ≤ F z) ", "            ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "               ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                     almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)))"]}),
     ('product_tonelli',
      {"name": "product_fubini", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "            ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                  almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)))"]}),
+    ('product_fubini',
+     {"name": "product_image_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "B": "('b, 'a) prod set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ (B ∈ image_sets (λz. Pair (pair_snd z) (pair_fst z)) (prod_sets D m E k) ⟷ ", "       B ∈ prod_sets E k D m) ∧ ", "      image_measure (λz. Pair (pair_snd z) (pair_fst z)) (λS. prod_measure D m E k S) ", "        B = ", "      prod_measure E k D m B"]}),
+    ('product_image_swap',
+     {"name": "product_integral_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "      ⟶ has_lebesgue_integral (prod_sets E k D m) (λS. prod_measure E k D m S) ", "           (λq. F (Pair (pair_snd q) (pair_fst q))) ", "           r"]}),
+    ('product_integral_swap',
+     {"name": "product_fubini_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "            ⟶ (∃G. ∃H. has_lebesgue_integral D m G r ∧ ", "                    has_lebesgue_integral E k H r ∧ ", "                    almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ∧ ", "                    almost_everywhere E k (λy. has_lebesgue_integral D m (λx. F (Pair x y)) (H y)))"]}),
 ]
 
 
@@ -3035,3 +3043,104 @@ def product_fubini(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b 
     fin: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G1(x) - G2(x))) = L.ae_mono(both, imp)
     res2 = L.conjI(gr, fin)
     return by(res2, witness=lambda x: G1(x) - G2(x))
+
+
+@theorem(theory="product_measures")
+def product_image_swap(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", B: "('b, 'a) prod set"):
+    "Exchanging the coordinates carries the product measure to the product measure in the other order."
+    h, g = given(is_measure(D, m), is_measure(E, k))
+    show(((B in image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k))) == (B in prod_sets(E, k, D, m)))
+         and (image_measure(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), lambda S: prod_measure(D, m, E, k, S), B) == prod_measure(E, k, D, m, B)))
+
+    for x in a:
+        for y in b:
+            m1: (Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}) == (Pair(pair_snd(Pair(x, y)), pair_fst(Pair(x, y))) in B) = L.member_collect
+            s1: pair_snd(Pair(x, y)) == y = L.pair_snd_def_1
+            f1: pair_fst(Pair(x, y)) == x = L.pair_fst_def_1
+            e: (Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}) == (Pair(y, x) in B) = by(m1, s1, f1)
+        ex: Fn[b, bool](lambda y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}) == Fn[b, bool](lambda y: Pair(y, x) in B) = L.extension(e)
+    R: Fn[a, b, bool](lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}) == Fn[a, b, bool](lambda x, y: Pair(y, x) in B) = L.extension(ex)
+    for r in real:
+        if has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r):
+            u: has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r)
+            u2: has_product(D, m, E, k, lambda x, y: Pair(y, x) in B, r) = by(R, u)
+            u3: has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r) = L.product_swap(h, g, u2)
+        if has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r):
+            v: has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r)
+            v2: has_product(D, m, E, k, lambda x, y: Pair(y, x) in B, r) = L.product_swap(g, h, v)
+            v3: has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r) = by(R, v2)
+        i1: implies(has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r), has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r)) = auto
+        i2: implies(has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r), has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r)) = auto
+        eq: has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r) == has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r) = by(auto, i1, i2)
+    Q: Pred[real](lambda r: has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r)) == Pred[real](lambda r: has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r)) = L.extension(eq)
+    ex2: any(has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r) for r in real) == any(has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r) for r in real) = by(Q)
+    s1: ({z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B} in prod_sets(D, m, E, k)) == any(has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r) for r in real) = L.prod_sets_in
+    s2: (B in prod_sets(E, k, D, m)) == any(has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r) for r in real) = L.prod_sets_in
+    c1: (B in {C for C in ppsets2 if {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in C} in prod_sets(D, m, E, k)}) == ({z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B} in prod_sets(D, m, E, k)) = L.member_collect
+    d1: image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k)) == {C for C in ppsets2 if {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in C} in prod_sets(D, m, E, k)} = L.image_sets_def
+    sets: (B in image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k))) == (B in prod_sets(E, k, D, m)) = by(d1, c1, s1, s2, ex2)
+    d2: image_measure(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), lambda S: prod_measure(D, m, E, k, S), B) == prod_measure(D, m, E, k, {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}) = L.image_measure_def
+    p1: prod_measure(D, m, E, k, {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}) == The(lambda r: has_product(D, m, E, k, lambda x, y: Pair(x, y) in {z for z in pairs if Pair(pair_snd(z), pair_fst(z)) in B}, r)) = L.prod_measure_def
+    p2: prod_measure(E, k, D, m, B) == The(lambda r: has_product(E, k, D, m, lambda y, x: Pair(y, x) in B, r)) = L.prod_measure_def
+    meas: image_measure(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), lambda S: prod_measure(D, m, E, k, S), B) == prod_measure(E, k, D, m, B) = by(d2, p1, p2, Q)
+    return L.conjI(sets, meas)
+
+
+@theorem(theory="product_measures")
+def product_integral_swap(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", r: real):
+    "The integral on the product does not change when the coordinates are exchanged."
+    h, g, hF = given(is_measure(D, m), is_measure(E, k),
+                     has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, r))
+    show(has_lebesgue_integral(prod_sets(E, k, D, m), lambda S: prod_measure(E, k, D, m, S), lambda q: F(Pair(pair_snd(q), pair_fst(q))), r))
+    hpm = L.is_measure_product(h, g)
+    for B in ppsets2:
+        t = L.product_image_swap(h, g, B=B)
+        e1: (B in image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k))) == (B in prod_sets(E, k, D, m)) = L.conjD1(t)
+    for B in ppsets2:
+        t = L.product_image_swap(h, g, B=B)
+        e2: image_measure(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), lambda S: prod_measure(D, m, E, k, S), B) == prod_measure(E, k, D, m, B) = L.conjD2(t)
+    se = L.set_equal_iff(A=image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k)), B=prod_sets(E, k, D, m))
+    sets: image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k)) == prod_sets(E, k, D, m) = by(se, e1)
+    meas: image_measure(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), lambda S: prod_measure(D, m, E, k, S)) == Fn["('b, 'a) prod set", real](lambda S: prod_measure(E, k, D, m, S)) = L.extension(e2)
+    for z in pairs:
+        s1: pair_snd(Pair(pair_snd(z), pair_fst(z))) == pair_fst(z) = L.pair_snd_def_1
+        f1: pair_fst(Pair(pair_snd(z), pair_fst(z))) == pair_snd(z) = L.pair_fst_def_1
+        pe: Pair(pair_fst(z), pair_snd(z)) == z = L.pair_eta
+        back: F(Pair(pair_snd(Pair(pair_snd(z), pair_fst(z))), pair_fst(Pair(pair_snd(z), pair_fst(z))))) == F(z) = by(s1, f1, pe)
+    fe: Fn["('a, 'b) prod", real](lambda z: F(Pair(pair_snd(Pair(pair_snd(z), pair_fst(z))), pair_fst(Pair(pair_snd(z), pair_fst(z)))))) == F = L.extension(back)
+    li = L.lebesgue_integral_image(hpm, f=Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), g=Fn["('b, 'a) prod", real](lambda q: F(Pair(pair_snd(q), pair_fst(q)))), r=r)
+    j1: has_lebesgue_integral(image_sets(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), prod_sets(D, m, E, k)), image_measure(Fn["('a, 'b) prod", "('b, 'a) prod"](lambda z: Pair(pair_snd(z), pair_fst(z))), lambda S: prod_measure(D, m, E, k, S)), lambda q: F(Pair(pair_snd(q), pair_fst(q))), r) = by(li, fe, hF)
+    return by(sets, meas, j1)
+
+
+@theorem(theory="product_measures")
+def product_fubini_swap(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", r: real):
+    "Fubini's theorem in both orders: both iterated integrals equal the integral on the product (Tao, Theorem 1.7.21)."
+    h, g, sd, se, hF = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E),
+                             has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, r))
+    show(any(any(has_lebesgue_integral(D, m, G, r) and has_lebesgue_integral(E, k, H, r)
+                 and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x)))
+                 and almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), H(y))) for H in pfunsb) for G in pfuns))
+    one = L.product_fubini(h, g, sd, se, hF)
+    G, hG = choose(one)
+    sw = L.product_integral_swap(h, g, hF)
+    two = L.product_fubini(g, h, se, sd, sw, F=Fn["('b, 'a) prod", real](lambda q: F(Pair(pair_snd(q), pair_fst(q)))), r=r)
+    H, hH = choose(two)
+    g1: has_lebesgue_integral(D, m, G, r) = L.conjD1(hG)
+    a1: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) = L.conjD2(hG)
+    h1: has_lebesgue_integral(E, k, H, r) = L.conjD1(hH)
+    a2x: almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(pair_snd(Pair(y, x)), pair_fst(Pair(y, x)))), H(y))) = L.conjD2(hH)
+    for y in b:
+        for x in a:
+            s1: pair_snd(Pair(y, x)) == x = L.pair_snd_def_1
+            f1: pair_fst(Pair(y, x)) == y = L.pair_fst_def_1
+            e: F(Pair(pair_snd(Pair(y, x)), pair_fst(Pair(y, x)))) == F(Pair(x, y)) = by(s1, f1)
+        fe: Fn[a, real](lambda x: F(Pair(pair_snd(Pair(y, x)), pair_fst(Pair(y, x))))) == Fn[a, real](lambda x: F(Pair(x, y))) = L.extension(e)
+        if has_lebesgue_integral(D, m, lambda x: F(Pair(pair_snd(Pair(y, x)), pair_fst(Pair(y, x)))), H(y)):
+            u: has_lebesgue_integral(D, m, lambda x: F(Pair(pair_snd(Pair(y, x)), pair_fst(Pair(y, x)))), H(y))
+            v: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), H(y)) = by(fe, u)
+        imp: implies(has_lebesgue_integral(D, m, lambda x: F(Pair(pair_snd(Pair(y, x)), pair_fst(Pair(y, x)))), H(y)), has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), H(y))) = auto
+    a2: almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), H(y))) = L.ae_mono(a2x, imp)
+    all4: has_lebesgue_integral(D, m, G, r) and has_lebesgue_integral(E, k, H, r) and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) and almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), H(y))) = L.conjI(g1, L.conjI(h1, L.conjI(a1, a2)))
+    w: any(has_lebesgue_integral(D, m, G, r) and has_lebesgue_integral(E, k, K, r) and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) and almost_everywhere(E, k, lambda y: has_lebesgue_integral(D, m, lambda x: F(Pair(x, y)), K(y))) for K in pfunsb) = by(all4, witness=lambda y: H(y))
+    return by(w, witness=lambda x: G(x))
