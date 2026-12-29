@@ -2312,13 +2312,13 @@ def is_measure_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b]):
         p3: ~(w in Set[a]()) = L.member_empty
         p4: (w in P(Set[b]())) == (w in Set[a]()) = by(auto, p1, p2, p3)
     pe: P(Set[b]()) == Set[a]() = L.member_ext(p4)
-    ei: Set[b]() in image_sets(f, D) = by(auto, L.ae_image_mem(D, f, Set[b]()), pe, dE)
+    ei: Set[b]() in image_sets(f, D) = by(auto, L.ae_image_mem(D=D, f=f, B=Set[b]()), pe, dE)
     im0: image_measure(f, m, Set[b]()) == m(P(Set[b]())) = L.image_measure_def
     iz: image_measure(f, m, Set[b]()) == 0 = by(im0, pe, dz)
     for B in tsets:
         if B in image_sets(f, D):
             bi: B in image_sets(f, D)
-            pb: P(B) in D = by(auto, L.ae_image_mem(D, f, B), bi)
+            pb: P(B) in D = by(auto, L.ae_image_mem(D=D, f=f, B=B), bi)
             n0: 0 <= m(P(B)) = L.measure_nonneg(h, pb)
             v: image_measure(f, m, B) == m(P(B)) = L.image_measure_def
             nn: 0 <= image_measure(f, m, B) = by(v, n0)
@@ -2329,8 +2329,8 @@ def is_measure_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b]):
                 ai: A in image_sets(f, D)
                 if B in image_sets(f, D):
                     bi: B in image_sets(f, D)
-                    pa: P(A) in D = by(auto, L.ae_image_mem(D, f, A), ai)
-                    pb: P(B) in D = by(auto, L.ae_image_mem(D, f, B), bi)
+                    pa: P(A) in D = by(auto, L.ae_image_mem(D=D, f=f, B=A), ai)
+                    pb: P(B) in D = by(auto, L.ae_image_mem(D=D, f=f, B=B), bi)
                     pd: diff(P(A), P(B)) in D = L.measure_diff(h, pa, pb)
                     for w in a:
                         q1: (w in P(diff(A, B))) == (f(w) in diff(A, B)) = L.member_collect
@@ -2340,7 +2340,7 @@ def is_measure_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b]):
                         q5: (w in P(B)) == (f(w) in B) = L.member_collect
                         q6: (w in P(diff(A, B))) == (w in diff(P(A), P(B))) = by(auto, q1, q2, q3, q4, q5)
                     q7: P(diff(A, B)) == diff(P(A), P(B)) = L.member_ext(q6)
-                    y6: diff(A, B) in image_sets(f, D) = by(auto, L.ae_image_mem(D, f, diff(A, B)), q7, pd)
+                    y6: diff(A, B) in image_sets(f, D) = by(auto, L.ae_image_mem(D=D, f=f, B=diff(A, B)), q7, pd)
                 df1: implies(B in image_sets(f, D), diff(A, B) in image_sets(f, D)) = auto
             df2: implies(A in image_sets(f, D), implies(B in image_sets(f, D), diff(A, B) in image_sets(f, D))) = auto
     for S in tsetseqs:
@@ -2356,7 +2356,7 @@ def is_measure_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b]):
 
                     for n in nat:
                         s3: S(n) in image_sets(f, D) = s1
-                        tD: T(n) in D = by(auto, L.ae_image_mem(D, f, S(n)), s3)
+                        tD: T(n) in D = by(auto, L.ae_image_mem(D=D, f=f, B=S(n)), s3)
                         tv: image_measure(f, m, S(n)) == m(T(n)) = L.image_measure_def
                     for i in nat:
                         for j in nat:
@@ -2394,7 +2394,7 @@ def is_measure_image(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b]):
                         r5: any(w in T(n) for n in nat) == any(f(w) in S(n) for n in nat) = by(blast, r4)
                         r6: (w in P(V)) == (w in U) = by(auto, r1, r2, r3, r5)
                     pv: P(V) == U = L.member_ext(r6)
-                    vi: V in image_sets(f, D) = by(auto, L.ae_image_mem(D, f, V), pv, uD)
+                    vi: V in image_sets(f, D) = by(auto, L.ae_image_mem(D=D, f=f, B=V), pv, uD)
                     vm0: image_measure(f, m, V) == m(P(V)) = L.image_measure_def
                     vm: m(U) == image_measure(f, m, V) = by(vm0, pv)
                     for k in nat:
@@ -2452,7 +2452,7 @@ def ae_image_stair(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, r
         k1: 0 < real(Suc(i)) = linarith(n0, si)
         k2: 0 < real(Suc(i)) * d = L.real_lt_mul(k1, d0)
         eD: E(i) in D = by(auto, lv, k2)
-        fD: F(i) in image_sets(f, D) = by(auto, L.ae_image_level(D, f, g, real(Suc(i)) * d), eD)
+        fD: F(i) in image_sets(f, D) = by(auto, L.ae_image_level(D=D, f=f, g=g, c=real(Suc(i)) * d), eD)
         ie: has_lebesgue_integral(D, m, lambda w: d if w in E(i) else 0, p(i)) = L.lebesgue_integral_indicator(h, eD, dn)
         v1: image_measure(f, m, F(i)) == m({w for w in a if f(w) in F(i)}) = L.image_measure_def
         for w in a:
@@ -2531,7 +2531,7 @@ def ae_image_nonneg_back(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: F
             c0: 0 < c
             l1: ({w for w in a if c <= g(f(w))} in D) & ({w for w in a if g(f(w)) <= -c} in D) = by(ld, c0)
             l3: {w for w in a if c <= g(f(w))} in D = L.conjD1(l1)
-            eq = L.ae_image_level(D, f, g, c)
+            eq = L.ae_image_level(D=D, f=f, g=g, c=c)
             l4: {y for y in b if c <= g(y)} in image_sets(f, D) = by(eq, l3)
         lv: implies(0 < c, {w for w in a if c <= g(f(w))} in D) = l3
         lvi: implies(0 < c, {y for y in b if c <= g(y)} in image_sets(f, D)) = l4
@@ -2620,7 +2620,7 @@ def ae_image_nonneg(D: Set[Set[a]], m: "'a set ⇒ real", f: Fn[a, b], g: Fn[b, 
             c0: 0 < c
             l1: ({y for y in b if c <= g(y)} in image_sets(f, D)) & ({y for y in b if g(y) <= -c} in image_sets(f, D)) = by(ld, c0)
             l2: {y for y in b if c <= g(y)} in image_sets(f, D) = L.conjD1(l1)
-            eq = L.ae_image_level(D, f, g, c)
+            eq = L.ae_image_level(D=D, f=f, g=g, c=c)
             l3: {w for w in a if c <= g(f(w))} in D = by(eq, l2)
         lv: implies(0 < c, {w for w in a if c <= g(f(w))} in D) = l3
 
