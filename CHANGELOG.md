@@ -21,6 +21,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
   library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
   an oracle.
+- **`python -m holpy.trust --change THEORY.RULE` says what a change of a definition touches**: the proofs
+  to check again, the theorems that stay proved but mean something else, and the imports and axioms
+  whose meaning changes.
+- **`scripts/mutate_statements.py`** changes one thing in a pyproof statement, keeps the proof, and
+  records what notices. `docs/measurements.md` has the results, with how checking time grows.
 
 ### Fixed
 

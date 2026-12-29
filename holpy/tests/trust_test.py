@@ -119,6 +119,45 @@ class TrustTest(unittest.TestCase):
 
 
 class LibraryTest(unittest.TestCase):
+    def test_what_a_changed_definition_touches(self) -> None:
+        def rule(name: str, speaks_of: tuple[str, ...], defines: tuple[str, ...]) -> Fact:
+            return Fact("t", name, "definition", speaks_of=speaks_of, defines=defines)
+
+        facts = [rule("c_def_1", ("c",), ("c",)), rule("c_def_2", ("c",), ("c",)),
+                 rule("d_rep_abs", ("c", "type d"), ("type d", "mk_d")), rule("e_def", ("e",), ("e",)),
+                 Fact("t", "uses", "proved", ("t.c_def_2",), speaks_of=("e",)),
+                 Fact("t", "rests", "proved", ("t.uses",), speaks_of=("c",)),
+                 Fact("t", "silent", "proved", ("t.e_def",), speaks_of=("e", "type d")),
+                 Fact("t", "taken", "noproof", speaks_of=("mk_d", "type d")),
+                 Fact("t", "other", "proved", ("t.e_def",), speaks_of=("e",))]
+        lib = Library({f.key: f for f in facts})
+        change = lib.change("t.c_def_1")
+        self.assertEqual(change.rules, ["t.c_def_1", "t.c_def_2"])
+        self.assertEqual(change.proofs, ["t.uses"])
+        self.assertEqual(change.rests, ["t.rests", "t.uses"])
+        self.assertEqual(change.statements, ["t.d_rep_abs", "t.rests", "t.silent", "t.taken"])
+        text = trust.describe_change(lib, "t.c_def_1")
+        self.assertRegex(text, r"means something else \(1\)\n    t\.silent\n")
+        self.assertRegex(text, r"without a proof.* \(1\)\n    t\.taken$")
+
+    def test_a_change_at_one_type_reaches_uses_at_every_type(self) -> None:
+        facts = [Fact("t", "nat_less_def", "definition", speaks_of=("nat_less",), defines=("nat_less",)),
+                 Fact("t", "sign_def", "definition", speaks_of=("_less", "sign"), defines=("sign",)),
+                 Fact("t", "about_sign", "proved", speaks_of=("_less", "sign")),
+                 Fact("t", "sign_of_real", "proved", speaks_of=("real_less", "sign")),
+                 Fact("t", "le", "proved", speaks_of=("nat_less_eq",))]
+        change = Library({f.key: f for f in facts}).change("t.nat_less_def")
+        self.assertEqual(change.statements, ["t.about_sign", "t.sign_def"])
+
+    def test_what_a_statement_speaks_of(self) -> None:
+        facts = {f.name: f for f in trust.facts_of("nat")}
+        self.assertEqual(facts["nat_plus_def_2"].defines, ("nat_plus",))
+        self.assertEqual(facts["nat_plus_def_2"].speaks_of,
+                         ("Suc", "equals", "nat_plus", "nat_zero", "type bool", "type fun", "type nat"))
+        self.assertIn("type nat", facts["nat_induct"].defines)
+        # through `*`, which is defined with `+`
+        self.assertIn("nat_plus", facts["mult_comm"].speaks_of)
+
     def test_the_last_word_goes_to_the_least_trusted(self) -> None:
         self.assertEqual(trust.verdict(["import:lean", "oracle:z3", "axiom"]), "oracle")
         self.assertEqual(trust.verdict(["oracle:z3", "sorry"]), "open")
