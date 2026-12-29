@@ -16,6 +16,8 @@ a = TypeVar('a')
 stop_time = TConst('stop_time')
 register_domain('stsets')(lambda _c, _e: Domain(TConst('set', TVar('a'))))
 register_domain('stfams')(lambda _c, _e: Domain(TConst('set', TConst('set', TVar('a')))))
+register_domain('stfuns')(lambda _c, _e: Domain(TFun(TVar('a'), RealType)))
+register_domain('stprocs')(lambda _c, _e: Domain(TFun(NatType, TFun(TVar('a'), RealType))))
 register_domain('stseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', TVar('a')))))
 
 
@@ -1295,3 +1297,552 @@ def stop_events_const(M: Set[Set[a]], F: Fn[nat, Set[Set[a]]], c: nat, A: Set[a]
         two: A in stopped_events(F, lambda v: at(c)) = by(d, both)
     return L.iffI(one, two)
 
+
+
+# Theorem 4.3: the martingale transform.
+
+@theorem(theory='stopping_times')
+def stop_transform_zero(V: Fn[nat, a, real], X: Fn[nat, a, real], w: a):
+    show(stop_transform(V, X, 0, w) == V(0, w) * X(0, w))
+
+    def u(i: nat):
+        return V(i, w) * (X(i, w) - (real(0) if i == 0 else X(i - 1, w)))
+
+    d: stop_transform(V, X, 0, w) == psum(u, Suc(0)) = L.stop_transform_def
+    s: psum(u, Suc(0)) == psum(u, 0) + u(0) = L.psum_def_2
+    z: psum(u, 0) == 0 = L.psum_def_1
+    c: (real(0) if nat(0) == 0 else X(nat(0) - 1, w)) == real(0) = L.if_P1
+    e1: X(0, w) - (real(0) if nat(0) == 0 else X(nat(0) - 1, w)) == X(0, w) = linarith(c)
+    e: u(0) == V(0, w) * X(0, w) = by(auto, e1)
+    return by(auto, d, s, z, e)
+
+@theorem(theory='stopping_times')
+def stop_transform_next(V: Fn[nat, a, real], X: Fn[nat, a, real], n: nat, w: a):
+    show(stop_transform(V, X, Suc(n), w) == stop_transform(V, X, n, w) + V(Suc(n), w) * (X(Suc(n), w) - X(n, w)))
+
+    def u(i: nat):
+        return V(i, w) * (X(i, w) - (real(0) if i == 0 else X(i - 1, w)))
+
+    d1: stop_transform(V, X, Suc(n), w) == psum(u, Suc(Suc(n))) = L.stop_transform_def
+    d0: stop_transform(V, X, n, w) == psum(u, Suc(n)) = L.stop_transform_def
+    s: psum(u, Suc(Suc(n))) == psum(u, Suc(n)) + u(Suc(n)) = L.psum_def_2
+    nz: ~(Suc(n) == 0) = linarith
+    p: Suc(n) - 1 == n = linarith
+    c: (real(0) if Suc(n) == 0 else X(Suc(n) - 1, w)) == X(Suc(n) - 1, w) = L.if_not_P1(nz)
+    c2: (real(0) if Suc(n) == 0 else X(Suc(n) - 1, w)) == X(n, w) = by(c, p)
+    e: u(Suc(n)) == V(Suc(n), w) * (X(Suc(n), w) - X(n, w)) = by(auto, c2)
+    return by(auto, d1, d0, s, e)
+
+@theorem(theory='stopping_times')
+def stop_cond_parts(M: Set[Set[a]], P: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real]):
+    "What a conditional expectation on a probability space says of the two variables."
+    h = given(has_cond_expect(M, M, P, F, X, Y))
+    show(sigma_algebra(F) and all(implies(A in F, A in M) for A in stsets)
+         and any(has_integral_on(M, M, P, X, r) for r in real)
+         and any(has_integral_on(M, M, P, Y, r) for r in real) and random_var(F, Y))
+    p = L.cond_expect_parts(h)
+    return by(auto, L.conjD1(p), L.conjD1(L.conjD2(p)), L.conjD1(L.conjD2(L.conjD2(p))), L.conjD1(L.conjD2(L.conjD2(L.conjD2(p)))), L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(p))))))
+
+@theorem(theory='stopping_times')
+def stop_space(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real]):
+    "The space of a martingale is a probability space."
+    mg = given(martingale(M, P, F, X))
+    show(prob_space(M, P))
+    d = L.martingale_def(mg)
+    e0: all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) = L.conjD1(L.conjD2(L.conjD2(d)))
+    e: any(has_expect(M, P, X(0), r) for r in real) = e0
+    r, hr = choose(e)
+    return L.expect_space(hr)
+
+@theorem(theory='stopping_times')
+def stop_univ(M: Set[Set[a]], P: "'a set ⇒ real"):
+    h = given(prob_space(M, P))
+    show(P(Set[a].univ) == 1)
+    for w in a:
+        u: w in Set[a].univ = L.member_univ
+    return L.prob_all(h, u)
+
+@theorem(theory='stopping_times')
+def stop_transform_cond(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], V: Fn[nat, a, real], W: Fn[a, real], n: nat, K: real):
+    "The conditional expectation of the transform one step ahead."
+    ct, cx, cw, rv, bd = given(
+        has_cond_expect(M, M, P, F(n), stop_transform(V, X, n), stop_transform(V, X, n)),
+        has_cond_expect(M, M, P, F(n), X(n), X(n)),
+        has_cond_expect(M, M, P, F(n), X(Suc(n)), W),
+        random_var(F(n), V(Suc(n))), all(abs(V(Suc(n), w)) <= K for w in a))
+    show(has_cond_expect(M, M, P, F(n), stop_transform(V, X, Suc(n)),
+                         lambda w: stop_transform(V, X, n, w) + V(Suc(n), w) * (W(w) - X(n, w))))
+    m1: has_cond_expect(M, M, P, F(n), lambda w: -real(1) * X(n, w), lambda w: -real(1) * X(n, w)) = L.cond_expect_scale(cx)
+    d0: has_cond_expect(M, M, P, F(n), lambda w: X(Suc(n), w) + -real(1) * X(n, w), lambda w: W(w) + -real(1) * X(n, w)) = L.cond_expect_add(cw, m1)
+    d1: has_cond_expect(M, M, P, F(n), lambda w: V(Suc(n), w) * (X(Suc(n), w) + -real(1) * X(n, w)), lambda w: V(Suc(n), w) * (W(w) + -real(1) * X(n, w))) = L.cond_expect_pull(d0, rv, bd)
+    d2: has_cond_expect(M, M, P, F(n), lambda w: stop_transform(V, X, n, w) + V(Suc(n), w) * (X(Suc(n), w) + -real(1) * X(n, w)), lambda w: stop_transform(V, X, n, w) + V(Suc(n), w) * (W(w) + -real(1) * X(n, w))) = L.cond_expect_add(ct, d1)
+    for w in a:
+        s: stop_transform(V, X, Suc(n), w) == stop_transform(V, X, n, w) + V(Suc(n), w) * (X(Suc(n), w) - X(n, w)) = L.stop_transform_next
+        a1: X(Suc(n), w) + -real(1) * X(n, w) == X(Suc(n), w) - X(n, w) = ring
+        a2: W(w) + -real(1) * X(n, w) == W(w) - X(n, w) = ring
+        e1: stop_transform(V, X, n, w) + V(Suc(n), w) * (X(Suc(n), w) + -real(1) * X(n, w)) == stop_transform(V, X, Suc(n), w) = by(auto, s, a1)
+        e2: stop_transform(V, X, n, w) + V(Suc(n), w) * (W(w) + -real(1) * X(n, w)) == stop_transform(V, X, n, w) + V(Suc(n), w) * (W(w) - X(n, w)) = by(auto, a2)
+    return L.cond_expect_same(d2, e1, e2)
+
+@theorem(theory='stopping_times')
+def stop_events_in(M: Set[Set[a]], F: Fn[nat, Set[Set[a]]], k: nat):
+    fl = given(filtration(M, F))
+    show(all(implies(A in F(k), A in M) for A in stsets))
+    for A in stsets:
+        if A in F(k):
+            hA: A in F(k)
+            am: A in M = L.filtration_sub(fl, hA)
+        sm: implies(A in F(k), A in M) = auto
+    return sm
+
+@theorem(theory='stopping_times')
+def stop_values_self(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], k: nat):
+    "An adapted integrable value is its own conditional expectation."
+    fl, rx, ex = given(filtration(M, F), all(random_var(F(j), X(j)) for j in nat), all(any(has_expect(M, P, X(j), r) for r in real) for j in nat))
+    show(has_cond_expect(M, M, P, F(k), X(k), X(k)))
+    sg: sigma_algebra(F(k)) = L.filtration_sigma(fl)
+    sm: all(implies(A in F(k), A in M) for A in stsets) = L.stop_events_in(fl)
+    xr: random_var(F(k), X(k)) = rx
+    xe: any(has_expect(M, P, X(k), r) for r in real) = ex
+    r, hr = choose(xe)
+    xi: has_integral_on(M, M, P, X(k), r) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M=M, P=P, X=X(k), r=r), hr)
+    return L.cond_expect_self(sg, sm, L.conjD1(xi), xr)
+
+@theorem(theory='stopping_times')
+def stop_transform_self(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], V: Fn[nat, a, real], n: nat):
+    "The transform of an integrable adapted process by bounded predictable factors is adapted and integrable."
+    fl, rx, ex, r0, rv, bd = given(filtration(M, F), all(random_var(F(k), X(k)) for k in nat),
+        all(any(has_expect(M, P, X(k), r) for r in real) for k in nat),
+        random_var(F(0), V(0)), all(random_var(F(k), V(Suc(k))) for k in nat),
+        all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat))
+    show(has_cond_expect(M, M, P, F(n), stop_transform(V, X, n), stop_transform(V, X, n)))
+    match n:
+        case 0:
+            cx0: has_cond_expect(M, M, P, F(0), X(0), X(0)) = L.stop_values_self(fl, rx, ex)
+            b0: any(all(abs(V(0, w)) <= K for w in a) for K in real) = bd
+            K, bk = choose(b0)
+            p: has_cond_expect(M, M, P, F(0), lambda w: V(0, w) * X(0, w), lambda w: V(0, w) * X(0, w)) = L.cond_expect_pull(cx0, r0, bk)
+            for w in a:
+                z: stop_transform(V, X, 0, w) == V(0, w) * X(0, w) = L.stop_transform_zero
+                e: V(0, w) * X(0, w) == stop_transform(V, X, 0, w) = by(auto, z)
+            res: has_cond_expect(M, M, P, F(0), stop_transform(V, X, 0), stop_transform(V, X, 0)) = L.cond_expect_same(p, e, e)
+            return res
+        case Suc(m):
+            ih: has_cond_expect(M, M, P, F(m), stop_transform(V, X, m), stop_transform(V, X, m)) = stop_transform_self(M, P, F, X, V, m)
+            x1: any(has_expect(M, P, X(Suc(m)), r) for r in real) = ex
+            r1, h1 = choose(x1)
+            sgm: sigma_algebra(F(m)) = L.filtration_sigma(fl)
+            smm: all(implies(A in F(m), A in M) for A in stsets) = L.stop_events_in(fl)
+            exw: any(has_cond_expect(M, M, P, F(m), X(Suc(m)), W) for W in stfuns) = L.cond_expect_exists(h1, sgm, smm)
+            W, cw = choose(exw)
+            bm: any(all(abs(V(Suc(m), w)) <= K for w in a) for K in real) = bd
+            K, bk = choose(bm)
+            vr0: random_var(F(m), V(m + 1)) = rv
+            ns: Suc(m) == m + 1 = linarith
+            vr: random_var(F(m), V(Suc(m))) = by(ns, vr0)
+            cxm: has_cond_expect(M, M, P, F(m), X(m), X(m)) = L.stop_values_self(fl, rx, ex)
+            st: has_cond_expect(M, M, P, F(m), stop_transform(V, X, Suc(m)), lambda w: stop_transform(V, X, m, w) + V(Suc(m), w) * (W(w) - X(m, w))) = L.stop_transform_cond(ih, cxm, cw, vr, bk)
+            parts = L.stop_cond_parts(st)
+            integ: any(has_integral_on(M, M, P, stop_transform(V, X, Suc(m)), r) for r in real) = L.conjD1(L.conjD2(L.conjD2(parts)))
+            r2, hi = choose(integ)
+            sg1: sigma_algebra(F(Suc(m))) = L.filtration_sigma(fl)
+            sm1: all(implies(A in F(Suc(m)), A in M) for A in stsets) = L.stop_events_in(fl)
+            ml: m <= Suc(m) = linarith
+            for A in stsets:
+                if A in F(m):
+                    hA: A in F(m)
+                    am: A in F(Suc(m)) = L.filtration_later(fl, hA, ml)
+                up: implies(A in F(m), A in F(Suc(m))) = auto
+            partsm = L.stop_cond_parts(ih)
+            tm: random_var(F(m), stop_transform(V, X, m)) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(partsm))))
+            t1: random_var(F(Suc(m)), stop_transform(V, X, m)) = L.cond_rv_larger(tm, up)
+            v1: random_var(F(Suc(m)), V(Suc(m))) = L.cond_rv_larger(vr, up)
+            xm: random_var(F(m), X(m)) = rx
+            x2: random_var(F(Suc(m)), X(m)) = L.cond_rv_larger(xm, up)
+            x3: random_var(F(Suc(m)), X(Suc(m))) = rx
+            diff_: random_var(F(Suc(m)), lambda w: X(Suc(m), w) - X(m, w)) = L.rv_sub(sg1, x3, x2)
+            prod_: random_var(F(Suc(m)), lambda w: V(Suc(m), w) * (X(Suc(m), w) - X(m, w))) = L.rv_mult(sg1, v1, diff_)
+            sum_: random_var(F(Suc(m)), lambda w: stop_transform(V, X, m, w) + V(Suc(m), w) * (X(Suc(m), w) - X(m, w))) = L.rv_add(sg1, t1, prod_)
+            for w in a:
+                s: stop_transform(V, X, Suc(m), w) == stop_transform(V, X, m, w) + V(Suc(m), w) * (X(Suc(m), w) - X(m, w)) = L.stop_transform_next
+                e: stop_transform(V, X, m, w) + V(Suc(m), w) * (X(Suc(m), w) - X(m, w)) == stop_transform(V, X, Suc(m), w) = by(auto, s)
+            rn: random_var(F(Suc(m)), stop_transform(V, X, Suc(m))) = L.rv_same(sum_, e)
+            res: has_cond_expect(M, M, P, F(Suc(m)), stop_transform(V, X, Suc(m)), stop_transform(V, X, Suc(m))) = L.cond_expect_self(sg1, sm1, hi, rn)
+            n1: Suc(m) == m + 1 = linarith
+            return by(n1, res)
+
+@theorem(theory='stopping_times')
+def stop_transform_martingale(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], V: Fn[nat, a, real]):
+    "Theorem 4.3: the transform of a martingale by bounded predictable factors is a martingale."
+    mg, r0, rv, bd = given(martingale(M, P, F, X), random_var(F(0), V(0)), all(random_var(F(k), V(Suc(k))) for k in nat),
+        all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat))
+    show(martingale(M, P, F, stop_transform(V, X)))
+    d: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat) = by(L.martingale_cond_expect(M, P, F, X), mg)
+    fl: filtration(M, F) = L.conjD1(d)
+    rx: all(random_var(F(n), X(n)) for n in nat) = L.conjD1(L.conjD2(d))
+    ex: all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) = L.conjD1(L.conjD2(L.conjD2(d)))
+    cs: all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat) = L.conjD2(L.conjD2(L.conjD2(d)))
+    for n in nat:
+        ct: has_cond_expect(M, M, P, F(n), stop_transform(V, X, n), stop_transform(V, X, n)) = L.stop_transform_self(fl, rx, ex, r0, rv, bd)
+        cx: has_cond_expect(M, M, P, F(n), X(n), X(n)) = L.stop_values_self(fl, rx, ex)
+        cw: has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) = cs
+        bm: any(all(abs(V(Suc(n), w)) <= K for w in a) for K in real) = bd
+        K, bk = choose(bm)
+        vr: random_var(F(n), V(Suc(n))) = rv
+        st: has_cond_expect(M, M, P, F(n), stop_transform(V, X, Suc(n)), lambda w: stop_transform(V, X, n, w) + V(Suc(n), w) * (X(n, w) - X(n, w))) = L.stop_transform_cond(ct, cx, cw, vr, bk)
+        for w in a:
+            e1: stop_transform(V, X, Suc(n), w) == stop_transform(V, X, Suc(n), w) = L.eq_refl
+            z: X(n, w) - X(n, w) == real(0) = ring
+            e2: stop_transform(V, X, n, w) + V(Suc(n), w) * (X(n, w) - X(n, w)) == stop_transform(V, X, n, w) = by(auto, z)
+        step: has_cond_expect(M, M, P, F(n), stop_transform(V, X, Suc(n)), stop_transform(V, X, n)) = L.cond_expect_same(st, e1, e2)
+        parts = L.stop_cond_parts(ct)
+        yr: random_var(F(n), stop_transform(V, X, n)) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(parts))))
+        yi: any(has_integral_on(M, M, P, stop_transform(V, X, n), r) for r in real) = L.conjD1(L.conjD2(L.conjD2(parts)))
+        r, hr = choose(yi)
+        sp: prob_space(M, P) = L.stop_space(mg)
+        u: P(Set[a].univ) == 1 = L.stop_univ(sp)
+        hi: has_expect(M, P, stop_transform(V, X, n), r) = by(L.has_expect_integral_on(M=M, P=P, X=stop_transform(V, X, n), r=r), L.conjI(hr, u))
+        yint: any(has_expect(M, P, stop_transform(V, X, n), s) for s in real) = by(hi, witness=r)
+    all4: filtration(M, F) and all(random_var(F(n), stop_transform(V, X, n)) for n in nat) and all(any(has_expect(M, P, stop_transform(V, X, n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), stop_transform(V, X, Suc(n)), stop_transform(V, X, n)) for n in nat) = by(auto, fl, yr, yint, step)
+    return by(L.martingale_cond_expect(M, P, F, stop_transform(V, X)), all4)
+
+@theorem(theory='stopping_times')
+def stop_transform_submartingale(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], V: Fn[nat, a, real]):
+    "Theorem 4.3: the transform of a submartingale by non-negative bounded predictable factors is a submartingale."
+    mg, r0, rv, bd, pos = given(submartingale(M, P, F, X), random_var(F(0), V(0)), all(random_var(F(k), V(Suc(k))) for k in nat),
+        all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat), all(all(0 <= V(k, w) for w in a) for k in nat))
+    show(submartingale(M, P, F, stop_transform(V, X)))
+    d = L.submartingale_def(mg)
+    fl: filtration(M, F) = L.conjD1(d)
+    rx: all(random_var(F(n), X(n)) for n in nat) = L.conjD1(L.conjD2(d))
+    ex: all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) = L.conjD1(L.conjD2(L.conjD2(d)))
+    for n in nat:
+        sg: sigma_algebra(F(n)) = L.filtration_sigma(fl)
+        sm: all(implies(A in F(n), A in M) for A in stsets) = L.stop_events_in(fl)
+        e1: any(has_expect(M, P, X(Suc(n)), r) for r in real) = ex
+        r1, h1 = choose(e1)
+        exw: any(has_cond_expect(M, M, P, F(n), X(Suc(n)), Y) for Y in stfuns) = L.cond_expect_exists(h1, sg, sm)
+    e0: any(has_expect(M, P, X(0), r) for r in real) = ex
+    r0_, h0 = choose(e0)
+    sp: prob_space(M, P) = L.expect_space(h0)
+    sk: any(all(has_cond_expect(M, M, P, F(n), X(Suc(n)), W(n)) for n in nat) for W in stprocs) = by(L.skolem_thm, exw)
+    W, cs = choose(sk)
+    eqx: submartingale(M, P, F, X) == (filtration(M, F) and all(random_var(F(n), X(n)) for n in nat)
+        and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat)
+        and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= W(n, w)) for w in a) for N in stsets) for n in nat)) = L.submartingale_cond_expect(cs)
+    px: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= W(n, w)) for w in a) for N in stsets) for n in nat) = by(eqx, mg)
+    nulls: all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= W(n, w)) for w in a) for N in stsets) for n in nat) = L.conjD2(L.conjD2(L.conjD2(px)))
+    for n in nat:
+        ct: has_cond_expect(M, M, P, F(n), stop_transform(V, X, n), stop_transform(V, X, n)) = L.stop_transform_self(fl, rx, ex, r0, rv, bd)
+        cx: has_cond_expect(M, M, P, F(n), X(n), X(n)) = L.stop_values_self(fl, rx, ex)
+        cw: has_cond_expect(M, M, P, F(n), X(Suc(n)), W(n)) = cs
+        bm: any(all(abs(V(Suc(n), w)) <= K for w in a) for K in real) = bd
+        K, bk = choose(bm)
+        vr: random_var(F(n), V(Suc(n))) = rv
+        step: has_cond_expect(M, M, P, F(n), stop_transform(V, X, Suc(n)), lambda w: stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w))) = L.stop_transform_cond(ct, cx, cw, vr, bk)
+        parts = L.stop_cond_parts(ct)
+        yr: random_var(F(n), stop_transform(V, X, n)) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(parts))))
+        yi: any(has_integral_on(M, M, P, stop_transform(V, X, n), r) for r in real) = L.conjD1(L.conjD2(L.conjD2(parts)))
+        r, hr = choose(yi)
+        u: P(Set[a].univ) == 1 = L.stop_univ(sp)
+        hi: has_expect(M, P, stop_transform(V, X, n), r) = by(L.has_expect_integral_on(M=M, P=P, X=stop_transform(V, X, n), r=r), L.conjI(hr, u))
+        yint: any(has_expect(M, P, stop_transform(V, X, n), s) for s in real) = by(hi, witness=r)
+        nn: any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), X(n, w) <= W(n, w)) for w in a) for N in stsets) = nulls
+        N, hN = choose(nn)
+        nF: N in F(n) = L.conjD1(hN)
+        rest: (P(N) == 0) and all(implies(~(w in N), X(n, w) <= W(n, w)) for w in a) = L.conjD2(hN)
+        nz: P(N) == 0 = L.conjD1(rest)
+        nle: all(implies(~(w in N), X(n, w) <= W(n, w)) for w in a) = L.conjD2(rest)
+        for w in a:
+            if ~(w in N):
+                no: ~(w in N)
+                l: X(n, w) <= W(n, w) = by(nle, no)
+                vp: 0 <= V(Suc(n), w) = pos
+                dp: 0 <= W(n, w) - X(n, w) = linarith(l)
+                m: 0 <= V(Suc(n), w) * (W(n, w) - X(n, w)) = L.real_le_mul(vp, dp)
+                res: stop_transform(V, X, n, w) <= stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w)) = linarith(m)
+            al: implies(~(w in N), stop_transform(V, X, n, w) <= stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w))) = auto
+        all3: (N in F(n)) and (P(N) == 0) and all(implies(~(w in N), stop_transform(V, X, n, w) <= stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w))) for w in a) = by(auto, nF, nz, al)
+        nul: any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), stop_transform(V, X, n, w) <= stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w))) for w in a) for N in stsets) = by(all3, witness=N)
+    eqt: submartingale(M, P, F, stop_transform(V, X)) == (filtration(M, F) and all(random_var(F(n), stop_transform(V, X, n)) for n in nat)
+        and all(any(has_expect(M, P, stop_transform(V, X, n), r) for r in real) for n in nat)
+        and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), stop_transform(V, X, n, w) <= stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w))) for w in a) for N in stsets) for n in nat)) = L.submartingale_cond_expect(step)
+    all4: filtration(M, F) and all(random_var(F(n), stop_transform(V, X, n)) for n in nat) and all(any(has_expect(M, P, stop_transform(V, X, n), r) for r in real) for n in nat) and all(any((N in F(n)) and (P(N) == 0) and all(implies(~(w in N), stop_transform(V, X, n, w) <= stop_transform(V, X, n, w) + V(Suc(n), w) * (W(n, w) - X(n, w))) for w in a) for N in stsets) for n in nat) = by(auto, fl, yr, yint, nul)
+    return by(eqt, all4)
+
+# Theorem 4.4: the stopped martingale.
+
+@theorem(theory='stopping_times')
+def stop_cap_next(t: stop_time, n: nat):
+    show(stop_cap(t, Suc(n)) == stop_cap(t, n) + (0 if stop_le(t, at(n)) else 1))
+    match t:
+        case stop_time.never:
+            a1: stop_cap(never, Suc(n)) == Suc(n) = L.stop_cap_def_2
+            a0: stop_cap(never, n) == n = L.stop_cap_def_2
+            if stop_le(never, at(n)):
+                h: stop_le(never, at(n))
+                x: any(j <= n and never == at(j) for j in nat) = by(L.stop_le_by(s=never, n=n), h)
+                j, hj = choose(x)
+                q: at(j) == never = by(auto, L.conjD2(hj))
+                bad: False = by(auto, q, L.stop_time_at_never_neq(n=j))
+            no: ~stop_le(never, at(n)) = auto
+            i: (nat(0) if stop_le(never, at(n)) else 1) == 1 = L.if_not_P1(no)
+            r: stop_cap(never, Suc(n)) == stop_cap(never, n) + (0 if stop_le(never, at(n)) else 1) = by(auto, a1, a0, i)
+        case at(k):
+            a1: stop_cap(at(k), Suc(n)) == min(k, Suc(n)) = L.stop_cap_def_1
+            a0: stop_cap(at(k), n) == min(k, n) = L.stop_cap_def_1
+            m1: min(k, Suc(n)) == (k if k <= Suc(n) else Suc(n)) = L.min_def
+            m0: min(k, n) == (k if k <= n else n) = L.min_def
+            le: stop_le(at(k), at(n)) == (k <= n) = L.stop_le_at
+            if k <= n:
+                c: k <= n
+                c2: k <= Suc(n) = linarith(c)
+                x1: min(k, Suc(n)) == k = by(L.if_P1(c2), m1)
+                x0: min(k, n) == k = by(L.if_P1(c), m0)
+                s: stop_le(at(k), at(n)) = by(le, c)
+                i: (nat(0) if stop_le(at(k), at(n)) else 1) == 0 = L.if_P1(s)
+                r: stop_cap(at(k), Suc(n)) == stop_cap(at(k), n) + (0 if stop_le(at(k), at(n)) else 1) = by(auto, a1, a0, x1, x0, i)
+            else:
+                c: ~(k <= n)
+                c2: Suc(n) <= k = linarith(c)
+                x0: min(k, n) == n = by(L.if_not_P1(c), m0)
+                if k <= Suc(n):
+                    d: k <= Suc(n)
+                    e: k == Suc(n) = linarith(c2, d)
+                    y0: min(k, Suc(n)) == k = by(L.if_P1(d), m1)
+                    y1: min(k, Suc(n)) == Suc(n) = by(auto, y0, e)
+                else:
+                    d: ~(k <= Suc(n))
+                    y1: min(k, Suc(n)) == Suc(n) = by(L.if_not_P1(d), m1)
+                ns: ~stop_le(at(k), at(n)) = by(auto, le, c)
+                i: (nat(0) if stop_le(at(k), at(n)) else 1) == 1 = L.if_not_P1(ns)
+                r: stop_cap(at(k), Suc(n)) == stop_cap(at(k), n) + (0 if stop_le(at(k), at(n)) else 1) = by(auto, a1, a0, y1, x0, i)
+
+@theorem(theory='stopping_times')
+def stop_cap_zero(t: stop_time):
+    show(stop_cap(t, 0) == 0)
+    match t:
+        case stop_time.never:
+            r: stop_cap(never, 0) == 0 = L.stop_cap_def_2
+        case at(k):
+            a0: stop_cap(at(k), 0) == min(k, 0) = L.stop_cap_def_1
+            m0: min(k, 0) == (k if k <= 0 else 0) = L.min_def
+            if k <= 0:
+                c: k <= 0
+                e: k == 0 = linarith(c)
+                x0: min(k, 0) == k = by(L.if_P1(c), m0)
+                x: min(k, 0) == 0 = by(auto, x0, e)
+            else:
+                c: ~(k <= 0)
+                x: min(k, 0) == 0 = by(L.if_not_P1(c), m0)
+            r: stop_cap(at(k), 0) == 0 = by(auto, a0, x)
+
+@theorem(theory='stopping_times')
+def stop_cap_at_least(t: stop_time, n: nat):
+    h = given(~stop_le(t, at(n)))
+    show(stop_cap(t, n) == n)
+    match t:
+        case stop_time.never:
+            r: stop_cap(never, n) == n = L.stop_cap_def_2
+        case at(k):
+            le: stop_le(at(k), at(n)) == (k <= n) = L.stop_le_at
+            c: ~(k <= n) = by(auto, le, h)
+            a0: stop_cap(at(k), n) == min(k, n) = L.stop_cap_def_1
+            m0: min(k, n) == (k if k <= n else n) = L.min_def
+            x0: min(k, n) == n = by(L.if_not_P1(c), m0)
+            r: stop_cap(at(k), n) == n = by(auto, a0, x0)
+
+@theorem(theory='stopping_times')
+def stop_stopped_transform(T: Fn[a, stop_time], V: Fn[nat, a, real], X: Fn[nat, a, real], n: nat, w: a):
+    "The stopped process is the transform by the factors ``1`` before ``T`` and ``0`` after it."
+    h0, hs = given(all(V(0, v) == 1 for v in a),
+                   all(all(V(Suc(k), v) == (0 if v in stopped_by(T, k) else 1) for v in a) for k in nat))
+    show(stop_transform(V, X, n, w) == X(stop_min(T, n, w), w))
+    match n:
+        case 0:
+            z: stop_transform(V, X, 0, w) == V(0, w) * X(0, w) = L.stop_transform_zero
+            v0: V(0, w) == 1 = h0
+            c: stop_cap(T(w), 0) == 0 = L.stop_cap_zero
+            m: stop_min(T, 0, w) == stop_cap(T(w), 0) = L.stop_min_def
+            m0: stop_min(T, 0, w) == 0 = by(auto, m, c)
+            p1: V(0, w) * X(0, w) == real(1) * X(0, w) = by(v0)
+            p2: real(1) * X(0, w) == X(0, w) = ring
+            z0: stop_transform(V, X, 0, w) == X(0, w) = by(auto, z, p1, p2)
+            r: stop_transform(V, X, 0, w) == X(stop_min(T, 0, w), w) = by(m0, z0)
+        case Suc(k):
+            ih: stop_transform(V, X, k, w) == X(stop_min(T, k, w), w) = stop_stopped_transform(T, V, X, k, w)
+            s: stop_transform(V, X, Suc(k), w) == stop_transform(V, X, k, w) + V(Suc(k), w) * (X(Suc(k), w) - X(k, w)) = L.stop_transform_next
+            vk0: V(k + 1, w) == (0 if w in stopped_by(T, k) else 1) = hs
+            ns: Suc(k) == k + 1 = linarith
+            vk: V(Suc(k), w) == (0 if w in stopped_by(T, k) else 1) = by(ns, vk0)
+            by_: (w in stopped_by(T, k)) == stop_le(T(w), at(k)) = L.stop_by_le
+            m1: stop_min(T, Suc(k), w) == stop_cap(T(w), Suc(k)) = L.stop_min_def
+            m0: stop_min(T, k, w) == stop_cap(T(w), k) = L.stop_min_def
+            cn: stop_cap(T(w), Suc(k)) == stop_cap(T(w), k) + (0 if stop_le(T(w), at(k)) else 1) = L.stop_cap_next
+            if w in stopped_by(T, k):
+                c: w in stopped_by(T, k)
+                l: stop_le(T(w), at(k)) = by(by_, c)
+                v0: V(Suc(k), w) == 0 = by(L.if_P1(c), vk)
+                i: (nat(0) if stop_le(T(w), at(k)) else 1) == 0 = L.if_P1(l)
+                e: stop_min(T, Suc(k), w) == stop_min(T, k, w) = by(auto, m1, m0, cn, i)
+                p1: V(Suc(k), w) * (X(Suc(k), w) - X(k, w)) == real(0) * (X(Suc(k), w) - X(k, w)) = by(v0)
+                p2: real(0) * (X(Suc(k), w) - X(k, w)) == real(0) = ring
+                z: stop_transform(V, X, Suc(k), w) == stop_transform(V, X, k, w) = linarith(s, p1, p2)
+                r: stop_transform(V, X, Suc(k), w) == X(stop_min(T, Suc(k), w), w) = by(auto, z, ih, e)
+            else:
+                c: ~(w in stopped_by(T, k))
+                nl: ~stop_le(T(w), at(k)) = by(auto, by_, c)
+                v1: V(Suc(k), w) == 1 = by(L.if_not_P1(c), vk)
+                i: (nat(0) if stop_le(T(w), at(k)) else 1) == 1 = L.if_not_P1(nl)
+                ck: stop_cap(T(w), k) == k = L.stop_cap_at_least(nl)
+                ek: stop_min(T, k, w) == k = by(auto, m0, ck)
+                es: stop_min(T, Suc(k), w) == Suc(k) = by(auto, m1, cn, i, ck)
+                ih2: stop_transform(V, X, k, w) == X(k, w) = by(auto, ih, ek)
+                p1: V(Suc(k), w) * (X(Suc(k), w) - X(k, w)) == real(1) * (X(Suc(k), w) - X(k, w)) = by(v1)
+                p2: real(1) * (X(Suc(k), w) - X(k, w)) == X(Suc(k), w) - X(k, w) = ring
+                z: stop_transform(V, X, Suc(k), w) == X(Suc(k), w) = linarith(s, p1, p2, ih2)
+                r: stop_transform(V, X, Suc(k), w) == X(stop_min(T, Suc(k), w), w) = by(auto, z, es)
+
+@theorem(theory='stopping_times')
+def stop_unit(x: real):
+    h = given((x == 0) or (x == 1))
+    show(abs(x) <= 1 and 0 <= x)
+    if x == 0:
+        c: x == 0
+        a0: abs(real(0)) == 0 = L.real_abs_0
+        e: abs(x) == 0 = by(c, a0)
+        p: 0 <= x = linarith(c)
+        q: abs(x) <= 1 = linarith(e)
+        r: abs(x) <= 1 and 0 <= x = L.conjI(q, p)
+    else:
+        c: ~(x == 0)
+        d: x == 1 = by(auto, h, c)
+        p: 0 <= x = linarith(d)
+        ad: abs(x) == (x if 0 <= x else -x) = L.real_abs_def
+        e: abs(x) == x = by(L.if_P1(p), ad)
+        q: abs(x) <= 1 = linarith(e, d)
+        r: abs(x) <= 1 and 0 <= x = L.conjI(q, p)
+    return r
+
+@theorem(theory='stopping_times')
+def stop_factors(M: Set[Set[a]], F: Fn[nat, Set[Set[a]]], T: Fn[a, stop_time]):
+    "The factors ``1`` before ``T`` and ``0`` after it are predictable, bounded and non-negative."
+    fl, st = given(filtration(M, F), is_stopping(F, T))
+    show(any(all(V(0, v) == 1 for v in a)
+             and all(all(V(Suc(k), v) == (0 if v in stopped_by(T, k) else 1) for v in a) for k in nat)
+             and random_var(F(0), V(0)) and all(random_var(F(k), V(Suc(k))) for k in nat)
+             and all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat)
+             and all(all(0 <= V(k, w) for w in a) for k in nat) for V in stprocs))
+
+    def V(k: nat, v: a):
+        return real(1) if k == 0 else (real(0) if v in stopped_by(T, k - 1) else real(1))
+
+    for v in a:
+        z: nat(0) == 0 = L.eq_refl
+        e0: V(0, v) == 1 = L.if_P1(z)
+    for k in nat:
+        nz: ~(Suc(k) == 0) = linarith
+        p: Suc(k) - 1 == k = linarith
+        for v in a:
+            c: V(Suc(k), v) == (real(0) if v in stopped_by(T, Suc(k) - 1) else real(1)) = L.if_not_P1(nz)
+            es: V(Suc(k), v) == (real(0) if v in stopped_by(T, k) else real(1)) = by(c, p)
+    for k in nat:
+        for w in a:
+            if k == 0:
+                c: k == 0
+                e: V(k, w) == 1 = L.if_P1(c)
+                r: (V(k, w) == 0) or (V(k, w) == 1) = auto
+            else:
+                c: ~(k == 0)
+                e1: V(k, w) == (real(0) if w in stopped_by(T, k - 1) else real(1)) = L.if_not_P1(c)
+                if w in stopped_by(T, k - 1):
+                    i: w in stopped_by(T, k - 1)
+                    x: (real(0) if w in stopped_by(T, k - 1) else real(1)) == 0 = L.if_P1(i)
+                    e2: V(k, w) == 0 = by(auto, e1, x)
+                    r: (V(k, w) == 0) or (V(k, w) == 1) = auto
+                else:
+                    i: ~(w in stopped_by(T, k - 1))
+                    x: (real(0) if w in stopped_by(T, k - 1) else real(1)) == 1 = L.if_not_P1(i)
+                    e2: V(k, w) == 1 = by(auto, e1, x)
+                    r: (V(k, w) == 0) or (V(k, w) == 1) = auto
+            d: (V(k, w) == 0) or (V(k, w) == 1) = auto
+            bd: abs(V(k, w)) <= 1 and 0 <= V(k, w) = L.stop_unit(d)
+            bd1: abs(V(k, w)) <= 1 = L.conjD1(bd)
+            pos: 0 <= V(k, w) = L.conjD2(bd)
+        bk: any(all(abs(V(k, w)) <= K for w in a) for K in real) = by(bd1, witness=real(1))
+    sg0: sigma_algebra(F(0)) = L.filtration_sigma(fl)
+    one0: random_var(F(0), lambda v: real(1)) = L.rv_const(sg0, c=real(1))
+    for v in a:
+        f: real(1) == V(0, v) = by(e0)
+    r0: random_var(F(0), V(0)) = L.rv_same(one0, f)
+    for k in nat:
+        sg: sigma_algebra(F(k)) = L.filtration_sigma(fl)
+        sb: stopped_by(T, k) in F(k) = L.stop_by_events(fl, st)
+        q = L.conjD1(L.conjD2(L.sigma_algebra_def(sg)))
+        cm: diff(Set[a].univ, stopped_by(T, k)) in F(k) = by(q, sb)
+        rc: random_var(F(k), lambda v: real(1) if v in diff(Set[a].univ, stopped_by(T, k)) else real(0)) = L.rv_case(sg, cm, c=real(1))
+        for v in a:
+            m: (v in diff(Set[a].univ, stopped_by(T, k))) == ((v in Set[a].univ) and ~(v in stopped_by(T, k))) = L.member_diff
+            u: v in Set[a].univ = L.member_univ
+            ek: V(Suc(k), v) == (real(0) if v in stopped_by(T, k) else real(1)) = es
+            if v in stopped_by(T, k):
+                i: v in stopped_by(T, k)
+                nd: ~(v in diff(Set[a].univ, stopped_by(T, k))) = by(auto, m, i)
+                y: (real(0) if v in stopped_by(T, k) else real(1)) == 0 = L.if_P1(i)
+                x1: V(Suc(k), v) == 0 = by(auto, ek, y)
+                x2: (real(1) if v in diff(Set[a].univ, stopped_by(T, k)) else real(0)) == 0 = L.if_not_P1(nd)
+                res: (real(1) if v in diff(Set[a].univ, stopped_by(T, k)) else real(0)) == V(Suc(k), v) = by(auto, x1, x2)
+            else:
+                i: ~(v in stopped_by(T, k))
+                id: v in diff(Set[a].univ, stopped_by(T, k)) = by(auto, m, u, i)
+                y: (real(0) if v in stopped_by(T, k) else real(1)) == 1 = L.if_not_P1(i)
+                x1: V(Suc(k), v) == 1 = by(auto, ek, y)
+                x2: (real(1) if v in diff(Set[a].univ, stopped_by(T, k)) else real(0)) == 1 = L.if_P1(id)
+                res: (real(1) if v in diff(Set[a].univ, stopped_by(T, k)) else real(0)) == V(Suc(k), v) = by(auto, x1, x2)
+            f: (real(1) if v in diff(Set[a].univ, stopped_by(T, k)) else real(0)) == V(Suc(k), v) = auto
+        rs: random_var(F(k), V(Suc(k))) = L.rv_same(rc, f)
+    all_: all(V(0, v) == 1 for v in a) and all(all(V(Suc(k), v) == (0 if v in stopped_by(T, k) else 1) for v in a) for k in nat) and random_var(F(0), V(0)) and all(random_var(F(k), V(Suc(k))) for k in nat) and all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat) and all(all(0 <= V(k, w) for w in a) for k in nat) = by(auto, e0, es, r0, rs, bk, pos)
+    return by(all_, witness=V)
+
+@theorem(theory='stopping_times')
+def stop_martingale(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], T: Fn[a, stop_time]):
+    "Theorem 4.4: a stopped martingale is a martingale."
+    mg, st = given(martingale(M, P, F, X), is_stopping(F, T))
+    show(martingale(M, P, F, lambda n, w: X(stop_min(T, n, w), w)))
+    d = L.martingale_def(mg)
+    fl: filtration(M, F) = L.conjD1(d)
+    V, hv = choose(L.stop_factors(fl, st))
+    v0: all(V(0, v) == 1 for v in a) = by(auto, hv)
+    vs: all(all(V(Suc(k), v) == (0 if v in stopped_by(T, k) else 1) for v in a) for k in nat) = by(auto, hv)
+    r0: random_var(F(0), V(0)) = by(auto, hv)
+    rv: all(random_var(F(k), V(Suc(k))) for k in nat) = by(auto, hv)
+    bd: all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat) = by(auto, hv)
+    res: martingale(M, P, F, stop_transform(V, X)) = L.stop_transform_martingale(mg, r0, rv, bd)
+    for n in nat:
+        for w in a:
+            e: stop_transform(V, X, n, w) == X(stop_min(T, n, w), w) = L.stop_stopped_transform(v0, vs)
+        f: stop_transform(V, X, n) == (lambda w: X(stop_min(T, n, w), w)) = L.extension(e)
+    g: stop_transform(V, X) == (lambda n, w: X(stop_min(T, n, w), w)) = L.extension(f)
+    return by(g, res)
+
+@theorem(theory='stopping_times')
+def stop_submartingale(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], T: Fn[a, stop_time]):
+    "Theorem 4.4: a stopped submartingale is a submartingale."
+    mg, st = given(submartingale(M, P, F, X), is_stopping(F, T))
+    show(submartingale(M, P, F, lambda n, w: X(stop_min(T, n, w), w)))
+    d = L.submartingale_def(mg)
+    fl: filtration(M, F) = L.conjD1(d)
+    V, hv = choose(L.stop_factors(fl, st))
+    v0: all(V(0, v) == 1 for v in a) = by(auto, hv)
+    vs: all(all(V(Suc(k), v) == (0 if v in stopped_by(T, k) else 1) for v in a) for k in nat) = by(auto, hv)
+    r0: random_var(F(0), V(0)) = by(auto, hv)
+    rv: all(random_var(F(k), V(Suc(k))) for k in nat) = by(auto, hv)
+    bd: all(any(all(abs(V(k, w)) <= K for w in a) for K in real) for k in nat) = by(auto, hv)
+    ps: all(all(0 <= V(k, w) for w in a) for k in nat) = by(auto, hv)
+    res: submartingale(M, P, F, stop_transform(V, X)) = L.stop_transform_submartingale(mg, r0, rv, bd, ps)
+    for n in nat:
+        for w in a:
+            e: stop_transform(V, X, n, w) == X(stop_min(T, n, w), w) = L.stop_stopped_transform(v0, vs)
+        f: stop_transform(V, X, n) == (lambda w: X(stop_min(T, n, w), w)) = L.extension(e)
+    g: stop_transform(V, X) == (lambda n, w: X(stop_min(T, n, w), w)) = L.extension(f)
+    return by(g, res)
