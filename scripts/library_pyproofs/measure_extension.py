@@ -3,4 +3,673 @@
 
 from __future__ import annotations
 
+from typing import TypeVar
+from holpy.kernel.type import TVar, TFun, RealType, NatType, TConst
+from holpy.pyproof import *
+from holpy.pyproof.library import *
+from holpy.pyproof import Domain, register_domain
+
+a = TypeVar('a')
+SET = TConst('set', TVar('a'))
+register_domain('sets')(lambda _c, _e: Domain(SET))
+register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
+
 NEW = []
+
+
+@theorem(theory='measure_extension')
+def extend_outer_empty(H: Set[Set[a]], u: "'a set ⇒ real"):
+    h = given(is_outer_measure(H, u))
+    show((Set[a]() in H) & (u(Set[a]()) == 0))
+    d = L.is_outer_measure_def(h)
+    return L.conjI(L.conjD1(d), L.conjD1(L.conjD2(d)))
+
+
+@theorem(theory='measure_extension')
+def extend_outer_nonneg(H: Set[Set[a]], u: "'a set ⇒ real", A: Set[a]):
+    h, hA = given(is_outer_measure(H, u), A in H)
+    show(0 <= u(A))
+    d = L.is_outer_measure_def(h)
+    d3 = L.conjD1(L.conjD2(L.conjD2(d)))
+    return by(d3, hA)
+
+
+@theorem(theory='measure_extension')
+def extend_outer_sub(H: Set[Set[a]], u: "'a set ⇒ real", A: Set[a], B: Set[a]):
+    h, s, hB = given(is_outer_measure(H, u), all(implies(w in A, w in B) for w in a), B in H)
+    show((A in H) & (u(A) <= u(B)))
+    d = L.is_outer_measure_def(h)
+    d4 = L.conjD1(L.conjD2(L.conjD2(L.conjD2(d))))
+    sub: A <= B = L.subsetI(s)
+    k = d4(A, B)
+    return by(k, sub, hB)
+
+
+@theorem(theory='measure_extension')
+def extend_outer_count(H: Set[Set[a]], u: "'a set ⇒ real", S: Fn[nat, Set[a]], C: Set[a], b: real):
+    h, hS, bd, c = given(is_outer_measure(H, u), all(S(n) in H for n in nat), all(psum(lambda n: u(S(n)), k) <= b for k in nat), all((w in C) == any(w in S(n) for n in nat) for w in a))
+    show((C in H) & (u(C) <= b))
+    d = L.is_outer_measure_def(h)
+    d5 = L.conjD2(L.conjD2(L.conjD2(L.conjD2(d))))
+    k = d5(S, b, hS, bd)
+    for w in a:
+        c1: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+        c2: (w in C) == any(w in S(n) for n in nat) = c
+        e: (w in {w for w in a if any(w in S(n) for n in nat)}) == (w in C) = by(auto, c1, c2)
+    q: {w for w in a if any(w in S(n) for n in nat)} == C = L.member_ext(e)
+    return by(q, k)
+
+
+@theorem(theory='measure_extension')
+def extend_outer_two(H: Set[Set[a]], u: "'a set ⇒ real", A: Set[a], B: Set[a], C: Set[a]):
+    h, hA, hB, c = given(is_outer_measure(H, u), A in H, B in H, all((w in C) == ((w in A) | (w in B)) for w in a))
+    show((C in H) & (u(C) <= u(A) + u(B)))
+    S, hS = choose(L.measure_seq_exists(A, B))
+    s0 = L.conjD1(L.conjD1(hS))
+    s1 = L.conjD2(L.conjD1(hS))
+    s2 = L.conjD2(hS)
+    e0 = L.conjD1(extend_outer_empty(h))
+    e1 = L.conjD2(extend_outer_empty(h))
+    pa: 0 <= u(A) = extend_outer_nonneg(h, hA)
+    pb: 0 <= u(B) = extend_outer_nonneg(h, hB)
+    for n in nat:
+        cn: (n == 0) | (n == 1) | (2 <= n) = L.measure_nat_two
+        if n == 0:
+            z0: n == 0
+            i0: S(n) in H = by(z0, s0, hA)
+        elif n == 1:
+            z1: n == 1
+            i0: S(n) in H = by(z1, s1, hB)
+        else:
+            g: 2 <= n = auto
+            sn: S(n) == Set[a]() = by(s2, g)
+            i0: S(n) in H = by(sn, e0)
+        i1: 0 <= u(S(n)) = extend_outer_nonneg(h, i0)
+        if 2 <= n:
+            g: 2 <= n
+            sn: S(n) == Set[a]() = by(s2, g)
+            i2: u(S(n)) == 0 = by(sn, e1)
+        q3: psum(lambda n: u(S(n)), Suc(n)) == psum(lambda n: u(S(n)), n) + u(S(n)) = L.psum_def_2
+        q4: psum(lambda n: u(S(n)), n) <= psum(lambda n: u(S(n)), Suc(n)) = linarith(i1, q3)
+    m0: u(S(0)) == u(A) == u(A) = by(s0, L.eq_refl)
+    m1: u(S(1)) == u(B) == u(B) = by(s1, L.eq_refl)
+    for n in nat:
+        if 2 <= n:
+            g: 2 <= n
+            t0: psum(lambda n: u(S(n)), n) == u(S(0)) + u(S(1)) = L.psum_two(i2, g)
+            t: psum(lambda n: u(S(n)), n) == u(A) + u(B) = linarith(t0, m0, m1)
+    for n in nat:
+        g: 2 <= n + 2 = linarith
+        t1: psum(lambda n: u(S(n)), n + 2) == u(A) + u(B) = by(t, g)
+        t2: psum(lambda n: u(S(n)), n) <= psum(lambda n: u(S(n)), n + 2) = L.increasing_steps(q4)
+        bd: psum(lambda n: u(S(n)), n) <= u(A) + u(B) = linarith(t1, t2)
+    for w in a:
+        em: ~(w in Set[a]()) = L.member_empty
+        if any(w in S(n) for n in nat):
+            ex: any(w in S(n) for n in nat)
+            n, hn = choose(ex)
+            cn: (n == 0) | (n == 1) | (2 <= n) = L.measure_nat_two
+            if n == 0:
+                p: n == 0
+                x0: w in S(0) = by(p, hn)
+                y0: w in A = by(s0, x0)
+                y: (w in A) | (w in B) = auto
+            elif n == 1:
+                p: n == 1
+                x0: w in S(1) = by(p, hn)
+                y0: w in B = by(s1, x0)
+                y: (w in A) | (w in B) = auto
+            else:
+                p: 2 <= n = auto
+                sn: S(n) == Set[a]() = by(s2, p)
+                x0: w in Set[a]() = by(sn, hn)
+                y: (w in A) | (w in B) = by(auto, x0, em)
+        if w in A:
+            y0: w in A
+            y1: w in S(0) = by(s0, y0)
+            za: any(w in S(n) for n in nat) = by(y1, witness=0)
+        if w in B:
+            y0: w in B
+            y1: w in S(1) = by(s1, y0)
+            zb: any(w in S(n) for n in nat) = by(y1, witness=1)
+        c2: (w in C) == ((w in A) | (w in B)) = c
+        e: (w in C) == any(w in S(n) for n in nat) = by(auto, c2, y, za, zb)
+    return extend_outer_count(h, i0, bd, e)
+
+
+@theorem(theory='measure_extension')
+def extend_car_member(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a]):
+    show((E in caratheodory_sets(H, u)) == all(implies(A in H, u(A) == u(A & E) + u(diff(A, E))) for A in sets))
+    d: caratheodory_sets(H, u) == {E for E in sets if all(implies(A in H, u(A) == u(A & E) + u(diff(A, E))) for A in sets)} = L.caratheodory_sets_def
+    m: (E in {E for E in sets if all(implies(A in H, u(A) == u(A & E) + u(diff(A, E))) for A in sets)}) == all(implies(A in H, u(A) == u(A & E) + u(diff(A, E))) for A in sets) = L.member_collect
+    return by(d, m)
+
+
+@theorem(theory='measure_extension')
+def extend_car_cut(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a], A: Set[a]):
+    hE, hA = given(E in caratheodory_sets(H, u), A in H)
+    show(u(A) == u(A & E) + u(diff(A, E)))
+    m = extend_car_member(H=H, u=u, E=E)
+    k: all(implies(A in H, u(A) == u(A & E) + u(diff(A, E))) for A in sets) = by(auto, m, hE)
+    return by(k, hA)
+
+
+@theorem(theory='measure_extension')
+def extend_car_pieces(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a], A: Set[a]):
+    h, hA = given(is_outer_measure(H, u), A in H)
+    show(((A & E) in H) & (diff(A, E) in H) & (u(A) <= u(A & E) + u(diff(A, E))))
+    for w in a:
+        e1: (w in A & E) == ((w in A) & (w in E)) = L.member_inter_iff
+        e2: (w in diff(A, E)) == ((w in A) & ~(w in E)) = L.member_diff
+        s1: implies(w in A & E, w in A) = by(auto, e1)
+        s2: implies(w in diff(A, E), w in A) = by(auto, e2)
+        c: (w in A) == ((w in A & E) | (w in diff(A, E))) = by(auto, e1, e2)
+    k1 = extend_outer_sub(h, s1, hA)
+    k2 = extend_outer_sub(h, s2, hA)
+    k3 = extend_outer_two(h, L.conjD1(k1), L.conjD1(k2), c)
+    return L.conjI(L.conjI(L.conjD1(k1), L.conjD1(k2)), L.conjD2(k3))
+
+
+@theorem(theory='measure_extension')
+def extend_car_intro(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a]):
+    h, le = given(is_outer_measure(H, u), all(implies(A in H, u(A & E) + u(diff(A, E)) <= u(A)) for A in sets))
+    show(E in caratheodory_sets(H, u))
+    for A in sets:
+        if A in H:
+            hA: A in H
+            k = extend_car_pieces(h, hA, E=E)
+            l1: u(A & E) + u(diff(A, E)) <= u(A) = by(le, hA)
+            e: u(A) == u(A & E) + u(diff(A, E)) = linarith(l1, L.conjD2(k))
+    m = extend_car_member(H=H, u=u, E=E)
+    return by(auto, m, e)
+
+
+@theorem(theory='measure_extension')
+def extend_car_compl(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a], F: Set[a]):
+    h, hE, c = given(is_outer_measure(H, u), E in caratheodory_sets(H, u), all((w in F) == (~(w in E)) for w in a))
+    show(F in caratheodory_sets(H, u))
+    for A in sets:
+        if A in H:
+            hA: A in H
+            k = extend_car_cut(hE, hA)
+            for w in a:
+                c1: (w in F) == (~(w in E)) = c
+                e1: (w in A & F) == ((w in A) & (w in F)) = L.member_inter_iff
+                e2: (w in diff(A, F)) == ((w in A) & ~(w in F)) = L.member_diff
+                e3: (w in A & E) == ((w in A) & (w in E)) = L.member_inter_iff
+                e4: (w in diff(A, E)) == ((w in A) & ~(w in E)) = L.member_diff
+                x: (w in A & F) == (w in diff(A, E)) = by(auto, c1, e1, e4)
+                y: (w in diff(A, F)) == (w in A & E) = by(auto, c1, e2, e3)
+            q1: A & F == diff(A, E) = L.member_ext(x)
+            q2: diff(A, F) == A & E = L.member_ext(y)
+            r1: u(A & F) == u(diff(A, E)) == u(diff(A, E)) = by(q1, L.eq_refl)
+            r2: u(diff(A, F)) == u(A & E) == u(A & E) = by(q2, L.eq_refl)
+            le: u(A & F) + u(diff(A, F)) <= u(A) = linarith(k, r1, r2)
+    return extend_car_intro(h, le)
+
+
+@theorem(theory='measure_extension')
+def extend_car_union(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a], F: Set[a], G: Set[a]):
+    h, hE, hF, c = given(is_outer_measure(H, u), E in caratheodory_sets(H, u), F in caratheodory_sets(H, u), all((w in G) == ((w in E) | (w in F)) for w in a))
+    show(G in caratheodory_sets(H, u))
+    for A in sets:
+        if A in H:
+            hA: A in H
+            p = extend_car_pieces(h, hA, E=E)
+            h1: A & E in H = L.conjD1(L.conjD1(p))
+            h2: diff(A, E) in H = L.conjD2(L.conjD1(p))
+            k1 = extend_car_cut(hE, hA)
+            k2 = extend_car_cut(hF, h2)
+            p2 = extend_car_pieces(h, h2, E=F)
+            h3: diff(A, E) & F in H = L.conjD1(L.conjD1(p2))
+            for w in a:
+                c1: (w in G) == ((w in E) | (w in F)) = c
+                e1: (w in A & G) == ((w in A) & (w in G)) = L.member_inter_iff
+                e2: (w in diff(A, G)) == ((w in A) & ~(w in G)) = L.member_diff
+                e3: (w in A & E) == ((w in A) & (w in E)) = L.member_inter_iff
+                e4: (w in diff(A, E)) == ((w in A) & ~(w in E)) = L.member_diff
+                e5: (w in diff(A, E) & F) == ((w in diff(A, E)) & (w in F)) = L.member_inter_iff
+                e6: (w in diff(diff(A, E), F)) == ((w in diff(A, E)) & ~(w in F)) = L.member_diff
+                x: (w in A & G) == ((w in A & E) | (w in diff(A, E) & F)) = by(auto, c1, e1, e3, e4, e5)
+                y: (w in diff(A, G)) == (w in diff(diff(A, E), F)) = by(auto, c1, e2, e4, e6)
+            q: diff(A, G) == diff(diff(A, E), F) = L.member_ext(y)
+            r1: u(diff(A, G)) == u(diff(diff(A, E), F)) == u(diff(diff(A, E), F)) = by(q, L.eq_refl)
+            t = extend_outer_two(h, h1, h3, x)
+            le: u(A & G) + u(diff(A, G)) <= u(A) = linarith(L.conjD2(t), r1, k1, k2)
+    return extend_car_intro(h, le)
+
+
+@theorem(theory='measure_extension')
+def extend_car_univ(H: Set[Set[a]], u: "'a set ⇒ real"):
+    h = given(is_outer_measure(H, u))
+    show(Set[a].univ in caratheodory_sets(H, u))
+    for A in sets:
+        if A in H:
+            hA: A in H
+            for w in a:
+                uv: w in Set[a].univ = L.member_univ
+                e1: (w in A & Set[a].univ) == ((w in A) & (w in Set[a].univ)) = L.member_inter_iff
+                e2: (w in diff(A, Set[a].univ)) == ((w in A) & ~(w in Set[a].univ)) = L.member_diff
+                em: ~(w in Set[a]()) = L.member_empty
+                x: (w in A & Set[a].univ) == (w in A) = by(auto, e1, uv)
+                y: (w in diff(A, Set[a].univ)) == (w in Set[a]()) = by(auto, e2, uv, em)
+            q1: A & Set[a].univ == A = L.member_ext(x)
+            q2: diff(A, Set[a].univ) == Set[a]() = L.member_ext(y)
+            r1: u(A & Set[a].univ) == u(A) == u(A) = by(q1, L.eq_refl)
+            r2: u(diff(A, Set[a].univ)) == u(Set[a]()) == u(Set[a]()) = by(q2, L.eq_refl)
+            le: u(A & Set[a].univ) + u(diff(A, Set[a].univ)) <= u(A) = linarith(r1, r2, L.conjD2(extend_outer_empty(h)))
+    return extend_car_intro(h, le)
+
+
+@theorem(theory='measure_extension')
+def extend_car_empty(H: Set[Set[a]], u: "'a set ⇒ real"):
+    h = given(is_outer_measure(H, u))
+    show(Set[a]() in caratheodory_sets(H, u))
+    for w in a:
+        uv: w in Set[a].univ = L.member_univ
+        em: ~(w in Set[a]()) = L.member_empty
+        c: (w in Set[a]()) == (~(w in Set[a].univ)) = by(auto, uv, em)
+    return extend_car_compl(h, extend_car_univ(h), c)
+
+
+@theorem(theory='measure_extension')
+def extend_car_inter(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a], F: Set[a], G: Set[a]):
+    h, hE, hF, c = given(is_outer_measure(H, u), E in caratheodory_sets(H, u), F in caratheodory_sets(H, u), all((w in G) == ((w in E) & (w in F)) for w in a))
+    show(G in caratheodory_sets(H, u))
+    for w in a:
+        x1: (w in {w for w in a if ~(w in E)}) == (~(w in E)) = L.member_collect
+        x2: (w in {w for w in a if ~(w in F)}) == (~(w in F)) = L.member_collect
+        x3: (w in {w for w in a if ~(w in E) | ~(w in F)}) == (~(w in E) | ~(w in F)) = L.member_collect
+        c3: (w in {w for w in a if ~(w in E) | ~(w in F)}) == ((w in {w for w in a if ~(w in E)}) | (w in {w for w in a if ~(w in F)})) = by(auto, x1, x2, x3)
+        c4: (w in G) == ((w in E) & (w in F)) = c
+        c5: (w in G) == (~(w in {w for w in a if ~(w in E) | ~(w in F)})) = by(auto, x3, c4)
+    n1 = extend_car_compl(h, hE, x1)
+    n2 = extend_car_compl(h, hF, x2)
+    n3 = extend_car_union(h, n1, n2, c3)
+    return extend_car_compl(h, n3, c5)
+
+
+@theorem(theory='measure_extension')
+def extend_car_diff(H: Set[Set[a]], u: "'a set ⇒ real", E: Set[a], F: Set[a], G: Set[a]):
+    h, hE, hF, c = given(is_outer_measure(H, u), E in caratheodory_sets(H, u), F in caratheodory_sets(H, u), all((w in G) == ((w in E) & ~(w in F)) for w in a))
+    show(G in caratheodory_sets(H, u))
+    for w in a:
+        x1: (w in {w for w in a if ~(w in F)}) == (~(w in F)) = L.member_collect
+        c1: (w in G) == ((w in E) & ~(w in F)) = c
+        c2: (w in G) == ((w in E) & (w in {w for w in a if ~(w in F)})) = by(auto, c1, x1)
+    n = extend_car_compl(h, hF, x1)
+    return extend_car_inter(h, hE, n, c2)
+
+
+@theorem(theory='measure_extension')
+def extend_car_finite(H: Set[Set[a]], u: "'a set ⇒ real", S: Fn[nat, Set[a]], n: nat):
+    h, hS, dj = given(is_outer_measure(H, u), all(S(k) in caratheodory_sets(H, u) for k in nat), all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a))
+    show(({w for w in a if any((k < n) & (w in S(k)) for k in nat)} in caratheodory_sets(H, u)) & all(implies(A in H, u(A & {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == psum(lambda k: u(A & S(k)), n)) for A in sets))
+    match n:
+        case 0:
+            for w in a:
+                e1: (w in {w for w in a if any((k < 0) & (w in S(k)) for k in nat)}) == any((k < 0) & (w in S(k)) for k in nat) = L.member_collect
+                if any((k < 0) & (w in S(k)) for k in nat):
+                    k, hk = choose(any((k < 0) & (w in S(k)) for k in nat))
+                    b: False = linarith(L.conjD1(hk))
+                e2: ~(w in Set[a]()) = L.member_empty
+                e: (w in {w for w in a if any((k < 0) & (w in S(k)) for k in nat)}) == (w in Set[a]()) = by(auto, e1, e2, b)
+            q: {w for w in a if any((k < 0) & (w in S(k)) for k in nat)} == Set[a]() = L.member_ext(e)
+            c0 = extend_car_empty(h)
+            c1: {w for w in a if any((k < 0) & (w in S(k)) for k in nat)} in caratheodory_sets(H, u) = by(q, c0)
+            for A in sets:
+                if A in H:
+                    for w in a:
+                        f1: (w in A & Set[a]()) == ((w in A) & (w in Set[a]())) = L.member_inter_iff
+                        f2: ~(w in Set[a]()) = L.member_empty
+                        f3: (w in A & Set[a]()) == (w in Set[a]()) = by(auto, f1, f2)
+                    qa: A & Set[a]() == Set[a]() = L.member_ext(f3)
+                    q3: A & {w for w in a if any((k < 0) & (w in S(k)) for k in nat)} == Set[a]() = by(q, qa)
+                    r1: u(A & {w for w in a if any((k < 0) & (w in S(k)) for k in nat)}) == u(Set[a]()) == u(Set[a]()) = by(q3, L.eq_refl)
+                    p: psum(lambda k: u(A & S(k)), 0) == 0 = L.psum_def_1
+                    v: u(A & {w for w in a if any((k < 0) & (w in S(k)) for k in nat)}) == psum(lambda k: u(A & S(k)), 0) = linarith(r1, p, L.conjD2(extend_outer_empty(h)))
+            return L.conjI(c1, v)
+        case Suc(j):
+            ih = extend_car_finite(H, u, S, j)
+            i1 = L.conjD1(ih)
+            i2 = L.conjD2(ih)
+            sj: S(j) in caratheodory_sets(H, u) = hS
+            for w in a:
+                e1: (w in {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == any((k < Suc(j)) & (w in S(k)) for k in nat) = L.member_collect
+                e2: (w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) == any((k < j) & (w in S(k)) for k in nat) = L.member_collect
+                e3: any((k < Suc(j)) & (w in S(k)) for k in nat) == (any((k < j) & (w in S(k)) for k in nat) | (w in S(j))) = L.measure_ex_below_step(Q=lambda k: w in S(k))
+                e: (w in {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == ((w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) | (w in S(j))) = by(auto, e1, e2, e3)
+            c1 = extend_car_union(h, i1, sj, e)
+            for A in sets:
+                if A in H:
+                    hA: A in H
+                    p = extend_car_pieces(h, hA, E={w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)})
+                    h1: A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)} in H = L.conjD1(L.conjD1(p))
+                    cut = extend_car_cut(sj, h1)
+                    for w in a:
+                        g1: (w in A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == ((w in A) & (w in {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)})) = L.member_inter_iff
+                        g2: (w in {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == ((w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) | (w in S(j))) = e
+                        g3: (w in A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)} & S(j)) == ((w in A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) & (w in S(j))) = L.member_inter_iff
+                        g4: (w in diff(A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}, S(j))) == ((w in A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) & ~(w in S(j))) = L.member_diff
+                        g5: (w in A & S(j)) == ((w in A) & (w in S(j))) = L.member_inter_iff
+                        g6: (w in A & {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) == ((w in A) & (w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)})) = L.member_inter_iff
+                        g7: (w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) == any((k < j) & (w in S(k)) for k in nat) = L.member_collect
+                        if (w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) & (w in S(j)):
+                            bo: (w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) & (w in S(j))
+                            z: any((k < j) & (w in S(k)) for k in nat) = by(auto, bo, g7)
+                            k, hk = choose(z)
+                            lt: k < j = L.conjD1(hk)
+                            sk: w in S(k) = L.conjD2(hk)
+                            sj2: w in S(j) = L.conjD2(bo)
+                            ap = dj(k, j, w)
+                            eq: k == j = by(ap, sk, sj2)
+                            bad: False = linarith(lt, eq)
+                        x: (w in A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)} & S(j)) == (w in A & S(j)) = by(auto, g1, g2, g3, g5)
+                        y: (w in diff(A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}, S(j))) == (w in A & {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) = by(auto, g1, g2, g4, g6, bad)
+                    q1: A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)} & S(j) == A & S(j) = L.member_ext(x)
+                    q2: diff(A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}, S(j)) == A & {w for w in a if any((k < j) & (w in S(k)) for k in nat)} = L.member_ext(y)
+                    r1: u(A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)} & S(j)) == u(A & S(j)) == u(A & S(j)) = by(q1, L.eq_refl)
+                    r2: u(diff(A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}, S(j))) == u(A & {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) == u(A & {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) = by(q2, L.eq_refl)
+                    ie: u(A & {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) == psum(lambda k: u(A & S(k)), j) = by(i2, hA)
+                    pp: psum(lambda k: u(A & S(k)), Suc(j)) == psum(lambda k: u(A & S(k)), j) + u(A & S(j)) = L.psum_def_2
+                    v: u(A & {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == psum(lambda k: u(A & S(k)), Suc(j)) = linarith(cut, r1, r2, ie, pp)
+            f = L.conjI(c1, v)
+            sk: Suc(j) == j + 1 = linarith
+            return by(sk, f)
+
+
+@theorem(theory='measure_extension')
+def extend_car_below(H: Set[Set[a]], u: "'a set ⇒ real", S: Fn[nat, Set[a]], n: nat):
+    h, hS = given(is_outer_measure(H, u), all(S(k) in caratheodory_sets(H, u) for k in nat))
+    show({w for w in a if any((k < n) & (w in S(k)) for k in nat)} in caratheodory_sets(H, u))
+    match n:
+        case 0:
+            for w in a:
+                e1: (w in {w for w in a if any((k < 0) & (w in S(k)) for k in nat)}) == any((k < 0) & (w in S(k)) for k in nat) = L.member_collect
+                if any((k < 0) & (w in S(k)) for k in nat):
+                    k, hk = choose(any((k < 0) & (w in S(k)) for k in nat))
+                    b: False = linarith(L.conjD1(hk))
+                e2: ~(w in Set[a]()) = L.member_empty
+                e: (w in {w for w in a if any((k < 0) & (w in S(k)) for k in nat)}) == (w in Set[a]()) = by(auto, e1, e2, b)
+            q: {w for w in a if any((k < 0) & (w in S(k)) for k in nat)} == Set[a]() = L.member_ext(e)
+            c0 = extend_car_empty(h)
+            return by(q, c0)
+        case Suc(j):
+            ih = extend_car_below(H, u, S, j)
+            sj: S(j) in caratheodory_sets(H, u) = hS
+            for w in a:
+                e1: (w in {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == any((k < Suc(j)) & (w in S(k)) for k in nat) = L.member_collect
+                e2: (w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) == any((k < j) & (w in S(k)) for k in nat) = L.member_collect
+                e3: any((k < Suc(j)) & (w in S(k)) for k in nat) == (any((k < j) & (w in S(k)) for k in nat) | (w in S(j))) = L.measure_ex_below_step(Q=lambda k: w in S(k))
+                e: (w in {w for w in a if any((k < Suc(j)) & (w in S(k)) for k in nat)}) == ((w in {w for w in a if any((k < j) & (w in S(k)) for k in nat)}) | (w in S(j))) = by(auto, e1, e2, e3)
+            f = extend_car_union(h, ih, sj, e)
+            sk: Suc(j) == j + 1 = linarith
+            return by(sk, f)
+
+
+@theorem(theory='measure_extension')
+def extend_car_disjoint(H: Set[Set[a]], u: "'a set ⇒ real", S: Fn[nat, Set[a]], C: Set[a]):
+    h, hS, dj, c = given(is_outer_measure(H, u), all(S(k) in caratheodory_sets(H, u) for k in nat), all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), all((w in C) == any(w in S(n) for n in nat) for w in a))
+    show(C in caratheodory_sets(H, u))
+    for A in sets:
+        if A in H:
+            hA: A in H
+            p = extend_car_pieces(h, hA, E=C)
+            h1: A & C in H = L.conjD1(L.conjD1(p))
+            h2: diff(A, C) in H = L.conjD2(L.conjD1(p))
+            for n in nat:
+                q = extend_car_finite(h, hS, dj, n=n)
+                q1: {w for w in a if any((k < n) & (w in S(k)) for k in nat)} in caratheodory_sets(H, u) = L.conjD1(q)
+                q2 = L.conjD2(q)
+                qa: u(A & {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == psum(lambda k: u(A & S(k)), n) = by(q2, hA)
+                cut = extend_car_cut(q1, hA)
+                for w in a:
+                    c1: (w in C) == any(w in S(n) for n in nat) = c
+                    e1: (w in diff(A, C)) == ((w in A) & ~(w in C)) = L.member_diff
+                    e2: (w in diff(A, {w for w in a if any((k < n) & (w in S(k)) for k in nat)})) == ((w in A) & ~(w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)})) = L.member_diff
+                    e3: (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == any((k < n) & (w in S(k)) for k in nat) = L.member_collect
+                    if any((k < n) & (w in S(k)) for k in nat):
+                        k, hk = choose(any((k < n) & (w in S(k)) for k in nat))
+                        ek: any(w in S(n) for n in nat) = by(L.conjD2(hk), witness=k)
+                    sub: implies(w in diff(A, C), w in diff(A, {w for w in a if any((k < n) & (w in S(k)) for k in nat)})) = by(auto, c1, e1, e2, e3, ek)
+                p3 = extend_car_pieces(h, hA, E={w for w in a if any((k < n) & (w in S(k)) for k in nat)})
+                mono = extend_outer_sub(h, sub, L.conjD2(L.conjD1(p3)))
+                le: psum(lambda k: u(A & S(k)), n) <= u(A) - u(diff(A, C)) = linarith(cut, qa, L.conjD2(mono))
+                mem: A & S(n) in H = L.conjD1(L.conjD1(extend_car_pieces(h, hA, E=S(n))))
+            for w in a:
+                c1: (w in C) == any(w in S(n) for n in nat) = c
+                i0: (w in A & C) == ((w in A) & (w in C)) = L.member_inter_iff
+                for n in nat:
+                    i1: (w in A & S(n)) == ((w in A) & (w in S(n))) = L.member_inter_iff
+                i2: any(w in A & S(n) for n in nat) == ((w in A) & any(w in S(n) for n in nat)) = by(blast, i1)
+                cov: (w in A & C) == any(w in A & S(n) for n in nat) = by(auto, c1, i0, i2)
+            sum = extend_outer_count(h, mem, le, cov, S=lambda n: A & S(n))
+            tot: u(A & C) + u(diff(A, C)) <= u(A) = linarith(L.conjD2(sum))
+    return extend_car_intro(h, tot)
+
+
+@theorem(theory='measure_extension')
+def extend_car_countable(H: Set[Set[a]], u: "'a set ⇒ real", S: Fn[nat, Set[a]], C: Set[a]):
+    h, hS, c = given(is_outer_measure(H, u), all(S(k) in caratheodory_sets(H, u) for k in nat), all((w in C) == any(w in S(n) for n in nat) for w in a))
+    show(C in caratheodory_sets(H, u))
+
+    def U(n: nat):
+        return {w for w in a if any((k < n) & (w in S(k)) for k in nat)}
+
+    for n in nat:
+        sn: S(n) in caratheodory_sets(H, u) = hS
+        un: U(n) in caratheodory_sets(H, u) = extend_car_below(h, hS, n=n)
+        for w in a:
+            d1: (w in diff(S(n), U(n))) == ((w in S(n)) & ~(w in U(n))) = L.member_diff
+        dn: diff(S(n), U(n)) in caratheodory_sets(H, u) = extend_car_diff(h, sn, un, d1)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in diff(S(i), U(i))) & (w in diff(S(j), U(j))):
+                    x: (w in diff(S(i), U(i))) & (w in diff(S(j), U(j)))
+                    y1: ~(i < j) = L.measure_new_apart(L.conjD1(x), L.conjD2(x))
+                    y2: ~(j < i) = L.measure_new_apart(L.conjD2(x), L.conjD1(x))
+                    ap: i == j = linarith(y1, y2)
+    for w in a:
+        c1: (w in C) == any(w in S(n) for n in nat) = c
+        if any(w in diff(S(n), U(n)) for n in nat):
+            n, hn = choose(any(w in diff(S(n), U(n)) for n in nat))
+            d1: (w in diff(S(n), U(n))) == ((w in S(n)) & ~(w in U(n))) = L.member_diff
+            d2: w in S(n) = by(auto, d1, hn)
+            p1: any(w in S(n) for n in nat) = by(d2, witness=n)
+        if any(w in S(n) for n in nat):
+            n0, h0 = choose(any(w in S(n) for n in nat))
+            fi: any((w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat) for k in nat) = L.first_index(h0, Q=lambda k: w in S(k))
+            n, hn = choose(fi)
+            d1: (w in diff(S(n), U(n))) == ((w in S(n)) & ~(w in U(n))) = L.member_diff
+            d3: (w in U(n)) == any((k < n) & (w in S(k)) for k in nat) = L.member_collect
+            d2: w in diff(S(n), U(n)) = by(auto, d1, d3, hn)
+            p2: any(w in diff(S(n), U(n)) for n in nat) = by(d2, witness=n)
+        e: (w in C) == any(w in diff(S(n), U(n)) for n in nat) = by(auto, c1, p1, p2)
+    return extend_car_disjoint(h, dn, ap, e, S=lambda n: diff(S(n), U(n)))
+
+
+@theorem(theory='measure_extension')
+def extend_car_complete(H: Set[Set[a]], u: "'a set ⇒ real", A: Set[a]):
+    h, hA, z = given(is_outer_measure(H, u), A in H, u(A) == 0)
+    show(A in caratheodory_sets(H, u))
+    for B in sets:
+        if B in H:
+            hB: B in H
+            p = extend_car_pieces(h, hB, E=A)
+            for w in a:
+                e1: (w in B & A) == ((w in B) & (w in A)) = L.member_inter_iff
+                e2: (w in diff(B, A)) == ((w in B) & ~(w in A)) = L.member_diff
+                s1: implies(w in B & A, w in A) = by(auto, e1)
+                s2: implies(w in diff(B, A), w in B) = by(auto, e2)
+            k1 = extend_outer_sub(h, s1, hA)
+            k2 = extend_outer_sub(h, s2, hB)
+            le: u(B & A) + u(diff(B, A)) <= u(B) = linarith(L.conjD2(k1), L.conjD2(k2), z)
+    return extend_car_intro(h, le)
+
+
+@theorem(theory='measure_extension')
+def extend_car_sigma(H: Set[Set[a]], u: "'a set ⇒ real"):
+    h = given(is_outer_measure(H, u))
+    show(sigma_algebra(caratheodory_sets(H, u)))
+    for w in a:
+        t1: (w in {w for w in a if True}) == True = L.member_collect
+        uv: w in Set[a].univ = L.member_univ
+        t2: (w in Set[a].univ) == (w in {w for w in a if True}) = by(auto, t1, uv)
+    q: Set[a].univ == {w for w in a if True} = L.member_ext(t2)
+    v0 = extend_car_univ(h)
+    v: {w for w in a if True} in caratheodory_sets(H, u) = by(q, v0)
+    for A in sets:
+        if A in caratheodory_sets(H, u):
+            x: A in caratheodory_sets(H, u)
+            for w in a:
+                d1: (w in {w for w in a if ~(w in A)}) == (~(w in A)) = L.member_collect
+            c: {w for w in a if ~(w in A)} in caratheodory_sets(H, u) = extend_car_compl(h, x, d1)
+    for S in setseqs:
+        if all(S(n) in caratheodory_sets(H, u) for n in nat):
+            y: all(S(n) in caratheodory_sets(H, u) for n in nat)
+            for w in a:
+                z1: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+            d: {w for w in a if any(w in S(n) for n in nat)} in caratheodory_sets(H, u) = extend_car_countable(h, y, z1)
+    return L.sigma_algebraI(v, c, d)
+
+
+@theorem(theory='measure_extension')
+def extend_lim_increasing(v: Fn[nat, real], b: real):
+    "An increasing sequence that stays below b and reaches every other upper bound has limit b."
+    inc, ub, least = given(all(v(n) <= v(Suc(n)) for n in nat), all(v(n) <= b for n in nat), all(implies(all(v(n) <= c for n in nat), b <= c) for c in real))
+    show(seq_lim(v, b))
+    ex = L.seq_lim_increasing(inc, ub)
+    l, hl = choose(ex)
+    lim: seq_lim(v, l) = L.conjD1(hl)
+    for n0 in nat:
+        if ~(v(n0) <= l):
+            no: ~(v(n0) <= l)
+            pos: 0 < v(n0) - l = linarith(no)
+            near: any(all(implies(N <= n, abs(v(n) - l) < v(n0) - l) for n in nat) for N in nat) = L.seq_lim_near(lim, pos)
+            N, hN = choose(near)
+            mono: v(n0) <= v(n0 + N) = L.increasing_steps(inc)
+            ge: N <= n0 + N = linarith
+            d: abs(v(n0 + N) - l) < v(n0) - l = by(hN, ge)
+            bad: False = linarith(mono, d)
+        all_le: v(n0) <= l = auto
+    le: b <= l = by(least, all_le)
+    eq: l == b = linarith(le, L.conjD2(hl))
+    return by(eq, lim)
+
+
+@theorem(theory='measure_extension')
+def caratheodory(H: Set[Set[a]], u: "'a set ⇒ real"):
+    "Caratheodory: the measurable sets of an outer measure form a sigma algebra, the outer measure is a measure on those of finite outer measure, and sets of outer measure zero are measurable. Tao, Theorem 1.7.3."
+    h = given(is_outer_measure(H, u))
+    show(sigma_algebra(caratheodory_sets(H, u)) & measure_on(caratheodory_sets(H, u), H & caratheodory_sets(H, u), u) & all(implies((A in H) & (u(A) == 0), A in caratheodory_sets(H, u)) for A in sets))
+    sg = extend_car_sigma(h)
+    e0 = L.conjD1(extend_outer_empty(h))
+    z0 = L.conjD2(extend_outer_empty(h))
+    c0 = extend_car_empty(h)
+    for A in sets:
+        e1: (A in H & caratheodory_sets(H, u)) == ((A in H) & (A in caratheodory_sets(H, u))) = L.member_inter_iff
+        if A in H & caratheodory_sets(H, u):
+            x: A in H & caratheodory_sets(H, u)
+            x1: A in H = by(auto, x, e1)
+            nn: 0 <= u(A) = extend_outer_nonneg(h, x1)
+    mt: Set[a]() in H & caratheodory_sets(H, u) = by(auto, L.member_inter_iff, e0, c0)
+    for A in sets:
+        for B in sets:
+            e1: (A in H & caratheodory_sets(H, u)) == ((A in H) & (A in caratheodory_sets(H, u))) = L.member_inter_iff
+            e2: (B in H & caratheodory_sets(H, u)) == ((B in H) & (B in caratheodory_sets(H, u))) = L.member_inter_iff
+            e3: (diff(A, B) in H & caratheodory_sets(H, u)) == ((diff(A, B) in H) & (diff(A, B) in caratheodory_sets(H, u))) = L.member_inter_iff
+            if (A in H & caratheodory_sets(H, u)) & (B in H & caratheodory_sets(H, u)):
+                x: (A in H & caratheodory_sets(H, u)) & (B in H & caratheodory_sets(H, u))
+                a1: (A in H) & (A in caratheodory_sets(H, u)) = by(auto, L.conjD1(x), e1)
+                b1: (B in H) & (B in caratheodory_sets(H, u)) = by(auto, L.conjD2(x), e2)
+                for w in a:
+                    d1: (w in diff(A, B)) == ((w in A) & ~(w in B)) = L.member_diff
+                    d2: implies(w in diff(A, B), w in A) = by(auto, d1)
+                k = extend_outer_sub(h, d2, L.conjD1(a1))
+                k2 = extend_car_diff(h, L.conjD2(a1), L.conjD2(b1), d1)
+                df: diff(A, B) in H & caratheodory_sets(H, u) = by(auto, e3, L.conjD1(k), k2)
+    for S in setseqs:
+        if all(S(n) in H & caratheodory_sets(H, u) for n in nat):
+            y: all(S(n) in H & caratheodory_sets(H, u) for n in nat)
+            for n in nat:
+                e1: (S(n) in H & caratheodory_sets(H, u)) == ((S(n) in H) & (S(n) in caratheodory_sets(H, u))) = L.member_inter_iff
+                y1: (S(n) in H) & (S(n) in caratheodory_sets(H, u)) = by(auto, y, e1)
+                yH: S(n) in H = L.conjD1(y1)
+                yC: S(n) in caratheodory_sets(H, u) = L.conjD2(y1)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a):
+                dj: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a)
+                if any(all(psum(lambda n: u(S(n)), k) <= b for k in nat) for b in real):
+                    bex: any(all(psum(lambda n: u(S(n)), k) <= b for k in nat) for b in real)
+                    b, hb = choose(bex)
+
+                    for w in a:
+                        m1: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+                    cov = extend_outer_count(h, yH, hb, m1)
+                    inH: {w for w in a if any(w in S(n) for n in nat)} in H = L.conjD1(cov)
+                    inC: {w for w in a if any(w in S(n) for n in nat)} in caratheodory_sets(H, u) = extend_car_countable(h, yC, m1)
+                    e1: ({w for w in a if any(w in S(n) for n in nat)} in H & caratheodory_sets(H, u)) == (({w for w in a if any(w in S(n) for n in nat)} in H) & ({w for w in a if any(w in S(n) for n in nat)} in caratheodory_sets(H, u))) = L.member_inter_iff
+                    mem: {w for w in a if any(w in S(n) for n in nat)} in H & caratheodory_sets(H, u) = by(auto, e1, inH, inC)
+                    for n in nat:
+                        fin = extend_car_finite(h, yC, dj, n=n)
+                        f2 = L.conjD2(fin)
+                        pieces: u({w for w in a if any(w in S(n) for n in nat)} & {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == psum(lambda k: u({w for w in a if any(w in S(n) for n in nat)} & S(k)), n) = by(f2, inH)
+                        for w in a:
+                            g1: (w in {w for w in a if any(w in S(n) for n in nat)} & {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == ((w in {w for w in a if any(w in S(n) for n in nat)}) & (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)})) = L.member_inter_iff
+                            g2: (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == any((k < n) & (w in S(k)) for k in nat) = L.member_collect
+                            g3: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = m1
+                            if any((k < n) & (w in S(k)) for k in nat):
+                                k, hk = choose(any((k < n) & (w in S(k)) for k in nat))
+                                ex: any(w in S(n) for n in nat) = by(L.conjD2(hk), witness=k)
+                            x: (w in {w for w in a if any(w in S(n) for n in nat)} & {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) = by(auto, g1, g2, g3, ex)
+                            g4: implies(w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}, w in {w for w in a if any(w in S(n) for n in nat)}) = by(auto, g2, g3, ex)
+                        q: {w for w in a if any(w in S(n) for n in nat)} & {w for w in a if any((k < n) & (w in S(k)) for k in nat)} == {w for w in a if any((k < n) & (w in S(k)) for k in nat)} = L.member_ext(x)
+                        for k in nat:
+                            for w in a:
+                                h1: (w in {w for w in a if any(w in S(n) for n in nat)} & S(k)) == ((w in {w for w in a if any(w in S(n) for n in nat)}) & (w in S(k))) = L.member_inter_iff
+                                h2: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = m1
+                                if w in S(k):
+                                    s: w in S(k)
+                                    ex2: any(w in S(n) for n in nat) = by(s, witness=k)
+                                h3: (w in {w for w in a if any(w in S(n) for n in nat)} & S(k)) == (w in S(k)) = by(auto, h1, h2, ex2)
+                            h4: {w for w in a if any(w in S(n) for n in nat)} & S(k) == S(k) = L.member_ext(h3)
+                            h5: u({w for w in a if any(w in S(n) for n in nat)} & S(k)) == u(S(k)) == u(S(k)) = by(h4, L.eq_refl)
+                        cg: psum(lambda k: u({w for w in a if any(w in S(n) for n in nat)} & S(k)), n) == psum(lambda k: u(S(k)), n) = L.psum_cong(h5)
+                        r1: u({w for w in a if any(w in S(n) for n in nat)} & {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == u({w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == u({w for w in a if any((k < n) & (w in S(k)) for k in nat)}) = by(q, L.eq_refl)
+                        mono = extend_outer_sub(h, g4, inH)
+                        le: psum(lambda k: u(S(k)), n) <= u({w for w in a if any(w in S(n) for n in nat)}) = linarith(pieces, cg, r1, L.conjD2(mono))
+                        sn: S(n) in H = yH
+                        nn: 0 <= u(S(n)) = extend_outer_nonneg(h, sn)
+                        pp: psum(lambda k: u(S(k)), Suc(n)) == psum(lambda k: u(S(k)), n) + u(S(n)) = L.psum_def_2
+                        inc: psum(lambda k: u(S(k)), n) <= psum(lambda k: u(S(k)), Suc(n)) = linarith(pp, nn)
+                    for c in real:
+                        if all(psum(lambda k: u(S(k)), n) <= c for n in nat):
+                            bc: all(psum(lambda k: u(S(k)), n) <= c for n in nat)
+                            cv = extend_outer_count(h, yH, bc, m1)
+                            top: u({w for w in a if any(w in S(n) for n in nat)}) <= c = L.conjD2(cv)
+                    lim: seq_lim(lambda n: psum(lambda k: u(S(k)), n), u({w for w in a if any(w in S(n) for n in nat)})) = extend_lim_increasing(inc, le, top, v=lambda n: psum(lambda k: u(S(k)), n))
+                    lim2: seq_lim(psum(lambda k: u(S(k))), u({w for w in a if any(w in S(n) for n in nat)})) = lim
+                    fin1: ({w for w in a if any(w in S(n) for n in nat)} in H & caratheodory_sets(H, u)) & seq_lim(psum(lambda n: u(S(n))), u({w for w in a if any(w in S(n) for n in nat)})) = L.conjI(mem, lim2)
+    ism: is_measure(H & caratheodory_sets(H, u), u) = by(auto, L.is_measure_def, mt, z0, nn, df, fin1)
+    for A in sets:
+        e1: (A in H & caratheodory_sets(H, u)) == ((A in H) & (A in caratheodory_sets(H, u))) = L.member_inter_iff
+        sub: implies(A in H & caratheodory_sets(H, u), A in caratheodory_sets(H, u)) = by(auto, e1)
+    for A in sets:
+        for B in sets:
+            if (A in caratheodory_sets(H, u)) & (B in H & caratheodory_sets(H, u)):
+                x: (A in caratheodory_sets(H, u)) & (B in H & caratheodory_sets(H, u))
+                e2: (B in H & caratheodory_sets(H, u)) == ((B in H) & (B in caratheodory_sets(H, u))) = L.member_inter_iff
+                b1: (B in H) & (B in caratheodory_sets(H, u)) = by(auto, L.conjD2(x), e2)
+                for w in a:
+                    d1: (w in A & B) == ((w in A) & (w in B)) = L.member_inter_iff
+                    d2: implies(w in A & B, w in B) = by(auto, d1)
+                k = extend_outer_sub(h, d2, L.conjD1(b1))
+                k2 = extend_car_inter(h, L.conjD1(x), L.conjD2(b1), d1)
+                e3: (A & B in H & caratheodory_sets(H, u)) == ((A & B in H) & (A & B in caratheodory_sets(H, u))) = L.member_inter_iff
+                it: A & B in H & caratheodory_sets(H, u) = by(auto, e3, L.conjD1(k), k2)
+    mo: measure_on(caratheodory_sets(H, u), H & caratheodory_sets(H, u), u) = L.measure_on_intro(ism, sg, sub, it)
+    for A in sets:
+        if (A in H) & (u(A) == 0):
+            x: (A in H) & (u(A) == 0)
+            cm: A in caratheodory_sets(H, u) = extend_car_complete(h, L.conjD1(x), L.conjD2(x))
+    return L.conjI(L.conjI(sg, mo), cm)
