@@ -6,12 +6,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
+## [0.5.1] - 2026-12-29
 
-- **Real identities in library proofs are checked by the kernel** (library). 79 proofs used
-  `real_norm`, which accepts an identity after computing both sides, without a proof. They use
-  `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
-  which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
+This release closes a hole in the kernel, so everyone who uses 0.5.0 or an older version should
+upgrade: with a copied or unpickled term, the kernel could accept a proof of `false`. No theorem of
+the bundled library used it. Checks of stored proofs are also stricter, and there are two new ways to
+see for yourself what a proof is worth: a report of all it rests on, and a separate checker that
+shares no code with holpy.
+
+When upgrading from 0.5.0:
+
+- **A stored proof that proves something else than its statement now fails**, also one that leaves a
+  hypothesis. It passed before.
+- The statements of the library are the same, and all other proofs stored with 0.5.0 still check.
+
 ### Added
 
 - **Proofs can be checked without holpy** (`holpy.replay`). `python -m holpy.replay export
@@ -25,13 +33,20 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.
   `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
-  library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
+  library theorems 1,152 rest on definitions and axioms alone, 3,605 also on imports and 114 on
   an oracle.
 - **`python -m holpy.trust --change THEORY.RULE` says what a change of a definition touches**: the proofs
   to check again, the theorems that stay proved but mean something else, and the imports and axioms
   whose meaning changes.
 - **`scripts/mutate_statements.py`** changes one thing in a pyproof statement, keeps the proof, and
   records what notices. `docs/measurements.md` has the results, with how checking time grows.
+
+### Changed
+
+- **Real identities in library proofs are checked by the kernel** (library). 79 proofs used
+  `real_norm`, which accepts an identity after computing both sides, without a proof. They use
+  `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
+  which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
 
 ### Fixed
 
@@ -50,6 +65,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`recheck_theory` and `CompiledModule.check` refuse a proof with a hypothesis left**
   (`holpy.pyproof`). They compared only the propositions, so a stored proof of `P ⊢ P` passed as a
   proof of `P`.
+
+### Known issues
+
+- Library replay of all 4,871 theorem rows (`docs/library_check.tsv`, 2026-12-29, Python 3.13) gives
+  `ok` 4,720, `noproof` 151, `gaps` 0 and `fail` 0, as in 0.5.0. The 151 are the certified imports
+  from HOL Light and Lean.
+- 114 theorems rest on a step that an oracle decided: 111 on `real_norm`, by way of 11 proofs in
+  `transcendentals`, `trig_sin_cos` and `trig_series`, and 3 on `z3`, in the example
+  `hoare_test_output`.
+- pyproof's API may still change. The experimental `holpy.integral` and geometry issue #18 from
+  earlier releases still apply.
 
 ## [0.5.0] - 2026-12-29
 
@@ -1402,7 +1428,8 @@ First alpha release. The public API may change before 1.0.
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
 
-[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/AlexdeRuijter/holpy/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.2.0...v0.3.0
