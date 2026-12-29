@@ -9,8 +9,8 @@ remain in the git history of the repository and of upstream HolPy.
 
 ## Status and limits
 
-holpy 0.5.0 is an alpha release and its public API may change before 1.0. For
-0.5.0 (measured 2026-12-29), 4,720 of 4,871 library theorems have a proof that replays in the
+holpy 0.5.1 is an alpha release and its public API may change before 1.0. For
+0.5.1 (measured 2026-12-29), 4,720 of 4,871 library theorems have a proof that replays in the
 kernel, and none contains `sorry`. The other 151 are imports: HOL Light or Lean proves them, and
 HolPy takes them without a proof of its own. Some proof steps are
 decided by trusted oracles that expand to no kernel inferences (Z3, sympy and
@@ -23,7 +23,7 @@ section for the list and for the remaining known failures.
 pip install holpy
 ```
 
-holpy 0.5.0 is an alpha release. It supports Python 3.10 to 3.13. The package
+holpy 0.5.1 is an alpha release. It supports Python 3.10 to 3.13. The package
 bundles its theory library, so no extra data download is needed. `z3-solver` is
 a core dependency.
 
@@ -88,7 +88,7 @@ oracle it rests on, and `python -m holpy.pyproof check <module>` exits
 non-zero when a proof fails or has a gap. While you work on one theorem of a
 long module, `check <module> --only <theorem>` compiles that proof alone, and
 `--jobs 4` checks a whole module in four processes. The tutorial
-[`docs/tutorial/pyproof.ipynb`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/docs/tutorial/pyproof.ipynb) walks through the
+[`docs/tutorial/pyproof.ipynb`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/docs/tutorial/pyproof.ipynb) walks through the
 language, and the docstring of `holpy.pyproof` holds its syntax table.
 
 ## Your own theories
@@ -183,25 +183,25 @@ a per-theorem status (`ok`, `gaps`, `fail`, or `noproof`):
 python scripts/check_library.py logic --out /tmp/logic_check.tsv
 ```
 
-A recorded run is in `docs/library_check.tsv`; the numbers for 0.5.0 are also in the
+A recorded run is in `docs/library_check.tsv`; the numbers for 0.5.1 are also in the
 `CHANGELOG.md` "Known issues" section. Replaying all 4,871
-theorem rows for 0.5.0 (2026-12-29, Python 3.13,
+theorem rows for 0.5.1 (2026-12-29, Python 3.13,
 `scripts/check_library.py --jobs 4`) gave `ok` 4,720, `gaps` 0, `noproof` 151
 and `fail` 0. `ok` means the stored proof replays in this kernel; the 151 theorems without a
 stored proof are not verified by HolPy itself but are certified imports from HOL Light or Lean.
 
 `python -m holpy.trust --theorem realset.sup` says what one theorem rests on: the axioms, the
 imports and the oracles, also through the theorems it cites.
-[`docs/trust.md`](https://github.com/AlexdeRuijter/holpy/blob/main/docs/trust.md) says exactly what has
+[`docs/trust.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/docs/trust.md) says exactly what has
 to be trusted.
 
 To check a theorem without holpy, `python -m holpy.replay export ergodic.birkhoff -o birkhoff`
 writes it to a folder with all it rests on and a checker in one file, which needs only Python. See
-[`docs/replay.md`](https://github.com/AlexdeRuijter/holpy/blob/main/docs/replay.md).
+[`docs/replay.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/docs/replay.md).
 
 ## Experimental
 
-`holpy.integral` (symbolic integration) is experimental in 0.5.0. Its API
+`holpy.integral` (symbolic integration) is experimental in 0.5.1. Its API
 may change, and three of its tests are marked as expected failures because the feature they
 test is missing (`docs/integral_test_triage.md`, which also lists what its rules do not
 check yet).
@@ -246,12 +246,12 @@ data types, syntax, proof state, automation, and the original application
 modules are his work; the bundled theory library originates from his project.
 
 This repository is a fork of Bohua Zhan's holpy, used with his agreement; see
-[`AUTHORS.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/AUTHORS.md) and [`LICENSE`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/LICENSE).
+[`AUTHORS.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/AUTHORS.md) and [`LICENSE`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/LICENSE).
 
 This distribution is maintained by **Alex de Ruijter**
 (`A.L.deRuijter@tudelft.nl`), who prepared the PyPI packaging, the
 `holpy.*` namespace migration, and the build/test infrastructure. See
-[`AUTHORS.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/AUTHORS.md) for the full attribution and contributor list.
+[`AUTHORS.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/AUTHORS.md) for the full attribution and contributor list.
 
 ## Documentation
 
