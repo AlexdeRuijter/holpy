@@ -2860,3 +2860,319 @@ def ml2_borel_cantelli_second(M: Set[Set[a]], P: Fn[Set[a], real], A: Fn[nat, Se
     pe: P({w for w in a if ~(w in {w for w in a if any(w in C(N) for N in nat)})}) == P({w for w in a if all(any(N <= n0 and w in A(n0) for n0 in nat) for N in nat)}) = by(se)
     r: P({w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) == 1 = linarith(pe, pc, bz)
     return r
+
+
+@theorem(theory='martingale_l2')
+def ml2_rv_psum_below(M: Set[Set[a]], X: Fn[nat, a, real], n: nat):
+    s, h = given(sigma_algebra(M), all(implies(i < n, random_var(M, X(i))) for i in nat))
+    show(random_var(M, lambda w: psum(lambda i: X(i, w), n)))
+    for i in nat:
+        if i < n:
+            lt: i < n
+            a1: random_var(M, X(i)) = by(h, lt)
+            for c in real:
+                ev: {w for w in a if X(i, w) <= c} in M = L.rv_le(s, a1, c=c)
+                for w in a:
+                    e1: (X(i, w) if i < n else 0) == X(i, w) = L.if_P(lt)
+                    eq: (X(i, w) <= c) == ((X(i, w) if i < n else 0) <= c) = by(e1)
+                ev2: {w for w in a if (X(i, w) if i < n else 0) <= c} in M = L.event_same(ev, eq)
+            z: random_var(M, lambda w: X(i, w) if i < n else 0) = by(L.random_var_def, s, ev2)
+        else:
+            nl: ~(i < n)
+            for c in real:
+                ev0: {w for w in a if real(0) <= c} in M = L.event_const(s, c=(real(0) <= c))
+                for w in a:
+                    e2: (X(i, w) if i < n else 0) == 0 = L.if_not_P(nl)
+                    eq0: (real(0) <= c) == ((X(i, w) if i < n else 0) <= c) = by(e2)
+                ev3: {w for w in a if (X(i, w) if i < n else 0) <= c} in M = L.event_same(ev0, eq0)
+            z: random_var(M, lambda w: X(i, w) if i < n else 0) = by(L.random_var_def, s, ev3)
+        z2: random_var(M, lambda w: X(i, w) if i < n else 0) = z
+    all_: random_var(M, lambda w: psum(lambda i: X(i, w) if i < n else 0, n)) = L.rv_psum(s, z2, n=n)
+    for w in a:
+        for i in nat:
+            if i < n:
+                lt: i < n
+                v: (X(i, w) if i < n else 0) == X(i, w) = L.if_P(lt)
+                g1: implies(i < n, (X(i, w) if i < n else 0) == X(i, w)) = by(auto, v)
+            else:
+                nl: ~(i < n)
+                g1: implies(i < n, (X(i, w) if i < n else 0) == X(i, w)) = by(auto, nl)
+            g2: implies(i < n, (X(i, w) if i < n else 0) == X(i, w)) = g1
+        pc: psum(lambda i: X(i, w) if i < n else 0, n) == psum(lambda i: X(i, w), n) = by(L.psum_cong, g2)
+    return by(all_, pc)
+
+
+@theorem(theory='martingale_l2')
+def ml2_known(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], X: Fn[a, real], n: nat, p: real):
+    "What is known at time n is its own conditional expectation."
+    f, rx, ex = given(filtration(M, F), random_var(F(n), X), has_expect(M, P, X, p))
+    show(has_cond_expect(M, M, P, F(n), X, X))
+    s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+    for A in sets:
+        for r in real:
+            if A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r):
+                both: A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r)
+                g1: has_expect(M, P, lambda w: X(w) if w in A else 0, r) = L.conjD2(both)
+                st: implies(A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r), has_expect(M, P, lambda w: X(w) if w in A else 0, r)) = by(auto, g1)
+            else:
+                no: ~(A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r))
+                st: implies(A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r), has_expect(M, P, lambda w: X(w) if w in A else 0, r)) = by(auto, no)
+            st2: implies(A in F(n), implies(has_expect(M, P, lambda w: X(w) if w in A else 0, r), has_expect(M, P, lambda w: X(w) if w in A else 0, r))) = by(auto, st)
+    for A in sets:
+        if A in F(n):
+            in_: A in F(n)
+            sm: A in M = L.filtration_sub(f, in_)
+            g2: implies(A in F(n), A in M) = by(auto, sm)
+        else:
+            out_: ~(A in F(n))
+            g2: implies(A in F(n), A in M) = by(auto, out_)
+        sub: implies(A in F(n), A in M) = g2
+    return L.cond_expect_of_expect(ex, ex, s, sub, rx, st2)
+
+
+@theorem(theory='martingale_l2')
+def ml2_martingale_of_differences(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], D: Fn[nat, a, real]):
+    "A sum of differences, each with conditional expectation 0 given the past, is a martingale."
+    sp, f, rd, ex, ce = given(prob_space(M, P), filtration(M, F), all(random_var(F(Suc(i)), D(i)) for i in nat),
+        all(any(has_expect(M, P, D(i), r) for r in real) for i in nat), all(has_cond_expect(M, M, P, F(i), D(i), lambda w: real(0)) for i in nat))
+    show(martingale(M, P, F, lambda n, w: psum(lambda i: D(i, w), n)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        for i in nat:
+            if i < n:
+                lt: i < n
+                le: Suc(i) <= n = arith(lt)
+                for c in real:
+                    di: random_var(F(Suc(i)), D(i)) = rd
+                    s1: sigma_algebra(F(Suc(i))) = L.filtration_sigma(f)
+                    ev: {w for w in a if D(i, w) <= c} in F(Suc(i)) = L.rv_le(s1, di, c=c)
+                    ev2: {w for w in a if D(i, w) <= c} in F(n) = L.filtration_later(f, ev, le)
+                ri: random_var(F(n), D(i)) = by(L.random_var_def, s, ev2)
+                st: implies(i < n, random_var(F(n), D(i))) = by(auto, ri)
+            else:
+                nl: ~(i < n)
+                st: implies(i < n, random_var(F(n), D(i))) = by(auto, nl)
+            st2: implies(i < n, random_var(F(n), D(i))) = st
+        dd: all(implies(i < n, random_var(F(n), D(i))) for i in nat) = st2
+        rv: random_var(F(n), lambda w: psum(lambda i: D(i, w), n)) = L.ml2_rv_psum_below(s, dd)
+    for i in nat:
+        x_: any(has_expect(M, P, D(i), r) for r in real) = ex
+    sk: any(all(has_expect(M, P, D(i), e(i)) for i in nat) for e in coeffs) = by(L.skolem_thm, x_)
+    e, he = choose(sk)
+    for n in nat:
+        h1: has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), psum(e, n)) = L.expect_psum(sp, he, n=n)
+        h2: any(has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), r) for r in real) = by(h1, witness=psum(e, n))
+    for n in nat:
+        xr: random_var(F(n), lambda w: psum(lambda i: D(i, w), n)) = rv
+        x1: has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), psum(e, n)) = h1
+        k: has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), n), lambda w: psum(lambda i: D(i, w), n)) = L.ml2_known(f, xr, x1)
+        cn: has_cond_expect(M, M, P, F(n), D(n), lambda w: real(0)) = ce
+        ad: has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), n) + D(n, w), lambda w: psum(lambda i: D(i, w), n) + 0) = L.cond_expect_add(k, cn)
+        for w in a:
+            st: psum(lambda i: D(i, w), Suc(n)) == psum(lambda i: D(i, w), n) + D(n, w) = L.psum_def_2
+            q1: psum(lambda i: D(i, w), n) + D(n, w) == psum(lambda i: D(i, w), Suc(n)) = linarith(st)
+            q2: psum(lambda i: D(i, w), n) + 0 == psum(lambda i: D(i, w), n) = linarith
+        step: has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), Suc(n)), lambda w: psum(lambda i: D(i, w), n)) = L.cond_expect_same(ad, q1, q2)
+    cond: filtration(M, F) and all(random_var(F(n), lambda w: psum(lambda i: D(i, w), n)) for n in nat) and all(any(has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), Suc(n)), lambda w: psum(lambda i: D(i, w), n)) for n in nat) = by(auto, f, rv, h2, step)
+    eq = L.martingale_cond_expect(M, P, F, lambda n, w: psum(lambda i: D(i, w), n))
+    return by(auto, eq, cond)
+
+
+@theorem(theory='martingale_l2')
+def ml2_adapted_martingale(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], Z: Fn[nat, a, real], g: Fn[nat, a, real]):
+    "Redig, section 2.3, example 6: the martingale of an adapted integrable sequence."
+    sp, f, rz, ez, cg = given(prob_space(M, P), filtration(M, F), all(random_var(F(n), Z(n)) for n in nat),
+        all(any(has_expect(M, P, Z(n), r) for r in real) for n in nat), all(has_cond_expect(M, M, P, F(n), Z(Suc(n)), g(n)) for n in nat))
+    show(martingale(M, P, F, lambda n, w: psum(lambda i: Z(Suc(i), w) - g(i, w), n)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        s1: sigma_algebra(F(Suc(n))) = L.filtration_sigma(f)
+        c: has_cond_expect(M, M, P, F(n), Z(Suc(n)), g(n)) = cg
+        pt = L.cond_expect_parts(c)
+        rg: random_var(F(n), g(n)) = by(auto, pt)
+        for t in real:
+            gv: {w for w in a if g(n, w) <= t} in F(n) = L.rv_le(s, rg, c=t)
+            gl: n <= Suc(n) = arith
+            gv2: {w for w in a if g(n, w) <= t} in F(Suc(n)) = L.filtration_later(f, gv, gl)
+        rg1: random_var(F(Suc(n)), g(n)) = by(L.random_var_def, s1, gv2)
+        rz1: random_var(F(Suc(n)), Z(Suc(n))) = rz
+        rd: random_var(F(Suc(n)), lambda w: Z(Suc(n), w) - g(n, w)) = L.rv_sub(s1, rz1, rg1)
+        zi: any(has_expect(M, P, Z(Suc(n)), r) for r in real) = ez
+        p, hp = choose(zi)
+        gi: has_expect(M, P, g(n), p) = L.cond_expect_mean(c, hp)
+        di: has_expect(M, P, lambda w: Z(Suc(n), w) - g(n, w), p - p) = L.expect_sub(hp, gi)
+        de: any(has_expect(M, P, lambda w: Z(Suc(n), w) - g(n, w), r) for r in real) = by(di, witness=p - p)
+        kg: has_cond_expect(M, M, P, F(n), g(n), g(n)) = L.ml2_known(f, rg, gi)
+        nk: has_cond_expect(M, M, P, F(n), lambda w: -1 * g(n, w), lambda w: -1 * g(n, w)) = L.cond_expect_scale(kg, c=-1)
+        ad: has_cond_expect(M, M, P, F(n), lambda w: Z(Suc(n), w) + -1 * g(n, w), lambda w: g(n, w) + -1 * g(n, w)) = L.cond_expect_add(c, nk)
+        for w in a:
+            q1: Z(Suc(n), w) + -1 * g(n, w) == Z(Suc(n), w) - g(n, w) = by(ring)
+            q2: g(n, w) + -1 * g(n, w) == 0 = by(ring)
+        cd: has_cond_expect(M, M, P, F(n), lambda w: Z(Suc(n), w) - g(n, w), lambda w: real(0)) = L.cond_expect_same(ad, q1, q2)
+    return L.ml2_martingale_of_differences(sp, f, rd, de, cd)
+
+
+@theorem(theory='martingale_l2')
+def ml2_independent_sum(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], Y: Fn[nat, a, real]):
+    "Redig, section 2.3, example: sums of centred variables, each independent of the past, form a martingale."
+    sp, f, ry, ey, ind = given(prob_space(M, P), filtration(M, F), all(random_var(F(Suc(n)), Y(n)) for n in nat),
+        all(has_expect(M, P, Y(n), 0) for n in nat),
+        all(all(all(implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) for c in real) for A in sets) for n in nat))
+    show(martingale(M, P, F, lambda n, w: psum(lambda i: Y(i, w), n)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        ey0: has_expect(M, P, Y(n), 0) = ey
+        ex1: any(has_expect(M, P, Y(n), r) for r in real) = by(ey0, witness=0)
+        for A in sets:
+            if A in F(n):
+                in_: A in F(n)
+                sm: A in M = L.filtration_sub(f, in_)
+                g2: implies(A in F(n), A in M) = by(auto, sm)
+            else:
+                out_: ~(A in F(n))
+                g2: implies(A in F(n), A in M) = by(auto, out_)
+            sub: implies(A in F(n), A in M) = g2
+        for A in sets:
+            for c in real:
+                if A in F(n):
+                    in2: A in F(n)
+                    q_: P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c}) = by(ind, in2)
+                    h1: implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) = by(auto, q_)
+                else:
+                    out2: ~(A in F(n))
+                    h1: implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) = by(auto, out2)
+                i1: implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) = h1
+        cd: has_cond_expect(M, M, P, F(n), Y(n), lambda w: real(0)) = L.cond_expect_indep(ey0, s, sub, i1)
+    return L.ml2_martingale_of_differences(sp, f, ry, ex1, cd)
+
+
+@theorem(theory='martingale_l2')
+def ml2_product_step(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], Y: Fn[nat, a, real]):
+    "Redig, section 2.3, example: products of variables with conditional mean 1 form a martingale."
+    sp, f, rx, ex, cy, xs = given(prob_space(M, P), filtration(M, F), all(random_var(F(n), X(n)) for n in nat),
+        all(any(has_expect(M, P, X(n), r) for r in real) for n in nat), all(has_cond_expect(M, M, P, F(n), Y(n), lambda w: real(1)) for n in nat),
+        all(all(X(Suc(n), w) == X(n, w) * Y(n, w) for w in a) for n in nat))
+    show(martingale(M, P, F, X))
+    for n in nat:
+        c: has_cond_expect(M, M, P, F(n), Y(n), lambda w: real(1)) = cy
+        xr: random_var(F(n), X(n)) = rx
+        e1: any(has_expect(M, P, X(Suc(n)), r) for r in real) = ex
+        p, hp = choose(e1)
+        for w in a:
+            st: X(Suc(n), w) == X(n, w) * Y(n, w) = xs
+        rr_: p == p = L.eq_refl
+        hq: has_expect(M, P, lambda w: X(n, w) * Y(n, w), p) = L.expect_same(hp, st, rr_)
+        tk: has_cond_expect(M, M, P, F(n), lambda w: X(n, w) * Y(n, w), lambda w: X(n, w) * real(1)) = L.cexp_tok(sp, c, xr, hq)
+        for w in a:
+            q1: X(n, w) * Y(n, w) == X(Suc(n), w) = by(xs)
+            q2: X(n, w) * real(1) == X(n, w) = by(ring)
+        cd: has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) = L.cond_expect_same(tk, q1, q2)
+    cond: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat) = by(auto, f, rx, ex, cd)
+    eq = L.martingale_cond_expect(M, P, F, X)
+    return by(auto, eq, cond)
+
+
+@theorem(theory='martingale_l2')
+def ml2_rv_lift(M: Set[Set[a]], F: Fn[nat, Set[Set[a]]], X: Fn[a, real], n: nat):
+    f, rx = given(filtration(M, F), random_var(F(n), X))
+    show(random_var(M, X))
+    s: sigma_algebra(M) = L.ml2_filt_top(f)
+    for c in real:
+        e1: {w for w in a if X(w) <= c} in F(n) = L.rv_le(rx, c=c)
+        e2: {w for w in a if X(w) <= c} in M = L.filtration_sub(f, e1)
+    return by(L.random_var_def, s, e2)
+
+
+@theorem(theory='martingale_l2')
+def ml2_square_minus_n(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], S: Fn[nat, a, real]):
+    "Redig, section 2.3, example: S(n)^2 - n is a martingale when the increments have conditional variance 1."
+    sp, h, sq, cv = given(prob_space(M, P), martingale(M, P, F, S),
+        all(any(has_expect(M, P, lambda w: S(n, w) * S(n, w), r) for r in real) for n in nat),
+        all(has_cond_expect(M, M, P, F(n), lambda w: (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)), lambda w: real(1)) for n in nat))
+    show(martingale(M, P, F, lambda n, w: S(n, w) * S(n, w) - real(n)))
+    px = L.ml2_parts(h)
+    f: filtration(M, F) = L.conjD1(L.conjD2(px))
+    rs: all(random_var(F(n), S(n)) for n in nat) = L.conjD1(L.conjD2(L.conjD2(px)))
+    es: all(any(has_expect(M, P, S(n), r) for r in real) for n in nat) = L.conjD2(L.conjD2(L.conjD2(px)))
+    cs = L.cond_martingale_step(h)
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        sg = L.prob_space_sigma(sp)
+        sn: random_var(F(n), S(n)) = rs
+        a1: random_var(F(n), lambda w: S(n, w) * S(n, w)) = L.rv_mult(s, sn, sn)
+        c0: random_var(F(n), lambda w: -(real(n))) = L.rv_const(s, c=-(real(n)))
+        a2: random_var(F(n), lambda w: S(n, w) * S(n, w) + -(real(n))) = L.rv_add(s, a1, c0)
+        for w in a:
+            e0: S(n, w) * S(n, w) + -(real(n)) == S(n, w) * S(n, w) - real(n) = by(ring)
+        rv: random_var(F(n), lambda w: S(n, w) * S(n, w) - real(n)) = L.rv_same(a2, e0)
+        q1: any(has_expect(M, P, lambda w: S(n, w) * S(n, w), r) for r in real) = sq
+        u, hu = choose(q1)
+        cn: has_expect(M, P, lambda w: -(real(n)), -(real(n))) = L.expect_const(sp, c=-(real(n)))
+        su: has_expect(M, P, lambda w: S(n, w) * S(n, w) + -(real(n)), u + -(real(n))) = L.expect_add(hu, cn)
+        zz: u + -(real(n)) == u - real(n) = by(ring)
+        ex1: has_expect(M, P, lambda w: S(n, w) * S(n, w) - real(n), u - real(n)) = L.expect_same(su, e0, zz)
+        ee: any(has_expect(M, P, lambda w: S(n, w) * S(n, w) - real(n), r) for r in real) = by(ex1, witness=u - real(n))
+
+        s1: sigma_algebra(F(Suc(n))) = L.filtration_sigma(f)
+        sm: random_var(F(Suc(n)), S(Suc(n))) = rs
+        mn: random_var(M, S(Suc(n))) = L.ml2_rv_lift(f, sm)
+        mm: random_var(M, S(n)) = L.ml2_rv_lift(f, sn)
+        md: random_var(M, lambda w: S(Suc(n), w) - S(n, w)) = L.rv_sub(sg, mn, mm)
+        msd: random_var(M, lambda w: S(n, w) * (S(Suc(n), w) - S(n, w))) = L.rv_mult(sg, mm, md)
+        v1: any(has_expect(M, P, lambda w: S(Suc(n), w) * S(Suc(n), w), r) for r in real) = sq
+        t, ht = choose(v1)
+        dom: has_expect(M, P, lambda w: 2 * (S(n, w) * S(n, w)) + S(Suc(n), w) * S(Suc(n), w), 2 * u + t) = L.expect_add(L.expect_scale(hu, c=2), ht)
+        for w in a:
+            s1_: 0 <= (S(Suc(n), w) - 2 * S(n, w)) * (S(Suc(n), w) - 2 * S(n, w)) = L.real_le_square
+            s2_: 0 <= S(Suc(n), w) * S(Suc(n), w) = L.real_le_square
+            s3_: 0 <= (S(Suc(n), w)) * (S(Suc(n), w)) = L.real_le_square
+            x1: (S(Suc(n), w) - 2 * S(n, w)) * (S(Suc(n), w) - 2 * S(n, w)) == S(Suc(n), w) * S(Suc(n), w) - 4 * (S(n, w) * (S(Suc(n), w) - S(n, w))) - 4 * (S(n, w) * S(n, w)) + 4 * (S(n, w) * S(n, w)) - 0 = by(ring)
+            s4_: 0 <= (S(Suc(n), w) + S(n, w) - S(n, w)) * (S(Suc(n), w) + S(n, w) - S(n, w)) = L.real_le_square
+            y1: 0 <= (S(n, w) + (S(Suc(n), w) - S(n, w))) * (S(n, w) + (S(Suc(n), w) - S(n, w))) = L.real_le_square
+            y2: 0 <= (2 * S(n, w) - S(Suc(n), w)) * (2 * S(n, w) - S(Suc(n), w)) = L.real_le_square
+            y3: (2 * S(n, w) - S(Suc(n), w)) * (2 * S(n, w) - S(Suc(n), w)) == 4 * (S(n, w) * S(n, w)) - 4 * (S(n, w) * S(Suc(n), w)) + S(Suc(n), w) * S(Suc(n), w) = by(ring)
+            y4: 0 <= (S(n, w) + S(Suc(n), w)) * (S(n, w) + S(Suc(n), w)) = L.real_le_square
+            y5: (S(n, w) + S(Suc(n), w)) * (S(n, w) + S(Suc(n), w)) == S(n, w) * S(n, w) + 2 * (S(n, w) * S(Suc(n), w)) + S(Suc(n), w) * S(Suc(n), w) = by(ring)
+            y6: S(n, w) * (S(Suc(n), w) - S(n, w)) == S(n, w) * S(Suc(n), w) - S(n, w) * S(n, w) = by(ring)
+            y7: 0 <= S(n, w) * S(n, w) = L.real_le_square
+            hi: S(n, w) * (S(Suc(n), w) - S(n, w)) <= 2 * (S(n, w) * S(n, w)) + S(Suc(n), w) * S(Suc(n), w) = linarith(y2, y3, y6, y7, s2_)
+            lo: -(2 * (S(n, w) * S(n, w)) + S(Suc(n), w) * S(Suc(n), w)) <= S(n, w) * (S(Suc(n), w) - S(n, w)) = linarith(y4, y5, y6, y7, s2_)
+        sdx: any(has_expect(M, P, lambda w: S(n, w) * (S(Suc(n), w) - S(n, w)), r) for r in real) = L.expect_dominated(msd, dom, lo, hi)
+        p, hp = choose(sdx)
+        e1: any(has_expect(M, P, S(n), r) for r in real) = es
+        m, hm = choose(e1)
+        kn: has_cond_expect(M, M, P, F(n), S(n), S(n)) = L.ml2_known(f, sn, hm)
+        c1: has_cond_expect(M, M, P, F(n), S(Suc(n)), S(n)) = cs
+        nk: has_cond_expect(M, M, P, F(n), lambda w: -1 * S(n, w), lambda w: -1 * S(n, w)) = L.cond_expect_scale(kn, c=-1)
+        ad: has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) + -1 * S(n, w), lambda w: S(n, w) + -1 * S(n, w)) = L.cond_expect_add(c1, nk)
+        for w in a:
+            d1: S(Suc(n), w) + -1 * S(n, w) == S(Suc(n), w) - S(n, w) = by(ring)
+            d2: S(n, w) + -1 * S(n, w) == 0 = by(ring)
+        cd: has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) - S(n, w), lambda w: real(0)) = L.cond_expect_same(ad, d1, d2)
+        tk: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * (S(Suc(n), w) - S(n, w)), lambda w: S(n, w) * real(0)) = L.cexp_tok(sp, cd, sn, hp)
+        tk2: has_cond_expect(M, M, P, F(n), lambda w: 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))), lambda w: 2 * (S(n, w) * real(0))) = L.cond_expect_scale(tk, c=2)
+        kq: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w), lambda w: S(n, w) * S(n, w)) = L.ml2_known(f, a1, hu)
+        for A in sets:
+            if A in F(n):
+                in_: A in F(n)
+                sm_: A in M = L.filtration_sub(f, in_)
+                g2: implies(A in F(n), A in M) = by(auto, sm_)
+            else:
+                out_: ~(A in F(n))
+                g2: implies(A in F(n), A in M) = by(auto, out_)
+            sub: implies(A in F(n), A in M) = g2
+        kc: has_cond_expect(M, M, P, F(n), lambda w: -(real(Suc(n))), lambda w: -(real(Suc(n)))) = L.cond_expect_const(sp, s, sub)
+        v2: has_cond_expect(M, M, P, F(n), lambda w: (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)), lambda w: real(1)) = cv
+        z1: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0))) = L.cond_expect_add(kq, tk2)
+        z2: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0)) + real(1)) = L.cond_expect_add(z1, v2)
+        z3: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)) + -(real(Suc(n))), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0)) + real(1) + -(real(Suc(n)))) = L.cond_expect_add(z2, kc)
+        sj: real(Suc(n)) == real(n) + 1 = L.real_of_nat_suc
+        for w in a:
+            r1: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)) == S(Suc(n), w) * S(Suc(n), w) = by(ring)
+            r2: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)) + -(real(Suc(n))) == S(Suc(n), w) * S(Suc(n), w) - real(Suc(n)) = linarith(r1)
+            o1: S(n, w) * real(0) == 0 = by(ring)
+            r3: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0)) + real(1) + -(real(Suc(n))) == S(n, w) * S(n, w) - real(n) = linarith(o1, sj)
+        cf: has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) * S(Suc(n), w) - real(Suc(n)), lambda w: S(n, w) * S(n, w) - real(n)) = L.cond_expect_same(z3, r2, r3)
+    cond: filtration(M, F) and all(random_var(F(n), lambda w: S(n, w) * S(n, w) - real(n)) for n in nat) and all(any(has_expect(M, P, lambda w: S(n, w) * S(n, w) - real(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) * S(Suc(n), w) - real(Suc(n)), lambda w: S(n, w) * S(n, w) - real(n)) for n in nat) = by(auto, f, rv, ee, cf)
+    eq = L.martingale_cond_expect(M, P, F, lambda n, w: S(n, w) * S(n, w) - real(n))
+    return by(auto, eq, cond)
