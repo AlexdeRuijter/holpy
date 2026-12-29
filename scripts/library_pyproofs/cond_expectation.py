@@ -17,6 +17,8 @@ SET = TConst('set', TVar('a'))
 register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('funs')(lambda _c, _e: Domain(TFun(TVar('a'), RealType)))
 register_domain('coeffs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
+register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
+register_domain('rsets')(lambda _c, _e: Domain(TConst('set', RealType)))
 register_domain('processes')(lambda _c, _e: Domain(TFun(NatType, TFun(TVar('a'), RealType))))
 
 
@@ -389,3 +391,742 @@ def cexp_tok(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real]
                 zxr: has_expect(M, P, lambda w: Z(w) * Y(w) if w in A else 0, r) = L.expect_same(hr2, zr, e2)
             al: implies(A in F, implies(has_expect(M, P, lambda w: Z(w) * X(w) if w in A else 0, r), has_expect(M, P, lambda w: Z(w) * Y(w) if w in A else 0, r))) = auto
     return L.cond_expect_of_expect(zx, hzy, s, sub, rzy, al)
+
+@theorem(theory='cond_expectation')
+def cexp_union(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Q: Fn[nat, Fn[a, bool]]):
+    "Countably many statements that hold outside a null set of F hold together outside one."
+    sp, s, sub, h = given(prob_space(M, P), sigma_algebra(F), all(implies(A in F, A in M) for A in sets),
+        all(any((N in F) and (P(N) == 0) and all(implies(~(w in N), Q(n, w)) for w in a) for N in sets) for n in nat))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(Q(n, w) for n in nat)) for w in a) for N in sets))
+    sk: any(all((S(n) in F) and (P(S(n)) == 0) and all(implies(~(w in S(n)), Q(n, w)) for w in a) for n in nat) for S in setseqs) = by(L.skolem_thm, h)
+    S, hS = choose(sk)
+    C = {w for w in a if any(w in S(n) for n in nat)}
+    for n in nat:
+        hn: (S(n) in F) and (P(S(n)) == 0) and all(implies(~(w in S(n)), Q(n, w)) for w in a) = hS
+        f: S(n) in F = L.conjD1(hn)
+        m: S(n) in M = by(sub, f)
+        z: P(S(n)) == 0 = L.conjD1(L.conjD2(hn))
+        q: all(implies(~(w in S(n)), Q(n, w)) for w in a) = L.conjD2(L.conjD2(hn))
+    for w in a:
+        mc: (w in C) == any(w in S(n) for n in nat) = L.member_collect
+    cz: P(C) == 0 = L.prob_null_union(sp, m, z, mc)
+    for n in nat:
+        ev: {w for w in a if w in S(n)} in F = L.event_member(f)
+    cF: C in F = L.event_ex(s, ev)
+    for w in a:
+        if ~(w in C):
+            nc: ~(w in C)
+            for n in nat:
+                if w in S(n):
+                    i: w in S(n)
+                    ex: any(w in S(k) for k in nat) = by(i, witness=n)
+                    bad: w in C = by(auto, mc, ex)
+                ni: ~(w in S(n)) = by(auto, nc, bad)
+                qq: Q(n, w) = by(q, ni)
+        al: implies(~(w in C), all(Q(n, w) for n in nat)) = auto
+    all3: (C in F) and (P(C) == 0) and all(implies(~(w in C), all(Q(n, w) for n in nat)) for w in a) = by(auto, cF, cz, al)
+    return by(all3, witness=C)
+
+@theorem(theory='cond_expectation')
+def cexp_both(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Q: Fn[a, bool], R: Fn[a, bool]):
+    "Two statements that hold outside null sets of F hold together outside one."
+    sp, s, sub, h, k = given(prob_space(M, P), sigma_algebra(F), all(implies(A in F, A in M) for A in sets),
+        any((N in F) and (P(N) == 0) and all(implies(~(w in N), Q(w)) for w in a) for N in sets),
+        any((N in F) and (P(N) == 0) and all(implies(~(w in N), R(w)) for w in a) for N in sets))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), Q(w) and R(w)) for w in a) for N in sets))
+
+    def T(n: nat, w: a):
+        return Q(w) if n == 0 else R(w)
+
+    A, hA = choose(h)
+    B, hB = choose(k)
+    qa: all(implies(~(w in A), Q(w)) for w in a) = L.conjD2(L.conjD2(hA))
+    rb: all(implies(~(w in B), R(w)) for w in a) = L.conjD2(L.conjD2(hB))
+    for n in nat:
+        if n == 0:
+            z: n == 0
+            for w in a:
+                if ~(w in A):
+                    oa: ~(w in A)
+                    q1: Q(w) = by(qa, oa)
+                    e: T(n, w) == Q(w) = L.if_P(z)
+                    t1: T(n, w) = by(e, q1)
+                c1: implies(~(w in A), T(n, w)) = auto
+            z1: (A in F) and (P(A) == 0) and all(implies(~(w in A), T(n, w)) for w in a) = by(auto, L.conjD1(hA), L.conjD1(L.conjD2(hA)), c1)
+            ex: any((N in F) and (P(N) == 0) and all(implies(~(w in N), T(n, w)) for w in a) for N in sets) = by(z1, witness=A)
+        else:
+            z: ~(n == 0)
+            for w in a:
+                if ~(w in B):
+                    ob: ~(w in B)
+                    r1: R(w) = by(rb, ob)
+                    e2: T(n, w) == R(w) = L.if_not_P(z)
+                    t2: T(n, w) = by(e2, r1)
+                c2: implies(~(w in B), T(n, w)) = auto
+            z2: (B in F) and (P(B) == 0) and all(implies(~(w in B), T(n, w)) for w in a) = by(auto, L.conjD1(hB), L.conjD1(L.conjD2(hB)), c2)
+            ex2: any((N in F) and (P(N) == 0) and all(implies(~(w in N), T(n, w)) for w in a) for N in sets) = by(z2, witness=B)
+        each: any((N in F) and (P(N) == 0) and all(implies(~(w in N), T(n, w)) for w in a) for N in sets) = by(auto, ex, ex2)
+    u = L.cexp_union(sp, s, sub, each)
+    N, hN = choose(u)
+    nF: N in F = L.conjD1(hN)
+    nz: P(N) == 0 = L.conjD1(L.conjD2(hN))
+    al: all(implies(~(w in N), all(T(n, w) for n in nat)) for w in a) = L.conjD2(L.conjD2(hN))
+    for w in a:
+        if ~(w in N):
+            off: ~(w in N)
+            ts: all(T(n, w) for n in nat) = by(al, off)
+            t0: T(0, w) = by(ts)
+            t1: T(1, w) = by(ts)
+            e0: T(0, w) == Q(w) = L.if_P1
+            n1: ~(nat(1) == 0) = linarith
+            e1: T(1, w) == R(w) = L.if_not_P(n1)
+            q: Q(w) = by(e0, t0)
+            r: R(w) = by(e1, t1)
+            qr: Q(w) and R(w) = L.conjI(q, r)
+        fin: implies(~(w in N), Q(w) and R(w)) = auto
+    all3: (N in F) and (P(N) == 0) and all(implies(~(w in N), Q(w) and R(w)) for w in a) = by(auto, nF, nz, fin)
+    return by(all3, witness=N)
+
+@theorem(theory='cond_expectation')
+def cexp_sup(u: "nat ⇒ real", n: nat, B: real):
+    "The least upper bound of the tail of a bounded sequence."
+    h = given(all(u(k) <= B for k in nat))
+    show(all(implies(n <= k, u(k) <= sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)})) for k in nat)
+        and all(implies(all(implies(n <= k, u(k) <= c) for k in nat), sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) <= c) for c in real))
+    S = {x for x in real if any((n <= k) and (x == u(k)) for k in nat)}
+    for x in real:
+        mx: (x in S) == any((n <= k) and (x == u(k)) for k in nat) = L.member_collect
+        if x in S:
+            hx: x in S
+            ex: any((n <= k) and (x == u(k)) for k in nat) = by(auto, mx, hx)
+            k, hk = choose(ex)
+            uk: u(k) <= B = h
+            le: x <= B = linarith(uk, L.conjD2(hk))
+        bd: implies(x in S, x <= B) = auto
+    n0: n <= n = linarith
+    r0: u(n) == u(n) = L.eq_refl
+    w0: (n <= n) and (u(n) == u(n)) = L.conjI(n0, r0)
+    ex0: any((n <= k) and (u(n) == u(k)) for k in nat) = by(w0, witness=n)
+    m0: (u(n) in S) == any((n <= k) and (u(n) == u(k)) for k in nat) = L.member_collect
+    in0: u(n) in S = by(auto, m0, ex0)
+    if S == Set[real]():
+        e: S == Set[real]()
+        bad: u(n) in Set[real]() = by(e, in0)
+        ff: False = by(auto, bad, L.member_empty(x=u(n)))
+    ne: ~(S == Set[real]()) = auto
+    for k in nat:
+        if n <= k:
+            nk: n <= k
+            rk: u(k) == u(k) = L.eq_refl
+            wk: (n <= k) and (u(k) == u(k)) = L.conjI(nk, rk)
+            exk: any((n <= j) and (u(k) == u(j)) for j in nat) = by(wk, witness=k)
+            mk: (u(k) in S) == any((n <= j) and (u(k) == u(j)) for j in nat) = L.member_collect
+            ink: u(k) in S = by(auto, mk, exk)
+            up: u(k) <= sup(S) = L.real_le_sup(ink, L.real_le_refl(x=u(k)), bd)
+        ub: implies(n <= k, u(k) <= sup(S)) = auto
+    for c in real:
+        if all(implies(n <= k, u(k) <= c) for k in nat):
+            hc: all(implies(n <= k, u(k) <= c) for k in nat)
+            for x in real:
+                mx2: (x in S) == any((n <= k) and (x == u(k)) for k in nat) = L.member_collect
+                if x in S:
+                    hx2: x in S
+                    ex2: any((n <= k) and (x == u(k)) for k in nat) = by(auto, mx2, hx2)
+                    j, hj = choose(ex2)
+                    nj: n <= j = L.conjD1(hj)
+                    uj: u(j) <= c = by(hc, nj)
+                    le2: x <= c = linarith(uj, L.conjD2(hj))
+                bd2: implies(x in S, x <= c) = auto
+            lo: sup(S) <= c = L.real_sup_le(ne, bd2)
+        least: implies(all(implies(n <= k, u(k) <= c) for k in nat), sup(S) <= c) = auto
+    return L.conjI(ub, least)
+
+@theorem(theory='cond_expectation')
+def cexp_inc_add(u: "nat ⇒ real", n: nat, d: nat):
+    h = given(all(u(k) <= u(Suc(k)) for k in nat))
+    show(u(n) <= u(n + d))
+    match d:
+        case 0:
+            z: n + 0 == n = linarith
+            r: u(n) <= u(n) = L.real_le_refl
+            b: u(n) <= u(n + 0) = by(z, r)
+        case Suc(j):
+            st: all(u(k) <= u(k + 1) for k in nat) = h
+            s: u(n + j) <= u((n + j) + 1) = st
+            ih = cexp_inc_add(u, n, j)
+            e: n + Suc(j) == (n + j) + 1 = linarith
+            t: u(n) <= u((n + j) + 1) = linarith(ih, s)
+            i: u(n) <= u(n + Suc(j)) = by(e, t)
+
+@theorem(theory='cond_expectation')
+def cexp_inc_le(u: "nat ⇒ real", n: nat, l: real):
+    "An increasing sequence stays below its limit."
+    h, lim = given(all(u(k) <= u(Suc(k)) for k in nat), seq_lim(u, l))
+    show(u(n) <= l)
+    if ~(u(n) <= l):
+        c: ~(u(n) <= l)
+        d0: 0 < u(n) - l = linarith(c)
+        N, hN = choose(L.seq_lim_near(lim, d0))
+        M0 = n + N
+        nM: n <= M0 = linarith(L.real_pos(n=N))
+        NM: N <= M0 = linarith
+        near: abs(u(M0) - l) < u(n) - l = by(hN, NM)
+        le0: u(n) <= u(n + N) = L.cexp_inc_add(h)
+        le: u(n) <= u(M0) = le0
+        ab: -(abs(u(M0) - l)) <= u(M0) - l and u(M0) - l <= abs(u(M0) - l) = by(L.real_abs_bounds, L.real_le_refl(x=abs(u(M0) - l)))
+        a1: u(M0) - l <= abs(u(M0) - l) = L.conjD2(ab)
+        bad: False = linarith(near, le, a1)
+    return auto
+
+@theorem(theory='cond_expectation')
+def cexp_small(e: real):
+    h = given(0 < e)
+    show(any(1 / (real(k) + 1) < e for k in nat))
+    ys: all(any(y < real(n) * e for n in nat) for y in real) = by(L.real_arch, h)
+    ex: any(real(1) < real(n) * e for n in nat) = ys
+    k, hk = choose(ex)
+    d: 0 < real(k) + 1 = linarith(L.real_pos(n=k))
+    l: 1 < e * (real(k) + 1) = linarith(hk, h)
+    r: 1 / (real(k) + 1) < e = by(L.real_lt_ldiv_eq, d, l)
+    return by(r, witness=k)
+
+@theorem(theory='cond_expectation')
+def cexp_inc_step_neg(u: "nat ⇒ real", n: nat, m: nat):
+    h, nm = given(all(-1 * u(k) <= -1 * u(Suc(k)) for k in nat), n <= m)
+    show(-1 * u(n) <= -1 * u(m))
+    d = m - n
+    e: n + (m - n) == m = linarith(nm)
+    le: -1 * u(n) <= -1 * u(n + (m - n)) = L.cexp_inc_add(h, u=lambda k: -1 * u(k), n=n, d=m - n)
+    return by(e, le)
+
+@theorem(theory='cond_expectation')
+def cexp_dec_step(u: "nat ⇒ real", n: nat, m: nat):
+    h, nm = given(all(u(Suc(k)) <= u(k) for k in nat), n <= m)
+    show(u(m) <= u(n))
+    for k in nat:
+        st: u(Suc(k)) <= u(k) = h
+        g: -1 * u(k) <= -1 * u(Suc(k)) = linarith(st)
+    r: -1 * u(n) <= -1 * u(m) = L.cexp_inc_step_neg(g, nm)
+    return linarith(r)
+
+@theorem(theory='cond_expectation')
+def cexp_down_zero(u: "nat ⇒ real"):
+    "A nonnegative decreasing sequence that gets below every 1/(k+1) goes to zero."
+    dec, pos, low = given(all(u(Suc(n)) <= u(n) for n in nat), all(0 <= u(n) for n in nat), all(~all(1 / (real(k) + 1) < u(n) for n in nat) for k in nat))
+    show(seq_lim(u, 0))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            k, hk = choose(L.cexp_small(ep))
+            nl: ~all(1 / (real(k) + 1) < u(n) for n in nat) = low
+            if ~any(~(1 / (real(k) + 1) < u(n)) for n in nat):
+                no: ~any(~(1 / (real(k) + 1) < u(n)) for n in nat)
+                for n in nat:
+                    if ~(1 / (real(k) + 1) < u(n)):
+                        g: ~(1 / (real(k) + 1) < u(n))
+                        ee: any(~(1 / (real(k) + 1) < u(m)) for m in nat) = by(g, witness=n)
+                        bad: False = by(auto, no, ee)
+                    yes: 1 / (real(k) + 1) < u(n) = auto
+                ff: False = by(auto, nl, yes)
+            ex: any(~(1 / (real(k) + 1) < u(n)) for n in nat) = auto
+            N, hN = choose(ex)
+            for n in nat:
+                if N <= n:
+                    nn: N <= n
+                    mono: u(n) <= u(N) = L.cexp_dec_step(dec, nn)
+                    ge: 0 <= u(n) = pos
+                    lt: u(n) < e = linarith(mono, hN, hk)
+                    ab: abs(u(n)) == u(n) = L.real_abs_pos_eq(ge)
+                    r: abs(u(n) - 0) < e = linarith(ab, lt)
+                imp: implies(N <= n, abs(u(n) - 0) < e) = auto
+            exn: any(all(implies(M0 <= n, abs(u(n) - 0) < e) for n in nat) for M0 in nat) = by(imp, witness=N)
+        out: implies(0 < e, any(all(implies(M0 <= n, abs(u(n) - 0) < e) for n in nat) for M0 in nat)) = auto
+    return by(L.seq_lim_def, out)
+
+@theorem(theory='cond_expectation')
+def cexp_inv(k: nat):
+    show((0 < 1 / (real(k) + 1)) and (1 / (real(k) + 1) <= 1))
+    d: 0 < real(k) + 1 = linarith(L.real_pos(n=k))
+    z: real(0) < 1 = linarith
+    a1: 0 < 1 / (real(k) + 1) = L.real_lt_div(z, d)
+    le: real(1) <= real(k) + 1 = linarith(L.real_pos(n=k))
+    le2: real(1) <= 1 * (real(k) + 1) = linarith(le)
+    a2: 1 / (real(k) + 1) <= 1 = by(L.real_le_ldiv_eq, d, le2)
+    return L.conjI(a1, a2)
+
+@theorem(theory='cond_expectation')
+def cexp_zero_factor(c: real, x: real):
+    h, k, l = given(0 < c, 0 <= x, c * x <= 0)
+    show(x == 0)
+    if ~(x == 0):
+        n: ~(x == 0)
+        p: 0 < x = linarith(k, n)
+        q: 0 < c * x = L.real_lt_mul(h, p)
+        bad: False = linarith(q, l)
+    return auto
+
+@theorem(theory='cond_expectation')
+def cexp_off_set(F: Set[Set[a]], P: Fn[Set[a], real], Q: Fn[a, bool]):
+    "A null set gives the statement that fails off it."
+    hA, z = given({w for w in a if Q(w)} in F, P({w for w in a if Q(w)}) == 0)
+    show(any((C in F) and (P(C) == 0) and all(implies(~(w in C), ~Q(w)) for w in a) for C in sets))
+    A = {w for w in a if Q(w)}
+    for w in a:
+        mm: (w in A) == Q(w) = L.member_collect
+        q: implies(~(w in A), ~Q(w)) = by(auto, mm)
+    all3: (A in F) and (P(A) == 0) and all(implies(~(w in A), ~Q(w)) for w in a) = by(auto, hA, z, q)
+    return by(all3, witness=A)
+
+@theorem(theory='cond_expectation')
+def cexp_not_le(x: real, y: real):
+    show(~(x <= y) == (y < x))
+    if y < x:
+        c: y < x
+        n1: ~(x <= y) = linarith(c)
+        r1: ~(x <= y) == (y < x) = by(auto, c, n1)
+    else:
+        c: ~(y < x)
+        d: x <= y = linarith(c)
+        r2: ~(x <= y) == (y < x) = by(auto, c, d)
+    return by(auto, r1, r2)
+
+@theorem(theory='cond_expectation')
+def cexp_off_set_mem(F: Set[Set[a]], P: Fn[Set[a], real], A: Set[a]):
+    hA, z = given(A in F, P(A) == 0)
+    show(any((C in F) and (P(C) == 0) and all(implies(~(w in C), ~(w in A)) for w in a) for C in sets))
+    for w in a:
+        q: implies(~(w in A), ~(w in A)) = auto
+    all3: (A in F) and (P(A) == 0) and all(implies(~(w in A), ~(w in A)) for w in a) = by(auto, hA, z, q)
+    return by(all3, witness=A)
+
+@theorem(theory='cond_expectation')
+def cexp_sup_rv(M: Set[Set[a]], X: Fn[nat, Fn[a, real]], n: nat, B: Fn[a, real]):
+    "The least upper bound of the tail of bounded variables is a variable."
+    s, rv, bd = given(sigma_algebra(M), all(random_var(M, lambda w: X(k, w)) for k in nat), all(X(k, w) <= B(w) for k in nat for w in a))
+    show(random_var(M, lambda w: sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)})))
+    for c in real:
+        for k in nat:
+            r: random_var(M, lambda w: X(k, w)) = rv
+            d1: all({w for w in a if X(k, w) <= t} in M for t in real) = by(L.random_var_def, r)
+            e: {w for w in a if X(k, w) <= c} in M = d1
+            if n <= k:
+                nk: n <= k
+                for w in a:
+                    q: (X(k, w) <= c) == implies(n <= k, X(k, w) <= c) = by(auto, nk)
+                e1: {w for w in a if implies(n <= k, X(k, w) <= c)} in M = L.event_same(e, q)
+            else:
+                nk: ~(n <= k)
+                all_: {w for w in a if True} in M = L.event_const(s)
+                for w in a:
+                    q2: True == implies(n <= k, X(k, w) <= c) = by(auto, nk)
+                e2: {w for w in a if implies(n <= k, X(k, w) <= c)} in M = L.event_same(all_, q2)
+            each: {w for w in a if implies(n <= k, X(k, w) <= c)} in M = by(auto, e1, e2)
+        ev: {w for w in a if all(implies(n <= k, X(k, w) <= c) for k in nat)} in M = L.event_all(s, each)
+        for w in a:
+            for k in nat:
+                bk: X(k, w) <= B(w) = bd
+            sp = L.cexp_sup(bk, n=n)
+            up = L.conjD1(sp)
+            least = L.conjD2(sp)
+            if all(implies(n <= k, X(k, w) <= c) for k in nat):
+                hc: all(implies(n <= k, X(k, w) <= c) for k in nat)
+                lo: sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c = by(least, hc)
+            d1: implies(all(implies(n <= k, X(k, w) <= c) for k in nat), sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c) = auto
+            if sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c:
+                hs: sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c
+                for k in nat:
+                    if n <= k:
+                        nk2: n <= k
+                        u1: X(k, w) <= sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) = by(up, nk2)
+                        u2: X(k, w) <= c = linarith(u1, hs)
+                    al: implies(n <= k, X(k, w) <= c) = auto
+            d2: implies(sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c, all(implies(n <= k, X(k, w) <= c) for k in nat)) = auto
+            iff: all(implies(n <= k, X(k, w) <= c) for k in nat) == (sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c) = by(auto, d1, d2)
+        fin: {w for w in a if sup({x for x in real if any((n <= k) and (x == X(k, w)) for k in nat)}) <= c} in M = L.event_same(ev, iff)
+    return by(L.random_var_def, fin)
+
+@theorem(theory='cond_expectation')
+def cexp_ae_down(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], W: Fn[nat, Fn[a, real]], e: Fn[nat, real], N: Set[a]):
+    "Variables that go down off a null set, with expectations going to zero, go to zero off a null set."
+    sp, s, sub, rv, ex, lim, nF, nz, nn, dec = given(prob_space(M, P), sigma_algebra(F), all(implies(A in F, A in M) for A in sets),
+        all(random_var(F, W(n)) for n in nat), all(has_expect(M, P, lambda w: W(n, w), e(n)) for n in nat),
+        seq_lim(e, 0), N in F, P(N) == 0,
+        all(implies(~(w in N), 0 <= W(n, w)) for n in nat for w in a),
+        all(implies(~(w in N), W(Suc(n), w) <= W(n, w)) for n in nat for w in a))
+    show(any((C in F) and (P(C) == 0) and all(implies(~(w in C), seq_lim(lambda n: W(n, w), 0)) for w in a) for C in sets))
+    sg = L.prob_space_sigma(sp)
+    nM: N in M = by(sub, nF)
+    for k in nat:
+        d = L.cexp_inv(k)
+        dpos: 0 < 1 / (real(k) + 1) = L.conjD1(d)
+        A = {w for w in a if all(1 / (real(k) + 1) < W(n, w) for n in nat)}
+        for n in nat:
+            r: random_var(F, W(n)) = rv
+            d1: all({w for w in a if W(n, w) <= t} in F for t in real) = by(L.random_var_def, r)
+            le0: {w for w in a if W(n, w) <= 1 / (real(k) + 1)} in F = d1
+            nt: {w for w in a if ~(W(n, w) <= 1 / (real(k) + 1))} in F = L.event_not(s, le0)
+            for w in a:
+                q: ~(W(n, w) <= 1 / (real(k) + 1)) == (1 / (real(k) + 1) < W(n, w)) = L.cexp_not_le
+            ev: {w for w in a if 1 / (real(k) + 1) < W(n, w)} in F = L.event_same(nt, q)
+        aF: A in F = L.event_all(s, ev)
+        aM: A in M = by(sub, aF)
+        for n in nat:
+            ia: has_expect(M, P, lambda w: real(1) if w in A else 0, P(A)) = L.expect_indicator(sp, aM)
+            sc: has_expect(M, P, lambda w: (1 / (real(k) + 1)) * (real(1) if w in A else 0), (1 / (real(k) + 1)) * P(A)) = L.expect_scale(ia, c=1 / (real(k) + 1))
+            en: has_expect(M, P, lambda w: W(n, w), e(n)) = ex
+            for w in a:
+                if ~(w in N):
+                    off: ~(w in N)
+                    pos: 0 <= W(n, w) = by(nn, off)
+                    mm: (w in A) == all(1 / (real(k) + 1) < W(n, w) for n in nat) = L.member_collect
+                    if w in A:
+                        ina: w in A
+                        al: all(1 / (real(k) + 1) < W(n, w) for n in nat) = by(auto, mm, ina)
+                        gt: 1 / (real(k) + 1) < W(n, w) = al
+                        i1: (real(1) if w in A else 0) == 1 = L.if_P(ina)
+                        m1: (1 / (real(k) + 1)) * 1 == 1 / (real(k) + 1) = L.real_mul_rid
+                        q1: (1 / (real(k) + 1)) * (real(1) if w in A else 0) == 1 / (real(k) + 1) = by(i1, m1)
+                        le1: (1 / (real(k) + 1)) * (real(1) if w in A else 0) <= W(n, w) = linarith(q1, gt)
+                    else:
+                        ina: ~(w in A)
+                        i0: (real(1) if w in A else 0) == 0 = L.if_not_P(ina)
+                        m0: (1 / (real(k) + 1)) * 0 == 0 = L.real_mul_rzero
+                        q0: (1 / (real(k) + 1)) * (real(1) if w in A else 0) == 0 = by(i0, m0)
+                        le2: (1 / (real(k) + 1)) * (real(1) if w in A else 0) <= W(n, w) = linarith(q0, pos)
+                    le: (1 / (real(k) + 1)) * (real(1) if w in A else 0) <= W(n, w) = by(auto, le1, le2)
+                both: implies(~(w in N), (1 / (real(k) + 1)) * (real(1) if w in A else 0) <= W(n, w)) = auto
+            bnd: (1 / (real(k) + 1)) * P(A) <= e(n) = L.cexp_ae_le(sc, en, nM, nz, both)
+        c1: seq_lim(lambda n: (1 / (real(k) + 1)) * P(A), (1 / (real(k) + 1)) * P(A)) = L.seq_lim_const
+        up: (1 / (real(k) + 1)) * P(A) <= 0 = L.seq_lim_le(c1, lim, bnd)
+        p0: 0 <= P(A) = L.prob_nonneg(sp, aM)
+        zA: P(A) == 0 = L.cexp_zero_factor(dpos, p0, up)
+        ex1: any((C in F) and (P(C) == 0) and all(implies(~(w in C), ~all(1 / (real(k) + 1) < W(n, w) for n in nat)) for w in a) for C in sets) = L.cexp_off_set(aF, zA)
+    nul: any((C in F) and (P(C) == 0) and all(implies(~(w in C), all(~all(1 / (real(k) + 1) < W(n, w) for n in nat) for k in nat)) for w in a) for C in sets) = L.cexp_union(sp, s, sub, ex1)
+    exN: any((C in F) and (P(C) == 0) and all(implies(~(w in C), ~(w in N)) for w in a) for C in sets) = L.cexp_off_set_mem(nF, nz)
+    bb: any((C in F) and (P(C) == 0) and all(implies(~(w in C), all(~all(1 / (real(k) + 1) < W(n, w) for n in nat) for k in nat) and ~(w in N)) for w in a) for C in sets) = L.cexp_both(sp, s, sub, nul, exN)
+    C, hC = choose(bb)
+    cf: C in F = L.conjD1(hC)
+    cz: P(C) == 0 = L.conjD1(L.conjD2(hC))
+    off_: all(implies(~(w in C), all(~all(1 / (real(k) + 1) < W(n, w) for n in nat) for k in nat) and ~(w in N)) for w in a) = L.conjD2(L.conjD2(hC))
+    for w in a:
+        if ~(w in C):
+            oc: ~(w in C)
+            h2: all(~all(1 / (real(k) + 1) < W(n, w) for n in nat) for k in nat) and ~(w in N) = by(off_, oc)
+            nw: ~(w in N) = L.conjD2(h2)
+            low: all(~all(1 / (real(k) + 1) < W(n, w) for n in nat) for k in nat) = L.conjD1(h2)
+            for n in nat:
+                pos: 0 <= W(n, w) = by(nn, nw)
+                st: W(Suc(n), w) <= W(n, w) = by(dec, nw)
+            lm: seq_lim(lambda n: W(n, w), 0) = L.cexp_down_zero(st, pos, low)
+        fin: implies(~(w in C), seq_lim(lambda n: W(n, w), 0)) = auto
+    all3: (C in F) and (P(C) == 0) and all(implies(~(w in C), seq_lim(lambda n: W(n, w), 0)) for w in a) = by(auto, cf, cz, fin)
+    return by(all3, witness=C)
+
+@theorem(theory='cond_expectation')
+def cexp_squeeze(u: "nat ⇒ real", v: "nat ⇒ real", l: real):
+    h, k = given(all(abs(u(n) - l) <= v(n) for n in nat), seq_lim(v, 0))
+    show(seq_lim(u, l))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            N, hN = choose(L.seq_lim_near(k, ep))
+            for n in nat:
+                if N <= n:
+                    nn: N <= n
+                    near: abs(v(n) - 0) < e = by(hN, nn)
+                    ab: -(abs(v(n) - 0)) <= v(n) - 0 and v(n) - 0 <= abs(v(n) - 0) = by(L.real_abs_bounds, L.real_le_refl(x=abs(v(n) - 0)))
+                    up: v(n) - 0 <= abs(v(n) - 0) = L.conjD2(ab)
+                    le: abs(u(n) - l) <= v(n) = h
+                    r: abs(u(n) - l) < e = linarith(le, up, near)
+                imp: implies(N <= n, abs(u(n) - l) < e) = auto
+            exn: any(all(implies(M0 <= n, abs(u(n) - l) < e) for n in nat) for M0 in nat) = by(imp, witness=N)
+        out: implies(0 < e, any(all(implies(M0 <= n, abs(u(n) - l) < e) for n in nat) for M0 in nat)) = auto
+    return by(L.seq_lim_def, out)
+
+@theorem(theory='cond_expectation')
+def cexp_sup_zero(u: "nat ⇒ real", B: real):
+    "The least upper bounds of the tails of a bounded nonnegative sequence that goes to zero go to zero."
+    bd, pos, lim = given(all(u(k) <= B for k in nat), all(0 <= u(k) for k in nat), seq_lim(u, 0))
+    show(seq_lim(lambda n: sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}), 0))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            e2: 0 < e / 2 = linarith(ep)
+            N, hN = choose(L.seq_lim_near(lim, e2))
+            for n in nat:
+                if N <= n:
+                    nn: N <= n
+                    sp = L.cexp_sup(bd, n=n)
+                    up = L.conjD1(sp)
+                    least = L.conjD2(sp)
+                    for k in nat:
+                        if n <= k:
+                            nk: n <= k
+                            Nk: N <= k = linarith(nn, nk)
+                            near: abs(u(k) - 0) < e / 2 = by(hN, Nk)
+                            ab: -(abs(u(k) - 0)) <= u(k) - 0 and u(k) - 0 <= abs(u(k) - 0) = by(L.real_abs_bounds, L.real_le_refl(x=abs(u(k) - 0)))
+                            hi: u(k) - 0 <= abs(u(k) - 0) = L.conjD2(ab)
+                            r: u(k) <= e / 2 = linarith(hi, near)
+                        imp: implies(n <= k, u(k) <= e / 2) = auto
+                    top: sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) <= e / 2 = by(least, imp)
+                    nn2: n <= n = linarith
+                    low: u(n) <= sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) = by(up, nn2)
+                    p0: 0 <= u(n) = pos
+                    nonneg: 0 <= sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) = linarith(p0, low)
+                    nonneg2: 0 <= sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0 = linarith(nonneg)
+                    ab2: abs(sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0) == sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0 = L.real_abs_pos_eq(nonneg2)
+                    fin: abs(sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0) < e = linarith(ab2, top, ep)
+                imp2: implies(N <= n, abs(sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0) < e) = auto
+            exn: any(all(implies(M0 <= n, abs(sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0) < e) for n in nat) for M0 in nat) = by(imp2, witness=N)
+        out: implies(0 < e, any(all(implies(M0 <= n, abs(sup({x for x in real if any((n <= k) and (x == u(k)) for k in nat)}) - 0) < e) for n in nat) for M0 in nat)) = auto
+    return by(L.seq_lim_def, out)
+
+@theorem(theory='cond_expectation')
+def cexp_diff_bounds(x: real, z: real, y: real):
+    h, k = given(abs(x) <= z, abs(y) <= z)
+    show((0 <= abs(x - y)) and (abs(x - y) <= 2 * z))
+    a1: -z <= x and x <= z = by(L.real_abs_bounds, h)
+    a2: -z <= y and y <= z = by(L.real_abs_bounds, k)
+    l1: -(2 * z) <= x - y = linarith(L.conjD1(a1), L.conjD2(a2))
+    l2: x - y <= 2 * z = linarith(L.conjD2(a1), L.conjD1(a2))
+    l3: -(2 * z) <= x - y and x - y <= 2 * z = L.conjI(l1, l2)
+    up: abs(x - y) <= 2 * z = by(L.real_abs_bounds, l3)
+    return L.conjI(L.real_abs_pos(x=x - y), up)
+
+@theorem(theory='cond_expectation')
+def cexp_lim_bound(u: "nat ⇒ real", l: real, z: real):
+    "A limit of numbers of absolute value at most z has absolute value at most z."
+    h, lim = given(all(abs(u(n)) <= z for n in nat), seq_lim(u, l))
+    show(abs(l) <= z)
+    for n in nat:
+        b: -z <= u(n) and u(n) <= z = by(L.real_abs_bounds, h)
+        lo: -z <= u(n) = L.conjD1(b)
+        hi: u(n) <= z = L.conjD2(b)
+    c1: seq_lim(lambda n: z, z) = L.seq_lim_const
+    c2: seq_lim(lambda n: -z, -z) = L.seq_lim_const
+    u1: l <= z = L.seq_lim_le(lim, c1, hi)
+    l1: -z <= l = L.seq_lim_le(c2, lim, lo)
+    both: -z <= l and l <= z = L.conjI(l1, u1)
+    return by(L.real_abs_bounds, both)
+
+@theorem(theory='cond_expectation')
+def cexp_drop(F: Set[Set[a]], P: Fn[Set[a], real], N: Set[a], Q: Fn[a, bool]):
+    "Forget that the null set of a comparison is in the family it was found in."
+    h = given((N in F) and (N in F) and (P(N) == 0) and all(implies(~(w in N), Q(w)) for w in a))
+    show((N in F) and (P(N) == 0) and all(implies(~(w in N), Q(w)) for w in a))
+    a1: N in F = L.conjD1(h)
+    t: (N in F) and (P(N) == 0) and all(implies(~(w in N), Q(w)) for w in a) = L.conjD2(h)
+    return t
+
+@theorem(theory='cond_expectation')
+def cexp_abs_diff_lim(u: "nat ⇒ real", l: real):
+    h = given(seq_lim(u, l))
+    show(seq_lim(lambda n: abs(u(n) - l), 0))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            N, hN = choose(L.seq_lim_near(h, ep))
+            for n in nat:
+                if N <= n:
+                    nn: N <= n
+                    near: abs(u(n) - l) < e = by(hN, nn)
+                    a0: 0 <= abs(u(n) - l) = L.real_abs_pos
+                    a1: 0 <= abs(u(n) - l) - 0 = linarith(a0)
+                    a2: abs(abs(u(n) - l) - 0) == abs(u(n) - l) - 0 = L.real_abs_pos_eq(a1)
+                    r: abs(abs(u(n) - l) - 0) < e = linarith(a2, near)
+                imp: implies(N <= n, abs(abs(u(n) - l) - 0) < e) = auto
+            exn: any(all(implies(M0 <= n, abs(abs(u(n) - l) - 0) < e) for n in nat) for M0 in nat) = by(imp, witness=N)
+        out: implies(0 < e, any(all(implies(M0 <= n, abs(abs(u(n) - l) - 0) < e) for n in nat) for M0 in nat)) = auto
+    return by(L.seq_lim_def, out)
+
+@theorem(theory='cond_expectation')
+def cexp_dct(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Xn: Fn[nat, Fn[a, real]], Yn: Fn[nat, Fn[a, real]], X: Fn[a, real], Y: Fn[a, real], Z: Fn[a, real], z: real):
+    "Redig, Theorem 1.7 (3): conditional dominated convergence."
+    sp, hn, h, hz, dm, lim = given(prob_space(M, P), all(has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) for n in nat),
+        has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, Z, z),
+        all(abs(Xn(n, w)) <= Z(w) for n in nat for w in a),
+        all(seq_lim(lambda n: Xn(n, w), X(w)) for w in a))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), seq_lim(lambda n: Yn(n, w), Y(w))) for w in a) for N in sets))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    sg = L.prob_space_sigma(sp)
+    p0, x0 = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa)))))
+    hx: has_expect(M, P, X, p0) = L.conjD1(x0)
+    rx: random_var(M, X) = L.expect_rv(hx)
+    for n in nat:
+        hm: has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) = hn
+        pn = L.cexp_parts(sp, hm)
+        q, xq = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pn)))))
+        hq: has_expect(M, P, lambda w: Xn(n, w), q) = L.conjD1(xq)
+        rn: random_var(M, lambda w: Xn(n, w)) = L.expect_rv(hq)
+    for w in a:
+        for n in nat:
+            d0: abs(Xn(n, w)) <= Z(w) = dm
+        lw: seq_lim(lambda n: Xn(n, w), X(w)) = lim
+        bX: abs(X(w)) <= Z(w) = L.cexp_lim_bound(d0, lw)
+
+    def U(n: nat, w: a):
+        return abs(Xn(n, w) - X(w))
+
+    def B(w: a):
+        return 2 * Z(w)
+
+    for n in nat:
+        r1: random_var(M, lambda w: Xn(n, w)) = rn
+        r2: random_var(M, lambda w: Xn(n, w) - X(w)) = L.rv_sub(sg, r1, rx, X=lambda w: Xn(n, w), Y=X)
+        ru: random_var(M, lambda w: U(n, w)) = L.rv_abs(sg, r2)
+        for w in a:
+            dz: abs(Xn(n, w)) <= Z(w) = dm
+            bw: abs(X(w)) <= Z(w) = bX
+            db = L.cexp_diff_bounds(dz, bw)
+            u0: 0 <= U(n, w) = L.conjD1(db)
+            u2: U(n, w) <= B(w) = L.conjD2(db)
+
+    def V(n: nat, w: a):
+        return sup({v for v in real if any((n <= k) and (v == U(k, w)) for k in nat)})
+
+    two: has_expect(M, P, lambda w: B(w), 2 * z) = L.expect_scale(hz, c=2)
+    for n in nat:
+        rv: random_var(M, lambda w: V(n, w)) = L.cexp_sup_rv(sg, ru, u2, n=n, B=lambda w: B(w))
+        for w in a:
+            for k in nat:
+                uk: U(k, w) <= B(w) = u2
+            sp_ = L.cexp_sup(uk, n=n)
+            up = L.conjD1(sp_)
+            least = L.conjD2(sp_)
+            nn0: n <= n = linarith
+            low: U(n, w) <= V(n, w) = by(up, nn0)
+            for k in nat:
+                uk2: implies(n <= k, U(k, w) <= B(w)) = by(auto, uk)
+            top: V(n, w) <= B(w) = by(least, uk2)
+            pos_u: 0 <= U(n, w) = u0
+            vp: 0 <= V(n, w) = linarith(pos_u, low)
+            dz3: abs(Xn(n, w)) <= Z(w) = dm
+            z0: 0 <= Z(w) = linarith(L.real_abs_pos(x=Xn(n, w)), dz3)
+            z1: -(B(w)) <= 0 = linarith(z0)
+            nb: -(B(w)) <= V(n, w) = linarith(vp, z1)
+            nsn: n <= Suc(n) = linarith
+            sp2 = L.cexp_sup(uk, n=Suc(n))
+            up2 = L.conjD1(sp2)
+            least2 = L.conjD2(sp2)
+            for k in nat:
+                if Suc(n) <= k:
+                    g: Suc(n) <= k
+                    g2: n <= k = linarith(g)
+                    b: U(k, w) <= V(n, w) = by(up, g2)
+                st: implies(Suc(n) <= k, U(k, w) <= V(n, w)) = auto
+            dec: V(Suc(n), w) <= V(n, w) = by(least2, st)
+        ev: any(has_expect(M, P, lambda w: V(n, w), e) for e in real) = L.expect_dominated(rv, two, nb, top)
+    sk: any(all(has_expect(M, P, lambda w: V(n, w), e(n)) for n in nat) for e in coeffs) = by(L.skolem_thm, ev)
+    e, he = choose(sk)
+    for n in nat:
+        hv: has_expect(M, P, lambda w: V(n, w), e(n)) = he
+        for w in a:
+            va: abs(V(n, w)) <= B(w) = by(L.real_abs_bounds, L.conjI(nb, top))
+    for w in a:
+        for k in nat:
+            uk3: U(k, w) <= B(w) = u2
+            uk4: 0 <= U(k, w) = u0
+        lx: seq_lim(lambda n: Xn(n, w), X(w)) = lim
+        lu: seq_lim(lambda n: U(n, w), 0) = L.cexp_abs_diff_lim(lx)
+        lv: seq_lim(lambda n: V(n, w), 0) = L.cexp_sup_zero(uk3, uk4, lu)
+    zero: has_expect(M, P, lambda w: real(0), 0) = L.expect_const(sp, c=0)
+    ze: seq_lim(e, 0) = L.cexp_dom_lim(hv, two, va, lv, zero)
+    for n in nat:
+        hv3: has_expect(M, P, lambda w: V(n, w), e(n)) = hv
+        ex: any(has_cond_expect(M, M, P, F, lambda w: V(n, w), Wn) for Wn in funs) = L.cond_expect_exists(hv3, s, sub)
+    sk2: any(all(has_cond_expect(M, M, P, F, lambda w: V(n, w), W(n)) for n in nat) for W in processes) = by(L.skolem_thm, ex)
+    W, hW = choose(sk2)
+    c0: has_cond_expect(M, M, P, F, lambda w: real(0), lambda w: real(0)) = L.cond_expect_const(sp, s, sub, c=0)
+    for n in nat:
+        cw: has_cond_expect(M, M, P, F, lambda w: V(n, w), W(n)) = hW
+        cs: has_cond_expect(M, M, P, F, lambda w: V(Suc(n), w), W(Suc(n))) = hW
+        pw = L.cexp_parts(sp, cw)
+        wr: random_var(F, W(n)) = L.conjD1(L.conjD2(L.conjD2(pw)))
+        q, xq = choose(L.conjD1(L.conjD2(L.conjD2(L.conjD2(pw)))))
+        hv4: has_expect(M, P, lambda w: V(n, w), e(n)) = hv
+        eq: q == e(n) = L.expect_unique(L.conjD1(xq), hv4)
+        for w in a:
+            rr: W(n, w) == W(n, w) = L.eq_refl
+        we: has_expect(M, P, lambda w: W(n, w), e(n)) = L.expect_same(L.conjD2(xq), rr, eq)
+        for w in a:
+            zv: real(0) <= V(n, w) = vp
+        m0: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), real(0) <= W(n, w)) for w in a) for N in sets) = L.cond_expect_mono(c0, cw, zv)
+        N0, h0 = choose(m0)
+        g0: any((N in F) and (P(N) == 0) and all(implies(~(w in N), 0 <= W(n, w)) for w in a) for N in sets) = by(L.cexp_drop(h0), witness=N0)
+        for w in a:
+            zd: V(Suc(n), w) <= V(n, w) = dec
+        m1: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), W(Suc(n), w) <= W(n, w)) for w in a) for N in sets) = L.cond_expect_mono(cs, cw, zd)
+        N1, h1 = choose(m1)
+        g1: any((N in F) and (P(N) == 0) and all(implies(~(w in N), W(Suc(n), w) <= W(n, w)) for w in a) for N in sets) = by(L.cexp_drop(h1), witness=N1)
+        g01: any((N in F) and (P(N) == 0) and all(implies(~(w in N), (0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) for w in a) for N in sets) = L.cexp_both(sp, s, sub, g0, g1)
+        d1 = L.cond_expect_scale(h, c=-1)
+        cm: has_cond_expect(M, M, P, F, lambda w: Xn(n, w), lambda w: Yn(n, w)) = hn
+        df: has_cond_expect(M, M, P, F, lambda w: Xn(n, w) + -1 * X(w), lambda w: Yn(n, w) + -1 * Y(w)) = L.cond_expect_add(cm, d1, X=lambda w: Xn(n, w), Y=lambda w: Yn(n, w))
+        ng: has_cond_expect(M, M, P, F, lambda w: -1 * (Xn(n, w) + -1 * X(w)), lambda w: -1 * (Yn(n, w) + -1 * Y(w))) = L.cond_expect_scale(df, c=-1)
+        for w in a:
+            un: U(n, w) <= V(n, w) = low
+            ab: -(abs(Xn(n, w) - X(w))) <= Xn(n, w) - X(w) and Xn(n, w) - X(w) <= abs(Xn(n, w) - X(w)) = by(L.real_abs_bounds, L.real_le_refl(x=abs(Xn(n, w) - X(w))))
+            a1: Xn(n, w) + -1 * X(w) <= V(n, w) = linarith(L.conjD2(ab), un)
+            a2: -1 * (Xn(n, w) + -1 * X(w)) <= V(n, w) = linarith(L.conjD1(ab), un)
+        for w in a:
+            a3: Xn(n, w) + -1 * X(w) <= V(n, w) = a1
+            a4: -1 * (Xn(n, w) + -1 * X(w)) <= V(n, w) = a2
+        m2: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), Yn(n, w) + -1 * Y(w) <= W(n, w)) for w in a) for N in sets) = L.cond_expect_mono(df, cw, a3)
+        m3: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), -1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w)) for w in a) for N in sets) = L.cond_expect_mono(ng, cw, a4)
+        N2, h2 = choose(m2)
+        N3, h3 = choose(m3)
+        g2: any((N in F) and (P(N) == 0) and all(implies(~(w in N), Yn(n, w) + -1 * Y(w) <= W(n, w)) for w in a) for N in sets) = by(L.cexp_drop(h2), witness=N2)
+        g3: any((N in F) and (P(N) == 0) and all(implies(~(w in N), -1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w)) for w in a) for N in sets) = by(L.cexp_drop(h3), witness=N3)
+        g23: any((N in F) and (P(N) == 0) and all(implies(~(w in N), (Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) for w in a) for N in sets) = L.cexp_both(sp, s, sub, g2, g3)
+        gg: any((N in F) and (P(N) == 0) and all(implies(~(w in N), ((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w)))) for w in a) for N in sets) = L.cexp_both(sp, s, sub, g01, g23)
+    all_: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) for n in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, gg)
+    N, hN = choose(all_)
+    nF: N in F = L.conjD1(hN)
+    nz: P(N) == 0 = L.conjD1(L.conjD2(hN))
+    off_: all(implies(~(w in N), all(((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) for n in nat)) for w in a) = L.conjD2(L.conjD2(hN))
+    for n in nat:
+        wr2: random_var(F, W(n)) = wr
+        we2: has_expect(M, P, lambda w: W(n, w), e(n)) = we
+        for w in a:
+            if ~(w in N):
+                o1: ~(w in N)
+                al: all(((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) for n in nat) = by(off_, o1)
+                an: ((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) = al
+                p1: 0 <= W(n, w) = L.conjD1(L.conjD1(an))
+                p2: W(Suc(n), w) <= W(n, w) = L.conjD2(L.conjD1(an))
+                p12: (0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w)) = L.conjI(p1, p2)
+            i0: implies(~(w in N), (0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) = auto
+            i1: implies(~(w in N), 0 <= W(n, w)) = by(auto, i0)
+            i2: implies(~(w in N), W(Suc(n), w) <= W(n, w)) = by(auto, i0)
+    lim0 = L.cexp_ae_down(sp, s, sub, wr2, we2, ze, nF, nz, i1, i2)
+    C, hC = choose(lim0)
+    cF: C in F = L.conjD1(hC)
+    cz: P(C) == 0 = L.conjD1(L.conjD2(hC))
+    cl: all(implies(~(w in C), seq_lim(lambda n: W(n, w), 0)) for w in a) = L.conjD2(L.conjD2(hC))
+    gn: any((D in F) and (P(D) == 0) and all(implies(~(w in D), ~(w in N)) for w in a) for D in sets) = L.cexp_off_set_mem(nF, nz)
+    gc: any((D in F) and (P(D) == 0) and all(implies(~(w in D), seq_lim(lambda n: W(n, w), 0)) for w in a) for D in sets) = by(L.cexp_drop(hC), witness=C)
+    gf: any((D in F) and (P(D) == 0) and all(implies(~(w in D), ~(w in N) and seq_lim(lambda n: W(n, w), 0)) for w in a) for D in sets) = L.cexp_both(sp, s, sub, gn, gc)
+    D, hD = choose(gf)
+    dF: D in F = L.conjD1(hD)
+    dz: P(D) == 0 = L.conjD1(L.conjD2(hD))
+    doff: all(implies(~(w in D), ~(w in N) and seq_lim(lambda n: W(n, w), 0)) for w in a) = L.conjD2(L.conjD2(hD))
+    for w in a:
+        if ~(w in D):
+            od: ~(w in D)
+            h2_: ~(w in N) and seq_lim(lambda n: W(n, w), 0) = by(doff, od)
+            nw: ~(w in N) = L.conjD1(h2_)
+            lw0: seq_lim(lambda n: W(n, w), 0) = L.conjD2(h2_)
+            al2: all(((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) for n in nat) = by(off_, nw)
+            for n in nat:
+                an2: ((0 <= W(n, w)) and (W(Suc(n), w) <= W(n, w))) and ((Yn(n, w) + -1 * Y(w) <= W(n, w)) and (-1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w))) = al2
+                b1: Yn(n, w) + -1 * Y(w) <= W(n, w) = L.conjD1(L.conjD2(an2))
+                b2: -1 * (Yn(n, w) + -1 * Y(w)) <= W(n, w) = L.conjD2(L.conjD2(an2))
+                l1: -(W(n, w)) <= Yn(n, w) - Y(w) = linarith(b2)
+                l2: Yn(n, w) - Y(w) <= W(n, w) = linarith(b1)
+                ab3: abs(Yn(n, w) - Y(w)) <= W(n, w) = by(L.real_abs_bounds, L.conjI(l1, l2))
+            res: seq_lim(lambda n: Yn(n, w), Y(w)) = L.cexp_squeeze(ab3, lw0)
+        fin: implies(~(w in D), seq_lim(lambda n: Yn(n, w), Y(w))) = auto
+    all3: (D in F) and (P(D) == 0) and all(implies(~(w in D), seq_lim(lambda n: Yn(n, w), Y(w))) for w in a) = by(auto, dF, dz, fin)
+    return by(all3, witness=D)
