@@ -17,6 +17,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **The kernel could take a copied term for another one** (`holpy.kernel.term`). A term kept
+  `id(self)` as an attribute, and terms with the same one were equal. A term made by
+  `copy.deepcopy`, by `pickle` or by `Term(t)` had the attribute of its original. Once the
+  original was gone, a new term could get the same id, and with a copy of `true` that was equal to
+  `false` the kernel accepted a proof of `false`. Terms do not keep an id any more. The bundled
+  library was not affected: the separate checker of `holpy.replay` accepts all its proofs.
 - **A stored proof must prove its own statement** (`scripts/check_library.py`,
   `holpy.server.monitor`). Both replayed a proof without comparing its result with the statement
   it is stored under, so a valid proof of something else passed as `ok`. Now it is a `fail`. The
