@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TypeVar
 
 from holpy.data.set import setT
-from holpy.kernel.type import RealType, TConst, TVar
+from holpy.kernel.type import NatType, RealType, TConst, TVar
 from holpy.pyproof import (
     Domain, L, auto, blast, by, choose, given, implies, induct, register_domain, show, theorem)
 
@@ -3255,6 +3255,764 @@ def compact_in_absolute(top: "'a topology", s: Set[a]):
     return auto
 
 
+@register_domain("nsets")
+def _nsets(_compiler, _node):
+    """``J in nsets``: the sets of natural numbers."""
+    return Domain(setT(NatType))
+
+
+@theorem(theory="spaces")
+def compact_space_fip(top: "'a topology"):
+    show(compact_space(top) == all(implies(all(implies(c in U, closed_in(top, c)) for c in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points))) for U in families))
+    cs: compact_space(top) == compact_in(top, topspace(top)) = L.compact_space_def
+    G = Fn["'a set", "'a set"](lambda c: diff(topspace(top), c))
+    if compact_space(top):
+        h: compact_in(top, topspace(top)) = by(cs, auto)
+        for U in families:
+            if all(implies(c in U, closed_in(top, c)) for c in subsets):
+                if all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families):
+                    cl: all(implies(c in U, closed_in(top, c)) for c in subsets) = auto
+                    fip: all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families) = auto
+                    if ~any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points):
+                        no: ~any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points) = auto
+                        for c in subsets:
+                            if c in U:
+                                cc: closed_in(top, c) = cl(c)
+                                cd: c <= topspace(top) and open_in(top, diff(topspace(top), c)) = by(L.closed_in_def, cc)
+                                o: open_in(top, diff(topspace(top), c)) = auto
+                                e: G(c) == diff(topspace(top), c) = auto
+                                o2: open_in(top, G(c)) = by(e, o)
+                        oG: all(implies(c in U, open_in(top, G(c))) for c in subsets) = auto
+                        for x in points:
+                            if x in topspace(top):
+                                xt: x in topspace(top) = auto
+                                ex: any(c in U and ~(x in c) for c in subsets) = by(blast, no, xt)
+                                c, hc = choose(ex)
+                                cU: c in U = auto
+                                nx: ~(x in c) = auto
+                                md: (x in diff(topspace(top), c)) == (x in topspace(top) and ~(x in c)) = L.member_diff
+                                e: G(c) == diff(topspace(top), c) = auto
+                                xg0: x in diff(topspace(top), c) = by(blast, md, xt, nx)
+                                xg: x in G(c) = by(e, xg0)
+                                pr: c in U and x in G(c) = auto
+                                w: any(d in U and x in G(d) for d in subsets) = by(witness=c)
+                        cov: all(implies(x in topspace(top), any(d in U and x in G(d) for d in subsets)) for x in points) = auto
+                        fin: any(finite(J) and J <= U and all(implies(x in topspace(top), any(d in J and x in G(d) for d in subsets)) for x in points) for J in families) = L.compact_in_indexed_cover(h, oG, cov)
+                        J, hJ = choose(fin)
+                        fJ: finite(J) and J <= U = auto
+                        cJ: all(implies(x in topspace(top), any(d in J and x in G(d) for d in subsets)) for x in points) = auto
+                        ex2: any(x in topspace(top) and all(implies(c in J, x in c) for c in subsets) for x in points) = fip(J)
+                        x, hx = choose(ex2)
+                        xt: x in topspace(top) = auto
+                        xa: all(implies(c in J, x in c) for c in subsets) = auto
+                        e1: any(d in J and x in G(d) for d in subsets) = cJ(x)
+                        d, hd = choose(e1)
+                        dJ: d in J = auto
+                        xg: x in G(d) = auto
+                        xd: x in d = xa(d)
+                        e: G(d) == diff(topspace(top), d) = auto
+                        xg0: x in diff(topspace(top), d) = by(e, xg)
+                        md: (x in diff(topspace(top), d)) == (x in topspace(top) and ~(x in d)) = L.member_diff
+                        fls: False = by(blast, md, xg0, xd)
+                    goal: any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points) = auto
+        fwd: all(implies(all(implies(c in U, closed_in(top, c)) for c in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points))) for U in families) = auto
+    if all(implies(all(implies(c in U, closed_in(top, c)) for c in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points))) for U in families):
+        h2: all(implies(all(implies(c in U, closed_in(top, c)) for c in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points))) for U in families) = auto
+        sr: topspace(top) <= topspace(top) = L.subset_refl
+        for W in families:
+            if all(implies(u in W, open_in(top, u)) for u in subsets):
+                if topspace(top) <= Union(W):
+                    wo: all(implies(u in W, open_in(top, u)) for u in subsets) = auto
+                    cv: topspace(top) <= Union(W) = auto
+                    if ~any(finite(V) and V <= W and topspace(top) <= Union(V) for V in families):
+                        no: ~any(finite(V) and V <= W and topspace(top) <= Union(V) for V in families) = auto
+                        U = image(G, W)
+                        for c in subsets:
+                            if c in U:
+                                cin: c in U = auto
+                                ex: any(c == G(w) and w in W for w in subsets) = by(L.in_image, cin)
+                                w, hw = choose(ex)
+                                ce: c == G(w) = auto
+                                wW: w in W = auto
+                                ow: open_in(top, w) = wo(w)
+                                ct: closed_in(top, topspace(top)) = L.closed_in_topspace
+                                cd: closed_in(top, diff(topspace(top), w)) = L.closed_in_diff
+                                e: G(w) == diff(topspace(top), w) = auto
+                                c1: closed_in(top, G(w)) = by(e, cd)
+                                c2: closed_in(top, c) = by(ce, c1)
+                        cU: all(implies(c in U, closed_in(top, c)) for c in subsets) = auto
+                        for V in families:
+                            if finite(V) and V <= U:
+                                fV: finite(V) = auto
+                                VU: V <= U = auto
+                                ex2: any(finite(J) and J <= W and V <= image(G, J) for J in families) = L.spaces_finite_subset_image(fV, VU)
+                                J, hJ = choose(ex2)
+                                fJ: finite(J) = auto
+                                JW: J <= W = auto
+                                VJ: V <= image(G, J) = auto
+                                if ~any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points):
+                                    nx: ~any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points) = auto
+                                    for x in points:
+                                        if x in topspace(top):
+                                            xt: x in topspace(top) = auto
+                                            ex3: any(c in V and ~(x in c) for c in subsets) = by(blast, nx, xt)
+                                            c, hc = choose(ex3)
+                                            cV: c in V = auto
+                                            nxc: ~(x in c) = auto
+                                            cJ2: c in image(G, J) = by(L.subsetE, VJ, cV)
+                                            ex4: any(c == G(j) and j in J for j in subsets) = by(L.in_image, cJ2)
+                                            j, hj = choose(ex4)
+                                            ce: c == G(j) = auto
+                                            jJ: j in J = auto
+                                            e: G(j) == diff(topspace(top), j) = auto
+                                            md: (x in diff(topspace(top), j)) == (x in topspace(top) and ~(x in j)) = L.member_diff
+                                            nx2: ~(x in G(j)) = by(ce, nxc)
+                                            nx3: ~(x in diff(topspace(top), j)) = by(e, nx2)
+                                            xj: x in j = by(blast, md, nx3, xt)
+                                            pr: x in j and j in J = auto
+                                            w5: any(x in d and d in J for d in subsets) = by(witness=j)
+                                            xU: x in Union(J) = L.member_Union
+                                    cJ3: topspace(top) <= Union(J) = L.subset_def
+                                    pr2: finite(J) and J <= W and topspace(top) <= Union(J) = auto
+                                    ex5: any(finite(C) and C <= W and topspace(top) <= Union(C) for C in families) = by(witness=J)
+                                    fl: False = auto
+                                q: any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points) = auto
+                        fipU: all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families) = auto
+                        ex6: any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points) = by(h2, cU, fipU)
+                        x, hx = choose(ex6)
+                        xt: x in topspace(top) = auto
+                        xa: all(implies(c in U, x in c) for c in subsets) = auto
+                        xu: x in Union(W) = by(L.subsetE, cv, xt)
+                        ex7: any(x in w and w in W for w in subsets) = by(L.member_Union, xu)
+                        w, hw = choose(ex7)
+                        xw: x in w = auto
+                        wW: w in W = auto
+                        pr3: G(w) == G(w) and w in W = auto
+                        w8: any(G(w) == G(v) and v in W for v in subsets) = by(witness=w)
+                        gU: G(w) in U = L.in_image
+                        xg: x in G(w) = xa(G(w))
+                        e: G(w) == diff(topspace(top), w) = auto
+                        xg0: x in diff(topspace(top), w) = by(e, xg)
+                        md: (x in diff(topspace(top), w)) == (x in topspace(top) and ~(x in w)) = L.member_diff
+                        fls: False = by(blast, md, xg0, xw)
+                    goal: any(finite(V) and V <= W and topspace(top) <= Union(V) for V in families) = auto
+        al: all(implies(all(implies(u in W, open_in(top, u)) for u in subsets), implies(topspace(top) <= Union(W), any(finite(V) and V <= W and topspace(top) <= Union(V) for V in families))) for W in families) = auto
+        ci: compact_in(top, topspace(top)) = L.compact_in_intro(sr, al)
+        bwd: compact_space(top) = by(cs, ci)
+    return auto
+
+
+@theorem(theory="spaces")
+def spaces_decreasing(c: Fn[nat, Set[a]], n: nat, m: nat):
+    given(h=all(c(k + 1) <= c(k) for k in nat), le=n <= m)
+    show(c(m) <= c(n))
+    z: n + 0 == n = auto
+    base: c(n + 0) <= c(n) = by(z, L.subset_refl)
+    for k in nat:
+        if c(n + k) <= c(n):
+            ih: c(n + k) <= c(n) = auto
+            s1: c(n + k + 1) <= c(n + k) = h(n + k)
+            s2: c(n + k + 1) <= c(n) = L.subset_trans
+            e: n + Suc(k) == n + k + 1 = by(linarith)
+            s3: c(n + Suc(k)) <= c(n) = by(e, s2)
+    ind: c(n + (m - n)) <= c(n) = L.nat_induct(base, P=lambda k: c(n + k) <= c(n))
+    back: n + (m - n) == m = by(linarith, le)
+    return by(back, ind)
+
+
+@theorem(theory="spaces")
+def compact_space_nested(top: "'a topology", c: Fn[nat, Set[a]]):
+    given(h=compact_space(top), hc=all(closed_in(top, c(n)) and ~(c(n) == Set[a]()) and c(n + 1) <= c(n) for n in nat))
+    show(any(x in topspace(top) and all(x in c(n) for n in nat) for x in points))
+    cl: all(closed_in(top, c(n)) for n in nat) = by(blast, hc)
+    ne: all(~(c(n) == Set[a]()) for n in nat) = by(blast, hc)
+    dec: all(c(n + 1) <= c(n) for n in nat) = by(blast, hc)
+    fip: compact_space(top) == all(implies(all(implies(d in U, closed_in(top, d)) for d in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(d in V, x in d) for d in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(d in U, x in d) for d in subsets) for x in points))) for U in families) = L.compact_space_fip
+    hf: all(implies(all(implies(d in U, closed_in(top, d)) for d in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(d in V, x in d) for d in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(d in U, x in d) for d in subsets) for x in points))) for U in families) = by(fip, h)
+    U = image(c, Set[nat].univ)
+    for d in subsets:
+        if d in U:
+            ex: any(d == c(n) and n in Set[nat].univ for n in nat) = by(L.in_image, auto)
+            n, hn = choose(ex)
+            de: d == c(n) = auto
+            cn: closed_in(top, c(n)) = cl(n)
+            q: closed_in(top, d) = by(de, cn)
+    cU: all(implies(d in U, closed_in(top, d)) for d in subsets) = auto
+    for V in families:
+        if finite(V) and V <= U:
+            fV: finite(V) = auto
+            VU: V <= U = auto
+            ex2: any(finite(J) and J <= Set[nat].univ and V <= image(c, J) for J in nsets) = L.spaces_finite_subset_image(fV, VU)
+            J, hJ = choose(ex2)
+            fJ: finite(J) = auto
+            VJ: V <= image(c, J) = auto
+            bnd: any(all(implies(j in J, j <= N) for j in nat) for N in nat) = by(L.nat_finite, fJ)
+            N, hN = choose(bnd)
+            nz: ~(c(N) == Set[a]()) = ne(N)
+            if ~any(x in c(N) for x in points):
+                nn: ~any(x in c(N) for x in points) = auto
+                for x in points:
+                    n1: ~(x in c(N)) = by(blast, nn)
+                    n2: ~(x in Set[a]()) = L.member_empty
+                    iff: (x in c(N)) == (x in Set[a]()) = by(blast, n1, n2)
+                ce: c(N) == Set[a]() = L.member_ext
+                fl: False = auto
+            some: any(x in c(N) for x in points) = auto
+            x, hx = choose(some)
+            cn: closed_in(top, c(N)) = cl(N)
+            cs: c(N) <= topspace(top) = L.closed_in_subset
+            xt: x in topspace(top) = by(L.subsetE, cs, hx)
+            for d in subsets:
+                if d in V:
+                    dV: d in V = auto
+                    dJ: d in image(c, J) = by(L.subsetE, VJ, dV)
+                    ex3: any(d == c(j) and j in J for j in nat) = by(L.in_image, dJ)
+                    j, hj = choose(ex3)
+                    de: d == c(j) = auto
+                    jJ: j in J = auto
+                    le: j <= N = hN(j)
+                    sub: c(N) <= c(j) = L.spaces_decreasing
+                    xj: x in c(j) = by(L.subsetE, sub, hx)
+                    xd: x in d = by(de, xj)
+            aV: all(implies(d in V, x in d) for d in subsets) = auto
+            pr: x in topspace(top) and all(implies(d in V, x in d) for d in subsets) = auto
+            w: any(y in topspace(top) and all(implies(d in V, y in d) for d in subsets) for y in points) = by(witness=x)
+    fin: all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(d in V, x in d) for d in subsets) for x in points)) for V in families) = auto
+    ex4: any(x in topspace(top) and all(implies(d in U, x in d) for d in subsets) for x in points) = by(hf, cU, fin)
+    x, hx = choose(ex4)
+    xt: x in topspace(top) = auto
+    xa: all(implies(d in U, x in d) for d in subsets) = auto
+    for n in nat:
+        u1: n in Set[nat].univ = L.member_univ
+        pr: c(n) == c(n) and n in Set[nat].univ = auto
+        w1: any(c(n) == c(m) and m in Set[nat].univ for m in nat) = by(witness=n)
+        cnU: c(n) in U = L.in_image
+        r: x in c(n) = xa(c(n))
+    al: all(x in c(n) for n in nat) = auto
+    pr2: x in topspace(top) and all(x in c(n) for n in nat) = auto
+    return by(witness=x)
+
+
+@theorem(theory="spaces")
+def compact_in_nested(top: "'a topology", c: Fn[nat, Set[a]]):
+    given(h=hausdorff_space(top), hc=all(compact_in(top, c(n)) and ~(c(n) == Set[a]()) and c(n + 1) <= c(n) for n in nat))
+    show(any(all(x in c(n) for n in nat) for x in points))
+    cp: all(compact_in(top, c(n)) for n in nat) = by(blast, hc)
+    ne: all(~(c(n) == Set[a]()) for n in nat) = by(blast, hc)
+    dec: all(c(n + 1) <= c(n) for n in nat) = by(blast, hc)
+    S = subtopology(top, c(0))
+    c0: compact_in(top, c(0)) = cp(0)
+    ab: compact_in(top, c(0)) == (c(0) <= topspace(top) and compact_space(subtopology(top, c(0)))) = L.compact_in_absolute
+    both: c(0) <= topspace(top) and compact_space(S) = by(ab, c0)
+    cS: compact_space(S) = auto
+    for n in nat:
+        cn: compact_in(top, c(n)) = cp(n)
+        cl: closed_in(top, c(n)) = L.closed_in_compact
+        z: 0 <= n = auto
+        sub: c(n) <= c(0) = L.spaces_decreasing
+        e: c(n) == c(n) & c(0) = by(blast, sub)
+        pr: closed_in(top, c(n)) and c(n) == c(n) & c(0) = auto
+        ex: any(closed_in(top, d) and c(n) == d & c(0) for d in subsets) = by(witness=c(n))
+        r: closed_in(S, c(n)) = by(L.closed_in_subtopology, ex)
+    al: all(closed_in(S, c(n)) and ~(c(n) == Set[a]()) and c(n + 1) <= c(n) for n in nat) = by(blast, r, ne, dec)
+    ex2: any(x in topspace(S) and all(x in c(n) for n in nat) for x in points) = L.compact_space_nested(cS, al)
+    x, hx = choose(ex2)
+    q: all(x in c(n) for n in nat) = auto
+    return by(witness=x)
+
+
+@theorem(theory="spaces")
+def hausdorff_space_euclideanreal():
+    show(hausdorff_space(euclideanreal))
+    h: hausdorff_space(mtopology(real_euclidean_metric)) = L.hausdorff_space_mtopology
+    e: mtopology(real_euclidean_metric) == euclideanreal = L.mtopology_real_euclidean_metric
+    return by(e, h)
+
+
+@theorem(theory="spaces")
+def compact_in_euclideanreal_interval(u: real, v: real):
+    show(compact_in(euclideanreal, {p for p in real if u <= p and p <= v}))
+    K = {p for p in real if u <= p and p <= v}
+    te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    for y in real:
+        if y in K:
+            uu: y in Set[real].univ = L.member_univ
+            r: y in topspace(euclideanreal) = by(te, uu)
+    sub: K <= topspace(euclideanreal) = L.subset_def
+    for W in rfamilies:
+        if all(implies(w in W, open_in(euclideanreal, w)) for w in rsubsets):
+            if K <= Union(W):
+                wo: all(implies(w in W, open_in(euclideanreal, w)) for w in rsubsets) = auto
+                cv: K <= Union(W) = auto
+                if ~any(finite(V) and V <= W and K <= Union(V) for V in rfamilies):
+                    no: ~any(finite(V) and V <= W and K <= Union(V) for V in rfamilies) = auto
+                    if ~(u <= v):
+                        f0: finite(Set[Set[real]]()) = L.finite_empty
+                        s0: Set[Set[real]]() <= W = L.subset_empty
+                        for y in real:
+                            if y in K:
+                                mk: (y in K) == (u <= y and y <= v) = L.member_collect
+                                yin: y in K = auto
+                                yy: u <= y and y <= v = by(blast, mk, yin)
+                                a1: u <= y = auto
+                                a2: y <= v = auto
+                                nv0: ~(u <= v) = auto
+                                fl: False = by(linarith, a1, a2, nv0)
+                                yu0: y in Union(Set[Set[real]]()) = auto
+                        s1: K <= Union(Set[Set[real]]()) = L.subset_def
+                        pr: finite(Set[Set[real]]()) and Set[Set[real]]() <= W and K <= Union(Set[Set[real]]()) = auto
+                        w0: any(finite(V) and V <= W and K <= Union(V) for V in rfamilies) = by(witness=Set[Set[real]]())
+                        fl: False = auto
+                    uv: u <= v = auto
+                    G = {x for x in real if u <= x and x <= v and any(finite(V) and V <= W and {p for p in real if u <= p and p <= x} <= Union(V) for V in rfamilies)}
+                    for x in real:
+                        mg: (x in G) == (u <= x and x <= v and any(finite(V) and V <= W and {p for p in real if u <= p and p <= x} <= Union(V) for V in rfamilies)) = L.member_collect
+                    # the step: from a point of G near s and an open set of W around s
+                    for t in real:
+                        if u <= t and t <= v:
+                            for g in real:
+                                if g in G:
+                                    for U in rsubsets:
+                                        if U in W:
+                                            if all(implies(g <= y and y <= t, y in U) for y in real):
+                                                mg: (g in G) == (u <= g and g <= v and any(finite(V) and V <= W and {p for p in real if u <= p and p <= g} <= Union(V) for V in rfamilies)) = L.member_collect
+                                                gg: g in G = auto
+                                                q: u <= g and g <= v and any(finite(V) and V <= W and {p for p in real if u <= p and p <= g} <= Union(V) for V in rfamilies) = by(blast, mg, gg)
+                                                ug: u <= g = auto
+                                                ex: any(finite(V) and V <= W and {p for p in real if u <= p and p <= g} <= Union(V) for V in rfamilies) = auto
+                                                V, hV = choose(ex)
+                                                fV: finite(V) = auto
+                                                VW: V <= W = auto
+                                                cg: {p for p in real if u <= p and p <= g} <= Union(V) = auto
+                                                V2 = insert(U, V)
+                                                f2: finite(V2) = L.finite_insert
+                                                uW: U in W = auto
+                                                for w in rsubsets:
+                                                    if w in V2:
+                                                        mi: (w in insert(U, V)) == (w == U or w in V) = L.member_insert
+                                                        win: w in V2 = auto
+                                                        either: w == U or w in V = by(blast, mi, win)
+                                                        if w == U:
+                                                            we: w == U = auto
+                                                            p1: w in W = by(we, uW)
+                                                        if w in V:
+                                                            p2: w in W = by(L.subsetE, VW)
+                                                        p: w in W = auto
+                                                V2W: V2 <= W = L.subset_def
+                                                near: all(implies(g <= y and y <= t, y in U) for y in real) = auto
+                                                for y in real:
+                                                    if y in {p for p in real if u <= p and p <= t}:
+                                                        my: (y in {p for p in real if u <= p and p <= t}) == (u <= y and y <= t) = L.member_collect
+                                                        yin: y in {p for p in real if u <= p and p <= t} = auto
+                                                        yy: u <= y and y <= t = by(blast, my, yin)
+                                                        uy: u <= y = auto
+                                                        yt: y <= t = auto
+                                                        if y <= g:
+                                                            yg: y <= g = auto
+                                                            mz: (y in {p for p in real if u <= p and p <= g}) == (u <= y and y <= g) = L.member_collect
+                                                            y1: y in {p for p in real if u <= p and p <= g} = by(blast, mz, uy, yg)
+                                                            y2: y in Union(V) = by(L.subsetE, cg, y1)
+                                                            ex2: any(y in c and c in V for c in rsubsets) = by(L.member_Union, y2)
+                                                            c, hc = choose(ex2)
+                                                            mi: (c in insert(U, V)) == (c == U or c in V) = L.member_insert
+                                                            cv2: c in V2 = by(blast, mi, hc)
+                                                            pr: y in c and c in V2 = auto
+                                                            w1: any(y in d and d in V2 for d in rsubsets) = by(witness=c)
+                                                            r1: y in Union(V2) = L.member_Union
+                                                        if ~(y <= g):
+                                                            gy: g <= y = linarith
+                                                            both: g <= y and y <= t = auto
+                                                            yU: y in U = near(y)
+                                                            mi: (U in insert(U, V)) == (U == U or U in V) = L.member_insert
+                                                            uV2: U in V2 = auto
+                                                            pr2: y in U and U in V2 = auto
+                                                            w2: any(y in d and d in V2 for d in rsubsets) = by(witness=U)
+                                                            r2: y in Union(V2) = L.member_Union
+                                                        r: y in Union(V2) = auto
+                                                c2: {p for p in real if u <= p and p <= t} <= Union(V2) = L.subset_def
+                                                pr3: finite(V2) and V2 <= W and {p for p in real if u <= p and p <= t} <= Union(V2) = auto
+                                                w3: any(finite(C) and C <= W and {p for p in real if u <= p and p <= t} <= Union(C) for C in rfamilies) = by(witness=V2)
+                                                mt: (t in G) == (u <= t and t <= v and any(finite(C) and C <= W and {p for p in real if u <= p and p <= t} <= Union(C) for C in rfamilies)) = L.member_collect
+                                                pr4: u <= t and t <= v and any(finite(C) and C <= W and {p for p in real if u <= p and p <= t} <= Union(C) for C in rfamilies) = auto
+                                                tG: t in G = by(blast, mt, pr4)
+                    step: all(implies(u <= t and t <= v, all(implies(g in G, all(implies(U in W, implies(all(implies(g <= y and y <= t, y in U) for y in real), t in G)) for U in rsubsets)) for g in real)) for t in real) = auto
+                    mk_u: (u in K) == (u <= u and u <= v) = L.member_collect
+                    uu0: u <= u = linarith
+                    uk: u in K = by(blast, mk_u, uv, uu0)
+                    uU: u in Union(W) = by(L.subsetE, cv, uk)
+                    exu: any(u in w and w in W for w in rsubsets) = by(L.member_Union, uU)
+                    U0, hU0 = choose(exu)
+                    emptyV: finite(Set[Set[real]]()) = L.finite_empty
+                    f0: finite(Set[Set[real]]()) = L.finite_empty
+                    f1: finite(insert(U0, Set[Set[real]]())) = L.finite_insert
+                    for w in rsubsets:
+                        if w in insert(U0, Set[Set[real]]()):
+                            mi: (w in insert(U0, Set[Set[real]]())) == (w == U0 or w in Set[Set[real]]()) = L.member_insert
+                            ne0: ~(w in Set[Set[real]]()) = L.member_empty
+                            win: w in insert(U0, Set[Set[real]]()) = auto
+                            we: w == U0 = by(blast, mi, ne0, win)
+                            u0W: U0 in W = auto
+                            p: w in W = by(we, u0W)
+                    s1: insert(U0, Set[Set[real]]()) <= W = L.subset_def
+                    for y in real:
+                        if y in {p for p in real if u <= p and p <= u}:
+                            my: (y in {p for p in real if u <= p and p <= u}) == (u <= y and y <= u) = L.member_collect
+                            yin: y in {p for p in real if u <= p and p <= u} = auto
+                            yy: u <= y and y <= u = by(blast, my, yin)
+                            a1: u <= y = auto
+                            a2: y <= u = auto
+                            ye: y == u = linarith
+                            u0: u in U0 = auto
+                            y0: y in U0 = by(ye, u0)
+                            mi: (U0 in insert(U0, Set[Set[real]]())) == (U0 == U0 or U0 in Set[Set[real]]()) = L.member_insert
+                            in0: U0 in insert(U0, Set[Set[real]]()) = auto
+                            pr: y in U0 and U0 in insert(U0, Set[Set[real]]()) = auto
+                            w1: any(y in d and d in insert(U0, Set[Set[real]]()) for d in rsubsets) = by(witness=U0)
+                            r: y in Union(insert(U0, Set[Set[real]]())) = L.member_Union
+                    c0: {p for p in real if u <= p and p <= u} <= Union(insert(U0, Set[Set[real]]())) = L.subset_def
+                    pr5: finite(insert(U0, Set[Set[real]]())) and insert(U0, Set[Set[real]]()) <= W and {p for p in real if u <= p and p <= u} <= Union(insert(U0, Set[Set[real]]())) = auto
+                    w4: any(finite(C) and C <= W and {p for p in real if u <= p and p <= u} <= Union(C) for C in rfamilies) = by(witness=insert(U0, Set[Set[real]]()))
+                    mu: (u in G) == (u <= u and u <= v and any(finite(C) and C <= W and {p for p in real if u <= p and p <= u} <= Union(C) for C in rfamilies)) = L.member_collect
+                    uu: u <= u = linarith
+                    uG: u in G = by(blast, mu, uu, uv, w4)
+                    if G == Set[real]():
+                        ge: G == Set[real]() = auto
+                        ue0: u in Set[real]() = by(ge, uG)
+                        no0: ~(u in Set[real]()) = L.member_empty
+                        fl: False = auto
+                    gne: ~(G == Set[real]()) = auto
+                    for x in real:
+                        if x in G:
+                            mg: (x in G) == (u <= x and x <= v and any(finite(C) and C <= W and {p for p in real if u <= p and p <= x} <= Union(C) for C in rfamilies)) = L.member_collect
+                            xin: x in G = auto
+                            q: x <= v = by(blast, mg, xin)
+                    ub: all(implies(x in G, x <= v) for x in real) = auto
+                    bdd: any(all(implies(x in G, x <= b) for x in real) for b in real) = by(witness=v)
+                    sp: all(implies(x in G, x <= sup(G)) for x in real) and all(implies(all(implies(x in G, x <= b) for x in real), sup(G) <= b) for b in real) = L.sup
+                    s_ub: all(implies(x in G, x <= sup(G)) for x in real) = auto
+                    s_least: all(implies(all(implies(x in G, x <= b) for x in real), sup(G) <= b) for b in real) = auto
+                    s = sup(G)
+                    su: u <= s = s_ub(u)
+                    sv: s <= v = s_least(v)
+                    mks: (s in K) == (u <= s and s <= v) = L.member_collect
+                    sk: s in K = by(blast, mks, su, sv)
+                    sU: s in Union(W) = by(L.subsetE, cv, sk)
+                    exs: any(s in w and w in W for w in rsubsets) = by(L.member_Union, sU)
+                    U, hU = choose(exs)
+                    sinU: s in U = auto
+                    uW: U in W = auto
+                    ou: open_in(euclideanreal, U) = wo(U)
+                    ro: real_open(U) = by(L.open_in_euclideanreal, ou)
+                    ro2: all(implies(y in U, any(0 < e and all(implies(abs(z - y) < e, z in U) for z in real) for e in real)) for y in real) = by(L.real_open_def, ro)
+                    exe: any(0 < e and all(implies(abs(z - s) < e, z in U) for z in real) for e in real) = ro2(s)
+                    e, he = choose(exe)
+                    ep: 0 < e = auto
+                    ball: all(implies(abs(z - s) < e, z in U) for z in real) = auto
+                    lt: s - e < s = linarith
+                    app: any(x in G and s - e < x for x in real) = L.sup_approach
+                    g, hg = choose(app)
+                    gG: g in G = auto
+                    gl: s - e < g = auto
+                    t = min(v, s + e / 2)
+                    vv: v <= v = linarith
+                    mv1: (min(v, s + e / 2) <= v) == (v <= v or s + e / 2 <= v) = L.real_min_le
+                    tv: t <= v = by(blast, mv1, vv)
+                    mn: (u <= min(v, s + e / 2)) == (u <= v and u <= s + e / 2) = L.real_le_min
+                    ue: u <= s + e / 2 = linarith
+                    bb: u <= v and u <= s + e / 2 = auto
+                    ut: u <= t = by(mn, bb)
+                    hh: s + e / 2 <= s + e / 2 = linarith
+                    mv2: (min(v, s + e / 2) <= s + e / 2) == (v <= s + e / 2 or s + e / 2 <= s + e / 2) = L.real_min_le
+                    t2: t <= s + e / 2 = by(blast, mv2, hh)
+                    for y in real:
+                        if g <= y and y <= t:
+                            y1: g <= y = auto
+                            y2: y <= t = auto
+                            d1: y - s < e = linarith
+                            d2: -e < y - s = linarith
+                            both: -e < y - s and y - s < e = auto
+                            ab: abs(y - s) < e = by(L.real_abs_lt, both)
+                            r: y in U = ball(y)
+                    nr: all(implies(g <= y and y <= t, y in U) for y in real) = auto
+                    utv: u <= t and t <= v = auto
+                    st1: all(implies(g2 in G, all(implies(U2 in W, implies(all(implies(g2 <= y and y <= t, y in U2) for y in real), t in G)) for U2 in rsubsets)) for g2 in real) = by(step, utv)
+                    st2: all(implies(U2 in W, implies(all(implies(g <= y and y <= t, y in U2) for y in real), t in G)) for U2 in rsubsets) = by(st1, gG)
+                    tG: t in G = by(st2, uW, nr)
+                    ts: t <= s = s_ub(t)
+                    if t == v:
+                        te2: t == v = auto
+                        vG: v in G = by(te2, tG)
+                        mv: (v in G) == (u <= v and v <= v and any(finite(C) and C <= W and {p for p in real if u <= p and p <= v} <= Union(C) for C in rfamilies)) = L.member_collect
+                        q: any(finite(C) and C <= W and K <= Union(C) for C in rfamilies) = by(blast, mv, vG)
+                        fl: False = by(blast, no, q)
+                    if ~(t == v):
+                        tne: ~(t == v) = auto
+                        if v <= s + e / 2:
+                            vle: v <= s + e / 2 = auto
+                            mn2: (v <= min(v, s + e / 2)) == (v <= v and v <= s + e / 2) = L.real_le_min
+                            b2: v <= v and v <= s + e / 2 = auto
+                            vt: v <= t = by(mn2, b2)
+                            te4: t == v = by(linarith, vt, tv)
+                            fl: False = auto
+                        nv: ~(v <= s + e / 2) = auto
+                        hv: s + e / 2 <= v = by(linarith, nv)
+                        hh2: s + e / 2 <= s + e / 2 = linarith
+                        mn3: (s + e / 2 <= min(v, s + e / 2)) == (s + e / 2 <= v and s + e / 2 <= s + e / 2) = L.real_le_min
+                        b3: s + e / 2 <= v and s + e / 2 <= s + e / 2 = auto
+                        low: s + e / 2 <= t = by(mn3, b3)
+                        fl2: False = by(linarith, low, ts, ep)
+                    fl3: False = auto
+                goal: any(finite(V) and V <= W and K <= Union(V) for V in rfamilies) = auto
+    al: all(implies(all(implies(w in W, open_in(euclideanreal, w)) for w in rsubsets), implies(K <= Union(W), any(finite(V) and V <= W and K <= Union(V) for V in rfamilies))) for W in rfamilies) = auto
+    return L.compact_in_intro
+
+
+@register_domain("rfamilies")
+def _rfamilies(_compiler, _node):
+    """``k in rfamilies``: the sets of sets of reals."""
+    return Domain(setT(setT(RealType)))
+
+
+# Compactness: attained bounds, the compact subsets of the line, products.
+
+@theorem(theory="spaces")
+def spaces_finite_attains(f: "'a ⇒ real", J: Set[a]):
+    given(fj=finite(J), ne=~(J == Set[a]()))
+    show(any(m in J and all(implies(j in J, f(j) <= f(m)) for j in points) for m in points))
+    A = image(f, J)
+    fa: finite(A) = L.finite_image
+    if ~any(x in J for x in points):
+        nn: ~any(x in J for x in points) = auto
+        for x in points:
+            n1: ~(x in J) = by(blast, nn)
+            n2: ~(x in Set[a]()) = L.member_empty
+            iff: (x in J) == (x in Set[a]()) = by(blast, n1, n2)
+        ce: J == Set[a]() = L.member_ext
+        fl: False = auto
+    ex: any(x in J for x in points) = auto
+    x, hx = choose(ex)
+    mx0: (f(x) in A) == any(f(x) == f(w) and w in J for w in points) = L.in_image
+    wx: any(f(x) == f(w) and w in J for w in points) = by(blast, hx)
+    fx: f(x) in A = by(mx0, wx)
+    if A == Set[real]():
+        ae: A == Set[real]() = auto
+        e1: f(x) in Set[real]() = by(ae, fx)
+        e2: ~(f(x) in Set[real]()) = L.member_empty
+        fl: False = auto
+    ane: ~(A == Set[real]()) = auto
+    sp: sup(A) in A and all(implies(y in A, y <= sup(A)) for y in real) = by(L.sup_finite, fa, ane)
+    sa: sup(A) in A = auto
+    ub: all(implies(y in A, y <= sup(A)) for y in real) = auto
+    em: any(sup(A) == f(m) and m in J for m in points) = by(L.in_image, sa)
+    m, hm = choose(em)
+    se: sup(A) == f(m) = auto
+    mJ: m in J = auto
+    for j in points:
+        if j in J:
+            jj: j in J = auto
+            mj0: (f(j) in A) == any(f(j) == f(w) and w in J for w in points) = L.in_image
+            wj: any(f(j) == f(w) and w in J for w in points) = by(blast, jj)
+            fj2: f(j) in A = by(mj0, wj)
+            l1: f(j) <= sup(A) = ub(f(j))
+            l2: f(j) <= f(m) = by(se, l1)
+    r: all(implies(j in J, f(j) <= f(m)) for j in points) = auto
+    return by(blast, mJ, r)
+
+
+@theorem(theory="spaces")
+def compact_in_attains_sup(top: "'a topology", f: "'a ⇒ real", s: Set[a]):
+    """A continuous real function attains its supremum on a nonempty compact set."""
+    given(hf=continuous_map(top, euclideanreal, f), hs=compact_in(top, s), ne=~(s == Set[a]()))
+    show(any(x in s and all(implies(y in s, f(y) <= f(x)) for y in points) for x in points))
+    s1: s <= topspace(top) = L.compact_in_subset_topspace
+    if ~any(x in s and all(implies(y in s, f(y) <= f(x)) for y in points) for x in points):
+        no: ~any(x in s and all(implies(y in s, f(y) <= f(x)) for y in points) for x in points) = auto
+        g = Fn[a, "'a set"](lambda x: {z for z in points if z in topspace(top) and f(z) < f(x)})
+        for x in points:
+            if x in s:
+                U = {y for y in real if y < f(x)}
+                oU: open_in(euclideanreal, U) = by(L.open_in_euclideanreal, L.real_open_halfspace_lt)
+                op: open_in(top, {z for z in points if z in topspace(top) and f(z) in U}) = by(L.continuous_map_open_preimage, hf, oU)
+                for z in points:
+                    m1: (z in {z for z in points if z in topspace(top) and f(z) in U}) == (z in topspace(top) and f(z) in U) = L.member_collect
+                    m2: (f(z) in U) == (f(z) < f(x)) = L.member_collect
+                    m3: (z in g(x)) == (z in topspace(top) and f(z) < f(x)) = L.member_collect
+                    iff: (z in g(x)) == (z in {z for z in points if z in topspace(top) and f(z) in U}) = by(blast, m1, m2, m3)
+                eq: g(x) == {z for z in points if z in topspace(top) and f(z) in U} = L.member_ext
+                og: open_in(top, g(x)) = by(eq, op)
+        ho: all(implies(x in s, open_in(top, g(x))) for x in points) = auto
+        for z in points:
+            if z in s:
+                zs: z in s = auto
+                zt: z in topspace(top) = by(L.subsetE, s1, zs)
+                nz: ~all(implies(y in s, f(y) <= f(z)) for y in points) = by(blast, no, zs)
+                ey: any(y in s and ~(f(y) <= f(z)) for y in points) = by(blast, nz)
+                y, hy = choose(ey)
+                ys: y in s = auto
+                nl: ~(f(y) <= f(z)) = auto
+                lt: f(z) < f(y) = by(linarith, nl)
+                m3: (z in g(y)) == (z in topspace(top) and f(z) < f(y)) = L.member_collect
+                zg: z in g(y) = by(blast, m3, zt, lt)
+                c1: any(i in s and z in g(i) for i in points) = by(blast, ys, zg)
+        hc: all(implies(x in s, any(i in s and x in g(i) for i in points)) for x in points) = auto
+        fin: any(finite(J) and J <= s and all(implies(x in s, any(i in J and x in g(i) for i in points)) for x in points) for J in subsets) = by(L.compact_in_indexed_cover, hs, ho, hc)
+        J, hJ = choose(fin)
+        fJ: finite(J) = auto
+        Js: J <= s = auto
+        cov: all(implies(x in s, any(i in J and x in g(i) for i in points)) for x in points) = auto
+        if J == Set[a]():
+            je: J == Set[a]() = auto
+            if ~any(x in s for x in points):
+                nn: ~any(x in s for x in points) = auto
+                for x in points:
+                    n1: ~(x in s) = by(blast, nn)
+                    n2: ~(x in Set[a]()) = L.member_empty
+                    iff: (x in s) == (x in Set[a]()) = by(blast, n1, n2)
+                ce: s == Set[a]() = L.member_ext
+                fl: False = auto
+            ex: any(x in s for x in points) = auto
+            x, hx = choose(ex)
+            cx: any(i in J and x in g(i) for i in points) = by(cov, hx)
+            i, hi = choose(cx)
+            iJ: i in J = auto
+            ie: i in Set[a]() = by(je, iJ)
+            no2: ~(i in Set[a]()) = L.member_empty
+            fl: False = auto
+        jne: ~(J == Set[a]()) = auto
+        mx: any(m in J and all(implies(j in J, f(j) <= f(m)) for j in points) for m in points) = by(L.spaces_finite_attains, fJ, jne)
+        m, hm = choose(mx)
+        mJ: m in J = auto
+        top2: all(implies(j in J, f(j) <= f(m)) for j in points) = auto
+        ms: m in s = by(L.subsetE, Js, mJ)
+        cm: any(i in J and m in g(i) for i in points) = by(cov, ms)
+        i, hi = choose(cm)
+        iJ: i in J = auto
+        mg: m in g(i) = auto
+        mm: (m in g(i)) == (m in topspace(top) and f(m) < f(i)) = L.member_collect
+        both: m in topspace(top) and f(m) < f(i) = by(blast, mm, mg)
+        lt: f(m) < f(i) = auto
+        le: f(i) <= f(m) = by(top2, iJ)
+        fl: False = by(linarith, lt, le)
+    return auto
+
+
+@theorem(theory="spaces")
+def compact_in_attains_inf(top: "'a topology", f: "'a ⇒ real", s: Set[a]):
+    """A continuous real function attains its infimum on a nonempty compact set."""
+    given(hf=continuous_map(top, euclideanreal, f), hs=compact_in(top, s), ne=~(s == Set[a]()))
+    show(any(x in s and all(implies(y in s, f(x) <= f(y)) for y in points) for x in points))
+    k = Fn[a, real](lambda x: real(-1))
+    h = Fn[a, real](lambda x: k(x) * f(x))
+    c1: continuous_map(top, euclideanreal, k) = by(L.continuous_map_real_const)
+    hh: continuous_map(top, euclideanreal, h) = by(L.continuous_map_real_mul, c1, hf)
+    ex: any(x in s and all(implies(y in s, h(y) <= h(x)) for y in points) for x in points) = by(L.compact_in_attains_sup, hh, hs, ne)
+    x, hx = choose(ex)
+    xs: x in s = auto
+    al: all(implies(y in s, h(y) <= h(x)) for y in points) = auto
+    for y in points:
+        if y in s:
+            l1: h(y) <= h(x) = al(y)
+            e1: h(y) == real(-1) * f(y) = auto
+            e2: h(x) == real(-1) * f(x) = auto
+            l2: f(x) <= f(y) = by(linarith, l1, e1, e2)
+    r: all(implies(y in s, f(x) <= f(y)) for y in points) = auto
+    return by(blast, xs, r)
+
+
+@theorem(theory="spaces")
+def compact_in_euclideanreal(s: Set[real]):
+    """The compact subsets of the real line are the closed bounded ones (Heine-Borel)."""
+    show(compact_in(euclideanreal, s) == real_compact(s))
+    te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    cd: real_compact(s) == (real_bounded(s) and real_closed(s)) = L.real_compact_def
+    for y in real:
+        if y in s:
+            uu: y in Set[real].univ = L.member_univ
+            r: y in topspace(euclideanreal) = by(te, uu)
+    sub: s <= topspace(euclideanreal) = L.subset_def
+    D = diff(Set[real].univ, s)
+    d1: diff(topspace(euclideanreal), s) == D = by(te)
+    cl: real_closed(s) == real_open(diff(Set[real].univ, s)) = L.real_closed_def
+    ci: closed_in(euclideanreal, s) == (s <= topspace(euclideanreal) and open_in(euclideanreal, diff(topspace(euclideanreal), s))) = L.closed_in_def
+    oe: open_in(euclideanreal, D) == real_open(D) = L.open_in_euclideanreal
+    bd: real_bounded(s) == any(all(implies(x in s, abs(x) <= B) for x in real) for B in real) = L.real_bounded_def
+    if compact_in(euclideanreal, s):
+        hc: compact_in(euclideanreal, s) = auto
+        hh: hausdorff_space(euclideanreal) = L.hausdorff_space_euclideanreal
+        c1: closed_in(euclideanreal, s) = by(L.closed_in_compact, hh, hc)
+        c2: s <= topspace(euclideanreal) and open_in(euclideanreal, diff(topspace(euclideanreal), s)) = by(ci, c1)
+        c3: open_in(euclideanreal, D) = by(c2, d1)
+        c4: real_open(D) = by(oe, c3)
+        rc: real_closed(s) = by(cl, c4)
+        if s == Set[real]():
+            se: s == Set[real]() = auto
+            for x in real:
+                if x in s:
+                    xs: x in s = auto
+                    e1: x in Set[real]() = by(se, xs)
+                    e2: ~(x in Set[real]()) = L.member_empty
+                    l: abs(x) <= 0 = auto
+            al: all(implies(x in s, abs(x) <= 0) for x in real) = auto
+            bb: any(all(implies(x in s, abs(x) <= B) for x in real) for B in real) = by(witness=real(0))
+            b0: real_bounded(s) = by(bd, bb)
+        if ~(s == Set[real]()):
+            ne: ~(s == Set[real]()) = auto
+            idf: continuous_map(euclideanreal, euclideanreal, lambda x: x) = L.continuous_map_id
+            sup1: any(x in s and all(implies(y in s, y <= x) for y in real) for x in real) = by(L.compact_in_attains_sup, idf, hc, ne)
+            inf1: any(x in s and all(implies(y in s, x <= y) for y in real) for x in real) = by(L.compact_in_attains_inf, idf, hc, ne)
+            M, hM = choose(sup1)
+            m, hm = choose(inf1)
+            up: all(implies(y in s, y <= M) for y in real) = auto
+            lo: all(implies(y in s, m <= y) for y in real) = auto
+            B = abs(M) + abs(m)
+            for x in real:
+                if x in s:
+                    u1: x <= M = up(x)
+                    l1: m <= x = lo(x)
+                    pM: 0 <= abs(M) = L.real_abs_pos
+                    pm: 0 <= abs(m) = L.real_abs_pos
+                    bM: (abs(M) <= abs(M)) == (-abs(M) <= M and M <= abs(M)) = L.real_abs_bounds
+                    bm: (abs(m) <= abs(m)) == (-abs(m) <= m and m <= abs(m)) = L.real_abs_bounds
+                    rM: abs(M) <= abs(M) = linarith
+                    rm: abs(m) <= abs(m) = linarith
+                    qM: -abs(M) <= M and M <= abs(M) = by(bM, rM)
+                    qm: -abs(m) <= m and m <= abs(m) = by(bm, rm)
+                    a1: M <= abs(M) = auto
+                    a2: -abs(m) <= m = auto
+                    g1: -B <= x = by(linarith, l1, a2, pM)
+                    g2: x <= B = by(linarith, u1, a1, pm)
+                    g: -B <= x and x <= B = auto
+                    bx: (abs(x) <= B) == (-B <= x and x <= B) = L.real_abs_bounds
+                    r: abs(x) <= B = by(bx, g)
+            al2: all(implies(x in s, abs(x) <= B) for x in real) = auto
+            bb2: any(all(implies(x in s, abs(x) <= C) for x in real) for C in real) = by(witness=B)
+            b1: real_bounded(s) = by(bd, bb2)
+        rb: real_bounded(s) = auto
+        fwd: real_compact(s) = by(blast, cd, rb, rc)
+    one: implies(compact_in(euclideanreal, s), real_compact(s)) = auto
+    if real_compact(s):
+        hk: real_compact(s) = auto
+        both: real_bounded(s) and real_closed(s) = by(cd, hk)
+        rb0: real_bounded(s) = auto
+        rc0: real_closed(s) = auto
+        ab: any(any(s <= real_closed_interval(a0, b0) for b0 in real) for a0 in real) = by(L.real_bounded_subset_closed_interval, rb0)
+        a, ha = choose(ab)
+        hb: any(s <= real_closed_interval(a, b0) for b0 in real) = auto
+        b, hbb = choose(hb)
+        sI: s <= real_closed_interval(a, b) = auto
+        K = {p for p in real if a <= p and p <= b}
+        ie: real_closed_interval(a, b) == K = L.real_closed_interval_def
+        sK: s <= K = by(ie, sI)
+        ck: compact_in(euclideanreal, K) = L.compact_in_euclideanreal_interval
+        o1: real_open(D) = by(cl, rc0)
+        o2: open_in(euclideanreal, D) = by(oe, o1)
+        o3: open_in(euclideanreal, diff(topspace(euclideanreal), s)) = by(d1, o2)
+        c5: closed_in(euclideanreal, s) = by(blast, ci, sub, o3)
+        bwd: compact_in(euclideanreal, s) = by(L.compact_in_closed_subset, ck, c5, sK)
+    two: implies(real_compact(s), compact_in(euclideanreal, s)) = auto
+    return by(blast, one, two)
+
+
 # Statements of the theorems above (generated).
 NEW += [
     ('prod_topology', {'name': 'open_in_subopen', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))'}),
@@ -3340,4 +4098,14 @@ NEW += [
     ('spaces_separate_finitely', {'name': 'closed_in_compact', 'ty': 'thm', 'vars': {'top': "'a topology", 'k': "'a set"}, 'prop': 'hausdorff_space top ⟶ compact_in top k ⟶ closed_in top k'}),
     ('closed_in_compact', {'name': 'compact_in_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 't': "'a set", 's': "'a set"}, 'prop': 'compact_in (subtopology top t) s ⟷ compact_in top s ∧ s ⊆ t'}),
     ('compact_in_subtopology', {'name': 'compact_in_absolute', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'compact_in top s ⟷ s ⊆ topspace top ∧ compact_space (subtopology top s)'}),
+    ('compact_in_absolute', {'name': 'compact_space_fip', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'compact_space top ⟷ (∀U. (∀c. c ∈ U ⟶ closed_in top c) ⟶ (∀V. finite V ∧ V ⊆ U ⟶ (∃x. x ∈ topspace top ∧ (∀c. c ∈ V ⟶ x ∈ c))) ⟶ (∃x. x ∈ topspace top ∧ (∀c. c ∈ U ⟶ x ∈ c)))'}),
+    ('compact_space_fip', {'name': 'spaces_decreasing', 'ty': 'thm', 'vars': {'c': "nat ⇒ 'a set", 'n': 'nat', 'm': 'nat'}, 'prop': '(∀k. c (k + 1) ⊆ c k) ⟶ n ≤ m ⟶ c m ⊆ c n'}),
+    ('spaces_decreasing', {'name': 'compact_space_nested', 'ty': 'thm', 'vars': {'top': "'a topology", 'c': "nat ⇒ 'a set"}, 'prop': 'compact_space top ⟶ (∀n. closed_in top (c n) ∧ ¬(c n = ∅) ∧ c (n + 1) ⊆ c n) ⟶ (∃x. x ∈ topspace top ∧ (∀n. x ∈ c n))'}),
+    ('compact_space_nested', {'name': 'compact_in_nested', 'ty': 'thm', 'vars': {'top': "'a topology", 'c': "nat ⇒ 'a set"}, 'prop': 'hausdorff_space top ⟶ (∀n. compact_in top (c n) ∧ ¬(c n = ∅) ∧ c (n + 1) ⊆ c n) ⟶ (∃x. ∀n. x ∈ c n)'}),
+    ('compact_in_nested', {'name': 'hausdorff_space_euclideanreal', 'ty': 'thm', 'vars': {}, 'prop': 'hausdorff_space euclideanreal'}),
+    ('hausdorff_space_euclideanreal', {'name': 'compact_in_euclideanreal_interval', 'ty': 'thm', 'vars': {'u': 'real', 'v': 'real'}, 'prop': 'compact_in euclideanreal ({p. u ≤ p ∧ p ≤ v})'}),
+    ('compact_in_euclideanreal_interval', {'name': 'spaces_finite_attains', 'ty': 'thm', 'vars': {'f': "'a ⇒ real", 'J': "'a set"}, 'prop': 'finite J ⟶ ¬(J = ∅) ⟶ (∃m. m ∈ J ∧ (∀j. j ∈ J ⟶ f j ≤ f m))'}),
+    ('spaces_finite_attains', {'name': 'compact_in_attains_sup', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 's': "'a set"}, 'prop': 'continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))'}),
+    ('compact_in_attains_sup', {'name': 'compact_in_attains_inf', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 's': "'a set"}, 'prop': 'continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))'}),
+    ('compact_in_attains_inf', {'name': 'compact_in_euclideanreal', 'ty': 'thm', 'vars': {'s': 'real set'}, 'prop': 'compact_in euclideanreal s ⟷ real_compact s'}),
 ]
