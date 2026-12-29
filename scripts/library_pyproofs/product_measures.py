@@ -115,6 +115,8 @@ NEW = [
      {"name": "product_dyadic", "ty": "thm", "vars": {"t": "real"}, "prop": ["0 ≤ t ", "⟶ (∀n. 0 ≤ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "        (n * 2 ^ n) ∧ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "        (n * 2 ^ n) ≤ ", "      t ∧ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "        (n * 2 ^ n) ≤ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ Suc n ≤ t then (1 / 2) ^ Suc n else 0) ", "        (Suc n * 2 ^ Suc n)) ∧ ", "   seq_lim ", "     (λn. psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "          (n * 2 ^ n)) ", "     t"]}),
     ('product_dyadic',
      {"name": "product_tonelli", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ (∀z. 0 ≤ F z) ", "            ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "               ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                     almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)))"]}),
+    ('product_tonelli',
+     {"name": "product_fubini", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "            ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                  almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)))"]}),
 ]
 
 
@@ -2985,3 +2987,51 @@ def product_tonelli(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b
     fin: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), Z(x))) = L.ae_mono(both, imr)
     res2 = L.conjI(zi2, fin)
     return by(res2, witness=lambda x: Z(x))
+
+
+@theorem(theory="product_measures")
+def product_fubini(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", r: real):
+    "Fubini's theorem: the integral of an integrable function on the product is the integral of its integrals over the slices (Tao, Theorem 1.7.21)."
+    h, g, sd, se, hF = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E),
+                             has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, r))
+    show(any(has_lebesgue_integral(D, m, G, r) and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) for G in pfuns))
+    ai = L.lebesgue_integral_abs(hF)
+    s, hs = choose(ai)
+    hA: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: abs(F(z)), s) = L.conjD1(hs)
+    sum1 = L.lebesgue_integral_add(hA, hF)
+    sum2 = L.lebesgue_integral_sub(hA, hF)
+    hP: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: real(1) / 2 * (abs(F(z)) + F(z)), real(1) / 2 * (s + r)) = L.lebesgue_integral_scale(sum1, c=real(1) / 2)
+    hN: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: real(1) / 2 * (abs(F(z)) - F(z)), real(1) / 2 * (s - r)) = L.lebesgue_integral_scale(sum2, c=real(1) / 2)
+    for z in pairs:
+        a1: F(z) <= abs(F(z)) = arith
+        nf: -(F(z)) <= abs(F(z)) = arith
+        p0: 0 <= real(1) / 2 * (abs(F(z)) + F(z)) = linarith(a1, nf)
+    for z in pairs:
+        a2: F(z) <= abs(F(z)) = arith
+        n0: 0 <= real(1) / 2 * (abs(F(z)) - F(z)) = linarith(a2)
+    tp = L.product_tonelli(h, g, sd, se, p0, hP, F=lambda z: real(1) / 2 * (abs(F(z)) + F(z)), r=real(1) / 2 * (s + r))
+    G1, h1 = choose(tp)
+    tn = L.product_tonelli(h, g, sd, se, n0, hN, F=lambda z: real(1) / 2 * (abs(F(z)) - F(z)), r=real(1) / 2 * (s - r))
+    G2, h2 = choose(tn)
+    g1: has_lebesgue_integral(D, m, G1, real(1) / 2 * (s + r)) = L.conjD1(h1)
+    g2: has_lebesgue_integral(D, m, G2, real(1) / 2 * (s - r)) = L.conjD1(h2)
+    gd = L.lebesgue_integral_sub(g1, g2)
+    val: real(1) / 2 * (s + r) - real(1) / 2 * (s - r) == r = arith
+    gr: has_lebesgue_integral(D, m, lambda x: G1(x) - G2(x), r) = by(val, gd)
+    a1e: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) + F(Pair(x, y))), G1(x))) = L.conjD2(h1)
+    a2e: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) - F(Pair(x, y))), G2(x))) = L.conjD2(h2)
+    both = L.ae_and(h, a1e, a2e)
+    for x in a:
+        if has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) + F(Pair(x, y))), G1(x)) and has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) - F(Pair(x, y))), G2(x)):
+            q: has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) + F(Pair(x, y))), G1(x)) and has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) - F(Pair(x, y))), G2(x))
+            x1 = L.conjD1(q)
+            x2 = L.conjD2(q)
+            df = L.lebesgue_integral_sub(x1, x2)
+            for y in b:
+                e: real(1) / 2 * (abs(F(Pair(x, y))) + F(Pair(x, y))) - real(1) / 2 * (abs(F(Pair(x, y))) - F(Pair(x, y))) == F(Pair(x, y)) = arith
+            fe: Fn[b, real](lambda y: real(1) / 2 * (abs(F(Pair(x, y))) + F(Pair(x, y))) - real(1) / 2 * (abs(F(Pair(x, y))) - F(Pair(x, y)))) == Fn[b, real](lambda y: F(Pair(x, y))) = L.extension(e)
+            res: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G1(x) - G2(x)) = by(fe, df)
+        imp: implies(has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) + F(Pair(x, y))), G1(x)) and has_lebesgue_integral(E, k, lambda y: real(1) / 2 * (abs(F(Pair(x, y))) - F(Pair(x, y))), G2(x)), has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G1(x) - G2(x))) = auto
+    fin: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G1(x) - G2(x))) = L.ae_mono(both, imp)
+    res2 = L.conjI(gr, fin)
+    return by(res2, witness=lambda x: G1(x) - G2(x))

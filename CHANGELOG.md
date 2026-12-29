@@ -16,6 +16,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   completions of measures, convergence in measure and in L¹, uniform integrability.
   `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
   `product_measures`: the product as a measure on pairs.
+- **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
+  measures is a measure on the pairs, with the expected value on rectangles, unique on the
+  generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
+  a nonnegative or of an integrable function on the product is the integral of its integrals over
+  the slices (Tao, Theorems 1.7.15 and 1.7.21).
 
 ## [0.5.0] - 2026-12-29
 
