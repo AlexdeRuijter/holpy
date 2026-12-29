@@ -14,6 +14,7 @@ SET = TConst('set', TVar('a'))
 register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET))))
+register_domain('realsets')(lambda _c, _e: Domain(TConst('set', RealType)))
 register_domain('setfams')(lambda _c, _e: Domain(TConst('set', SET)))
 
 
@@ -3661,6 +3662,141 @@ def premeasure_extension_unique(R: Set[Set[a]], p: "'a set ⇒ real", E: Set[Set
         v: k(A) == outer_value(R, p, A) = premeasure_extension_agree(h, m, ag, hA, hx)
     val: implies(A in E, k(A) == outer_value(R, p, A)) = auto
     return L.conjI(iff, val)
+
+@theorem(theory='measure_extension')
+def extend_half_any(x: real, y: real):
+    "An interval open on the left and closed on the right is in the semiring, also when it is empty."
+    show({t for t in real if (x < t) & (t <= y)} in half_open_sets)
+    d: half_open_sets == {A for A in realsets if any(any((c <= d) & (A == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real)} = L.half_open_sets_def
+    m: ({t for t in real if (x < t) & (t <= y)} in {A for A in realsets if any(any((c <= d) & (A == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real)}) == any(any((c <= d) & ({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real) = L.member_collect
+    if x <= y:
+        le: x <= y
+        e: {t for t in real if (x < t) & (t <= y)} == {t for t in real if (x < t) & (t <= y)} = auto
+        b = L.conjI(le, e)
+        x1: any((x <= d) & ({t for t in real if (x < t) & (t <= y)} == {t for t in real if (x < t) & (t <= d)}) for d in real) = by(b, witness=y)
+        r1: any(any((c <= d) & ({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real) = by(x1, witness=x)
+    else:
+        nl: ~(x <= y)
+        for t in real:
+            m1: (t in {t for t in real if (x < t) & (t <= y)}) == ((x < t) & (t <= y)) = L.member_collect
+            m2: (t in {t for t in real if (real(0) < t) & (t <= 0)}) == ((real(0) < t) & (t <= 0)) = L.member_collect
+            if (x < t) & (t <= y):
+                k: (x < t) & (t <= y)
+                bad: False = linarith(L.conjD1(k), L.conjD2(k), nl)
+            if (real(0) < t) & (t <= 0):
+                k2: (real(0) < t) & (t <= 0)
+                bad2: False = linarith(L.conjD1(k2), L.conjD2(k2))
+            ee: (t in {t for t in real if (x < t) & (t <= y)}) == (t in {t for t in real if (real(0) < t) & (t <= 0)}) = by(auto, m1, m2, bad, bad2)
+        eq: {t for t in real if (x < t) & (t <= y)} == {t for t in real if (real(0) < t) & (t <= 0)} = L.member_ext(ee)
+        z: real(0) <= 0 = linarith
+        b2 = L.conjI(z, eq)
+        x2: any((real(0) <= d) & ({t for t in real if (x < t) & (t <= y)} == {t for t in real if (real(0) < t) & (t <= d)}) for d in real) = by(b2, witness=real(0))
+        r2: any(any((c <= d) & ({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real) = by(x2, witness=real(0))
+    r: any(any((c <= d) & ({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real) = auto
+    q: {t for t in real if (x < t) & (t <= y)} in {A for A in realsets if any(any((c <= d) & (A == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real)} = by(auto, m, r)
+    return by(d, q)
+
+
+@theorem(theory='measure_extension')
+def extend_half_elim(A: Set[real]):
+    h = given(A in half_open_sets)
+    show(any(any((c <= d) & (A == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real))
+    d: half_open_sets == {B for B in realsets if any(any((c <= d) & (B == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real)} = L.half_open_sets_def
+    m: (A in {B for B in realsets if any(any((c <= d) & (B == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real)}) == any(any((c <= d) & (A == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real) = L.member_collect
+    q: A in {B for B in realsets if any(any((c <= d) & (B == {t for t in real if (c < t) & (t <= d)}) for d in real) for c in real)} = by(d, h)
+    return by(auto, m, q)
+
+
+@theorem(theory='measure_extension')
+def extend_half_same(a0: real, b0: real, c0: real, d0: real):
+    "A nonempty half-open interval determines its ends."
+    lt, lt2, eq = given(a0 < b0, c0 <= d0, {t for t in real if (a0 < t) & (t <= b0)} == {t for t in real if (c0 < t) & (t <= d0)})
+    show((a0 == c0) & (b0 == d0))
+    for t in real:
+        m1: (t in {t for t in real if (a0 < t) & (t <= b0)}) == ((a0 < t) & (t <= b0)) = L.member_collect
+        m2: (t in {t for t in real if (c0 < t) & (t <= d0)}) == ((c0 < t) & (t <= d0)) = L.member_collect
+        e1: (t in {t for t in real if (a0 < t) & (t <= b0)}) == (t in {t for t in real if (c0 < t) & (t <= d0)}) = by(auto, eq)
+        k: ((a0 < t) & (t <= b0)) == ((c0 < t) & (t <= d0)) = by(auto, m1, m2, e1)
+    b1: (a0 < b0) & (b0 <= b0) = by(auto, lt)
+    kb = k(b0)
+    r1: (c0 < b0) & (b0 <= d0) = by(auto, kb, b1)
+    cb: c0 < b0 = L.conjD1(r1)
+    bd: b0 <= d0 = L.conjD2(r1)
+    cd: (c0 < d0) & (d0 <= d0) = by(auto, cb, bd)
+    kd = k(d0)
+    r2: (a0 < d0) & (d0 <= b0) = by(auto, kd, cd)
+    db: d0 <= b0 = L.conjD2(r2)
+    bb: b0 == d0 = linarith(bd, db)
+    if ~(a0 == c0):
+        ne: ~(a0 == c0)
+        if a0 < c0:
+            ac: a0 < c0
+            t1: (a0 < min(c0, b0)) & (min(c0, b0) <= b0) = linarith(ac, lt)
+            km = k(min(c0, b0))
+            t2: (c0 < min(c0, b0)) & (min(c0, b0) <= d0) = by(auto, km, t1)
+            bad1: False = linarith(L.conjD1(t2))
+        else:
+            nac: ~(a0 < c0)
+            ca: c0 < a0 = linarith(nac, ne)
+            u1: (c0 < min(a0, d0)) & (min(a0, d0) <= d0) = linarith(ca, cb, bb, lt)
+            ku = k(min(a0, d0))
+            u2: (a0 < min(a0, d0)) & (min(a0, d0) <= b0) = by(auto, ku, u1)
+            bad2: False = linarith(L.conjD1(u2))
+        bad: False = auto
+    aa: a0 == c0 = by(auto, bad)
+    return L.conjI(aa, bb)
+
+
+@theorem(theory='measure_extension')
+def extend_stieltjes_value(F: Fn[real, real], x: real, y: real):
+    "The Stieltjes value of a half-open interval."
+    le = given(x <= y)
+    show(stieltjes_value(F, {t for t in real if (x < t) & (t <= y)}) == F(y) - F(x))
+    d: stieltjes_value(F, {t for t in real if (x < t) & (t <= y)}) == The(Fn[real, bool](lambda r: any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real))) = L.stieltjes_value_def
+    e0: {t for t in real if (x < t) & (t <= y)} == {t for t in real if (x < t) & (t <= y)} = auto
+    r0: F(y) - F(x) == F(y) - F(x) = auto
+    c0 = L.conjI(le, L.conjI(e0, r0))
+    x1: any((x <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (x < t) & (t <= e)}) & (F(y) - F(x) == F(e) - F(x))) for e in real) = by(c0, witness=y)
+    ex: any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (F(y) - F(x) == F(e) - F(c))) for e in real) for c in real) = by(x1, witness=x)
+    for r in real:
+        if any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real):
+            hr: any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real)
+            c, hc = choose(hr)
+            e, he = choose(hc)
+            ce: c <= e = L.conjD1(he)
+            se: {t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)} = L.conjD1(L.conjD2(he))
+            rv: r == F(e) - F(c) = L.conjD2(L.conjD2(he))
+            if x < y:
+                lt: x < y
+                ss = extend_half_same(lt, ce, se)
+                xc: x == c = L.conjD1(ss)
+                ye: y == e = L.conjD2(ss)
+                fx: F(x) == F(c) == F(c) = by(xc, L.eq_refl)
+                fy: F(y) == F(e) == F(e) = by(ye, L.eq_refl)
+                q1: r == F(y) - F(x) = linarith(rv, fx, fy)
+            else:
+                nl: ~(x < y)
+                xy: x == y = linarith(nl, le)
+                for t in real:
+                    n1: (t in {t for t in real if (x < t) & (t <= y)}) == ((x < t) & (t <= y)) = L.member_collect
+                    n2: (t in {t for t in real if (c < t) & (t <= e)}) == ((c < t) & (t <= e)) = L.member_collect
+                    n3: (t in {t for t in real if (x < t) & (t <= y)}) == (t in {t for t in real if (c < t) & (t <= e)}) = by(auto, se)
+                    kk: ((x < t) & (t <= y)) == ((c < t) & (t <= e)) = by(auto, n1, n2, n3)
+                if c < e:
+                    cl: c < e
+                    u: (c < e) & (e <= e) = by(auto, cl)
+                    ke = kk(e)
+                    v: (x < e) & (e <= y) = by(auto, ke, u)
+                    bad: False = linarith(L.conjD1(v), L.conjD2(v), xy)
+                ncl: ~(c < e) = by(auto, bad)
+                ceq: c == e = linarith(ncl, ce)
+                fx2: F(x) == F(y) == F(y) = by(xy, L.eq_refl)
+                fc2: F(c) == F(e) == F(e) = by(ceq, L.eq_refl)
+                q2: r == F(y) - F(x) = linarith(rv, fx2, fc2)
+            q: r == F(y) - F(x) = auto
+        u1: implies(any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real), r == F(y) - F(x)) = auto
+    th = L.the_equality(ex, u1, P=Fn[real, bool](lambda r: any(any((c <= e) & (({t for t in real if (x < t) & (t <= y)} == {t for t in real if (c < t) & (t <= e)}) & (r == F(e) - F(c))) for e in real) for c in real)), a=F(y) - F(x))
+    return by(d, th)
 
 
 # The statements of the theorems above, each stored after the one before it.
