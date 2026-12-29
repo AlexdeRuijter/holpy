@@ -22,6 +22,7 @@ register_domain("psetsb")(lambda _c, _e: Domain(TConst("set", TVar("b"))))
 register_domain("pclasses")(lambda _c, _e: Domain(TConst("set", TConst("set", TVar("a")))))
 register_domain("psetseqs")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TVar("a")))))
 register_domain("ppsets")(lambda _c, _e: Domain(TConst("set", TConst("prod", TVar("a"), TVar("b")))))
+register_domain("pfuns")(lambda _c, _e: Domain(TFun(TVar("a"), RealType)))
 register_domain("pairs")(lambda _c, _e: Domain(TConst("prod", TVar("a"), TVar("b"))))
 register_domain("psetseqs2")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TConst("prod", TVar("a"), TVar("b"))))))
 
@@ -94,6 +95,14 @@ NEW = [
      {"name": "product_swap_integral", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "A": "'a set", "B": "'b set", "s": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "      ⟶ A ∈ D ", "         ⟶ B ∈ E ", "            ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. R x y} ∩ B) else 0) s ", "               ⟶ has_lebesgue_integral E k (λy. if y ∈ B then m ({x. R x y} ∩ A) else 0) s"]}),
     ('product_swap_integral',
      {"name": "product_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ⟶ has_product D m E k R r ⟶ has_product E k D m (λy. λx. R x y) r"]}),
+    ('product_swap',
+     {"name": "product_exhaust", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real"}, "prop": ["is_measure D m ", "⟶ sigma_finite D ", "   ⟶ (∃T. (∀n::nat. T n ∈ D) ∧ (∀n. ∀w. w ∈ T n ⟶ w ∈ T (n + 1)) ∧ (∀w. ∃n. w ∈ T n))"]}),
+    ('product_exhaust',
+     {"name": "product_later", "ty": "thm", "vars": {"T": "nat ⇒ 'a set", "w": "'a", "i": "nat", "j": "nat"}, "prop": "(∀n. ∀w1. w1 ∈ T n ⟶ w1 ∈ T (n + 1)) ⟶ w ∈ T i ⟶ w ∈ T (i + j)"}),
+    ('product_later',
+     {"name": "product_tonelli_slices", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ has_product D m E k R r ", "            ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                  almost_everywhere D m (λx. {y. R x y} ∈ E ∧ k ({y. R x y}) = G x))"]}),
+    ('product_tonelli_slices',
+     {"name": "product_tonelli_back", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "G": "'a ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "            ⟶ has_lebesgue_integral D m G r ", "               ⟶ almost_everywhere D m (λx. {y. R x y} ∈ E ∧ k ({y. R x y}) = G x) ", "                  ⟶ has_product D m E k R r"]}),
 ]
 
 
@@ -2156,3 +2165,345 @@ def product_swap(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b se
     rt: r <= t = by(ur, c1)
     eq: t == r = linarith(le, rt)
     return by(eq, ht1)
+
+
+@theorem(theory="product_measures")
+def product_exhaust(D: Set[Set[a]], m: "'a set ⇒ real"):
+    "A sigma-finite measure has an increasing sequence of sets of finite measure that covers the space."
+    h, sf = given(is_measure(D, m), sigma_finite(D))
+    show(any(all(T(n) in D for n in nat) and all(all(implies(w in T(n), w in T(n + 1)) for w in a) for n in nat) and all(any(w in T(n) for n in nat) for w in a) for T in psetseqs))
+    ex = L.conjD1(L.conjI(L.sigma_finite_def(sf), sf))
+    S, hS = choose(ex)
+    sm = L.conjD1(hS)
+    cov = L.conjD2(hS)
+
+    def T(n: nat):
+        return {w for w in a if any((k < n) & (w in S(k)) for k in nat)}
+
+    for n in nat:
+        b4 = L.measure_before(h, sm, n=n)
+        tn: T(n) in D = L.conjD1(b4)
+    for n in nat:
+        for w in a:
+            c1: (w in T(n)) == any((k < n) & (w in S(k)) for k in nat) = L.member_collect
+            c2: (w in T(n + 1)) == any((k < n + 1) & (w in S(k)) for k in nat) = L.member_collect
+            if any((k < n) & (w in S(k)) for k in nat):
+                k, hk = choose(any((k < n) & (w in S(k)) for k in nat))
+                l1 = L.conjD1(hk)
+                lt: k < n + 1 = linarith(l1)
+                wit: any((k < n + 1) & (w in S(k)) for k in nat) = by(L.conjI(lt, L.conjD2(hk)), witness=k)
+            up: implies(any((k < n) & (w in S(k)) for k in nat), any((k < n + 1) & (w in S(k)) for k in nat)) = auto
+            inc: implies(w in T(n), w in T(n + 1)) = by(auto, c1, c2, up)
+    for w in a:
+        cw: any(w in S(n) for n in nat) = cov
+        j, hj = choose(cw)
+        lt: j < j + 1 = arith
+        wit: any((k < j + 1) & (w in S(k)) for k in nat) = by(L.conjI(lt, hj), witness=j)
+        c1: (w in T(j + 1)) == any((k < j + 1) & (w in S(k)) for k in nat) = L.member_collect
+        yes: w in T(j + 1) = by(auto, c1, wit)
+        cv: any(w in T(n) for n in nat) = by(yes, witness=j + 1)
+    all3 = L.conjI(tn, L.conjI(inc, cv))
+    return by(all3, witness=lambda n: T(n))
+
+
+@theorem(theory="product_measures")
+def product_later(T: Fn[nat, Set[a]], w: a, i: nat, j: nat):
+    "A point of an increasing sequence of sets lies in all later ones."
+    inc, hw = given(all(all(implies(w in T(n), w in T(n + 1)) for w in a) for n in nat), w in T(i))
+    show(w in T(i + j))
+    match j:
+        case 0:
+            z: i + 0 == i = arith
+            r: w in T(i + 0) = by(z, hw)
+            return r
+        case Suc(l):
+            ih = product_later(T, w, i, l)
+            st = inc(i + l, w)
+            n1: w in T(i + l + 1) = by(st, ih)
+            se: i + Suc(l) == i + l + 1 = arith
+            r: w in T(i + Suc(l)) = by(se, n1)
+            sf: Suc(l) == l + 1 = arith
+            z: w in T(i + (l + 1)) = by(sf, r)
+            return z
+
+
+@theorem(theory="product_measures")
+def product_tonelli_slices(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], r: real):
+    "For sigma-finite measures the product measure of a relation is the integral of the measures of its slices."
+    h, g, sd, se, hp = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E), has_product(D, m, E, k, R, r))
+    show(any(has_lebesgue_integral(D, m, G, r) and almost_everywhere(D, m, lambda x: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x))) for G in pfuns))
+    d = L.has_product_def(hp)
+    j: joint_event(measurable_sets(D), measurable_sets(E), R) = L.conjD1(d)
+    ur = L.conjD2(L.conjD2(d))
+    ea = L.product_exhaust(h, sd)
+    A, hA = choose(ea)
+    eb = L.product_exhaust(g, se)
+    B, hB = choose(eb)
+    an = L.conjD1(hA)
+    ainc: all(all(implies(w in A(n), w in A(n + 1)) for w in a) for n in nat) = L.conjD1(L.conjD2(hA))
+    acov = L.conjD2(L.conjD2(hA))
+    bn = L.conjD1(hB)
+    binc: all(all(implies(w in B(n), w in B(n + 1)) for w in b) for n in nat) = L.conjD1(L.conjD2(hB))
+    bcov = L.conjD2(L.conjD2(hB))
+
+    def X(n: nat, x: a):
+        return k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0
+
+    def p(n: nat):
+        return lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0)
+
+    for n in nat:
+        a1: A(n) in D = an
+        b1: B(n) in E = bn
+        ex1 = L.product_inner(h, g, j, a1, b1)
+        v, hv = choose(ex1)
+        iv = L.conjD1(hv)
+        ev: lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0) == v = L.lebesgue_integral_eq(iv)
+        pn: p(n) == v = by(ev)
+        xn: has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0, p(n)) = by(pn, iv)
+        le: p(n) <= r = L.product_le(hp, a1, b1, xn)
+        xx: has_lebesgue_integral(D, m, X(n), p(n)) = by(xn)
+    for n in nat:
+        for x in a:
+            sl: {y for y in b if R(x, y)} in measurable_sets(E) = L.product_slice_in(j)
+            al: all(implies(G in E, {y for y in b if R(x, y)} & G in E) for G in psetsb) = L.measure_measurable_in(sl)
+            b1: B(n) in E = bn
+            b2: B(n + 1) in E = bn
+            m1: {y for y in b if R(x, y)} & B(n) in E = by(al, b1)
+            m2: {y for y in b if R(x, y)} & B(n + 1) in E = by(al, b2)
+            n1: 0 <= k({y for y in b if R(x, y)} & B(n)) = L.measure_nonneg(g, m1)
+            n2: 0 <= k({y for y in b if R(x, y)} & B(n + 1)) = L.measure_nonneg(g, m2)
+            for y in b:
+                i1: (y in {y for y in b if R(x, y)} & B(n)) == ((y in {y for y in b if R(x, y)}) & (y in B(n))) = L.member_inter_iff
+                i2: (y in {y for y in b if R(x, y)} & B(n + 1)) == ((y in {y for y in b if R(x, y)}) & (y in B(n + 1))) = L.member_inter_iff
+                bx = binc(n)
+                if y in B(n):
+                    yb0: y in B(n)
+                    yb1: y in B(n + 1) = by(bx, yb0)
+                i3: implies(y in B(n), y in B(n + 1)) = auto
+                i4: implies(y in {y for y in b if R(x, y)} & B(n), y in {y for y in b if R(x, y)} & B(n + 1)) = by(auto, i1, i2, i3)
+            l1: k({y for y in b if R(x, y)} & B(n)) <= k({y for y in b if R(x, y)} & B(n + 1)) = L.measure_mono(g, m1, m2, i4)
+            if x in A(n):
+                u: x in A(n)
+                v: x in A(n + 1) = by(ainc, u)
+                e1: (k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0) == k({y for y in b if R(x, y)} & B(n)) = L.if_P1(u)
+                e2: (k({y for y in b if R(x, y)} & B(n + 1)) if x in A(n + 1) else 0) == k({y for y in b if R(x, y)} & B(n + 1)) = L.if_P1(v)
+                le0: (k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0) <= (k({y for y in b if R(x, y)} & B(n + 1)) if x in A(n + 1) else 0) = linarith(e1, e2, l1)
+            else:
+                u: ~(x in A(n))
+                e1: (k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0) == 0 = L.if_not_P1(u)
+                if x in A(n + 1):
+                    v: x in A(n + 1)
+                    e2: (k({y for y in b if R(x, y)} & B(n + 1)) if x in A(n + 1) else 0) == k({y for y in b if R(x, y)} & B(n + 1)) = L.if_P1(v)
+                    le0: (k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0) <= (k({y for y in b if R(x, y)} & B(n + 1)) if x in A(n + 1) else 0) = linarith(e1, e2, n2)
+                else:
+                    v: ~(x in A(n + 1))
+                    e2: (k({y for y in b if R(x, y)} & B(n + 1)) if x in A(n + 1) else 0) == 0 = L.if_not_P1(v)
+                    le0: (k({y for y in b if R(x, y)} & B(n)) if x in A(n) else 0) <= (k({y for y in b if R(x, y)} & B(n + 1)) if x in A(n + 1) else 0) = linarith(e1, e2)
+            se: Suc(n) == n + 1 = arith
+            inc0: X(n, x) <= X(Suc(n), x) = by(se, le0)
+    for n in nat:
+        for x in a:
+            qx: X(n, x) <= X(Suc(n), x) = by(inc0)
+        incae: almost_everywhere(D, m, lambda x: X(n, x) <= X(Suc(n), x)) = L.ae_all(h, qx)
+    bl = L.lebesgue_integral_beppo_levi(h, xx, incae, le)
+    Z, hZ = choose(bl)
+    z, hz = choose(hZ)
+    zi = L.conjD1(hz)
+    lim_ae: almost_everywhere(D, m, lambda x: seq_lim(lambda n: X(n, x), Z(x))) = L.conjD1(L.conjD2(hz))
+    plim: seq_lim(p, z) = L.conjD2(L.conjD2(hz))
+    cl: seq_lim(lambda n: r, r) = L.seq_lim_const
+    zr: z <= r = L.seq_lim_le(plim, cl, le)
+    for x in a:
+        if seq_lim(lambda n: X(n, x), Z(x)):
+            hl: seq_lim(lambda n: X(n, x), Z(x))
+            sl: {y for y in b if R(x, y)} in measurable_sets(E) = L.product_slice_in(j)
+            al: all(implies(G in E, {y for y in b if R(x, y)} & G in E) for G in psetsb) = L.measure_measurable_in(sl)
+
+            def T(n: nat):
+                return {y for y in b if R(x, y)} & B(n)
+
+            for n in nat:
+                bm: B(n) in E = bn
+                tn: T(n) in E = by(al, bm)
+                pos: 0 <= k(T(n)) = L.measure_nonneg(g, tn)
+                for y in b:
+                    i1: (y in T(n)) == ((y in {y for y in b if R(x, y)}) & (y in B(n))) = L.member_inter_iff
+                    i2: (y in T(Suc(n))) == ((y in {y for y in b if R(x, y)}) & (y in B(Suc(n)))) = L.member_inter_iff
+                    se: Suc(n) == n + 1 = arith
+                    bx = binc(n)
+                    if y in B(n):
+                        yb0: y in B(n)
+                        yb1: y in B(n + 1) = by(bx, yb0)
+                        yb2: y in B(Suc(n)) = by(se, yb1)
+                    i3: implies(y in B(n), y in B(Suc(n))) = auto
+                    i4: implies(y in T(n), y in T(Suc(n))) = by(auto, i1, i2, i3)
+            for n in nat:
+                bm: B(n) in E = bn
+                bm2: B(Suc(n)) in E = bn
+                tn: T(n) in E = by(al, bm)
+                tn2: T(Suc(n)) in E = by(al, bm2)
+                mono: k(T(n)) <= k(T(Suc(n))) = L.measure_mono(g, tn, tn2, i4)
+                step: X(n, x) <= X(Suc(n), x) = by(inc0)
+            cx: any(x in A(n) for n in nat) = acov
+            n0, hn0 = choose(cx)
+            for n in nat:
+                xa: x in A(n0 + n) = L.product_later(ainc, hn0, j=n)
+                com: n0 + n == n + n0 = arith
+                xa2: x in A(n + n0) = by(com, xa)
+                bm: B(n) in E = bn
+                bm2: B(n + n0) in E = bn
+                tn: T(n) in E = by(al, bm)
+                tn2: T(n + n0) in E = by(al, bm2)
+                bb: all(all(implies(w in B(i), w in B(i + 1)) for w in b) for i in nat) = by(binc)
+                for y in b:
+                    if y in B(n):
+                        yb: y in B(n)
+                        ya: y in B(n + n0) = L.product_later(bb, yb, j=n0)
+                    bi: implies(y in B(n), y in B(n + n0)) = auto
+                    i1: (y in T(n)) == ((y in {y for y in b if R(x, y)}) & (y in B(n))) = L.member_inter_iff
+                    i2: (y in T(n + n0)) == ((y in {y for y in b if R(x, y)}) & (y in B(n + n0))) = L.member_inter_iff
+                    i5: implies(y in T(n), y in T(n + n0)) = by(auto, i1, i2, bi)
+                u1: k(T(n)) <= k(T(n + n0)) = L.measure_mono(g, tn, tn2, i5)
+                u2: X(n + n0, x) == k(T(n + n0)) = L.if_P1(xa2)
+                u3: X(n + n0, x) <= Z(x) = L.increasing_le_limit(hl, step, u=lambda i: X(i, x), n=n + n0)
+                bnd: k(T(n)) <= Z(x) = linarith(u1, u2, u3)
+            for y in b:
+                c1: (y in {y for y in b if R(x, y)}) == R(x, y) = L.member_collect
+                for n in nat:
+                    i1: (y in T(n)) == ((y in {y for y in b if R(x, y)}) & (y in B(n))) = L.member_inter_iff
+                    tsub: implies(y in T(n), y in {y for y in b if R(x, y)}) = by(auto, i1)
+                cy: any(y in B(n) for n in nat) = bcov
+                if y in {y for y in b if R(x, y)}:
+                    ys: y in {y for y in b if R(x, y)}
+                    q, hq = choose(cy)
+                    i1: (y in T(q)) == ((y in {y for y in b if R(x, y)}) & (y in B(q))) = L.member_inter_iff
+                    yt: y in T(q) = by(auto, i1, ys, hq)
+                    wt: any(y in T(n) for n in nat) = by(yt, witness=q)
+                if any(y in T(n) for n in nat):
+                    q, hq = choose(any(y in T(n) for n in nat))
+                    ys2: y in {y for y in b if R(x, y)} = by(tsub, hq)
+                f1: implies(y in {y for y in b if R(x, y)}, any(y in T(n) for n in nat)) = auto
+                f2: implies(any(y in T(n) for n in nat), y in {y for y in b if R(x, y)}) = auto
+                un: (y in {y for y in b if R(x, y)}) == any(y in T(n) for n in nat) = by(auto, f1, f2)
+            ct = L.measure_continuity_increasing(g, tn, i4, bnd, un)
+            se1: {y for y in b if R(x, y)} in E = L.conjD1(ct)
+            kl: seq_lim(lambda n: k(T(n)), k({y for y in b if R(x, y)})) = L.conjD2(ct)
+            for n in nat:
+                if n0 <= n:
+                    ge: n0 <= n
+                    xa: x in A(n0 + (n - n0)) = L.product_later(ainc, hn0, j=n - n0)
+                    sub: n0 + (n - n0) == n = arith
+                    xa2: x in A(n) = by(sub, xa)
+                    ev: X(n, x) == k(T(n)) = L.if_P1(xa2)
+                    ev2: k(T(n)) == X(n, x) = linarith(ev)
+            rf: Z(x) == Z(x) = auto
+            kl2: seq_lim(lambda n: k(T(n)), Z(x)) = L.seq_lim_ofI(hl, ev, rf)
+            zz: k({y for y in b if R(x, y)}) == Z(x) = L.seq_lim_unique(kl, kl2)
+            qq: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x)) = L.conjI(se1, zz)
+        imp: implies(seq_lim(lambda n: X(n, x), Z(x)), ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x))) = auto
+    aeq: almost_everywhere(D, m, lambda x: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x))) = L.ae_mono(lim_ae, imp)
+
+    # the integral of the limit is the product measure
+    for C in psetsa:
+        for F in psetsb:
+            for s in real:
+                if C in D:
+                    cc: C in D
+                    if F in E:
+                        ff: F in E
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s):
+                            ss: has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s)
+                            for x in a:
+                                sl: {y for y in b if R(x, y)} in measurable_sets(E) = L.product_slice_in(j)
+                                al: all(implies(G in E, {y for y in b if R(x, y)} & G in E) for G in psetsb) = L.measure_measurable_in(sl)
+                                m1: {y for y in b if R(x, y)} & F in E = by(al, ff)
+                                if ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x)):
+                                    q: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x))
+                                    se1 = L.conjD1(q)
+                                    zz = L.conjD2(q)
+                                    for y in b:
+                                        i1: (y in {y for y in b if R(x, y)} & F) == ((y in {y for y in b if R(x, y)}) & (y in F)) = L.member_inter_iff
+                                        i2: implies(y in {y for y in b if R(x, y)} & F, y in {y for y in b if R(x, y)}) = by(auto, i1)
+                                    l1: k({y for y in b if R(x, y)} & F) <= k({y for y in b if R(x, y)}) = L.measure_mono(g, m1, se1, i2)
+                                    n3: 0 <= k({y for y in b if R(x, y)}) = L.measure_nonneg(g, se1)
+                                    if x in C:
+                                        u: x in C
+                                        e1: (k({y for y in b if R(x, y)} & F) if x in C else 0) == k({y for y in b if R(x, y)} & F) = L.if_P1(u)
+                                        fin: (k({y for y in b if R(x, y)} & F) if x in C else 0) <= Z(x) = linarith(e1, l1, zz)
+                                    else:
+                                        u: ~(x in C)
+                                        e1: (k({y for y in b if R(x, y)} & F) if x in C else 0) == 0 = L.if_not_P1(u)
+                                        fin: (k({y for y in b if R(x, y)} & F) if x in C else 0) <= Z(x) = linarith(e1, n3, zz)
+                                imq: implies(({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x)), (k({y for y in b if R(x, y)} & F) if x in C else 0) <= Z(x)) = auto
+                            aele: almost_everywhere(D, m, lambda x: (k({y for y in b if R(x, y)} & F) if x in C else 0) <= Z(x)) = L.ae_mono(aeq, imq)
+                            fin2: s <= z = L.lebesgue_integral_ae_mono(ss, zi, aele)
+    ubz: all(implies(C in D, implies(F in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s), s <= z))) for C in psetsa for F in psetsb for s in real) = auto
+    rz: r <= z = by(ur, ubz)
+    zeq: z == r = linarith(rz, zr)
+    zi2: has_lebesgue_integral(D, m, Z, r) = by(zeq, zi)
+    res = L.conjI(zi2, aeq)
+    return by(res, witness=lambda x: Z(x))
+
+
+@theorem(theory="product_measures")
+def product_tonelli_back(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], G: Fn[a, real], r: real):
+    "A jointly measurable relation whose slices have an integrable measure has that integral as its product measure."
+    h, g, sd, se, j, hi, hae = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E),
+                                   joint_event(measurable_sets(D), measurable_sets(E), R), has_lebesgue_integral(D, m, G, r),
+                                   almost_everywhere(D, m, lambda x: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x))))
+    show(has_product(D, m, E, k, R, r))
+    for C in psetsa:
+        for F in psetsb:
+            for s in real:
+                if C in D:
+                    cc: C in D
+                    if F in E:
+                        ff: F in E
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s):
+                            ss: has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s)
+                            for x in a:
+                                sl: {y for y in b if R(x, y)} in measurable_sets(E) = L.product_slice_in(j)
+                                al: all(implies(H in E, {y for y in b if R(x, y)} & H in E) for H in psetsb) = L.measure_measurable_in(sl)
+                                m1: {y for y in b if R(x, y)} & F in E = by(al, ff)
+                                if ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x)):
+                                    q: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x))
+                                    se1 = L.conjD1(q)
+                                    zz = L.conjD2(q)
+                                    for y in b:
+                                        i1: (y in {y for y in b if R(x, y)} & F) == ((y in {y for y in b if R(x, y)}) & (y in F)) = L.member_inter_iff
+                                        i2: implies(y in {y for y in b if R(x, y)} & F, y in {y for y in b if R(x, y)}) = by(auto, i1)
+                                    l1: k({y for y in b if R(x, y)} & F) <= k({y for y in b if R(x, y)}) = L.measure_mono(g, m1, se1, i2)
+                                    n3: 0 <= k({y for y in b if R(x, y)}) = L.measure_nonneg(g, se1)
+                                    if x in C:
+                                        u: x in C
+                                        e1: (k({y for y in b if R(x, y)} & F) if x in C else 0) == k({y for y in b if R(x, y)} & F) = L.if_P1(u)
+                                        fin: (k({y for y in b if R(x, y)} & F) if x in C else 0) <= G(x) = linarith(e1, l1, zz)
+                                    else:
+                                        u: ~(x in C)
+                                        e1: (k({y for y in b if R(x, y)} & F) if x in C else 0) == 0 = L.if_not_P1(u)
+                                        fin: (k({y for y in b if R(x, y)} & F) if x in C else 0) <= G(x) = linarith(e1, n3, zz)
+                                imq: implies(({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x)), (k({y for y in b if R(x, y)} & F) if x in C else 0) <= G(x)) = auto
+                            aele: almost_everywhere(D, m, lambda x: (k({y for y in b if R(x, y)} & F) if x in C else 0) <= G(x)) = L.ae_mono(hae, imq)
+                            fin2: s <= r = L.lebesgue_integral_ae_mono(ss, hi, aele)
+    ub: all(implies(C in D, implies(F in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s), s <= r))) for C in psetsa for F in psetsb for s in real) = auto
+    pi = L.product_intro(h, g, j, ub)
+    c, hc = choose(pi)
+    hp: has_product(D, m, E, k, R, c) = L.conjD1(hc)
+    cr: c <= r = L.conjD2(hc)
+    ts = L.product_tonelli_slices(h, g, sd, se, hp)
+    Z, hZ = choose(ts)
+    zi: has_lebesgue_integral(D, m, Z, c) = L.conjD1(hZ)
+    zae: almost_everywhere(D, m, lambda x: ({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x))) = L.conjD2(hZ)
+    both = L.ae_and(h, hae, zae)
+    for x in a:
+        if (({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x))) and (({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x))):
+            q: (({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x))) and (({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x)))
+            q1 = L.conjD2(L.conjD1(q))
+            q2 = L.conjD2(L.conjD2(q))
+            le0: G(x) <= Z(x) = linarith(q1, q2)
+        imp: implies((({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == G(x))) and (({y for y in b if R(x, y)} in E) and (k({y for y in b if R(x, y)}) == Z(x))), G(x) <= Z(x)) = auto
+    gz: almost_everywhere(D, m, lambda x: G(x) <= Z(x)) = L.ae_mono(both, imp)
+    rc: r <= c = L.lebesgue_integral_ae_mono(hi, zi, gz)
+    eq: c == r = linarith(rc, cr)
+    return by(eq, hp)
