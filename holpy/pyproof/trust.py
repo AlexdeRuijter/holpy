@@ -56,7 +56,7 @@ def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
         entry = {"name": a.name, "theory": a.theory, "where": "library", "via": a.via,
                  "status": a.status}
         if a.source:
-            status, why = _certificate(a.theory, a.name, a.source)
+            status, why = certificate_status(a.theory, a.name, a.source)
             entry.update(source=a.source, ref=a.ref, file=a.file, verified=status == "verified",
                          certificate=status, certificate_note=why)
         for grp in group_of_status(a.status, a.source):
@@ -64,7 +64,7 @@ def groups_of(gaps: Iterable[Gap], assumptions: Iterable[Any],
     return dict(sorted(out.items(), key=lambda kv: (_rank(kv[0]), kv[0])))
 
 
-def _certificate(theory_name: str, name: str, source: str) -> tuple[str, str]:
+def certificate_status(theory_name: str, name: str, source: str) -> tuple[str, str]:
     """What the stored certificate of a library import is worth now (hashes only; the outside
     system is not run). Imported here so that proofs without imports never load the package."""
     from holpy.certificates import hol_light, lean, record
@@ -139,4 +139,4 @@ def describe(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
     return lines
 
 
-__all__ = ["describe", "group_of_status", "groups_of", "merge"]
+__all__ = ["certificate_status", "describe", "group_of_status", "groups_of", "merge"]
