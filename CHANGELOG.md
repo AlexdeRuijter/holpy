@@ -20,6 +20,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   measure implies convergence in measure, uniform integrability with its criteria on a
   probability space, Vitali's convergence theorem, Scheffé's lemma and density of simple
   functions in L¹.
+- **Square integrable functions as a Hilbert space** (library, `l2_spaces`, 35 theorems). For every
+  measure the square integrable functions with the integral of the product are a Hilbert space
+  (`is_hilbert_l2_space`). A Cauchy sequence has a square integrable limit and a subsequence
+  converges to it almost everywhere (`l2_cauchy_limit`). The functions measurable for a smaller
+  sigma algebra are a complete set, the projection onto them is orthogonal (`l2_projection`), and on a
+  probability it is the conditional expectation (`l2_cond_expect`). Square summable sequences are
+  the case of the counting measure (`is_hilbert_l2_sequences`, `l2_sequences_mem`).
 - **Basic facts of topological spaces** (library, `spaces`, 113 theorems). Subspaces, closure and
   interior, continuity (composition, products, pasting, real-valued functions), Hausdorff spaces,
   compactness (images, products, the finite intersection property, attained bounds, Heine-Borel),
