@@ -1,17 +1,28 @@
 # Roadmap to 1.0
 
-What holpy 1.0 should be, what is there, and what is missing. This is a draft: the direction is not decided yet, and the order can
-change. State: 2026-12-29, version 0.5.1.
+What holpy 1.0 should be, what is there, and what is missing. This is a draft: who holpy is
+for is decided, some choices are still open (see the end), and the order can change. State: 2026-12-29, version 0.5.1.
 
 **The aim.** Mathematics can be developed in Python, and its proofs can be handed over as files that anyone can check
 without holpy.
+
+**Who it is for.** Both groups below. They need each other: a checked answer is only as good as the theorem behind it, and somebody
+has to formalize that theorem.
+
+1. *People who compute an answer in Python and want to prove that it is correct.* The front page speaks to them, and the first example
+   is a checked answer. When time is short, this route is finished first.
+2. *People who want to prove their own theorems.* Their route is one click away: the pyproof tutorial and the library.
+
+**What holpy does not promise:** to be a complete library of mathematics. The library grows where a verification or a piece of research
+needs it.
 
 **1.0 is ready when**
 
 - somebody who does not know the project can judge how far to trust a result, and can try holpy in a few minutes;
 - an answer computed in Python can be turned into a package that is checked without holpy, and it is clear that the checked
   statement is about the input that was given;
-- the public interface and the format of stored proofs have a written promise.
+- the public interface and the format of stored proofs have a written promise;
+- two simple AI agents that have only the documentation can each do one task: verify a result, and prove a small theorem (E4).
 
 There is no date. 1.0 follows from these points.
 
@@ -133,18 +144,20 @@ missing stops the others on the path from loading.
 
 ### E. The front door
 
-**E1. A new README.** What it is, why use it, how to try it. The trust notice stays, short and visible.
-- *Done when* the first example is a proof or a checked answer. *Depends on* D1.
+**E1. A new README.** What it is, why use it, how to try it, for the first group, with one link to the route for the second. It says clearly
+that holpy is not a complete library of mathematics. The trust notice stays, short and visible.
+- *Who:* the maintainer writes it, or at least part of it. Others only prepare: checked examples, current numbers and links.
+- *Done when* the first example is a checked answer. *Depends on* D1. When D1 is done, remind the maintainer that this is next.
 
-**E2. A documentation site.** Getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
-- *Done when* a newcomer proves something of their own with only the site. *Depends on* D1.
+**E2. A documentation site.** Two routes, *verify an answer* and *prove your own theorem*, with getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
+- *Done when* both routes can be followed from start to end with only the site. *Depends on* D1.
 
 **E3. Five examples that CI runs.** The first is the train network.
 - *Done when* each starts from a question that a reader understands, and shows a right and a wrong answer.
 
-**E4. Let somebody else try it.** One person takes a package, installs nothing, checks it and reports what remains assumed. Another writes an extension
-without a change to holpy.
-- *Done when* both have reported and what they stumbled over is repaired. *Depends on* C5, D3 and E2.
+**E4. See where newcomers struggle.** Many people will use holpy through an AI agent. Give two fairly weak ones only the documentation: one verifies
+a result, the other proves a small theorem.
+- *Done when* both succeed without help, and what they stumbled over is repaired. Each round uses new agents and new tasks. *Depends on* C5 and E2.
 
 ### F. An identity of its own
 
@@ -160,17 +173,17 @@ without a change to holpy.
 - **A machine-checked proof that the separate checker is right.** Its rules of logic are about 140 lines, so this is possible, but
   it is a research project of its own. [Candle](https://cakeml.org/itp22-candle.pdf) has such a proof for a prover like HOL Light.
 - **A browser for the library**, with a page for each theorem: statement, assumptions, proof. #322 and `holpy.trust` make most of the content.
+- **A trial by people outside the project**: one checks a package without installing anything, another writes an extension without a change to holpy.
+  Welcome at any time, and wanted before a paper.
 - **The same theorems in another prover**, to compare length and effort.
 - Editor support, commands such as `init` and `doctor`, a charter for governance, enhancement proposals, more repositories. These wait until more people
   work on holpy.
 
 ## Open choices
 
-These decide the direction. The timeline above assumes the first answer of each.
+The timeline above assumes the first answer of each.
 
-1. **Who is holpy for first?** People who compute in Python and want to verify an answer, or people who formalize mathematics. The second
-   would put E2 and the browser before C.
-2. **Is a passing check required before every merge?** Yes, and merges wait for it; or only before a release.
-3. **What does the interface promise about sessions?** Explicit sessions in the interface from the start, the inside later; or first a complete replacement of the
+1. **Is a passing check required before every merge?** Yes, and merges wait for it; or only before a release.
+2. **What does the interface promise about sessions?** Explicit sessions in the interface from the start, the inside later; or first a complete replacement of the
    global state, which is the largest job here.
-4. **Are the real numbers constructed before or after 1.0?** After; or before, with a much stronger claim and a later 1.0.
+3. **Are the real numbers constructed before or after 1.0?** After; or before, with a much stronger claim and a later 1.0.
