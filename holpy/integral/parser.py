@@ -25,6 +25,7 @@ grammar = r"""
         | "\|" expr "\|" -> abs_expr 
         | "$" expr "$" -> trig_expr
         | "INT" CNAME ":[" expr "," expr "]." expr -> integral_expr
+        | "PV" "INT" CNAME ":[" expr "," expr "]." expr -> pv_integral_expr
         | "INT" CNAME "." expr -> indefinite_integral_expr
         | "INT" CNAME "[" CNAME ("," CNAME)* "]" "." expr -> indefinite_integral_skolem_expr
         | "DIFF" "." expr -> differential_expr
@@ -157,6 +158,9 @@ class ExprTransformer(Transformer):
 
     def integral_expr(self, var, lower, upper, body):
         return expr.Integral(str(var), lower, upper, body)
+
+    def pv_integral_expr(self, var, lower, upper, body):
+        return expr.PVIntegral(str(var), lower, upper, body)
 
     def indefinite_integral_expr(self, var, body):
         return expr.IndefiniteIntegral(str(var), body, tuple())

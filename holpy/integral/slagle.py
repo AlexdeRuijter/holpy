@@ -110,12 +110,11 @@ class DividePolynomial(AlgorithmRule):
             denom = e_body.args[1]
         else:
             denom = e_body.args[1].args[0]
-        try:
-            new_integral = rules.PolynomialDivision().eval(e)
-            step = calc.PolynomialDivisionStep(new_integral, denom, new_integral.body, Location([0]))
-            return new_integral, [step]
-        except NotImplementedError:
+        new_integral = rules.PolynomialDivision().eval(e, ctx=ctx)
+        if new_integral == e:
             return e, None
+        step = calc.PolynomialDivisionStep(new_integral, denom, new_integral.body)
+        return new_integral, [step]
 
 
 class Linearity(AlgorithmRule):
@@ -318,23 +317,17 @@ class ElimAbsRule(AlgorithmRule):
             # assert e.ty == INTEGRAL, "Invalid %s" % str(e)
             integ = e
         rule = rules.ElimAbs()
-        # first check if there are abs expr in e
-        x = Symbol("x", [VAR, OP, FUN])
-        abs_exprs = find_pattern(integ, Fun("abs", x))
-        # don't have abs express
-        if not abs_exprs:
+        # No abs that depends on the variable of integration
+        if not rule.abs_args(integ):
             return e, None
-        # don't have zero point
         loc = loc if e.ty == INTEGRAL else loc + [1]
-        if not rule.check_zero_point(integ):
-            result = e.replace(integ, rule.eval(integ))
-            step = calc.ElimAbsStep(result, loc)
-            return result, [step]
-        # handle zero point
-        c = rule.get_zero_point(integ)
-        new_problem = e.replace(integ, rule.eval(integ))
-        step = calc.ElimAbsStep(new_problem, loc, c)
-        return new_problem, [step]
+        try:
+            points = rule.split_points(integ, ctx)
+            result = e.replace(integ, rule.eval(integ, ctx))
+        except AssertionError:
+            return e, None
+        step = calc.ElimAbsStep(result, loc, ", ".join(str(c) for c in points) if points else None)
+        return result, [step]
 
 # TrigIdentity must execute before HalfAngleIndetity
 algorithm_rules = [

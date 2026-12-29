@@ -41,7 +41,6 @@ class SlagleTest(unittest.TestCase):
 
         self.checkAlgorithm(slagle.CommonIntegral(), test_data)
 
-    @unittest.expectedFailure  # missing feature: rules.PolynomialDivision (divide a polynomial by a polynomial)
     def testDividePolynomial(self):
         v = parse_expr('INT y:[tan(2),tan(1)]. -y ^ 4 * (1 + y ^ 2) ^ -1')
         v_res = parse_expr('INT y:[tan(2),tan(1)]. 1 - y ^ 2 - 1 / (y ^ 2 + 1)')
@@ -79,7 +78,6 @@ class SlagleTest(unittest.TestCase):
 
         self.checkAlgorithm(slagle.TrigIdentity(), test_data)
 
-    @unittest.expectedFailure  # missing feature: rules.ElimAbs (find where the argument of abs changes sign)
     def testElimAbs(self):
         test_data = [
             ("INT x:[0, 1]. abs(-x)", "INT x:[0,1]. x"),

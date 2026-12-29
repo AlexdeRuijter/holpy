@@ -3,7 +3,7 @@
 from fractions import Fraction
 from typing import Optional, Union
 
-from holpy.integral import expr
+from holpy.integral import convergence, expr
 from holpy.integral.conditions import Conditions
 from holpy.integral.expr import NEG_INF, POS_INF, Const, Expr
 from holpy.integral.poly import normalize
@@ -484,10 +484,15 @@ def limit_power(a: Limit, b: Limit, conds: Conditions) -> Limit:
             return Limit(None)
     elif conds.is_positive(a.e):
         # Base is positive
-        if b.e == POS_INF:
-            return Limit(POS_INF, asymp=exp_asymp(b.asymp))
-        elif b.e == NEG_INF:
-            return Limit(Const(0), asymp=exp_asymp(b.asymp), side=FROM_ABOVE)
+        if b.e == POS_INF or b.e == NEG_INF:
+            asymp = exp_asymp(b.asymp)
+            if conds.is_greater(a.e, Const(1)):
+                grows = b.e == POS_INF
+            elif conds.is_less(a.e, Const(1)):
+                grows = b.e == NEG_INF
+            else:
+                return Limit(None)
+            return Limit(POS_INF, asymp=asymp) if grows else Limit(Const(0), asymp=asymp, side=FROM_ABOVE)
         else:
             # TODO: try to figure out asymp and side in more cases
             return Limit(normalize(a.e ^ b.e, conds))
@@ -660,12 +665,27 @@ def limit_of_expr(e: Expr, var_name: str, conds: Conditions) -> Limit:
         else:
             return Limit(expr.Fun(e.func_name, l.e))
     elif e.is_integral():
-        # TODO: in the case of limit on body, assumes uniform convergence
-        body = limit_of_expr(e.body, var_name, conds)
+        # The limit of the body may be taken only if the integral converges uniformly
+        conds = conds if conds is not None else Conditions()
+        if e.body.contains_var(var_name):
+            try:
+                convergence.check_limit_infinity(e, var_name, conds)
+            except convergence.NotKnown:
+                return Limit(None)
+        body = limit_of_expr(e.body, var_name, convergence.interior(e.var, e.lower, e.upper, conds))
         lower = limit_of_expr(e.lower, var_name, conds)
         upper = limit_of_expr(e.upper, var_name, conds)
         if body.e is None or lower.e is None or upper.e is None or body.e.is_inf():
             return Limit(None)
+        # If the integral diverges at the limit of a bound, a sum of two such integrals may still have
+        # a limit, which is lost when the limits are taken one by one
+        ends = convergence.ends(e.var, lower.e, upper.e)
+        for bound, (point, infinite) in zip((e.lower, e.upper), ends):
+            if bound.contains_var(var_name):
+                try:
+                    convergence.check_end(body.e, e.var, point, infinite, conds, False)
+                except convergence.NotKnown:
+                    return Limit(None)
         else:
             return Limit(expr.Integral(e.var, lower.e, upper.e, body.e))
     else:
@@ -748,10 +768,14 @@ def reduce_finite_limit(e: Expr, conds: Conditions) -> Expr:
     """Value of the body at the limit point, if it has one: the body is continuous there."""
     from holpy.integral.rules import undefined_parts
     try:
+        for part, _ in e.body.find_subexpr_pred(
+                lambda t: t.is_integral() or t.is_pv_integral() or t.is_summation()):
+            if part.contains_var(e.var):
+                convergence.check_continuous(part, e.var, e.lim, e.drt, conds)
         body = e.body.subst(e.var, e.lim)
         if is_indeterminate_form(e, conds) or undefined_parts(body, conds):
             return e
         return normalize(body, conds)
-    except ZeroDivisionError:
+    except (ZeroDivisionError, convergence.NotKnown):
         return e
 

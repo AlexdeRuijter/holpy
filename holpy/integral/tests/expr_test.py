@@ -331,7 +331,6 @@ class ExprTest(unittest.TestCase):
             res = parse_expr(res)
             self.assertEqual(s.replace(e, repl_e), res)
 
-    @unittest.expectedFailure  # missing feature: Expr.replace does not see x ^ 4 as a power of x ^ 2
     def testReplace1(self):
         test_data = [
             ("x ^ 4", "x ^ 2", "u", "u ^ 2"),

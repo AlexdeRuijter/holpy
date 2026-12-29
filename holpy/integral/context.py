@@ -41,9 +41,13 @@ class Context:
     - List of variable substitutions.
 
     """
-    def __init__(self, parent: Optional["Context"] = None):
+    def __init__(self, parent: Optional["Context"] = None, bound_var: Optional[str] = None):
         # Parent context
         self.parent = parent
+
+        # Variable bound here, for the body of an integral, sum or limit. The conditions of the
+        # parent on a variable of this name are about another variable.
+        self.bound_var = bound_var
 
         # List of definitions
         self.definitions: List[Identity] = list()
@@ -170,6 +174,8 @@ class Context:
 
     def get_conds(self) -> Conditions:
         res = self.parent.get_conds() if self.parent is not None else Conditions()
+        if self.bound_var is not None:
+            res = Conditions(cond for cond in res.data if not cond.contains_var(self.bound_var))
         for cond in self.conds.data:
             res.add_condition(cond)
         return res
@@ -197,7 +203,7 @@ class Context:
         self.indefinite_integrals.append(Identity(symb_lhs, symb_rhs, conds=conds))
 
     def add_definite_integral(self, eq: Expr, conds: Conditions):
-        if not (eq.is_equals() and eq.lhs.is_integral()):
+        if not (eq.is_equals() and (eq.lhs.is_integral() or eq.lhs.is_pv_integral())):
             raise TypeError
         
         symb_lhs = expr_to_pattern(eq.lhs)
@@ -285,7 +291,7 @@ class Context:
             conds = Conditions(parser.parse_expr(cond) for cond in item.get('conds', []))
             if e.is_equals() and e.lhs.is_indefinite_integral():
                 self.add_indefinite_integral(e, conds)
-            elif e.is_equals() and e.lhs.is_integral():
+            elif e.is_equals() and (e.lhs.is_integral() or e.lhs.is_pv_integral()):
                 self.add_definite_integral(e, conds)
             elif e.is_equals() and not e.lhs.is_summation() and e.rhs.is_summation():
                 self.add_series_expansion(e, conds)

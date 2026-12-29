@@ -9,6 +9,19 @@ from holpy.integral import interval
 from holpy.integral.interval import Interval
 
 
+def bounds_conditions(e: Expr, conds: "Conditions") -> List[Expr]:
+    """Conditions on the variable of the definite integral e that hold between the bounds.
+
+    There are none if it is not known which of the bounds is the smaller one.
+    """
+    lower, upper = e.lower, e.upper
+    if not (lower == expr.NEG_INF or upper == expr.POS_INF or conds.is_not_less(upper, lower)):
+        if not (lower == expr.POS_INF or upper == expr.NEG_INF or conds.is_not_less(lower, upper)):
+            return []
+        lower, upper = upper, lower
+    return [expr.Op(">", expr.Var(e.var), lower), expr.Op("<", expr.Var(e.var), upper)]
+
+
 def limit_condition(e: Expr) -> Expr:
     """Condition on the variable of the limit e that holds near the limit point.
 
@@ -40,6 +53,9 @@ class Conditions:
     def add_condition(self, cond: Expr):
         assert isinstance(cond, Expr)
         self.data.append(cond)
+
+    def extend(self, other: "Conditions"):
+        self.data.extend(other.data)
 
     def __eq__(self, other):
         return isinstance(other, Conditions) and self.data == other.data

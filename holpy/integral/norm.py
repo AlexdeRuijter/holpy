@@ -5,7 +5,7 @@ from typing import Union
 from fractions import Fraction
 
 from holpy.integral.expr import Expr, Const, Integral
-from holpy.integral import poly, expr
+from holpy.integral import convergence, poly, expr
 from holpy.integral.poly import Polynomial, from_poly, to_poly
 from holpy.integral.conditions import Conditions
 
@@ -405,9 +405,21 @@ def eq_definite_integral(t1: Expr, t2: Expr, conds: Conditions) -> bool:
     return equal_normal_definite_integral(n1, n2)
 
 def simp_definite_integral(e: Integral, conds: Conditions) -> Expr:
-    if not e.is_integral():
+    """An odd function has integral 0 from -a to a, if the integral converges.
+
+    For a principal value it must converge at the bounds. Between them the cuts are symmetric.
+    """
+    if not (e.is_integral() or e.is_pv_integral()):
         return e
     if e.body.is_odd(e.var, conds) and \
         from_poly(to_poly(e.lower, conds)) == from_poly(to_poly(expr.Op("-", e.upper), conds)):
+        try:
+            if e.is_integral():
+                convergence.check_uniform(e.body, e.var, e.lower, e.upper, conds)
+            else:
+                for point, infinite in convergence.ends(e.var, e.lower, e.upper):
+                    convergence.check_end(e.body, e.var, point, infinite, conds, False)
+        except convergence.NotKnown:
+            return e
         return Const(0)
     return e

@@ -7,18 +7,20 @@ import functools
 import operator
 
 from holpy.integral import expr
-from holpy.integral.expr import Var, Const, Fun, EvalAt, Op, Integral, Symbol, Expr, \
+from holpy.integral.expr import Var, Const, Fun, EvalAt, Op, Integral, PVIntegral, Symbol, Expr, \
     OP, CONST, VAR, sin, cos, FUN, decompose_expr_factor, \
     Deriv, Inf, Limit, NEG_INF, POS_INF, IndefiniteIntegral, Summation
 from holpy.integral import parser
-from holpy.integral.solve import solve_equation, solve_for_term
+from holpy.integral.solve import extract_linear, solve_equation, solve_for_term
 from holpy.integral import latex
+from holpy.integral import convergence
 from holpy.integral import limits
 from holpy.integral import norm
+from holpy.integral import zeros
 from holpy.integral.context import Context
 from holpy.integral import poly
 from holpy.integral.poly import from_poly, to_poly, normalize, normalize_constant
-from holpy.integral.conditions import Conditions, limit_condition
+from holpy.integral.conditions import Conditions, bounds_conditions, limit_condition
 from holpy.integral.interval import Interval
 
 
@@ -131,13 +133,24 @@ def deriv(var: str, e: Expr, ctx: Context) -> Expr:
                 return Const(0)
             else:
                 return Deriv(var, e)
+        elif (e.is_integral() or e.is_pv_integral() or e.is_limit() or e.is_summation()) and \
+                not e.contains_var(var):
+            return Const(0)
         elif e.is_integral():
-            return normal(Integral(e.var, e.lower, e.upper, rec(e.body))
+            if not deriv_integral_known(e, var, conds):
+                return Deriv(var, e)
+            body = deriv(var, e.body, integral_context(e, ctx)) if e.body.contains_var(var) else Const(0)
+            return normal(Integral(e.var, e.lower, e.upper, body)
                           + e.body.subst(e.var, e.upper) * rec(e.upper)
                           - e.body.subst(e.var, e.lower) * rec(e.lower))
-        elif e.is_limit():
-            return Limit(e.var, e.lim, rec(e.body), e.drt)
+        elif e.is_limit() or e.is_pv_integral():
+            # Not known to be exchangeable with the derivative
+            return Deriv(var, e)
         elif e.is_summation():
+            try:
+                convergence.check_power_series(e, var, convergence.open_conditions(conds, var))
+            except convergence.NotKnown:
+                return Deriv(var, e)
             return Summation(e.index_var, e.lower, e.upper, rec(e.body))
         elif e.is_inf():
             return Const(0)
@@ -146,6 +159,21 @@ def deriv(var: str, e: Expr, ctx: Context) -> Expr:
             raise NotImplementedError
 
     return rec(e)
+
+def deriv_integral_known(e: Expr, var: str, conds: Conditions) -> bool:
+    """Whether the derivative of the integral e by var is known to follow the Leibniz rule."""
+    if not (e.lower.contains_var(var) or e.upper.contains_var(var)):
+        try:
+            convergence.check_deriv_integral(e, var, conds)
+            return True
+        except convergence.NotKnown:
+            return False
+    # The bounds depend on var: the body must have a value there, and must not depend on var as well
+    if e.var != var and e.body.contains_var(var):
+        return False
+    return not any(undefined_parts(e.body.subst(e.var, b), conds)
+                   for b in (e.lower, e.upper) if b.contains_var(var))
+
 
 class BadPart:
     def __init__(self, e:Expr, conds:Conditions):
@@ -244,14 +272,14 @@ def undefined_parts(e: Expr, conds: Conditions) -> Set[BadPart]:
                 elif e.func_name in ('asin', 'acos'):
                     require('>=', a, Const(-1), conds)
                     require('<=', a, Const(1), conds)
-        elif e.is_integral():
+        elif e.is_integral() or e.is_pv_integral():
             rec(e.lower, conds)
             rec(e.upper, conds)
-            conds2 = Conditions(conds)
-            if e.lower != NEG_INF:
-                conds2.add_condition(expr.Op(">", Var(e.var), e.lower))
-            if e.upper != POS_INF:
-                conds2.add_condition(expr.Op("<", Var(e.var), e.upper))
+            # A condition from outside, such as x != 2, cannot take a point out of the range of an
+            # integral. For a principal value it names the points that are cut out.
+            conds2 = Conditions(conds) if e.is_pv_integral() else convergence.without(conds, e.var)
+            for cond in bounds_conditions(e, conds):
+                conds2.add_condition(cond)
             rec(e.body, conds2)
         elif e.is_deriv() or e.is_indefinite_integral():
             rec(e.body, conds)
@@ -397,15 +425,16 @@ class Linearity(Rule):
                 return functools.reduce(operator.mul, es[1:], es[0])
 
         def rec(e: Expr):
-            if e.is_integral():
+            if e.is_integral() or e.is_pv_integral():
+                integral = type(e)
                 if e.body.is_plus():
-                    return rec(expr.Integral(e.var, e.lower, e.upper, e.body.args[0])) + \
-                           rec(expr.Integral(e.var, e.lower, e.upper, e.body.args[1]))
+                    return rec(integral(e.var, e.lower, e.upper, e.body.args[0])) + \
+                           rec(integral(e.var, e.lower, e.upper, e.body.args[1]))
                 elif e.body.is_uminus():
-                    return -rec(expr.Integral(e.var, e.lower, e.upper, e.body.args[0]))
+                    return -rec(integral(e.var, e.lower, e.upper, e.body.args[0]))
                 elif e.body.is_minus():
-                    return rec(expr.Integral(e.var, e.lower, e.upper, e.body.args[0])) - \
-                           rec(expr.Integral(e.var, e.lower, e.upper, e.body.args[1]))
+                    return rec(integral(e.var, e.lower, e.upper, e.body.args[0])) - \
+                           rec(integral(e.var, e.lower, e.upper, e.body.args[1]))
                 elif e.body.is_times() or e.body.is_divides():
                     num_factors, denom_factors = decompose_expr_factor(e.body)
                     b = prod(f for f in num_factors if f.contains_var(e.var))
@@ -417,11 +446,11 @@ class Linearity(Rule):
                     if denom_c != Const(1):
                         c = c / denom_c
                     if c == expr.Const(1):
-                        return Integral(e.var, e.lower, e.upper, b)
+                        return integral(e.var, e.lower, e.upper, b)
                     else:
-                        return c * rec(Integral(e.var, e.lower, e.upper, b))
+                        return c * rec(integral(e.var, e.lower, e.upper, b))
                 elif e.body.is_constant() and e.body != Const(1):
-                    return e.body * expr.Integral(e.var, e.lower, e.upper, Const(1))
+                    return e.body * integral(e.var, e.lower, e.upper, Const(1))
                 else:
                     return e
             elif e.is_indefinite_integral():
@@ -499,16 +528,19 @@ class Linearity(Rule):
 
 
 def integral_context(e: Expr, ctx: Context) -> Context:
-    """Context for the body of a definite integral: the variable is between the bounds."""
-    ctx2 = Context(ctx)
-    ctx2.add_condition(expr.Op(">", Var(e.var), e.lower))
-    ctx2.add_condition(expr.Op("<", Var(e.var), e.upper))
+    """Context for the body of a definite integral: the variable is between the bounds.
+
+    For a principal value, conditions from outside name the points that are cut out.
+    """
+    ctx2 = Context(ctx, None if e.is_pv_integral() else e.var)
+    for cond in bounds_conditions(e, ctx.get_conds()):
+        ctx2.add_condition(cond)
     return ctx2
 
 
 def summation_context(e: Expr, ctx: Context) -> Context:
     """Context for the body of a summation: the index is between the bounds."""
-    ctx2 = Context(ctx)
+    ctx2 = Context(ctx, e.index_var)
     ctx2.add_condition(expr.is_int(Var(e.index_var)))
     ctx2.add_condition(expr.Op(">=", Var(e.index_var), e.lower))
     ctx2.add_condition(expr.Op("<=", Var(e.index_var), e.upper))
@@ -517,7 +549,7 @@ def summation_context(e: Expr, ctx: Context) -> Context:
 
 def limit_context(e: Expr, ctx: Context) -> Context:
     """Context for the body of a limit: only values of the variable near the limit point matter."""
-    ctx2 = Context(ctx)
+    ctx2 = Context(ctx, e.var)
     ctx2.add_condition(limit_condition(e))
     return ctx2
 
@@ -688,18 +720,21 @@ class DefiniteIntegralIdentity(Rule):
         }
 
     def eval(self, e: Expr, ctx: Context) -> Expr:
+        def is_int(t: Expr) -> bool:
+            return t.is_integral() or t.is_pv_integral() or t.is_indefinite_integral()
+
         # Apply linearity
-        if e.is_integral() or e.is_indefinite_integral():
+        if is_int(e):
             e = Linearity().eval(e, ctx)
 
-        if not (e.is_integral() or e.is_indefinite_integral()):
-            sep_ints = e.separate_integral()
+        if not is_int(e):
+            sep_ints = e.find_subexpr_pred(is_int)
             for _, loc in sep_ints:
                 e = OnLocation(self, loc).eval(e, ctx)
             return e
 
         # First, look for indefinite integrals identities
-        for identity in ctx.get_indefinite_integrals():
+        for identity in ctx.get_indefinite_integrals() if not e.is_pv_integral() else []:
             inst = expr.match(IndefiniteIntegral(e.var, e.body, skolem_args=tuple()), identity.lhs)
             if inst is None:
                 continue
@@ -970,13 +1005,13 @@ class OnSubterm(Rule):
             return rule.eval(expr.Fun(e.func_name, *args), ctx)
         elif e.is_deriv():
             return rule.eval(expr.Deriv(e.var, self.eval(e.body, ctx)), ctx)
-        elif e.is_integral():
+        elif e.is_integral() or e.is_pv_integral():
             # When evaluating the body, add interval constraint to context
             ctx2 = integral_context(e, ctx)
             lower = self.eval(e.lower, ctx)
             upper = self.eval(e.upper, ctx)
             body = self.eval(e.body, ctx2)
-            return rule.eval(expr.Integral(e.var, lower, upper, body), ctx)
+            return rule.eval(type(e)(e.var, lower, upper, body), ctx)
         elif e.is_evalat():
             return rule.eval(expr.EvalAt(
                 e.var, self.eval(e.lower, ctx), self.eval(e.upper, ctx),
@@ -1040,14 +1075,14 @@ class OnLocation(Rule):
                 new_args = list(cur_e.args)
                 new_args[loc.head] = rec(cur_e.args[loc.head], loc.rest, ctx)
                 return Fun(cur_e.func_name, *tuple(new_args))
-            elif cur_e.is_integral():
+            elif cur_e.is_integral() or cur_e.is_pv_integral():
                 ctx2 = integral_context(cur_e, ctx)
                 if loc.head == 0:
-                    return Integral(cur_e.var, cur_e.lower, cur_e.upper, rec(cur_e.body, loc.rest, ctx2))
+                    return type(cur_e)(cur_e.var, cur_e.lower, cur_e.upper, rec(cur_e.body, loc.rest, ctx2))
                 elif loc.head == 1:
-                    return Integral(cur_e.var, rec(cur_e.lower, loc.rest, ctx), cur_e.upper, cur_e.body)
+                    return type(cur_e)(cur_e.var, rec(cur_e.lower, loc.rest, ctx), cur_e.upper, cur_e.body)
                 elif loc.head == 2:
-                    return Integral(cur_e.var, cur_e.lower, rec(cur_e.upper, loc.rest, ctx), cur_e.body)
+                    return type(cur_e)(cur_e.var, cur_e.lower, rec(cur_e.upper, loc.rest, ctx), cur_e.body)
                 else:
                     raise AssertionError("OnLocation: invalid location")
             elif cur_e.is_evalat():
@@ -1407,8 +1442,18 @@ class Substitution(Rule):
         specify the substitution.
 
         """
+        if e.is_pv_integral():
+            # A linear substitution keeps the cuts symmetric
+            linear = extract_linear(self.var_subst, e.var)
+            if linear is None or not ctx.get_conds().is_nonzero(normalize(linear[0], ctx.get_conds())):
+                raise AssertionError("Substitution: %s is not linear, as needed for a principal value" % self.var_subst)
+            res = self.eval(Integral(e.var, e.lower, e.upper, e.body), ctx)
+            assert res.is_integral(), "Substitution: unexpected form %s" % res
+            return PVIntegral(res.var, res.lower, res.upper, res.body)
+
         if not (e.is_integral() or e.is_indefinite_integral()):
-            sep_ints = e.separate_integral()
+            sep_ints = e.find_subexpr_pred(
+                lambda t: t.is_integral() or t.is_pv_integral() or t.is_indefinite_integral())
             if len(sep_ints) == 0:
                 return e
             else:
@@ -1424,10 +1469,7 @@ class Substitution(Rule):
             raise AssertionError("Substitution: variable not found")
 
         dfx = deriv(e.var, var_subst, ctx)
-        ctx2 = Context(ctx)
-        if e.is_integral():
-            ctx2.add_condition(expr.Op(">", Var(e.var), e.lower))
-            ctx2.add_condition(expr.Op("<", Var(e.var), e.upper))
+        ctx2 = integral_context(e, ctx) if e.is_integral() else ctx
         body = normalize(e.body / dfx, ctx2.get_conds())
         body_subst = body.replace(var_subst, var_name)
         if e.var not in body_subst.get_vars():
@@ -1701,10 +1743,7 @@ class IntegrationByParts(Rule):
             else:
                 return OnLocation(self, sep_ints[0][1]).eval(e, ctx)
 
-        ctx2 = Context(ctx)
-        if e.is_integral():
-            ctx2.add_condition(expr.Op(">", Var(e.var), e.lower))
-            ctx2.add_condition(expr.Op("<", Var(e.var), e.upper))
+        ctx2 = integral_context(e, ctx) if e.is_integral() else Context(ctx)
         conds = ctx2.get_conds()
         e.body = normalize(e.body, conds)
         du = deriv(e.var, self.u, ctx)
@@ -1732,6 +1771,154 @@ class IntegrationByParts(Rule):
             raise AssertionError("Integration by parts: %s != %s" % (str(udv), str(e.body)))
 
 
+class PolynomialDivision(Rule):
+    """Divide the numerator of a quotient by its denominator, as polynomials in the variable of integration.
+
+    f / g = q + r / g, where the degree of r is less than the degree of g. The expression stays as it
+    is if it is not such a quotient, or if the degree of f is already less than the degree of g.
+    """
+
+    def __init__(self):
+        self.name = "PolynomialDivision"
+
+    def __str__(self):
+        return "polynomial division"
+
+    def export(self):
+        return {
+            "name": self.name,
+            "str": str(self)
+        }
+
+    def eval(self, e: Expr, ctx: Context) -> Expr:
+        if not (e.is_integral() or e.is_pv_integral() or e.is_indefinite_integral()):
+            sep_ints = e.find_subexpr_pred(
+                lambda t: t.is_integral() or t.is_pv_integral() or t.is_indefinite_integral())
+            for _, loc in sep_ints:
+                res = OnLocation(self, loc).eval(e, ctx)
+                if res != e:
+                    return res
+            return e
+
+        conds = (ctx if e.is_indefinite_integral() else integral_context(e, ctx)).get_conds()
+        num, denom = [], []
+        for factors, same, inverse in zip(decompose_expr_factor(e.body), (num, denom), (denom, num)):
+            for f in factors:
+                if f.is_power() and f.args[1].is_const() and f.args[1].val < 0:
+                    # f = a ^ (-n)
+                    n = Const(-f.args[1].val)
+                    inverse.append(f.args[0] if n == Const(1) else f.args[0] ^ n)
+                else:
+                    same.append(f)
+
+        g = convergence.product(denom)
+        a, b = (zeros.coefficients(convergence.product(fs), e.var, conds) for fs in (num, denom))
+        if a is None or b is None or len(b) < 2 or len(a) < len(b) or not conds.is_nonzero(b[-1]):
+            return e
+        quotient, rest = zeros.divide(a, b, conds)
+        body = zeros.from_coefficients(quotient, e.var)
+        if rest:
+            body = body + zeros.from_coefficients(rest, e.var) / g
+        if e.is_indefinite_integral():
+            return IndefiniteIntegral(e.var, body, e.skolem_args)
+        return type(e)(e.var, e.lower, e.upper, body)
+
+
+class ElimAbs(Rule):
+    """Eliminate abs from an integral.
+
+    The integral is split where the argument of abs changes sign. On each part, abs(g) becomes g or -g.
+    """
+
+    def __init__(self):
+        self.name = "ElimAbs"
+
+    def __str__(self):
+        return "eliminate abs"
+
+    def export(self):
+        return {
+            "name": self.name,
+            "str": str(self)
+        }
+
+    @staticmethod
+    def abs_args(e: Expr) -> List[Expr]:
+        """The arguments of abs in the body that depend on the variable of integration."""
+        res = []
+        for t, _ in e.body.find_subexpr_pred(lambda t: t.is_fun() and t.func_name == 'abs'):
+            if t.contains_var(e.var) and not t.args[0].has_func('abs') and t.args[0] not in res:
+                res.append(t.args[0])
+        return res
+
+    def split_points(self, e: Expr, ctx: Context) -> List[Expr]:
+        """The points between the bounds of the integral e where an argument of abs may change sign."""
+        conds = ctx.get_conds()
+        points = []
+        for g in self.abs_args(e):
+            if convergence.sign(g, integral_context(e, ctx).get_conds()) is not None:
+                continue
+            found = zeros.zeros(g, e.var, e.lower, e.upper, conds)
+            if found is None:
+                # A linear argument whose zero depends on parameters
+                c = zeros.coefficients(g, e.var, conds)
+                assert c is not None and len(c) == 2 and conds.is_nonzero(c[1]), \
+                    "ElimAbs: it is not known where %s changes sign" % g
+                x = normalize(-c[0] / c[1], conds)
+                assert (e.lower == NEG_INF or conds.is_greater(x, e.lower)) and \
+                       (e.upper == POS_INF or conds.is_less(x, e.upper)), \
+                    "ElimAbs: %s is not known to lie between %s and %s" % (x, e.lower, e.upper)
+                found = [x]
+            points += [x for x in found if x not in points]
+        if len(points) > 1:
+            assert all(x.is_evaluable() for x in points), "ElimAbs: the order of %s is not known" % (
+                ", ".join(str(x) for x in points))
+            points.sort(key=expr.eval_expr)
+        return points
+
+    def eval(self, e: Expr, ctx: Context) -> Expr:
+        if not e.is_integral():
+            for t, loc in e.separate_integral():
+                if t.is_integral() and self.abs_args(t):
+                    return OnLocation(self, loc).eval(e, ctx)
+            return e
+        args = self.abs_args(e)
+        if not args:
+            return e
+        conds = ctx.get_conds()
+        assert e.lower == NEG_INF or e.upper == POS_INF or conds.is_not_less(e.upper, e.lower), \
+            "ElimAbs: it is not known that %s <= %s" % (e.lower, e.upper)
+        points = self.split_points(e, ctx)
+
+        def sign(g: Expr, lower: Expr, upper: Expr) -> int:
+            conds = convergence.interior(e.var, lower, upper, ctx.get_conds())
+            s = convergence.sign(g, conds)
+            c = zeros.coefficients(g, e.var, conds)
+            if s is None and c is not None and len(c) == 2:
+                x, slope = normalize(-c[0] / c[1], conds), convergence.sign(c[1], conds)
+                if slope is not None and x in (lower, upper):
+                    s = slope if x == lower else -slope
+            if s is None and lower.is_evaluable() and upper.is_evaluable() and \
+                    convergence.is_defined(g, (e.var,), conds) and g.subst(e.var, Const(0)).is_evaluable() and \
+                    zeros.zeros(g, e.var, lower, upper, conds) == []:
+                s = zeros.sign_between(g, e.var, lower, upper)
+            assert s is not None, "ElimAbs: the sign of %s between %s and %s is not known" % (g, lower, upper)
+            return s
+
+        bounds = [e.lower] + points + [e.upper]
+        res = None
+        for lower, upper in zip(bounds, bounds[1:]):
+            body = e.body
+            for g in args:
+                body = body.replace(Fun('abs', g), g if sign(g, lower, upper) == 1 else -g)
+            part = Integral(e.var, lower, upper, body)
+            res = part if res is None else res + part
+        # What is left are arguments of an abs that contained another abs
+        while any(self.abs_args(t) for t, _ in res.separate_integral()):
+            res = self.eval(res, ctx)
+        return res
+
+
 class SplitRegion(Rule):
     """Split integral into two parts at a point."""
 
@@ -1752,22 +1939,44 @@ class SplitRegion(Rule):
         }
 
     def eval(self, e: Expr, ctx: Context) -> Expr:
-        if not e.is_integral():
-            sep_ints = e.separate_integral()
+        if not (e.is_integral() or e.is_pv_integral()):
+            sep_ints = e.find_subexpr_pred(lambda t: t.is_integral() or t.is_pv_integral())
             if len(sep_ints) == 0:
                 return e
             else:
                 return OnLocation(self, sep_ints[0][1]).eval(e, ctx)
+
+        conds = ctx.get_conds()
         x = Var("c")
-        is_cpv = limits.reduce_inf_limit(e.body.subst(e.var, self.c + 1 / x), x.name, ctx.get_conds()) in [POS_INF,
-                                                                                                           NEG_INF]
-        if not is_cpv:
+        if e.is_integral():
+            side = limits.reduce_inf_limit(e.body.subst(e.var, self.c + 1 / x), x.name, conds)
+            if side in (POS_INF, NEG_INF):
+                try:
+                    for point in (self.c + Var("_s"), self.c - Var("_s")):
+                        convergence.check_end(e.body, e.var, point, False, conds)
+                except convergence.NotKnown:
+                    raise AssertionError(
+                        "SplitRegion: the integral of %s is not known to converge at %s = %s. "
+                        "Its principal value is written PV INT %s:[%s,%s]. %s" % (
+                            e.body, e.var, self.c, e.var, e.lower, e.upper, e.body))
             return expr.Integral(e.var, e.lower, self.c, e.body) + \
                    expr.Integral(e.var, self.c, e.upper, e.body)
-        else:
-            conds = ctx.get_conds()
-            return Limit(x.name, POS_INF, Integral(e.var, e.lower, normalize(self.c - 1 / x, conds), e.body) +
-                         Integral(e.var, normalize(self.c + 1 / x, conds), e.upper, e.body))
+
+        # A principal value: cut out the same distance on both sides of c
+        assert (e.lower == NEG_INF or conds.is_greater(self.c, e.lower)) and \
+               (e.upper == POS_INF or conds.is_less(self.c, e.upper)), \
+            "SplitRegion: %s is not known to lie between %s and %s" % (self.c, e.lower, e.upper)
+
+        def part(lower: Expr, upper: Expr) -> Expr:
+            """The integral over one part, again a principal value if other points are cut out there."""
+            lower, upper = normalize(lower, conds), normalize(upper, conds)
+            inside = convergence.interior(e.var, lower, upper, convergence.extend(conds, Op(">", x, Const(0))))
+            integral = PVIntegral if undefined_parts(e.body, inside) else Integral
+            return integral(e.var, lower, upper, e.body)
+
+        if not undefined_parts(e.body.subst(e.var, self.c), conds):
+            return part(e.lower, self.c) + part(self.c, e.upper)
+        return Limit(x.name, POS_INF, part(e.lower, self.c - 1 / x) + part(self.c + 1 / x, e.upper))
 
 
 class IntegrateByEquation(Rule):
@@ -2057,7 +2266,12 @@ def check_item(item, target=None, *, debug=False):
 
 
 class DerivIntExchange(Rule):
-    """Exchanging derivative and integral"""
+    """Exchanging derivative and integral.
+
+    For a definite integral, the integrals of the body and of its derivative must converge uniformly
+    near each value of the parameter, see convergence.py. For an indefinite integral the exchange
+    holds up to a constant, which is part of the notation.
+    """
 
     def __init__(self):
         self.name = "DerivIntExchange"
@@ -2072,14 +2286,24 @@ class DerivIntExchange(Rule):
         }
 
     def eval(self, e: Expr, ctx: Context) -> Expr:
+        def check(integral: Expr, var: str):
+            try:
+                convergence.check_deriv_integral(integral, var, ctx.get_conds())
+            except convergence.NotKnown as err:
+                raise AssertionError("DerivIntExchange: the derivative by %s cannot be exchanged with the "
+                                     "integral: %s" % (var, err))
+
         if e.is_deriv() and e.body.is_integral():
+            check(e.body, e.var)
             return Integral(e.body.var, e.body.lower, e.body.upper, Deriv(e.var, e.body.body))
         elif e.is_deriv() and e.body.is_indefinite_integral():
             return IndefiniteIntegral(e.body.var, Deriv(e.var, e.body.body), e.body.skolem_args)
         elif e.is_indefinite_integral() and e.body.is_deriv():
             return Deriv(e.body.var, IndefiniteIntegral(e.var, e.body.body, e.skolem_args))
-        elif e.is_integral() and e.body.is_deriv():
-            return Deriv(e.body.var, Integral(e.var, e.lower, e.upper, e.body.body))
+        elif e.is_integral() and e.body.is_deriv() and e.body.var != e.var:
+            res = Integral(e.var, e.lower, e.upper, e.body.body)
+            check(res, e.body.var)
+            return Deriv(e.body.var, res)
         else:
             return e
 
@@ -2252,7 +2476,11 @@ class LimitEquation(Rule):
 
 
 class IntSumExchange(Rule):
-    """Exchange integral and summation"""
+    """Exchange integral and summation.
+
+    The sum must be finite, or its terms must have one sign, or its partial sums must have an
+    integrable bound, see convergence.check_int_sum.
+    """
 
     def __init__(self):
         self.name = "IntSumExchange"
@@ -2263,6 +2491,10 @@ class IntSumExchange(Rule):
     def eval(self, e: Expr, ctx: Context):
         if e.is_integral() and e.body.is_summation():
             s = e.body
+            try:
+                convergence.check_int_sum(e, ctx.get_conds())
+            except convergence.NotKnown as err:
+                raise AssertionError("IntSumExchange: the sum cannot be exchanged with the integral: %s" % err)
             return Summation(s.index_var, s.lower, s.upper, Integral(e.var, e.lower, e.upper, e.body.body))
         else:
             return e
