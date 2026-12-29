@@ -5441,6 +5441,82 @@ def neumann_series(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a"):
     return by(J, witness=S)
 
 
+@theorem(theory="banach_spaces")
+def open_mapping_open(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b", U: "'a set"):
+    """The open mapping theorem for open sets: the image of an open set under a bounded linear map of a Banach space onto a definite Banach space is open."""
+    bv, bw, dw, bl, onto, op = given(is_banach(V), is_banach(W), is_definite(W), bounded_linear(V, W, T),
+                                     all(implies(y in nset(W), any(x in nset(V) and T(x) == y for x in va)) for y in vb),
+                                     open_in(ntopology(V), U))
+    show(open_in(ntopology(W), {y for y in vb if any(x in U and T(x) == y for x in va)}))
+    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
+    sv: is_nspace(V) = L.conjD1(pv)
+    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
+    sw: is_nspace(W) = L.conjD1(pw)
+    vv: is_vset(nset(V)) = L.ns_vset(sv)
+    vw: is_vset(nset(W)) = L.ns_vset(sw)
+    ou: U <= nset(V) and all(implies(x in U, any(0 < r and all(implies(z in nset(V), implies(nnorm(V, z - x) < r, z in U)) for z in va) for r in real)) for x in va) = by(L.open_in_ntopology, op)
+    sub: U <= nset(V) = L.conjD1(ou)
+    balls: all(implies(x in U, any(0 < r and all(implies(z in nset(V), implies(nnorm(V, z - x) < r, z in U)) for z in va) for r in real)) for x in va) = L.conjD2(ou)
+    om0 = open_mapping(V=V, W=W, T=T)
+    om: any(0 <= K and all(implies(y in nset(W), any(x in nset(V) and T(x) == y and nnorm(V, x) <= K * nnorm(W, y) for x in va)) for y in vb) for K in real) = by(om0, bv, bw, dw, bl, onto)
+    K, hK = choose(om)
+    K0: 0 <= K = L.conjD1(hK)
+    Ks: all(implies(y in nset(W), any(x in nset(V) and T(x) == y and nnorm(V, x) <= K * nnorm(W, y) for x in va)) for y in vb) = L.conjD2(hK)
+    I = {y for y in vb if any(x in U and T(x) == y for x in va)}
+    for y in vb:
+        if y in I:
+            yin: y in I
+            ey: any(x in U and T(x) == y for x in va) = by(blast, yin)
+            x, hx = choose(ey)
+            xu: x in U = L.conjD1(hx)
+            tx: T(x) == y = L.conjD2(hx)
+            xm: x in nset(V) = by(blast, sub, xu)
+            txm: T(x) in nset(W) = L.bl_in(bl, xm)
+            ym: y in nset(W) = by(tx, txm)
+            er: any(0 < r and all(implies(z in nset(V), implies(nnorm(V, z - x) < r, z in U)) for z in va) for r in real) = by(balls, xu)
+            r, hr = choose(er)
+            r0: 0 < r = L.conjD1(hr)
+            rb: all(implies(z in nset(V), implies(nnorm(V, z - x) < r, z in U)) for z in va) = L.conjD2(hr)
+            k1: 0 < K + 1 = by(linarith, K0)
+            rho: 0 < r / (K + 1) = L.real_lt_div(r0, k1)
+            for y2 in vb:
+                if y2 in nset(W):
+                    if nnorm(W, y2 - y) < r / (K + 1):
+                        y2m: y2 in nset(W)
+                        near: nnorm(W, y2 - y) < r / (K + 1)
+                        dm: y2 - y in nset(W) = L.ns_sub(sw, y2m, ym)
+                        eh: any(h in nset(V) and T(h) == y2 - y and nnorm(V, h) <= K * nnorm(W, y2 - y) for h in va) = by(Ks, dm)
+                        h, hh = choose(eh)
+                        hm: h in nset(V) = L.conjD1(hh)
+                        th: T(h) == y2 - y = L.conjD1(L.conjD2(hh))
+                        nh: nnorm(V, h) <= K * nnorm(W, y2 - y) = L.conjD2(L.conjD2(hh))
+                        n0: 0 <= nnorm(W, y2 - y) = L.ns_nonneg(sw, dm)
+                        le: nnorm(W, y2 - y) <= r / (K + 1) = by(linarith, near)
+                        m1: K * nnorm(W, y2 - y) <= K * (r / (K + 1)) = L.real_le_lmul(K0, le)
+                        nz: ~(K + 1 == 0) = by(linarith, k1)
+                        dv: (K + 1) * (r / (K + 1)) == r = L.real_div_lmul(nz)
+                        ex: (K + 1) * (r / (K + 1)) == K * (r / (K + 1)) + r / (K + 1) = ring
+                        small: nnorm(V, h) < r = by(linarith, nh, m1, dv, ex, rho)
+                        zm: x + h in nset(V) = L.ns_add(sv, xm, hm)
+                        back: x + h - x == h = L.vs_cancel(vv)
+                        nb: nnorm(V, x + h - x) < r = by(back, small)
+                        zu: x + h in U = by(rb, zm, nb)
+                        ad: T(x + h) == T(x) + T(h) = L.bl_map_add(bl, xm, hm)
+                        s1: y + (y2 - y) == y2 = L.vs_add_sub(vw)
+                        tz: T(x + h) == y2 = by(ad, tx, th, s1)
+                        jz: x + h in U and T(x + h) == y2 = L.conjI(zu, tz)
+                        in_: any(z in U and T(z) == y2 for z in va) = by(jz, witness=x + h)
+                        mem: y2 in I = by(blast, in_)
+            al: all(implies(y2 in nset(W), implies(nnorm(W, y2 - y) < r / (K + 1), y2 in I)) for y2 in vb) = auto(mem)
+            j: 0 < r / (K + 1) and all(implies(y2 in nset(W), implies(nnorm(W, y2 - y) < r / (K + 1), y2 in I)) for y2 in vb) = L.conjI(rho, al)
+            ball: any(0 < s and all(implies(y2 in nset(W), implies(nnorm(W, y2 - y) < s, y2 in I)) for y2 in vb) for s in real) = by(j, witness=r / (K + 1))
+    sw_: all(implies(y in I, y in nset(W)) for y in vb) = auto(ym)
+    ss: I <= nset(W) = by(blast, sw_)
+    bs: all(implies(y in I, any(0 < s and all(implies(y2 in nset(W), implies(nnorm(W, y2 - y) < s, y2 in I)) for y2 in vb) for s in real)) for y in vb) = auto(ball)
+    fin: I <= nset(W) and all(implies(y in I, any(0 < s and all(implies(y2 in nset(W), implies(nnorm(W, y2 - y) < s, y2 in I)) for y2 in vb) for s in real)) for y in vb) = L.conjI(ss, bs)
+    return by(L.open_in_ntopology, fin)
+
+
 NEW = [
     ('ntopology', {'name': 'banach_norm_diff', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)']}),
     ('banach_norm_diff', {'name': 'banach_nlimit_squeeze', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'g': "'t ⇒ real", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net']}),
@@ -5552,4 +5628,5 @@ NEW = [
     ('banach_neumann_shift', {'name': 'banach_neumann_solve', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ x 0 ∈ nset V ', '            ⟶ (∀m. x (m + 1) = T (x m)) ', '               ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum x) l sequentially ∧ l - T l = x 0)']}),
     ('banach_neumann_solve', {'name': 'banach_one_sub_inj', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'a0': "'a", 'b0': "'a"}, 'prop': ['is_nspace V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ⟶ a0 ∈ nset V ⟶ b0 ∈ nset V ⟶ a0 - T a0 = b0 - T b0 ⟶ a0 = b0']}),
     ('banach_one_sub_inj', {'name': 'neumann_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ (∃S. bounded_linear V V S ∧ ', '               (∀y. y ∈ nset V ⟶ S y - T (S y) = y ∧ S (y - T y) = y) ∧ ', '               op_norm V V S ≤ 1 / (1 - op_norm V V T) ∧ ', '               (∀x. x 0 ∈ nset V ', '                  ⟶ (∀m. x (m + 1) = T (x m)) ⟶ nlimit V (vec_psum x) (S (x 0)) sequentially))']}),
+    ('neumann_series', {'name': 'open_mapping_open', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'U': "'a set"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ open_in (ntopology V) U ⟶ open_in (ntopology W) ({y. ∃x. x ∈ U ∧ T x = y})']}),
 ]
