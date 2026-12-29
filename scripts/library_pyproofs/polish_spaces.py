@@ -8,7 +8,7 @@ from typing import TypeVar
 from holpy.data.set import setT
 from holpy.kernel.type import NatType, RealType, TConst, TFun, TVar
 from holpy.pyproof import (
-    Domain, Fn, L, Pred, auto, blast, by, chain, choose, given, implies, induct, linarith, register_domain,
+    Domain, Fn, L, Pred, auto, blast, by, chain, choose, given, implies, linarith, register_domain,
     ring, show, theorem)
 
 a = TypeVar("a")
