@@ -3322,3 +3322,99 @@ def extend_meas_fdu(E: Set[Set[a]], k: "'a set ⇒ real", F: Set[Set[a]], l: "'a
     pc: psum(lambda i: k(T(i)), n) == psum(lambda i: l(T(i)), n) = L.psum_cong(q)
     kl: k(X) == l(X) = linarith(ke, lf, pc)
     return L.conjI(xe, L.conjI(xf, kl))
+
+
+@theorem(theory='measure_extension')
+def extend_meas_agree_union(E: Set[Set[a]], k: "'a set ⇒ real", F: Set[Set[a]], l: "'a set ⇒ real", R: Set[Set[a]], S: Fn[nat, Set[a]], b: real):
+    "Two measures that agree on a semiring agree on countable unions of its sets with bounded partial sums."
+    sr, h, hF, ag, hS, bd = given(is_semiring(R), is_measure(E, k), is_measure(F, l), all(implies(A in R, (A in E) & ((A in F) & (k(A) == l(A)))) for A in sets), all(S(n) in R for n in nat), all(psum(lambda i: k(S(i)), m) <= b for m in nat))
+    show(({w for w in a if any(w in S(n) for n in nat)} in E) & (({w for w in a if any(w in S(n) for n in nat)} in F) & (k({w for w in a if any(w in S(n) for n in nat)}) == l({w for w in a if any(w in S(n) for n in nat)}))))
+
+    def W(n: nat):
+        return {w for w in a if any((i < n) & (w in S(i)) for i in nat)}
+
+    def D(n: nat):
+        return diff(S(n), W(n))
+
+    for n in nat:
+        sn: S(n) in R = hS
+        a1 = ag(S(n))
+        b1: (S(n) in E) & ((S(n) in F) & (k(S(n)) == l(S(n)))) = by(a1, sn)
+        se: S(n) in E = L.conjD1(b1)
+        sf: S(n) in F = L.conjD1(L.conjD2(b1))
+        fx = extend_fdu_single(sr, sn)
+        mn = extend_fdu_minus(sr, fx, hS, n=n)
+        for w in a:
+            md: (w in D(n)) == ((w in S(n)) & ~(w in W(n))) = L.member_diff
+            mc: (w in W(n)) == any((i < n) & (w in S(i)) for i in nat) = L.member_collect
+            mc2: (w in {w for w in a if (w in S(n)) & ~any((i < n) & (w in S(i)) for i in nat)}) == ((w in S(n)) & ~any((i < n) & (w in S(i)) for i in nat)) = L.member_collect
+            ee: (w in D(n)) == (w in {w for w in a if (w in S(n)) & ~any((i < n) & (w in S(i)) for i in nat)}) = by(auto, md, mc, mc2)
+        de: D(n) == {w for w in a if (w in S(n)) & ~any((i < n) & (w in S(i)) for i in nat)} = L.member_ext(ee)
+        fd: extend_fdu(R, D(n)) = by(de, mn)
+        ad = extend_meas_fdu(h, hF, ag, fd)
+        de1: D(n) in E = L.conjD1(ad)
+        df1: D(n) in F = L.conjD1(L.conjD2(ad))
+        kl: k(D(n)) == l(D(n)) = L.conjD2(L.conjD2(ad))
+        for w in a:
+            md2: (w in D(n)) == ((w in S(n)) & ~(w in W(n))) = L.member_diff
+            if w in D(n):
+                wd: w in D(n)
+                q: w in S(n) = by(auto, md2, wd)
+            sb: implies(w in D(n), w in S(n)) = auto
+        kle: k(D(n)) <= k(S(n)) = L.measure_mono(h, de1, se, sb)
+        nn: 0 <= k(D(n)) = L.measure_nonneg(h, de1)
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in D(i)) & (w in D(j)):
+                    b2: (w in D(i)) & (w in D(j))
+                    wi: w in D(i) = L.conjD1(b2)
+                    wj: w in D(j) = L.conjD2(b2)
+                    ni: ~(i < j) = L.measure_new_apart(wi, wj)
+                    nj: ~(j < i) = L.measure_new_apart(wj, wi)
+                    ij: i == j = linarith(ni, nj)
+    dd: all(implies((w in D(i)) & (w in D(j)), i == j) for i in nat for j in nat for w in a) = ij
+    for m in nat:
+        pm: psum(lambda i: k(D(i)), m) <= psum(lambda i: k(S(i)), m) = L.psum_mono(kle)
+        bs: psum(lambda i: k(S(i)), m) <= b = bd
+        bE: psum(lambda i: k(D(i)), m) <= b = linarith(pm, bs)
+        for i in nat:
+            if i < m:
+                il: i < m
+                q: k(D(i)) == l(D(i)) = kl
+        pc: psum(lambda i: k(D(i)), m) == psum(lambda i: l(D(i)), m) = L.psum_cong(q)
+        bF: psum(lambda i: l(D(i)), m) <= b = linarith(pc, bE)
+        le1: psum(lambda i: k(D(i)), m) <= psum(lambda i: l(D(i)), m) = linarith(pc)
+        le2: psum(lambda i: l(D(i)), m) <= psum(lambda i: k(D(i)), m) = linarith(pc)
+    ce = L.measure_count(h, de1, dd, bE)
+    cf = L.measure_count(hF, df1, dd, bF)
+    le: seq_lim(psum(lambda i: k(D(i))), k({w for w in a if any(w in D(n) for n in nat)})) = L.conjD2(ce)
+    lf: seq_lim(psum(lambda i: l(D(i))), l({w for w in a if any(w in D(n) for n in nat)})) = L.conjD2(cf)
+    v1: k({w for w in a if any(w in D(n) for n in nat)}) <= l({w for w in a if any(w in D(n) for n in nat)}) = L.seq_lim_le(le, lf, le1)
+    v2: l({w for w in a if any(w in D(n) for n in nat)}) <= k({w for w in a if any(w in D(n) for n in nat)}) = L.seq_lim_le(lf, le, le2)
+    for w in a:
+        cD: (w in {w for w in a if any(w in D(n) for n in nat)}) == any(w in D(n) for n in nat) = L.member_collect
+        cS: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+        if any(w in D(n) for n in nat):
+            ex: any(w in D(n) for n in nat)
+            n, hn = choose(ex)
+            md3: (w in D(n)) == ((w in S(n)) & ~(w in W(n))) = L.member_diff
+            sn: w in S(n) = by(auto, md3, hn)
+            f1: any(w in S(n) for n in nat) = by(sn, witness=n)
+        if any(w in S(n) for n in nat):
+            ey: any(w in S(n) for n in nat)
+            n, hn = choose(ey)
+            lt: n < Suc(n) = linarith
+            c3 = L.conjI(lt, hn)
+            c4: any((k < Suc(n)) & (w in S(k)) for k in nat) = by(c3, witness=n)
+            ne = extend_new_exists(S, w, Suc(n))
+            f2: any(w in D(n) for n in nat) = by(ne, c4)
+        ee: (w in {w for w in a if any(w in D(n) for n in nat)}) == (w in {w for w in a if any(w in S(n) for n in nat)}) = by(auto, cD, cS, f1, f2)
+    un: {w for w in a if any(w in D(n) for n in nat)} == {w for w in a if any(w in S(n) for n in nat)} = L.member_ext(ee)
+    ue0: {w for w in a if any(w in D(n) for n in nat)} in E = L.conjD1(ce)
+    uf0: {w for w in a if any(w in D(n) for n in nat)} in F = L.conjD1(cf)
+    ue: {w for w in a if any(w in S(n) for n in nat)} in E = by(un, ue0)
+    uf: {w for w in a if any(w in S(n) for n in nat)} in F = by(un, uf0)
+    kd: k({w for w in a if any(w in D(n) for n in nat)}) == l({w for w in a if any(w in D(n) for n in nat)}) = linarith(v1, v2)
+    ku: k({w for w in a if any(w in S(n) for n in nat)}) == l({w for w in a if any(w in S(n) for n in nat)}) = by(un, kd)
+    return L.conjI(ue, L.conjI(uf, ku))
