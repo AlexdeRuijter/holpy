@@ -1442,3 +1442,372 @@ def cexp_fatou(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], Xn: Fn[nat, 
         fin: implies(~(w in N), all(implies(all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat), Y(w) <= b) for b in real)) = auto
     all3: (N in F) and (P(N) == 0) and all(implies(~(w in N), all(implies(all(any((m <= n) and (Yn(n, w) <= b) for n in nat) for m in nat), Y(w) <= b) for b in real)) for w in a) = by(auto, nF, nz, fin)
     return by(all3, witness=N)
+
+@theorem(theory='cond_expectation')
+def cexp_of_nat_0(n: nat):
+    h = given(n == 0)
+    show(real(n) == 0)
+    k: real(n) == real(nat(0)) = by(auto, h)
+    z: real(nat(0)) == 0 = auto
+    return by(k, z)
+
+@theorem(theory='cond_expectation')
+def cexp_of_nat_next(n: nat, m: nat):
+    h = given(n == Suc(m))
+    show(real(n) == real(m) + 1)
+    c: real(Suc(m)) == real(m) + 1 = L.real_of_nat_suc
+    k: real(n) == real(Suc(m)) = by(auto, h)
+    return linarith(k, c)
+
+@theorem(theory='cond_expectation')
+def cexp_of_nat_pred(n: nat):
+    h = given(~(n == 0))
+    show(real(n - 1) == real(n) - 1)
+    e: n == Suc(n - 1) = linarith(h)
+    k: real(n) == real(n - 1) + 1 = L.cexp_of_nat_next(e)
+    return linarith(k)
+
+@theorem(theory='cond_expectation')
+def cexp_div_mul(c: real, x: real):
+    h = given(0 < c)
+    show((x / c) * c == x)
+    nz: ~(c == 0) = linarith(h)
+    return L.real_div_rmul(nz)
+
+@theorem(theory='cond_expectation')
+def cexp_nonpos(c: real, x: real):
+    h, k = given(0 < c, x * c <= 0)
+    show(x <= 0)
+    if ~(x <= 0):
+        n: ~(x <= 0)
+        p: 0 < x = linarith(n)
+        q: 0 < x * c = L.real_lt_mul(p, h)
+        bad: False = linarith(q, k)
+    return auto
+
+@theorem(theory='cond_expectation')
+def cexp_low_div(c: real, x: real):
+    h, k = given(0 < c, -1 <= x * c)
+    show(-(1 / c) <= x)
+    p: (1 / c) * c == 1 = L.cexp_div_mul(h)
+    if ~(-(1 / c) <= x):
+        n: ~(-(1 / c) <= x)
+        d: 0 < -(1 / c) - x = linarith(n)
+        q: 0 < (-(1 / c) - x) * c = L.real_lt_mul(d, h)
+        e: (-(1 / c) - x) * c == -((1 / c) * c) - x * c = by(ring)
+        bad: False = linarith(q, e, p, k)
+    return auto
+
+@theorem(theory='cond_expectation')
+def cexp_pos_div(c: real):
+    h = given(0 < c)
+    show(0 < 1 / c)
+    z: real(0) < 1 = linarith
+    return L.real_lt_div(z, h)
+
+@theorem(theory='cond_expectation')
+def cexp_near(t: real, y: real, c: real):
+    h, a, b = given(0 < c, -1 <= y * c - t * c, y * c - t * c <= 0)
+    show(abs(t - y) <= 1 / c)
+    e: (y - t) * c == y * c - t * c = by(ring)
+    l1: (y - t) * c <= 0 = linarith(e, b)
+    l2: -1 <= (y - t) * c = linarith(e, a)
+    u1: y - t <= 0 = L.cexp_nonpos(h, l1)
+    u2: -(1 / c) <= y - t = L.cexp_low_div(h, l2)
+    z: 0 < 1 / c = L.cexp_pos_div(h)
+    b1: -(1 / c) <= t - y = linarith(u1, z)
+    b2: t - y <= 1 / c = linarith(u2)
+    return by(L.real_abs_bounds, L.conjI(b1, b2))
+
+@theorem(theory='cond_expectation')
+def cexp_dense(y: real, k: nat):
+    "A point of the grid of mesh 1 / (k + 1) is next to every real."
+    show(any(abs((real(i) - real(j)) / (real(k) + 1) - y) <= 1 / (real(k) + 1) for i in nat for j in nat))
+    d: 0 < real(k) + 1 = linarith(L.real_pos(n=k))
+    s = y * (real(k) + 1)
+    j, hj = choose(L.real_arch_simple(x=-s))
+    i0, h0 = choose(L.real_arch_simple(x=s + real(j)))
+
+    def Q(n: nat):
+        return s + real(j) <= real(n)
+
+    q0: Q(i0) = h0
+    fi = L.first_index(q0, Q=lambda n: Q(n))
+    i, hi = choose(fi)
+    up: s + real(j) <= real(i) = L.conjD1(hi)
+    small: ~any((m < i) and Q(m) for m in nat) = L.conjD2(hi)
+    if i == 0:
+        z: i == 0
+        r0: real(i) == 0 = by(z, L.cexp_of_nat_0)
+        lo: real(i) - 1 <= s + real(j) = linarith(r0, hj)
+    else:
+        nz: ~(i == 0)
+        p: i - 1 < i = linarith(nz)
+        if Q(i - 1):
+            qq: Q(i - 1)
+            both: (i - 1 < i) and Q(i - 1) = L.conjI(p, qq)
+            ex: any((m < i) and Q(m) for m in nat) = by(both, witness=i - 1)
+            bad: False = by(auto, ex, small)
+        nq: ~Q(i - 1) = auto
+        ca: real(i - 1) == real(i) - 1 = L.cexp_of_nat_pred(nz)
+        lo2: real(i) - 1 <= s + real(j) = linarith(nq, ca)
+    low: real(i) - 1 <= s + real(j) = by(auto, lo, lo2)
+    t = (real(i) - real(j)) / (real(k) + 1)
+    m: t * (real(k) + 1) == real(i) - real(j) = L.cexp_div_mul(d)
+    a1: -1 <= s - t * (real(k) + 1) = linarith(m, up, low)
+    a2: s - t * (real(k) + 1) <= 0 = linarith(m, up)
+    res: abs(t - y) <= 1 / (real(k) + 1) = L.cexp_near(d, a1, a2)
+    ex1: any(abs((real(i) - real(j1)) / (real(k) + 1) - y) <= 1 / (real(k) + 1) for j1 in nat) = by(res, witness=j)
+    return by(ex1, witness=i)
+
+@theorem(theory='cond_expectation')
+def cexp_convex_bound(g: Fn[real, real], y: real, x: real):
+    "A convex function is at most its larger end value near a point."
+    h, lo, hi = given(all(implies(0 <= u, implies(0 <= v, implies(u + v == 1, g(u * p + v * q) <= u * g(p) + v * g(q)))) for p in real for q in real for u in real for v in real), y - 2 <= x, x <= y + 2)
+    show(g(x) <= max(g(y - 2), g(y + 2)))
+    u = (y + 2 - x) / 4
+    v = (x - y + 2) / 4
+    u0: 0 <= u = linarith(hi)
+    v0: 0 <= v = linarith(lo)
+    one: u + v == 1 = linarith
+    e: u * (y - 2) + v * (y + 2) == x = by(ring)
+    c: g(u * (y - 2) + v * (y + 2)) <= u * g(y - 2) + v * g(y + 2) = by(h, u0, v0, one)
+    M2 = max(g(y - 2), g(y + 2))
+    m1: g(y - 2) <= M2 = L.max_ge_left
+    m2: g(y + 2) <= M2 = L.max_ge_right
+    d1: 0 <= M2 - g(y - 2) = linarith(m1)
+    d2: 0 <= M2 - g(y + 2) = linarith(m2)
+    n1: 0 <= u * (M2 - g(y - 2)) = L.real_le_mul(u0, d1)
+    n2: 0 <= v * (M2 - g(y + 2)) = L.real_le_mul(v0, d2)
+    one1: (u + v) * M2 == 1 * M2 = L.cexp_eq_mul(one)
+    ex: u * (M2 - g(y - 2)) + v * (M2 - g(y + 2)) == (u + v) * M2 - (u * g(y - 2) + v * g(y + 2)) = by(ring)
+    top: u * g(y - 2) + v * g(y + 2) <= M2 = linarith(n1, n2, ex, one1)
+    c2: g(x) <= u * g(y - 2) + v * g(y + 2) = by(e, c)
+    return linarith(c2, top)
+
+@theorem(theory='cond_expectation')
+def cexp_mul_le(x: real, a: real, y: real, b: real):
+    h1, h2, h3, h4 = given(0 <= x, x <= a, 0 <= y, y <= b)
+    show(x * y <= a * b)
+    a0: 0 <= a = linarith(h1, h2)
+    d1: 0 <= a - x = linarith(h2)
+    d2: 0 <= b - y = linarith(h4)
+    n1: 0 <= (a - x) * y = L.real_le_mul(d1, h3)
+    n2: 0 <= a * (b - y) = L.real_le_mul(a0, d2)
+    e: a * b - x * y == (a - x) * y + a * (b - y) = by(ring)
+    return linarith(n1, n2, e)
+
+@theorem(theory='cond_expectation')
+def cexp_prod_low(m: real, d: real, A: real):
+    h1, h2, h3, h4 = given(-A <= m, m <= A, -2 <= d, d <= 2)
+    show(-(2 * A) <= m * d)
+    b1: abs(m) <= A = by(L.real_abs_bounds, L.conjI(h1, h2))
+    b2: abs(d) <= 2 = by(L.real_abs_bounds, L.conjI(h3, h4))
+    le: abs(m) * abs(d) <= A * 2 = L.cexp_mul_le(L.real_abs_pos(x=m), b1, L.real_abs_pos(x=d), b2)
+    am: abs(m * d) == abs(m) * abs(d) = L.real_abs_mul
+    nb: -(abs(m * d)) <= m * d and m * d <= abs(m * d) = by(L.real_abs_bounds, L.real_le_refl(x=abs(m * d)))
+    return linarith(L.conjD1(nb), am, le)
+
+@theorem(theory='cond_expectation')
+def cexp_prod_low2(m: real, d: real, A: real, e: real):
+    h1, h2, h3, h4 = given(-A <= m, m <= A, -e <= d, d <= e)
+    show(-(A * e) <= m * d)
+    b1: abs(m) <= A = by(L.real_abs_bounds, L.conjI(h1, h2))
+    b2: abs(d) <= e = by(L.real_abs_bounds, L.conjI(h3, h4))
+    le: abs(m) * abs(d) <= A * e = L.cexp_mul_le(L.real_abs_pos(x=m), b1, L.real_abs_pos(x=d), b2)
+    am: abs(m * d) == abs(m) * abs(d) = L.real_abs_mul
+    nb: -(abs(m * d)) <= m * d and m * d <= abs(m * d) = by(L.real_abs_bounds, L.real_le_refl(x=abs(m * d)))
+    return linarith(L.conjD1(nb), am, le)
+
+@theorem(theory='cond_expectation')
+def cexp_mul_lt(c: real, x: real, y: real):
+    h, k = given(0 < c, x < y)
+    show(c * x < c * y)
+    d: 0 < y - x = linarith(k)
+    q: 0 < c * (y - x) = L.real_lt_mul(h, d)
+    e: c * (y - x) == c * y - c * x = by(ring)
+    return linarith(q, e)
+
+@theorem(theory='cond_expectation')
+def cexp_le_of_grid(x: real, c: real, K: real):
+    "A number within K / (k + 1) of a bound for all k is below the bound."
+    K0, h = given(0 <= K, all(x - K * (1 / (real(k) + 1)) <= c for k in nat))
+    show(x <= c)
+    if ~(x <= c):
+        n: ~(x <= c)
+        d: 0 < x - c = linarith(n)
+        kp: 0 < K + 1 = linarith(K0)
+        e0: 0 < (x - c) / (K + 1) = L.real_lt_div(d, kp)
+        k, hk = choose(L.cexp_small(e0))
+        inv = L.cexp_inv(k)
+        t0: 0 <= 1 / (real(k) + 1) = linarith(L.conjD1(inv))
+        dm: ((x - c) / (K + 1)) * (K + 1) == x - c = L.cexp_div_mul(kp)
+        le: 1 / (real(k) + 1) <= (x - c) / (K + 1) = linarith(hk)
+        k1: K <= K + 1 = linarith
+        pr: K * (1 / (real(k) + 1)) <= (K + 1) * (1 / (real(k) + 1)) = L.cexp_mul_le(K0, k1, t0, L.real_le_refl(x=1 / (real(k) + 1)))
+        lt: (K + 1) * (1 / (real(k) + 1)) < (K + 1) * ((x - c) / (K + 1)) = L.cexp_mul_lt(kp, hk)
+        e: (K + 1) * ((x - c) / (K + 1)) == ((x - c) / (K + 1)) * (K + 1) = by(ring)
+        hh: x - K * (1 / (real(k) + 1)) <= c = h
+        bad: False = linarith(hh, pr, lt, e, dm)
+    return auto
+
+@theorem(theory='cond_expectation')
+def cexp_convex_sup(g: Fn[real, real], y: real, c: real):
+    "A convex function is below every bound of the supporting lines at the points near the argument."
+    h, near = given(all(implies(0 <= u, implies(0 <= v, implies(u + v == 1, g(u * p + v * q) <= u * g(p) + v * g(q)))) for p in real for q in real for u in real for v in real),
+        all(any(any((abs(p - y) <= 1 / (real(k) + 1)) and all(g(p) + m * (x - p) <= g(x) for x in real) and (g(p) + m * (y - p) <= c) for m in real) for p in real) for k in nat))
+    show(g(y) <= c)
+    cs = L.convex_support(h, p=y)
+    my, hmy = choose(cs)
+    M2 = max(g(y - 2), g(y + 2))
+    A = abs(my)
+    a0: 0 <= A = L.real_abs_pos
+    pm: -A <= my and my <= A = by(L.real_abs_bounds, L.real_le_refl(x=A))
+    Lo = g(y) - 2 * A
+    C = M2 - Lo
+    for x in real:
+        if y - 2 <= x and x <= y + 2:
+            rg: y - 2 <= x and x <= y + 2
+            lo: y - 2 <= x = L.conjD1(rg)
+            hi: x <= y + 2 = L.conjD2(rg)
+            up: g(x) <= M2 = L.cexp_convex_bound(h, lo, hi)
+            sl: g(y) + my * (x - y) <= g(x) = hmy
+            dl: -2 <= x - y = linarith(lo)
+            du: x - y <= 2 = linarith(hi)
+            pr: -(2 * A) <= my * (x - y) = L.cexp_prod_low(L.conjD1(pm), L.conjD2(pm), dl, du)
+            low: Lo <= g(x) = linarith(sl, pr)
+            both: (Lo <= g(x)) and (g(x) <= M2) = L.conjI(low, up)
+        bnd: implies(y - 2 <= x and x <= y + 2, (Lo <= g(x)) and (g(x) <= M2)) = auto
+    q0: y - 2 <= y and y <= y + 2 = linarith
+    by0: (Lo <= g(y)) and (g(y) <= M2) = by(bnd, q0)
+    C0: 0 <= C = linarith(L.conjD1(by0), L.conjD2(by0))
+    K = A + C
+    K0: 0 <= K = linarith(a0, C0)
+    for k in nat:
+        r: any(any((abs(p - y) <= 1 / (real(k) + 1)) and all(g(p) + m * (x - p) <= g(x) for x in real) and (g(p) + m * (y - p) <= c) for m in real) for p in real) = near
+        p, hp = choose(r)
+        m, hm = choose(hp)
+        dp: abs(p - y) <= 1 / (real(k) + 1) = L.conjD1(hm)
+        sup: all(g(p) + m * (x - p) <= g(x) for x in real) = L.conjD1(L.conjD2(hm))
+        lc: g(p) + m * (y - p) <= c = L.conjD2(L.conjD2(hm))
+        inv = L.cexp_inv(k)
+        le1: 1 / (real(k) + 1) <= 1 = L.conjD2(inv)
+        e0: 0 <= 1 / (real(k) + 1) = linarith(L.conjD1(inv))
+        dd: -(1 / (real(k) + 1)) <= p - y and p - y <= 1 / (real(k) + 1) = by(L.real_abs_bounds, dp)
+        d1: -(1 / (real(k) + 1)) <= p - y = L.conjD1(dd)
+        d2: p - y <= 1 / (real(k) + 1) = L.conjD2(dd)
+        rp: y - 2 <= p and p <= y + 2 = linarith(d1, d2, le1)
+        r1: y - 2 <= p + 1 and p + 1 <= y + 2 = linarith(d1, d2, le1)
+        r2: y - 2 <= p - 1 and p - 1 <= y + 2 = linarith(d1, d2, le1)
+        bp: (Lo <= g(p)) and (g(p) <= M2) = by(bnd, rp)
+        bp1: (Lo <= g(p + 1)) and (g(p + 1) <= M2) = by(bnd, r1)
+        bp2: (Lo <= g(p - 1)) and (g(p - 1) <= M2) = by(bnd, r2)
+        s1: g(p) + m * ((p + 1) - p) <= g(p + 1) = sup
+        s2: g(p) + m * ((p - 1) - p) <= g(p - 1) = sup
+        e1: m * ((p + 1) - p) == m = by(ring)
+        e2: m * ((p - 1) - p) == -m = by(ring)
+        mu: m <= C = linarith(s1, e1, L.conjD1(bp), L.conjD2(bp1))
+        ml: -C <= m = linarith(s2, e2, L.conjD1(bp), L.conjD2(bp2))
+        sy: g(y) + my * (p - y) <= g(p) = hmy
+        pa: -(A * (1 / (real(k) + 1))) <= my * (p - y) = L.cexp_prod_low2(L.conjD1(pm), L.conjD2(pm), d1, d2)
+        e3: y - p == -(p - y) = by(ring)
+        n1: -(1 / (real(k) + 1)) <= y - p = linarith(d2)
+        n2: y - p <= 1 / (real(k) + 1) = linarith(d1)
+        pb: -(C * (1 / (real(k) + 1))) <= m * (y - p) = L.cexp_prod_low2(ml, mu, n1, n2)
+        e4: K * (1 / (real(k) + 1)) == A * (1 / (real(k) + 1)) + C * (1 / (real(k) + 1)) = by(ring)
+        res: g(y) - K * (1 / (real(k) + 1)) <= c = linarith(sy, pa, pb, lc, e4)
+    return L.cexp_le_of_grid(K0, res)
+
+@theorem(theory='cond_expectation')
+def cexp_jensen(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], W: Fn[a, real], g: Fn[real, real]):
+    "Redig, Theorem 1.6 (2): conditional Jensen."
+    sp, h, hw, conv = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y), has_cond_expect(M, M, P, F, lambda w: g(X(w)), W),
+        all(implies(0 <= u, implies(0 <= v, implies(u + v == 1, g(u * p + v * q) <= u * g(p) + v * g(q)))) for p in real for q in real for u in real for v in real))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), g(Y(w)) <= W(w)) for w in a) for N in sets))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    for k in nat:
+        for i in nat:
+            for j in nat:
+                t = (real(i) - real(j)) / (real(k) + 1)
+                cs = L.convex_support(conv, p=t)
+                m, hm = choose(cs)
+                c0 = g(t) - m * t
+                cc: has_cond_expect(M, M, P, F, lambda w: c0, lambda w: c0) = L.cond_expect_const(sp, s, sub, c=c0)
+                cm: has_cond_expect(M, M, P, F, lambda w: m * X(w), lambda w: m * Y(w)) = L.cond_expect_scale(h, c=m)
+                line: has_cond_expect(M, M, P, F, lambda w: c0 + m * X(w), lambda w: c0 + m * Y(w)) = L.cond_expect_add(cc, cm)
+                for w in a:
+                    sl: g(t) + m * (X(w) - t) <= g(X(w)) = hm
+                    e: m * (X(w) - t) == m * X(w) - m * t = by(ring)
+                    le: c0 + m * X(w) <= g(X(w)) = linarith(sl, e)
+                mono: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), c0 + m * Y(w) <= W(w)) for w in a) for N in sets) = L.cond_expect_mono(line, hw, le)
+                N0, h0 = choose(mono)
+                f0: N0 in F = L.conjD1(h0)
+                z0: P(N0) == 0 = L.conjD1(L.conjD2(L.conjD2(h0)))
+                o0: all(implies(~(w in N0), c0 + m * Y(w) <= W(w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(h0)))
+                for w in a:
+                    if ~(w in N0):
+                        off: ~(w in N0)
+                        v: c0 + m * Y(w) <= W(w) = by(o0, off)
+                        e2: m * (Y(w) - t) == m * Y(w) - m * t = by(ring)
+                        v2: g(t) + m * (Y(w) - t) <= W(w) = linarith(v, e2)
+                        both: all(g(t) + m * (x - t) <= g(x) for x in real) and (g(t) + m * (Y(w) - t) <= W(w)) = L.conjI(hm, v2)
+                        ex: any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) = by(both, witness=m)
+                    i9: implies(~(w in N0), any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real)) = auto
+                all9: (N0 in F) and (P(N0) == 0) and all(implies(~(w in N0), any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real)) for w in a) = by(auto, f0, z0, i9)
+                each_j: any((N in F) and (P(N) == 0) and all(implies(~(w in N), any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real)) for w in a) for N in sets) = by(all9, witness=N0)
+            over_j: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) for j in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, each_j)
+        over_i: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(all(any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) for j in nat) for i in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, over_j)
+    over_k: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(all(all(any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) for j in nat) for i in nat) for k in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, over_i)
+    N, hN = choose(over_k)
+    nF: N in F = L.conjD1(hN)
+    nz: P(N) == 0 = L.conjD1(L.conjD2(hN))
+    off_: all(implies(~(w in N), all(all(all(any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) for j in nat) for i in nat) for k in nat)) for w in a) = L.conjD2(L.conjD2(hN))
+    for w in a:
+        if ~(w in N):
+            on: ~(w in N)
+            al: all(all(all(any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) for j in nat) for i in nat) for k in nat) = by(off_, on)
+            for k in nat:
+                di = L.cexp_dense(y=Y(w), k=k)
+                i, hi = choose(di)
+                j, hj = choose(hi)
+                q: any(all(g((real(i) - real(j)) / (real(k) + 1)) + m1 * (x - (real(i) - real(j)) / (real(k) + 1)) <= g(x) for x in real) and (g((real(i) - real(j)) / (real(k) + 1)) + m1 * (Y(w) - (real(i) - real(j)) / (real(k) + 1)) <= W(w)) for m1 in real) = al
+                m1, hm1 = choose(q)
+                t = (real(i) - real(j)) / (real(k) + 1)
+                c3: (abs(t - Y(w)) <= 1 / (real(k) + 1)) and all(g(t) + m1 * (x - t) <= g(x) for x in real) and (g(t) + m1 * (Y(w) - t) <= W(w)) = by(auto, hj, L.conjD1(hm1), L.conjD2(hm1))
+                ex1: any((abs(t - Y(w)) <= 1 / (real(k) + 1)) and all(g(t) + m2 * (x - t) <= g(x) for x in real) and (g(t) + m2 * (Y(w) - t) <= W(w)) for m2 in real) = by(c3, witness=m1)
+                ex2: any(any((abs(p - Y(w)) <= 1 / (real(k) + 1)) and all(g(p) + m2 * (x - p) <= g(x) for x in real) and (g(p) + m2 * (Y(w) - p) <= W(w)) for m2 in real) for p in real) = by(ex1, witness=t)
+            res: g(Y(w)) <= W(w) = L.cexp_convex_sup(conv, ex2)
+        fin: implies(~(w in N), g(Y(w)) <= W(w)) = auto
+    all3: (N in F) and (P(N) == 0) and all(implies(~(w in N), g(Y(w)) <= W(w)) for w in a) = by(auto, nF, nz, fin)
+    return by(all3, witness=N)
+
+@theorem(theory='cond_expectation')
+def cexp_contraction(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real]):
+    "Redig, the corollary of Theorem 1.6 (2): E(|Y|) <= E(|X|)."
+    sp, h = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y))
+    show(any(any(has_expect(M, P, lambda w: abs(X(w)), p) and (has_expect(M, P, lambda w: abs(Y(w)), q) and (q <= p)) for q in real) for p in real))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    ex: any(has_expect(M, P, X, r) and has_expect(M, P, Y, r) for r in real) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa))))
+    r, hr = choose(ex)
+    xr: has_expect(M, P, X, r) = L.conjD1(hr)
+    yr: has_expect(M, P, Y, r) = L.conjD2(hr)
+    ax: any(has_expect(M, P, lambda w: abs(X(w)), p) for p in real) = L.cexp_abs_expect(xr)
+    p, hp = choose(ax)
+    ay: any(has_expect(M, P, lambda w: abs(Y(w)), q) for q in real) = L.cexp_abs_expect(yr)
+    q, hq = choose(ay)
+    ce: any(has_cond_expect(M, M, P, F, lambda w: abs(X(w)), W) for W in funs) = L.cond_expect_exists(hp, s, sub)
+    W, hW = choose(ce)
+    wm: has_expect(M, P, W, p) = L.cond_expect_mean(hW, hp)
+    mono: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), abs(Y(w)) <= W(w)) for w in a) for N in sets) = L.cond_expect_abs(h, hW)
+    N, hN = choose(mono)
+    nM: N in M = L.conjD1(L.conjD2(hN))
+    z: P(N) == 0 = L.conjD1(L.conjD2(L.conjD2(hN)))
+    le: all(implies(~(w in N), abs(Y(w)) <= W(w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(hN)))
+    qp: q <= p = L.cexp_ae_le(hq, wm, nM, z, le)
+    res: has_expect(M, P, lambda w: abs(X(w)), p) and (has_expect(M, P, lambda w: abs(Y(w)), q) and (q <= p)) = by(auto, hp, hq, qp)
+    res1: any(has_expect(M, P, lambda w: abs(X(w)), p) and (has_expect(M, P, lambda w: abs(Y(w)), q1) and (q1 <= p)) for q1 in real) = by(res, witness=q)
+    return by(res1, witness=p)
