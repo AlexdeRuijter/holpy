@@ -3070,3 +3070,188 @@ def premeasure_extension(R: Set[Set[a]], p: "'a set ⇒ real"):
             res: A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(hg, both)
     q3: all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams), A in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for A in sets) = auto
     return L.conjI(q1, L.conjI(ms, q3))
+
+
+@theorem(theory='measure_extension')
+def extend_new_exists(S: Fn[nat, Set[a]], w: a, n: nat):
+    show(implies(any((k < n) & (w in S(k)) for k in nat), any(w in diff(S(m), {x for x in a if any((k < m) & (x in S(k)) for k in nat)}) for m in nat)))
+    match n:
+        case 0:
+            if any((k < 0) & (w in S(k)) for k in nat):
+                h: any((k < 0) & (w in S(k)) for k in nat)
+                k, hk = choose(h)
+                b: False = linarith(L.conjD1(hk))
+                z: any(w in diff(S(m), {x for x in a if any((k < m) & (x in S(k)) for k in nat)}) for m in nat) = by(auto, b)
+        case Suc(j):
+            ih = extend_new_exists(S, w, j)
+            sk: Suc(j) == j + 1 = linarith
+            if any((k < Suc(j)) & (w in S(k)) for k in nat):
+                h: any((k < Suc(j)) & (w in S(k)) for k in nat)
+                st: any((k < Suc(j)) & (w in S(k)) for k in nat) == (any((k < j) & (w in S(k)) for k in nat) | (w in S(j))) = L.measure_ex_below_step
+                h2: any((k < j) & (w in S(k)) for k in nat) | (w in S(j)) = by(st, h)
+                if any((k < j) & (w in S(k)) for k in nat):
+                    h3: any((k < j) & (w in S(k)) for k in nat)
+                    r1: any(w in diff(S(m), {x for x in a if any((k < m) & (x in S(k)) for k in nat)}) for m in nat) = by(ih, h3)
+                else:
+                    hn: ~any((k < j) & (w in S(k)) for k in nat)
+                    wj: w in S(j) = by(auto, h2, hn)
+                    mc: (w in {x for x in a if any((k < j) & (x in S(k)) for k in nat)}) == any((k < j) & (w in S(k)) for k in nat) = L.member_collect
+                    nm: ~(w in {x for x in a if any((k < j) & (x in S(k)) for k in nat)}) = by(auto, mc, hn)
+                    md: (w in diff(S(j), {x for x in a if any((k < j) & (x in S(k)) for k in nat)})) == ((w in S(j)) & ~(w in {x for x in a if any((k < j) & (x in S(k)) for k in nat)})) = L.member_diff
+                    wd: w in diff(S(j), {x for x in a if any((k < j) & (x in S(k)) for k in nat)}) = by(auto, md, wj, nm)
+                    r2: any(w in diff(S(m), {x for x in a if any((k < m) & (x in S(k)) for k in nat)}) for m in nat) = by(wd, witness=j)
+
+
+@theorem(theory='measure_extension')
+def extend_meas_semiring(E: Set[Set[a]], k: "'a set ⇒ real"):
+    "The sets of a measure form a semiring."
+    h = given(is_measure(E, k))
+    show(is_semiring(E))
+    e0: Set[a]() in E = L.conjD1(L.measure_empty(h))
+    for A in sets:
+        for B in sets:
+            if A in E:
+                hA: A in E
+                if B in E:
+                    hB: B in E
+                    i1: A & B in E = L.measure_inter(h, hA, hB)
+                    dd: diff(A, B) in E = L.measure_diff(h, hA, hB)
+
+                    def T(i: nat):
+                        return diff(A, B) if i == 0 else Set[a]()
+
+                    for i in nat:
+                        if i == 0:
+                            i0: i == 0
+                            t1: T(i) == diff(A, B) = L.if_P1(i0)
+                            r1: T(i) in E = by(auto, t1, dd)
+                        else:
+                            i0n: ~(i == 0)
+                            t2: T(i) == Set[a]() = L.if_not_P1(i0n)
+                            r2: T(i) in E = by(auto, t2, e0)
+                        ti: T(i) in E = auto
+                    tz: T(0) == diff(A, B) = L.if_P1
+                    for i in nat:
+                        for j in nat:
+                            for w in a:
+                                if (w in T(i)) & (w in T(j)):
+                                    b1: (w in T(i)) & (w in T(j))
+                                    em: ~(w in Set[a]()) = L.member_empty
+                                    for l in nat:
+                                        if w in T(l):
+                                            tl: w in T(l)
+                                            if l == 0:
+                                                q1: l == 0
+                                                c1: l == 0 = q1
+                                            else:
+                                                q2: ~(l == 0)
+                                                t3: T(l) == Set[a]() = L.if_not_P1(q2)
+                                                c2: l == 0 = by(auto, t3, tl, em)
+                                            c3: l == 0 = auto
+                                    zi: i == 0 = auto
+                                    zj: j == 0 = auto
+                                    ij: i == j = linarith(zi, zj)
+                    for w in a:
+                        mc: (w in {w for w in a if any((i < 1) & (w in T(i)) for i in nat)}) == any((i < 1) & (w in T(i)) for i in nat) = L.member_collect
+                        if w in diff(A, B):
+                            f1: w in diff(A, B)
+                            f2: w in T(0) = by(auto, tz, f1)
+                            o1: nat(0) < 1 = linarith
+                            f3 = L.conjI(o1, f2)
+                            f4: any((i < 1) & (w in T(i)) for i in nat) = by(f3, witness=0)
+                            g1: w in {w for w in a if any((i < 1) & (w in T(i)) for i in nat)} = by(auto, mc, f4)
+                        if w in {w for w in a if any((i < 1) & (w in T(i)) for i in nat)}:
+                            g2: w in {w for w in a if any((i < 1) & (w in T(i)) for i in nat)}
+                            g3: any((i < 1) & (w in T(i)) for i in nat) = by(auto, mc, g2)
+                            i, hi = choose(g3)
+                            il: i < 1 = L.conjD1(hi)
+                            iz: i == 0 = linarith(il)
+                            iw: w in T(i) = L.conjD2(hi)
+                            f5: w in diff(A, B) = by(auto, iz, iw, tz)
+                        ee: (w in diff(A, B)) == (w in {w for w in a if any((i < 1) & (w in T(i)) for i in nat)}) = auto
+                    eq: diff(A, B) == {w for w in a if any((i < 1) & (w in T(i)) for i in nat)} = L.member_ext(ee)
+                    tin: all(T(i) in E for i in nat) = auto
+                    dis: all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a) = auto
+                    q0 = L.conjI(tin, L.conjI(dis, eq))
+                    ex1: any(all(T(i) in E for i in nat) & (all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a) & (diff(A, B) == {w for w in a if any((i < n) & (w in T(i)) for i in nat)})) for n in nat) = by(q0, witness=1)
+                    ex: any(any(all(V(i) in E for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in a) & (diff(A, B) == {w for w in a if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in setseqs) = by(ex1, witness=T)
+                    p2: any(any(all(V(i) in E for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in a) & (diff(A, B) == {w for w in a if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in setseqs) = ex
+    for A in sets:
+        for B in sets:
+            if A in E:
+                hA: A in E
+                if B in E:
+                    hB: B in E
+                    m1: A & B in E = L.measure_inter(h, hA, hB)
+    d: is_semiring(E) == ((Set[a]() in E) & (all(implies(A in E, implies(B in E, A & B in E)) for A in sets for B in sets) & all(implies(A in E, implies(B in E, any(any(all(V(i) in E for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in a) & (diff(A, B) == {w for w in a if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in setseqs))) for A in sets for B in sets))) = L.is_semiring_def
+    cj = L.conjI(e0, L.conjI(m1, p2))
+    return by(d, cj)
+
+
+@theorem(theory='measure_extension')
+def extend_meas_premeasure(E: Set[Set[a]], k: "'a set ⇒ real"):
+    "A measure is a premeasure on its sets."
+    h = given(is_measure(E, k))
+    show(is_premeasure(E, k))
+    s = extend_meas_semiring(h)
+    z = L.conjD2(L.measure_empty(h))
+    for A in sets:
+        if A in E:
+            hA: A in E
+            nn: 0 <= k(A) = L.measure_nonneg(h, hA)
+    for S in setseqs:
+        if all(S(n) in E for n in nat):
+            hS: all(S(n) in E for n in nat)
+            if all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a):
+                dj: all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a)
+                if {w for w in a if any(w in S(n) for n in nat)} in E:
+                    hU: {w for w in a if any(w in S(n) for n in nat)} in E
+
+                    def W(n: nat):
+                        return {w for w in a if any((i < n) & (w in S(i)) for i in nat)}
+
+                    for n in nat:
+                        bf = L.measure_before(h, hS, n=n)
+                        b1: W(n) in E = L.conjD1(bf)
+                        b2: psum(lambda i: k(diff(S(i), W(i))), n) == k(W(n)) = L.conjD2(bf)
+                        for i in nat:
+                            if i < n:
+                                il: i < n
+                                for w in a:
+                                    md: (w in diff(S(i), W(i))) == ((w in S(i)) & ~(w in W(i))) = L.member_diff
+                                    mc: (w in W(i)) == any((m < i) & (w in S(m)) for m in nat) = L.member_collect
+                                    if w in S(i):
+                                        wi: w in S(i)
+                                        if w in W(i):
+                                            wm: w in W(i)
+                                            ex: any((m < i) & (w in S(m)) for m in nat) = by(mc, wm)
+                                            m, hm = choose(ex)
+                                            ml: m < i = L.conjD1(hm)
+                                            mw: w in S(m) = L.conjD2(hm)
+                                            both = L.conjI(mw, wi)
+                                            eq: m == i = by(dj, both)
+                                            bad: False = linarith(eq, ml)
+                                        nw: ~(w in W(i)) = by(auto, bad)
+                                    ee: (w in diff(S(i), W(i))) == (w in S(i)) = by(auto, md, nw)
+                                de: diff(S(i), W(i)) == S(i) = L.member_ext(ee)
+                                ke: k(diff(S(i), W(i))) == k(S(i)) == k(S(i)) = by(de, L.eq_refl)
+                        pc: psum(lambda i: k(diff(S(i), W(i))), n) == psum(lambda i: k(S(i)), n) = L.psum_cong(ke)
+                        for w in a:
+                            mc1: (w in W(n)) == any((i < n) & (w in S(i)) for i in nat) = L.member_collect
+                            mc2: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+                            if w in W(n):
+                                wn: w in W(n)
+                                e1: any((i < n) & (w in S(i)) for i in nat) = by(mc1, wn)
+                                i, hi = choose(e1)
+                                iw: w in S(i) = L.conjD2(hi)
+                                e2: any(w in S(n) for n in nat) = by(iw, witness=i)
+                                r: w in {w for w in a if any(w in S(n) for n in nat)} = by(auto, mc2, e2)
+                        sub: all(implies(w in W(n), w in {w for w in a if any(w in S(n) for n in nat)}) for w in a) = auto
+                        mono: k(W(n)) <= k({w for w in a if any(w in S(n) for n in nat)}) = L.measure_mono(h, b1, hU, sub)
+                        bd: psum(lambda i: k(S(i)), n) <= k({w for w in a if any(w in S(n) for n in nat)}) = linarith(b2, pc, mono)
+                    bds: all(psum(lambda i: k(S(i)), n) <= k({w for w in a if any(w in S(n) for n in nat)}) for n in nat) = bd
+                    cnt = L.measure_count(h, hS, dj, bds)
+                    lim: seq_lim(psum(lambda i: k(S(i))), k({w for w in a if any(w in S(n) for n in nat)})) = L.conjD2(cnt)
+    d: is_premeasure(E, k) == (is_semiring(E) & ((k(Set[a]()) == 0) & (all(implies(A in E, 0 <= k(A)) for A in sets) & all(implies(all(S(n) in E for n in nat), implies(all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), implies({w for w in a if any(w in S(n) for n in nat)} in E, seq_lim(psum(lambda n: k(S(n))), k({w for w in a if any(w in S(n) for n in nat)}))))) for S in setseqs)))) = L.is_premeasure_def
+    cj = L.conjI(s, L.conjI(z, L.conjI(nn, lim)))
+    return by(d, cj)
