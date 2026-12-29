@@ -1204,3 +1204,165 @@ def lebesgue_integral_beppo_levi(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat
     return by(ex1, witness=Z)
 
 
+@theorem(theory='convergence_theorems')
+def ae_partial_sums(u: "nat ⇒ real", g: "nat ⇒ real", l: real):
+    "A series whose sums of absolute values are bounded converges; its partial sums stay below those."
+    hg, lim = given(all(g(k) == psum(lambda n: abs(u(n)), k) for k in nat), seq_lim(g, l))
+    show(all((abs(psum(u, k)) <= g(k)) and (g(k) <= l) for k in nat) and any(seq_lim(lambda k: psum(u, k), s) for s in real))
+    for n in nat:
+        a0: 0 <= abs(u(n)) = L.real_abs_pos
+    for k in nat:
+        g1: g(k) == psum(lambda n: abs(u(n)), k) = hg
+        g2: g(Suc(k)) == psum(lambda n: abs(u(n)), Suc(k)) = hg
+        s: psum(lambda n: abs(u(n)), Suc(k)) == psum(lambda n: abs(u(n)), k) + abs(u(k)) = L.psum_def_2
+        gi: g(k) <= g(Suc(k)) = by(arith, g1, g2, s, a0(k))
+    for k in nat:
+        le: g(k) <= l = L.ae_increasing_le(gi, lim)
+    for n in nat:
+        up: u(n) <= abs(u(n)) = by(arith)
+        dn: -1 * u(n) <= abs(u(n)) = by(arith)
+    for k in nat:
+        g1: g(k) == psum(lambda n: abs(u(n)), k) = hg
+        m1: psum(u, k) <= psum(lambda n: abs(u(n)), k) = L.psum_mono(up)
+        m2: psum(lambda n: -1 * u(n), k) <= psum(lambda n: abs(u(n)), k) = L.psum_mono(dn)
+        sc: psum(lambda n: -1 * u(n), k) == -1 * psum(u, k) = L.psum_scale
+        ab: abs(psum(u, k)) <= g(k) = by(arith, g1, m1, m2, sc)
+        both = L.conjI(ab, le)
+
+    def P(k: nat):
+        return psum(u, k) + g(k)
+
+    for k in nat:
+        g1: g(k) == psum(lambda n: abs(u(n)), k) = hg
+        g2: g(Suc(k)) == psum(lambda n: abs(u(n)), Suc(k)) = hg
+        s: psum(lambda n: abs(u(n)), Suc(k)) == psum(lambda n: abs(u(n)), k) + abs(u(k)) = L.psum_def_2
+        t: psum(u, Suc(k)) == psum(u, k) + u(k) = L.psum_def_2
+        v: -u(k) <= abs(u(k)) = by(arith)
+        pi: P(k) <= P(Suc(k)) = by(arith, g1, g2, s, t, v)
+    for k in nat:
+        l1: g(k) <= l = le
+        a1: abs(psum(u, k)) <= g(k) = ab
+        pb: P(k) <= 2 * l = by(arith, l1, a1)
+    pl, hp = choose(L.seq_lim_increasing(pi, pb, u=lambda k: P(k)))
+    lp: seq_lim(lambda k: P(k), pl) = L.conjD1(hp)
+    ng: seq_lim(lambda k: -1 * g(k), -1 * l) = L.seq_lim_scale(lim)
+    ad: seq_lim(lambda k: P(k) + -1 * g(k), pl + -1 * l) = L.seq_lim_add(lp, ng)
+    for k in nat:
+        e: P(k) + -1 * g(k) == psum(u, k) = by(arith)
+    cv: seq_lim(lambda k: psum(u, k), pl + -1 * l) = L.seq_lim_same(ad, e)
+    ex: any(seq_lim(lambda k: psum(u, k), s) for s in real) = by(cv, witness=pl + -1 * l)
+    return L.conjI(both, ex)
+
+
+@theorem(theory='convergence_theorems')
+def lebesgue_integral_series(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], p: Fn[nat, real], q: Fn[nat, real], b: real):
+    "A series of functions whose integrals of absolute values have bounded sums converges absolutely almost everywhere and is integrated term by term (Tao, Corollary 1.4.45)."
+    h, hx, hq, bd = given(is_measure(D, m), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat),
+        all(has_lebesgue_integral(D, m, lambda w: abs(X(n, w)), q(n)) for n in nat), all(psum(q, k) <= b for k in nat))
+    show(any(has_lebesgue_integral(D, m, Z, z) and almost_everywhere(D, m, lambda w: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real)) and seq_lim(lambda k: psum(p, k), z) for Z in funs for z in real))
+    sg = L.sigma_algebra_measurable_sets(h)
+
+    def G(k: nat, w: a):
+        return psum(lambda n: abs(X(n, w)), k)
+
+    def S(k: nat, w: a):
+        return psum(lambda n: X(n, w), k)
+
+    for k in nat:
+        ig: has_lebesgue_integral(D, m, lambda w: G(k, w), psum(q, k)) = L.ae_psum_integral(h, hq, X=lambda n: lambda w: abs(X(n, w)), p=q, k=k)
+        is_: has_lebesgue_integral(D, m, lambda w: S(k, w), psum(p, k)) = L.ae_psum_integral(h, hx, X=X, p=p, k=k)
+    for k in nat:
+        for w in a:
+            s: G(Suc(k), w) == G(k, w) + abs(X(k, w)) = L.psum_def_2
+            a0: 0 <= abs(X(k, w)) = L.real_abs_pos
+            gi: G(k, w) <= G(Suc(k), w) = linarith(s, a0)
+        gae: almost_everywhere(D, m, lambda w: G(k, w) <= G(Suc(k), w)) = L.ae_all(h, gi, Q=lambda w: G(k, w) <= G(Suc(k), w))
+    bl = L.lebesgue_integral_beppo_levi(h, ig, gae, bd, X=lambda k: lambda w: G(k, w), p=lambda k: psum(q, k))
+    H, bl1 = choose(bl)
+    hh, bl2 = choose(bl1)
+    iH: has_lebesgue_integral(D, m, H, hh) = L.conjD1(bl2)
+    aH: almost_everywhere(D, m, lambda w: seq_lim(lambda k: G(k, w), H(w))) = L.conjD1(L.conjD2(bl2))
+    N, pn = choose(L.almost_everywhere_def(aH))
+    nD: N in D = L.conjD1(pn)
+    zn: m(N) == 0 = L.conjD1(L.conjD2(pn))
+    off = L.conjD2(L.conjD2(pn))
+
+    def S1(k: nat, w: a):
+        return 0 if w in N else S(k, w)
+
+    for w in a:
+        if w in N:
+            c: w in N
+            for k in nat:
+                e1: S1(k, w) == 0 = L.if_P1(c)
+                e2: real(0) == S1(k, w) = linarith(e1)
+            k0: seq_lim(lambda k: real(0), 0) = L.seq_lim_const
+            c1: seq_lim(lambda k: S1(k, w), 0) = L.seq_lim_same(k0, e2)
+            ex1: any(seq_lim(lambda k: S1(k, w), s) for s in real) = by(c1, witness=real(0))
+        else:
+            c: ~(w in N)
+            lw: seq_lim(lambda k: G(k, w), H(w)) = by(off, c)
+            for k in nat:
+                ge: G(k, w) == psum(lambda n: abs(X(n, w)), k) = L.eq_refl
+            ps = L.ae_partial_sums(ge, lw, u=lambda n: X(n, w), g=lambda k: G(k, w))
+            for k in nat:
+                allk = L.conjD1(ps)
+                f: (abs(S(k, w)) <= G(k, w)) and (G(k, w) <= H(w)) = allk(k)
+                f1: abs(S(k, w)) <= H(w) = by(arith, L.conjD1(f), L.conjD2(f))
+                f2: G(k, w) <= H(w) = L.conjD2(f)
+            cv: any(seq_lim(lambda k: psum(lambda n: X(n, w), k), s) for s in real) = L.conjD2(ps)
+            s0, hs = choose(cv)
+            for k in nat:
+                e1: S1(k, w) == S(k, w) = L.if_not_P1(c)
+                e2: S(k, w) == S1(k, w) = linarith(e1)
+            c1: seq_lim(lambda k: S1(k, w), s0) = L.seq_lim_same(hs, e2)
+            ex1: any(seq_lim(lambda k: S1(k, w), s) for s in real) = by(c1, witness=s0)
+    sk: any(all(seq_lim(lambda k: S1(k, w), Z(w)) for w in a) for Z in funs) = by(L.skolem_thm, ex1)
+    Z, hZ = choose(sk)
+    for k in nat:
+        s1i: has_lebesgue_integral(D, m, lambda w: S1(k, w), psum(p, k)) = L.ae_cut(is_(k), nD, zn, X=lambda w: S(k, w))
+        rs: random_var(measurable_sets(D), lambda w: S1(k, w)) = L.random_var_measurable_sets(s1i)
+    for w in a:
+        lz: seq_lim(lambda k: S1(k, w), Z(w)) = hZ
+    rz: random_var(measurable_sets(D), Z) = L.rv_limit(sg, rs, lz, X=lambda k: lambda w: S1(k, w), Y=Z)
+    for w in a:
+        if ~(w in N):
+            c: ~(w in N)
+            lw: seq_lim(lambda k: G(k, w), H(w)) = by(off, c)
+            for k in nat:
+                ge: G(k, w) == psum(lambda n: abs(X(n, w)), k) = L.eq_refl
+            ps = L.ae_partial_sums(ge, lw, u=lambda n: X(n, w), g=lambda k: G(k, w))
+            for k in nat:
+                allk = L.conjD1(ps)
+                f: (abs(S(k, w)) <= G(k, w)) and (G(k, w) <= H(w)) = allk(k)
+                f1: abs(S(k, w)) <= H(w) = by(arith, L.conjD1(f), L.conjD2(f))
+                f2: psum(lambda n: abs(X(n, w)), k) <= H(w) = L.conjD2(f)
+                e1: S1(k, w) == S(k, w) = L.if_not_P1(c)
+            lz1: seq_lim(lambda k: S1(k, w), Z(w)) = hZ
+            sz: seq_lim(lambda k: S(k, w), Z(w)) = L.seq_lim_same(lz1, e1)
+            bnd: any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real) = by(f2, witness=H(w))
+            res: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real) = L.conjI(sz, bnd)
+    for k in nat:
+        for w in a:
+            if ~(w in N):
+                c: ~(w in N)
+                lw: seq_lim(lambda k: G(k, w), H(w)) = by(off, c)
+                for k in nat:
+                    ge: G(k, w) == psum(lambda n: abs(X(n, w)), k) = L.eq_refl
+                ps = L.ae_partial_sums(ge, lw, u=lambda n: X(n, w), g=lambda k: G(k, w))
+                allk = L.conjD1(ps)
+                f: (abs(S(k, w)) <= G(k, w)) and (G(k, w) <= H(w)) = allk(k)
+                f3: abs(S(k, w)) <= H(w) = by(arith, L.conjD1(f), L.conjD2(f))
+            o1: implies(~(w in N), abs(S(k, w)) <= H(w)) = auto
+        dk: almost_everywhere(D, m, lambda w: abs(S(k, w)) <= H(w)) = L.ae_intro(nD, zn, o1, Q=lambda w: abs(S(k, w)) <= H(w))
+    sae: almost_everywhere(D, m, lambda w: seq_lim(lambda k: S(k, w), Z(w))) = L.ae_intro(nD, zn, sz, Q=lambda w: seq_lim(lambda k: S(k, w), Z(w)))
+    both: almost_everywhere(D, m, lambda w: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real)) = L.ae_intro(nD, zn, res, Q=lambda w: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real))
+    dc = L.dominated_convergence_ae(is_, iH, dk, sae, rz, X=lambda k: lambda w: S(k, w), p=lambda k: psum(p, k))
+    z, hz = choose(dc)
+    iz: has_lebesgue_integral(D, m, Z, z) = L.conjD1(hz)
+    pz: seq_lim(lambda k: psum(p, k), z) = L.conjD1(L.conjD2(hz))
+    fin = L.conjI(iz, L.conjI(both, pz))
+    ex1b: any(has_lebesgue_integral(D, m, Z, z) and almost_everywhere(D, m, lambda w: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real)) and seq_lim(lambda k: psum(p, k), z) for z in real) = by(fin, witness=z)
+    return by(ex1b, witness=Z)
+
+
