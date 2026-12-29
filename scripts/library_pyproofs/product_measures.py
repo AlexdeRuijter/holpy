@@ -19,6 +19,8 @@ register_domain("prelseqs")(lambda _c, _e: Domain(TFun(NatType, _REL)))
 register_domain("prelclasses")(lambda _c, _e: Domain(TFun(_REL, BoolType)))
 register_domain("psetsa")(lambda _c, _e: Domain(TConst("set", TVar("a"))))
 register_domain("psetsb")(lambda _c, _e: Domain(TConst("set", TVar("b"))))
+register_domain("pclasses")(lambda _c, _e: Domain(TConst("set", TConst("set", TVar("a")))))
+register_domain("psetseqs")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TVar("a")))))
 register_domain("ppsets")(lambda _c, _e: Domain(TConst("set", TConst("prod", TVar("a"), TVar("b")))))
 
 NEW = [
@@ -48,6 +50,14 @@ NEW = [
      {"name": "product_inner_mono", "ty": "thm", "vars": {"E": "'b set set", "k": "'b set ⇒ real", "D": "'a set set", "m": "'a set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool", "A": "'a set", "B": "'b set", "s": "real", "t": "real"}, "prop": ["is_measure E k ", "⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) T ", "      ⟶ B ∈ E ", "         ⟶ (∀x. ∀y. R x y ⟶ T x y) ", "            ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. R x y} ∩ B) else 0) s ", "               ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. T x y} ∩ B) else 0) t ", "                  ⟶ s ≤ t"]}),
     ('product_inner_mono',
      {"name": "product_below", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "      ⟶ has_product D m E k T r ", "         ⟶ (∀x. ∀y. R x y ⟶ T x y) ⟶ (∃s. has_product D m E k R s ∧ s ≤ r)"]}),
+    ('product_below',
+     {"name": "integral_finite_union", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "X": "'a ⇒ real", "S": "nat ⇒ 'a set", "p": "nat ⇒ real", "r": "real", "N": "nat"}, "prop": ["has_lebesgue_integral D m X r ", "⟶ (∀n. S n ∈ measurable_sets D) ", "   ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ", "      ⟶ (∀n. has_lebesgue_integral D m (λw. if w ∈ S n then X w else 0) (p n)) ", "         ⟶ has_lebesgue_integral D m ", "              (λw. if w ∈ {w1. ∃i. i < N ∧ w1 ∈ S i} then X w else 0) ", "              (psum p N)"]}),
+    ('integral_finite_union',
+     {"name": "integral_disjoint_union", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "X": "'a ⇒ real", "S": "nat ⇒ 'a set", "p": "nat ⇒ real", "r": "real"}, "prop": ["has_lebesgue_integral D m X r ", "⟶ (∀n. S n ∈ measurable_sets D) ", "   ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ", "      ⟶ (∀n. has_lebesgue_integral D m (λw. if w ∈ S n then X w else 0) (p n)) ", "         ⟶ (∃z. has_lebesgue_integral D m (λw. if ∃n. w ∈ S n then X w else 0) z ∧ ", "               seq_lim (psum p) z)"]}),
+    ('integral_disjoint_union',
+     {"name": "integral_eq_on_generated", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "X": "'a ⇒ real", "Y": "'a ⇒ real", "G": "'a set set", "A": "'a set", "r": "real", "s": "real"}, "prop": ["has_lebesgue_integral D m X r ", "⟶ has_lebesgue_integral D m Y s ", "   ⟶ (∀S. S ∈ G ⟶ S ∈ measurable_sets D) ", "      ⟶ (∀S. ∀T. S ∈ G ∧ T ∈ G ⟶ {w. w ∈ S ∧ w ∈ T} ∈ G) ", "         ⟶ univ ∈ G ", "            ⟶ (∀S. ∀t. S ∈ G ", "                    ⟶ has_lebesgue_integral D m (λw. if w ∈ S then X w else 0) t ", "                       ⟶ has_lebesgue_integral D m (λw. if w ∈ S then Y w else 0) t) ", "               ⟶ (∀C. sigma_algebra C ⟶ (∀S. S ∈ G ⟶ S ∈ C) ⟶ A ∈ C) ", "                  ⟶ A ∈ measurable_sets D ", "                     ⟶ (∀t. has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) t ", "                           ⟶ has_lebesgue_integral D m (λw. if w ∈ A then Y w else 0) t)"]}),
+    ('integral_eq_on_generated',
+     {"name": "measure_unique_generated", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'a set set", "k": "'a set ⇒ real", "G": "'a set set", "A": "'a set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ univ ∈ D ", "      ⟶ univ ∈ E ", "         ⟶ m univ = k univ ", "            ⟶ univ ∈ G ", "               ⟶ (∀S. ∀T. S ∈ G ∧ T ∈ G ⟶ {w. w ∈ S ∧ w ∈ T} ∈ G) ", "                  ⟶ (∀S. S ∈ G ⟶ S ∈ D ∧ S ∈ E ∧ m S = k S) ", "                     ⟶ (∀C. sigma_algebra C ⟶ (∀S. S ∈ G ⟶ S ∈ C) ⟶ A ∈ C) ⟶ A ∈ D ∧ A ∈ E ∧ m A = k A"]}),
 ]
 
 
@@ -505,3 +515,491 @@ def product_below(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b s
                             fin: s <= r = linarith(w, tr)
     bd: all(implies(C in D, implies(F in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & F) if x in C else 0, s), s <= r))) for C in psetsa for F in psetsb for s in real) = auto
     return L.product_intro(h, g, j, bd)
+
+
+@theorem(theory="product_measures")
+def integral_finite_union(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], S: Fn[nat, Set[a]], p: Fn[nat, real], r: real, N: nat):
+    "The integral is additive over finitely many disjoint measurable sets."
+    hx, hS, dj, hp = given(has_lebesgue_integral(D, m, X, r), all(S(n) in measurable_sets(D) for n in nat),
+                           all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat),
+                           all(has_lebesgue_integral(D, m, lambda w: X(w) if w in S(n) else 0, p(n)) for n in nat))
+    show(has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if any((i < N) and (w in S(i)) for i in nat)} else 0, psum(p, N)))
+
+    match N:
+        case 0:
+            def U(n: nat):
+                return {w for w in a if any((i < n) and (w in S(i)) for i in nat)}
+
+            for n in nat:
+                for w in a:
+                    c: (w in U(n)) == any((i < n) and (w in S(i)) for i in nat) = L.member_collect
+            for w in a:
+                c0: (w in U(0)) == any((i < 0) and (w in S(i)) for i in nat) = L.member_collect
+                if any((i < 0) and (w in S(i)) for i in nat):
+                    i, hi = choose(any((i < 0) and (w in S(i)) for i in nat))
+                    l0 = L.conjD1(hi)
+                    bad: False = linarith(l0)
+                    no: ~(w in U(0)) = auto
+                else:
+                    ne0: ~any((i < 0) and (w in S(i)) for i in nat)
+                    no: ~(w in U(0)) = by(auto, c0, ne0)
+                e: (X(w) if w in U(0) else 0) == 0 = L.if_not_P1(no)
+                e2: 0 * X(w) == (X(w) if w in U(0) else 0) = linarith(e)
+            z0 = L.lebesgue_integral_scale(hx, c=real(0))
+            z1: 0 * r == 0 = arith
+            p0: psum(p, 0) == 0 = L.psum_def_1
+            z2: 0 * r == psum(p, 0) = linarith(z1, p0)
+            r: has_lebesgue_integral(D, m, lambda w: X(w) if w in U(0) else 0, psum(p, 0)) = L.lint_same(z0, e2, z2)
+            return r
+        case Suc(k):
+            ih = integral_finite_union(D, m, X, S, p, r, k)
+            def U(n: nat):
+                return {w for w in a if any((i < n) and (w in S(i)) for i in nat)}
+
+            for n in nat:
+                for w in a:
+                    c: (w in U(n)) == any((i < n) and (w in S(i)) for i in nat) = L.member_collect
+            hk = hp(k)
+            sm = L.lebesgue_integral_add(ih, hk)
+            for w in a:
+                c1: (w in U(k)) == any((i < k) and (w in S(i)) for i in nat) = L.member_collect
+                c2: (w in U(Suc(k))) == any((i < Suc(k)) and (w in S(i)) for i in nat) = L.member_collect
+                if w in S(k):
+                    yk: w in S(k)
+                    lt: k < Suc(k) = arith
+                    wit: any((i < Suc(k)) and (w in S(i)) for i in nat) = by(L.conjI(lt, yk), witness=k)
+                    y2: w in U(Suc(k)) = by(auto, c2, wit)
+                    if w in U(k):
+                        yu: w in U(k)
+                        ex: any((i < k) and (w in S(i)) for i in nat) = by(auto, c1, yu)
+                        i, hi = choose(ex)
+                        l1 = L.conjD1(hi)
+                        l2 = L.conjD2(hi)
+                        cj: (w in S(i)) and (w in S(k)) = L.conjI(l2, yk)
+                        e: i == k = by(dj, cj)
+                        bad: False = linarith(l1, e)
+                    no: ~(w in U(k)) = auto
+                    e1: (X(w) if w in U(k) else 0) == 0 = L.if_not_P1(no)
+                    e3: (X(w) if w in S(k) else 0) == X(w) = L.if_P1(yk)
+                    e4: (X(w) if w in U(Suc(k)) else 0) == X(w) = L.if_P1(y2)
+                    q: (X(w) if w in U(k) else 0) + (X(w) if w in S(k) else 0) == (X(w) if w in U(Suc(k)) else 0) = linarith(e1, e3, e4)
+                else:
+                    nk: ~(w in S(k))
+                    e3: (X(w) if w in S(k) else 0) == 0 = L.if_not_P1(nk)
+                    if w in U(k):
+                        yu: w in U(k)
+                        ex: any((i < k) and (w in S(i)) for i in nat) = by(auto, c1, yu)
+                        i, hi = choose(ex)
+                        l1 = L.conjD1(hi)
+                        l2 = L.conjD2(hi)
+                        lt: i < Suc(k) = linarith(l1)
+                        wit: any((i < Suc(k)) and (w in S(i)) for i in nat) = by(L.conjI(lt, l2), witness=i)
+                        y2: w in U(Suc(k)) = by(auto, c2, wit)
+                        e1: (X(w) if w in U(k) else 0) == X(w) = L.if_P1(yu)
+                        e4: (X(w) if w in U(Suc(k)) else 0) == X(w) = L.if_P1(y2)
+                        q: (X(w) if w in U(k) else 0) + (X(w) if w in S(k) else 0) == (X(w) if w in U(Suc(k)) else 0) = linarith(e1, e3, e4)
+                    else:
+                        nu: ~(w in U(k))
+                        if any((i < Suc(k)) and (w in S(i)) for i in nat):
+                            i, hi = choose(any((i < Suc(k)) and (w in S(i)) for i in nat))
+                            l1 = L.conjD1(hi)
+                            l2 = L.conjD2(hi)
+                            if i == k:
+                                ie: i == k
+                                yk2: w in S(k) = by(ie, l2)
+                                bad: False = auto
+                            else:
+                                ne: ~(i == k)
+                                lt: i < k = linarith(l1, ne)
+                                wit: any((i < k) and (w in S(i)) for i in nat) = by(L.conjI(lt, l2), witness=i)
+                                y2: w in U(k) = by(auto, c1, wit)
+                                bad2: False = auto
+                            bad3: False = auto
+                            no: ~(w in U(Suc(k))) = auto
+                        else:
+                            ne1: ~any((i < Suc(k)) and (w in S(i)) for i in nat)
+                            no: ~(w in U(Suc(k))) = by(c2, ne1)
+                        e1: (X(w) if w in U(k) else 0) == 0 = L.if_not_P1(nu)
+                        e4: (X(w) if w in U(Suc(k)) else 0) == 0 = L.if_not_P1(no)
+                        q: (X(w) if w in U(k) else 0) + (X(w) if w in S(k) else 0) == (X(w) if w in U(Suc(k)) else 0) = linarith(e1, e3, e4)
+            ps: psum(p, Suc(k)) == psum(p, k) + p(k) = L.psum_def_2
+            ps2: psum(p, k) + p(k) == psum(p, Suc(k)) = linarith(ps)
+            r: has_lebesgue_integral(D, m, lambda w: X(w) if w in U(Suc(k)) else 0, psum(p, Suc(k))) = L.lint_same(sm, q, ps2)
+            se: Suc(k) == k + 1 = arith
+            z: has_lebesgue_integral(D, m, lambda w: X(w) if w in U(k + 1) else 0, psum(p, k + 1)) = by(se, r)
+            return z
+
+
+@theorem(theory="product_measures")
+def integral_disjoint_union(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], S: Fn[nat, Set[a]], p: Fn[nat, real], r: real):
+    "The integral is countably additive over disjoint measurable sets."
+    hx, hS, dj, hp = given(has_lebesgue_integral(D, m, X, r), all(S(n) in measurable_sets(D) for n in nat),
+                           all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat),
+                           all(has_lebesgue_integral(D, m, lambda w: X(w) if w in S(n) else 0, p(n)) for n in nat))
+    show(any(has_lebesgue_integral(D, m, lambda w: X(w) if any(w in S(n) for n in nat) else 0, z) and seq_lim(psum(p), z) for z in real))
+    g = L.lint_measure(hx)
+    sg = L.sigma_algebra_measurable_sets(g)
+
+    def U(n: nat):
+        return {w for w in a if any((i < n) and (w in S(i)) for i in nat)}
+
+    for n in nat:
+        for w in a:
+            c: (w in U(n)) == any((i < n) and (w in S(i)) for i in nat) = L.member_collect
+    for N in nat:
+        zs1: has_lebesgue_integral(D, m, lambda w: X(w) if w in U(N) else 0, psum(p, N)) = L.integral_finite_union(hx, hS, dj, hp, N=N)
+    zs: all(has_lebesgue_integral(D, m, lambda w: X(w) if w in U(N) else 0, psum(p, N)) for N in nat) = auto
+    aex = L.lebesgue_integral_abs(hx)
+    s0, hs = choose(aex)
+    ab = L.conjD1(hs)
+    for N in nat:
+        for w in a:
+            n0: 0 <= abs(X(w)) = L.real_abs_pos
+            if w in U(N):
+                y: w in U(N)
+                e: (X(w) if w in U(N) else 0) == X(w) = L.if_P1(y)
+                bnd: abs(X(w) if w in U(N) else 0) <= abs(X(w)) = by(e, L.real_le_refl)
+            else:
+                y: ~(w in U(N))
+                e: (X(w) if w in U(N) else 0) == 0 = L.if_not_P1(y)
+                e0: abs(real(0)) == 0 = L.real_abs_0
+                bnd: abs(X(w) if w in U(N) else 0) <= abs(X(w)) = by(e, e0, n0)
+    for w in a:
+        if any(w in S(n) for n in nat):
+            y: any(w in S(n) for n in nat)
+            j, hj = choose(y)
+            v: (X(w) if any(w in S(n) for n in nat) else 0) == X(w) = L.if_P1(y)
+            for N in nat:
+                if Suc(j) <= N:
+                    ge: Suc(j) <= N
+                    lt: j < N = linarith(ge)
+                    wit: any((i < N) and (w in S(i)) for i in nat) = by(L.conjI(lt, hj), witness=j)
+                    c2: (w in U(N)) == any((i < N) and (w in S(i)) for i in nat) = L.member_collect
+                    u: w in U(N) = by(auto, c2, wit)
+                    e: (X(w) if w in U(N) else 0) == X(w) = L.if_P1(u)
+                    eq: (X(w) if w in U(N) else 0) == (X(w) if any(w in S(n) for n in nat) else 0) = linarith(e, v)
+            ev: seq_lim(lambda N: X(w) if w in U(N) else 0, X(w) if any(w in S(n) for n in nat) else 0) = L.seq_lim_eventually(eq)
+        else:
+            y: ~any(w in S(n) for n in nat)
+            v: (X(w) if any(w in S(n) for n in nat) else 0) == 0 = L.if_not_P1(y)
+            for N in nat:
+                if 0 <= N:
+                    c2: (w in U(N)) == any((i < N) and (w in S(i)) for i in nat) = L.member_collect
+                    if any((i < N) and (w in S(i)) for i in nat):
+                        i, hi = choose(any((i < N) and (w in S(i)) for i in nat))
+                        wit: any(w in S(n) for n in nat) = by(L.conjD2(hi), witness=i)
+                        bad: False = auto
+                        no: ~(w in U(N)) = auto
+                    else:
+                        ne0: ~any((i < N) and (w in S(i)) for i in nat)
+                        no: ~(w in U(N)) = by(auto, c2, ne0)
+                    e: (X(w) if w in U(N) else 0) == 0 = L.if_not_P1(no)
+                    eq: (X(w) if w in U(N) else 0) == (X(w) if any(w in S(n) for n in nat) else 0) = linarith(e, v)
+            ev: seq_lim(lambda N: X(w) if w in U(N) else 0, X(w) if any(w in S(n) for n in nat) else 0) = L.seq_lim_eventually(eq)
+    dc = L.lebesgue_integral_dominated_convergence(zs, ab, bnd, ev)
+    return dc
+
+
+@theorem(theory="product_measures")
+def integral_eq_on_generated(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a, real], G: Set[Set[a]], A: Set[a], r: real, s: real):
+    "Two integrable functions with equal integrals over a family closed under intersections of two have equal integrals over the sets it generates."
+    hx, hy, gm, gi, gu, eq, ag, ha = given(has_lebesgue_integral(D, m, X, r), has_lebesgue_integral(D, m, Y, s),
+                                           all(implies(S in G, S in measurable_sets(D)) for S in psetsa),
+                                           all(all(implies((S in G) and (T in G), {w for w in a if (w in S) and (w in T)} in G) for T in psetsa) for S in psetsa),
+                                           Set[a].univ in G,
+                                           all(all(implies(S in G, implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in S else 0, t), has_lebesgue_integral(D, m, lambda w: Y(w) if w in S else 0, t))) for t in real) for S in psetsa),
+                                           all(implies(sigma_algebra(C), implies(all(implies(S in G, S in C) for S in psetsa), A in C)) for C in pclasses),
+                                           A in measurable_sets(D))
+    show(all(implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in A else 0, t), has_lebesgue_integral(D, m, lambda w: Y(w) if w in A else 0, t)) for t in real))
+    g = L.lint_measure(hx)
+    sg = L.sigma_algebra_measurable_sets(g)
+    sd = L.sigma_algebra_def(sg)
+    top: Set[a].univ in measurable_sets(D) = L.conjD1(sd)
+    cl: all(implies(C in measurable_sets(D), diff(Set[a].univ, C) in measurable_sets(D)) for C in psetsa) = L.conjD1(L.conjD2(sd))
+    un: all(implies(all(T(n) in measurable_sets(D) for n in nat), {w for w in a if any(w in T(n) for n in nat)} in measurable_sets(D)) for T in psetseqs) = L.conjD2(L.conjD2(sd))
+
+    def Q(S: Set[a]):
+        return all(implies(has_lebesgue_integral(D, m, lambda w: X(w) if w in S else 0, t), has_lebesgue_integral(D, m, lambda w: Y(w) if w in S else 0, t)) for t in real)
+
+    K = {S for S in psetsa if (S in measurable_sets(D)) and Q(S)}
+    for S in psetsa:
+        mk: (S in {S for S in psetsa if (S in measurable_sets(D)) and Q(S)}) == ((S in measurable_sets(D)) and Q(S)) = L.member_collect
+
+    # the whole space gives r = s
+    for w in a:
+        u: w in Set[a].univ = L.member_univ
+        ex: (X(w) if w in Set[a].univ else 0) == X(w) = L.if_P1(u)
+        ey: (Y(w) if w in Set[a].univ else 0) == Y(w) = L.if_P1(u)
+        xx: X(w) == (X(w) if w in Set[a].univ else 0) = linarith(ex)
+        yy: (Y(w) if w in Set[a].univ else 0) == Y(w) = linarith(ey)
+    rr: r == r = L.eq_refl
+    ux = L.lint_same(hx, xx, rr)
+    e0 = eq(Set[a].univ, r)
+    uy: has_lebesgue_integral(D, m, lambda w: Y(w) if w in Set[a].univ else 0, r) = by(e0, gu, ux)
+    hy1 = L.lint_same(uy, yy, rr)
+    rs: r == s = L.lebesgue_integral_unique(hy1, hy)
+
+    # G is inside K
+    for S in psetsa:
+        if S in G:
+            sg1: S in G
+            m1: S in measurable_sets(D) = by(gm, sg1)
+            for t in real:
+                if has_lebesgue_integral(D, m, lambda w: X(w) if w in S else 0, t):
+                    h1: has_lebesgue_integral(D, m, lambda w: X(w) if w in S else 0, t)
+                    e1 = eq(S, t)
+                    h2: has_lebesgue_integral(D, m, lambda w: Y(w) if w in S else 0, t) = by(e1, sg1, h1)
+            q1: Q(S) = auto
+            k1: S in K = by(auto, mk(S), L.conjI(m1, q1))
+        gk1: implies(S in G, S in K) = auto
+
+    # the empty set
+    for w in a:
+        c0: (w in {w for w in a if False}) == False = L.member_collect
+        no: ~(w in {w for w in a if False}) = by(auto, c0)
+        ex: (X(w) if w in {w for w in a if False} else 0) == 0 = L.if_not_P1(no)
+        ey: (Y(w) if w in {w for w in a if False} else 0) == 0 = L.if_not_P1(no)
+        ez: (X(w) if w in {w for w in a if False} else 0) == (Y(w) if w in {w for w in a if False} else 0) = linarith(ex, ey)
+    for t in real:
+        if has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if False} else 0, t):
+            h1: has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if False} else 0, t)
+            tt: t == t = L.eq_refl
+            h2: has_lebesgue_integral(D, m, lambda w: Y(w) if w in {w for w in a if False} else 0, t) = L.lint_same(h1, ez, tt)
+    qe: Q({w for w in a if False}) = auto
+    for w in a:
+        c0: (w in {w for w in a if False}) == False = L.member_collect
+        c1: ~(w in Set[a]()) = L.member_empty
+        c2: (w in {w for w in a if False}) == (w in Set[a]()) = by(auto, c0, c1)
+    eqe: {w for w in a if False} == Set[a]() = L.member_ext(c2)
+    me: Set[a]() in measurable_sets(D) = L.cond_empty_in(sg)
+    me2: {w for w in a if False} in measurable_sets(D) = by(eqe, me)
+    z: {w for w in a if False} in K = by(auto, mk({w for w in a if False}), L.conjI(me2, qe))
+
+    # complements
+    for S in psetsa:
+        if S in K:
+            sk: S in K
+            both: (S in measurable_sets(D)) and Q(S) = by(auto, mk(S), sk)
+            sm1 = L.conjD1(both)
+            qs = L.conjD2(both)
+            c1: diff(Set[a].univ, S) in measurable_sets(D) = by(cl, sm1)
+            for w in a:
+                c2: (w in {w for w in a if ~(w in S)}) == ~(w in S) = L.member_collect
+                c3: (w in diff(Set[a].univ, S)) == ((w in Set[a].univ) and ~(w in S)) = L.member_diff
+                c4: w in Set[a].univ = L.member_univ
+                c5: (w in {w for w in a if ~(w in S)}) == (w in diff(Set[a].univ, S)) = by(auto, c2, c3, c4)
+            qq: {w for w in a if ~(w in S)} == diff(Set[a].univ, S) = L.member_ext(c5)
+            cm: {w for w in a if ~(w in S)} in measurable_sets(D) = by(qq, c1)
+            x1 = L.lint_restrict(hx, sm1)
+            x2, hx2 = choose(x1)
+            y2: has_lebesgue_integral(D, m, lambda w: Y(w) if w in S else 0, x2) = by(qs, hx2)
+            sx = L.lebesgue_integral_sub(hx, hx2)
+            sy = L.lebesgue_integral_sub(hy, y2)
+            for w in a:
+                c2: (w in {w for w in a if ~(w in S)}) == ~(w in S) = L.member_collect
+                if w in S:
+                    y: w in S
+                    no: ~(w in {w for w in a if ~(w in S)}) = by(auto, c2, y)
+                    e1: (X(w) if w in {w for w in a if ~(w in S)} else 0) == 0 = L.if_not_P1(no)
+                    e2: (X(w) if w in S else 0) == X(w) = L.if_P1(y)
+                    e3: (Y(w) if w in {w for w in a if ~(w in S)} else 0) == 0 = L.if_not_P1(no)
+                    e4: (Y(w) if w in S else 0) == Y(w) = L.if_P1(y)
+                    xq: X(w) - (X(w) if w in S else 0) == (X(w) if w in {w for w in a if ~(w in S)} else 0) = linarith(e1, e2)
+                    yq: Y(w) - (Y(w) if w in S else 0) == (Y(w) if w in {w for w in a if ~(w in S)} else 0) = linarith(e3, e4)
+                else:
+                    y: ~(w in S)
+                    yes: w in {w for w in a if ~(w in S)} = by(auto, c2, y)
+                    e1: (X(w) if w in {w for w in a if ~(w in S)} else 0) == X(w) = L.if_P1(yes)
+                    e2: (X(w) if w in S else 0) == 0 = L.if_not_P1(y)
+                    e3: (Y(w) if w in {w for w in a if ~(w in S)} else 0) == Y(w) = L.if_P1(yes)
+                    e4: (Y(w) if w in S else 0) == 0 = L.if_not_P1(y)
+                    xq: X(w) - (X(w) if w in S else 0) == (X(w) if w in {w for w in a if ~(w in S)} else 0) = linarith(e1, e2)
+                    yq: Y(w) - (Y(w) if w in S else 0) == (Y(w) if w in {w for w in a if ~(w in S)} else 0) = linarith(e3, e4)
+            w1: r - x2 == r - x2 = L.eq_refl
+            cx = L.lint_same(sx, xq, w1)
+            w2: s - x2 == r - x2 = linarith(rs)
+            cy = L.lint_same(sy, yq, w2)
+            for t in real:
+                if has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if ~(w in S)} else 0, t):
+                    h1: has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if ~(w in S)} else 0, t)
+                    te: r - x2 == t = L.lebesgue_integral_unique(cx, h1)
+                    ww: all((Y(w) if w in {w for w in a if ~(w in S)} else 0) == (Y(w) if w in {w for w in a if ~(w in S)} else 0) for w in a) = auto
+                    h2: has_lebesgue_integral(D, m, lambda w: Y(w) if w in {w for w in a if ~(w in S)} else 0, t) = by(te, cy)
+            q3: Q({w for w in a if ~(w in S)}) = auto
+            kc: {w for w in a if ~(w in S)} in K = by(auto, mk({w for w in a if ~(w in S)}), L.conjI(cm, q3))
+        ccl: implies(S in K, {w for w in a if ~(w in S)} in K) = auto
+
+    # disjoint unions
+    for S in psetseqs:
+        if all(S(n) in K for n in nat) and all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat):
+            hp: all(S(n) in K for n in nat) and all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat)
+            ka = L.conjD1(hp)
+            dj = L.conjD2(hp)
+            for n in nat:
+                sk: S(n) in K = ka
+                both: (S(n) in measurable_sets(D)) and Q(S(n)) = by(auto, mk(S(n)), sk)
+                mn: S(n) in measurable_sets(D) = L.conjD1(both)
+            um: {w for w in a if any(w in S(n) for n in nat)} in measurable_sets(D) = by(un, mn)
+
+            def pf(n: nat):
+                return lebesgue_integral(D, m, lambda w: X(w) if w in S(n) else 0)
+
+            for n in nat:
+                sk: S(n) in K = ka
+                both: (S(n) in measurable_sets(D)) and Q(S(n)) = by(auto, mk(S(n)), sk)
+                mn1: S(n) in measurable_sets(D) = L.conjD1(both)
+                qn: Q(S(n)) = L.conjD2(both)
+                ex1 = L.lint_restrict(hx, mn1)
+                t, ht = choose(ex1)
+                ev: lebesgue_integral(D, m, lambda w: X(w) if w in S(n) else 0) == t = L.lebesgue_integral_eq(ht)
+                pn: pf(n) == t = by(ev)
+                xn: has_lebesgue_integral(D, m, lambda w: X(w) if w in S(n) else 0, pf(n)) = by(pn, ht)
+                yn: has_lebesgue_integral(D, m, lambda w: Y(w) if w in S(n) else 0, pf(n)) = by(qn, xn)
+            ux = L.integral_disjoint_union(hx, mn, dj, xn)
+            zx, hzx = choose(ux)
+            uy = L.integral_disjoint_union(hy, mn, dj, yn)
+            zy, hzy = choose(uy)
+            lx = L.conjD1(hzx)
+            ly = L.conjD1(hzy)
+            sx1 = L.conjD2(hzx)
+            sy1 = L.conjD2(hzy)
+            zz: zx == zy = L.seq_lim_unique(sx1, sy1)
+            for t in real:
+                if has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0, t):
+                    h1: has_lebesgue_integral(D, m, lambda w: X(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0, t)
+                    for w in a:
+                        c: (w in {w for w in a if any(w in S(n) for n in nat)}) == any(w in S(n) for n in nat) = L.member_collect
+                        if any(w in S(n) for n in nat):
+                            y: any(w in S(n) for n in nat)
+                            yy: w in {w for w in a if any(w in S(n) for n in nat)} = by(auto, c, y)
+                            a1: (X(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) == X(w) = L.if_P1(yy)
+                            a2: (X(w) if any(w in S(n) for n in nat) else 0) == X(w) = L.if_P1(y)
+                            a3: (Y(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) == Y(w) = L.if_P1(yy)
+                            a4: (Y(w) if any(w in S(n) for n in nat) else 0) == Y(w) = L.if_P1(y)
+                            xq: (X(w) if any(w in S(n) for n in nat) else 0) == (X(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) = linarith(a1, a2)
+                            yq: (Y(w) if any(w in S(n) for n in nat) else 0) == (Y(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) = linarith(a3, a4)
+                        else:
+                            y: ~any(w in S(n) for n in nat)
+                            yy: ~(w in {w for w in a if any(w in S(n) for n in nat)}) = by(c, y)
+                            a1: (X(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) == 0 = L.if_not_P1(yy)
+                            a2: (X(w) if any(w in S(n) for n in nat) else 0) == 0 = L.if_not_P1(y)
+                            a3: (Y(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) == 0 = L.if_not_P1(yy)
+                            a4: (Y(w) if any(w in S(n) for n in nat) else 0) == 0 = L.if_not_P1(y)
+                            xq: (X(w) if any(w in S(n) for n in nat) else 0) == (X(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) = linarith(a1, a2)
+                            yq: (Y(w) if any(w in S(n) for n in nat) else 0) == (Y(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0) = linarith(a3, a4)
+                    zr: zx == zx = L.eq_refl
+                    cx = L.lint_same(lx, xq, zr)
+                    te: zx == t = L.lebesgue_integral_unique(cx, h1)
+                    zt: zy == t = linarith(zz, te)
+                    h2: has_lebesgue_integral(D, m, lambda w: Y(w) if w in {w for w in a if any(w in S(n) for n in nat)} else 0, t) = L.lint_same(ly, yq, zt)
+            q4: Q({w for w in a if any(w in S(n) for n in nat)}) = auto
+            ku: {w for w in a if any(w in S(n) for n in nat)} in K = by(auto, mk({w for w in a if any(w in S(n) for n in nat)}), L.conjI(um, q4))
+        dun: implies(all(S(n) in K for n in nat) and all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat), {w for w in a if any(w in S(n) for n in nat)} in K) = auto
+    res: A in K = L.pi_lambda_sets(gu, gi, gk1, z, ccl, dun, ag)
+    both: (A in measurable_sets(D)) and Q(A) = by(auto, mk(A), res)
+    qa = L.conjD2(both)
+    return qa
+
+
+@theorem(theory="product_measures")
+def measure_unique_generated(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[a]], k: "'a set ⇒ real", G: Set[Set[a]], A: Set[a]):
+    "Two finite measures of the same total mass that agree on a family closed under intersections of two agree on the sets it generates."
+    h, g, ud, ue, tot, gu, gi, ag, ha = given(is_measure(D, m), is_measure(E, k), Set[a].univ in D, Set[a].univ in E, m(Set[a].univ) == k(Set[a].univ),
+                                              Set[a].univ in G,
+                                              all(all(implies((S in G) and (T in G), {w for w in a if (w in S) and (w in T)} in G) for T in psetsa) for S in psetsa),
+                                              all(implies(S in G, (S in D) and (S in E) and (m(S) == k(S))) for S in psetsa),
+                                              all(implies(sigma_algebra(C), implies(all(implies(S in G, S in C) for S in psetsa), A in C)) for C in pclasses))
+    show((A in D) and (A in E) and (m(A) == k(A)))
+
+    def Q(S: Set[a]):
+        return (S in D) and (S in E) and (m(S) == k(S))
+
+    K = {S for S in psetsa if Q(S)}
+    for S in psetsa:
+        mk: (S in {S for S in psetsa if Q(S)}) == Q(S) = L.member_collect
+
+    for S in psetsa:
+        if S in G:
+            sg1: S in G
+            q1: Q(S) = by(ag, sg1)
+            k1: S in K = by(auto, mk(S), q1)
+        gk1: implies(S in G, S in K) = auto
+
+    for w in a:
+        c0: (w in {w for w in a if False}) == False = L.member_collect
+        c1: ~(w in Set[a]()) = L.member_empty
+        c2: (w in {w for w in a if False}) == (w in Set[a]()) = by(auto, c0, c1)
+    eqe: {w for w in a if False} == Set[a]() = L.member_ext(c2)
+    ed = L.measure_empty(h)
+    ee = L.measure_empty(g)
+    d0 = L.conjD1(ed)
+    e0 = L.conjD1(ee)
+    zd = L.conjD2(ed)
+    ze = L.conjD2(ee)
+    me: m(Set[a]()) == k(Set[a]()) = linarith(zd, ze)
+    qz: Q(Set[a]()) = L.conjI(d0, L.conjI(e0, me))
+    qz2: Q({w for w in a if False}) = by(eqe, qz)
+    z: {w for w in a if False} in K = by(auto, mk({w for w in a if False}), qz2)
+
+    for S in psetsa:
+        if S in K:
+            sk: S in K
+            qs: Q(S) = by(auto, mk(S), sk)
+            sd = L.conjD1(qs)
+            se = L.conjD1(L.conjD2(qs))
+            sv = L.conjD2(L.conjD2(qs))
+            c1: diff(Set[a].univ, S) in D = L.measure_diff(h, ud, sd)
+            c2: diff(Set[a].univ, S) in E = L.measure_diff(g, ue, se)
+            for w in a:
+                m1: (w in {w for w in a if ~(w in S)}) == ~(w in S) = L.member_collect
+                m2: (w in diff(Set[a].univ, S)) == ((w in Set[a].univ) and ~(w in S)) = L.member_diff
+                m3: w in Set[a].univ = L.member_univ
+                m4: (w in Set[a].univ) == ((w in S) or (w in diff(Set[a].univ, S))) = by(auto, m2, m3)
+                m5: (w in {w for w in a if ~(w in S)}) == (w in diff(Set[a].univ, S)) = by(auto, m1, m2, m3)
+                m6: (w in diff(S, Set[a].univ)) == ((w in S) and ~(w in Set[a].univ)) = L.member_diff
+                m7: ~(w in diff(S, Set[a].univ)) = by(auto, m6, m3)
+                m8: (w in diff(diff(Set[a].univ, S), S)) == ((w in diff(Set[a].univ, S)) and ~(w in S)) = L.member_diff
+                m9: (w in diff(diff(Set[a].univ, S), S)) == (w in diff(Set[a].univ, S)) = by(auto, m8, m2)
+            qq: {w for w in a if ~(w in S)} == diff(Set[a].univ, S) = L.member_ext(m5)
+            dq: diff(diff(Set[a].univ, S), S) == diff(Set[a].univ, S) = L.member_ext(m9)
+            ud2 = L.measure_union(h, sd, c1, m4)
+            ue2 = L.measure_union(g, se, c2, m4)
+            a1: m(Set[a].univ) == m(S) + m(diff(diff(Set[a].univ, S), S)) = L.conjD2(ud2)
+            a2: k(Set[a].univ) == k(S) + k(diff(diff(Set[a].univ, S), S)) = L.conjD2(ue2)
+            a3: m(Set[a].univ) == m(S) + m(diff(Set[a].univ, S)) = by(dq, a1)
+            a4: k(Set[a].univ) == k(S) + k(diff(Set[a].univ, S)) = by(dq, a2)
+            cv: m(diff(Set[a].univ, S)) == k(diff(Set[a].univ, S)) = linarith(a3, a4, tot, sv)
+            qc: Q(diff(Set[a].univ, S)) = L.conjI(c1, L.conjI(c2, cv))
+            qc2: Q({w for w in a if ~(w in S)}) = by(qq, qc)
+            kc: {w for w in a if ~(w in S)} in K = by(auto, mk({w for w in a if ~(w in S)}), qc2)
+        ccl: implies(S in K, {w for w in a if ~(w in S)} in K) = auto
+
+    for S in psetseqs:
+        if all(S(n) in K for n in nat) and all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat):
+            hp: all(S(n) in K for n in nat) and all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat)
+            ka = L.conjD1(hp)
+            dj = L.conjD2(hp)
+            for n in nat:
+                sk: S(n) in K = ka
+                qn: Q(S(n)) = by(auto, mk(S(n)), sk)
+                sdn: S(n) in D = L.conjD1(qn)
+                sen: S(n) in E = L.conjD1(L.conjD2(qn))
+                svn: m(S(n)) == k(S(n)) = L.conjD2(L.conjD2(qn))
+                for w in a:
+                    in1: implies(w in S(n), w in Set[a].univ) = by(auto, L.member_univ)
+            udu: {w for w in a if any(w in S(n) for n in nat)} in D = L.measure_bounded_union(h, sdn, ud, in1)
+            ueu: {w for w in a if any(w in S(n) for n in nat)} in E = L.measure_bounded_union(g, sen, ue, in1)
+            sm = L.measure_count_in(h, sdn, dj, ud, in1)
+            sk2 = L.measure_count_in(g, sen, dj, ue, in1)
+            for N in nat:
+                for n in nat:
+                    pq: m(S(n)) == k(S(n)) = svn
+            fe: (lambda n: m(S(n))) == (lambda n: k(S(n))) = L.extension(svn)
+            sm2: seq_lim(psum(lambda n: k(S(n))), m({w for w in a if any(w in S(n) for n in nat)})) = by(fe, sm)
+            vv: m({w for w in a if any(w in S(n) for n in nat)}) == k({w for w in a if any(w in S(n) for n in nat)}) = L.seq_lim_unique(sm2, sk2)
+            qu: Q({w for w in a if any(w in S(n) for n in nat)}) = L.conjI(udu, L.conjI(ueu, vv))
+            ku: {w for w in a if any(w in S(n) for n in nat)} in K = by(auto, mk({w for w in a if any(w in S(n) for n in nat)}), qu)
+        dun: implies(all(S(n) in K for n in nat) and all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in a) for j in nat) for i in nat), {w for w in a if any(w in S(n) for n in nat)} in K) = auto
+    res: A in K = L.pi_lambda_sets(gu, gi, gk1, z, ccl, dun, ha)
+    q: Q(A) = by(auto, mk(A), res)
+    return q
