@@ -13,6 +13,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `real_ring` now, which expands to rewrites with library laws; among them is `sqrt_unique`, on
   which the facts about `sqrt` rest. 11 proofs with fractions still use `real_norm`.
 
+### Fixed
+
+- **A stored proof must prove its own statement** (`scripts/check_library.py`,
+  `holpy.server.monitor`). Both replayed a proof without comparing its result with the statement
+  it is stored under, so a valid proof of something else passed as `ok`. Now it is a `fail`. The
+  library had one such theorem, `natseg_rrec` (`iterate`): its proof was of the form with `n + 1`
+  for `n`. The statement is true and has a proof of its own now. pyproof's `recheck_theory`
+  always made this comparison.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
