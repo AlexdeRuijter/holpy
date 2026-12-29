@@ -16,6 +16,7 @@ register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET))))
 register_domain('realsets')(lambda _c, _e: Domain(TConst('set', RealType)))
 register_domain('realsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', RealType))))
+register_domain('realseqs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 register_domain('setfams')(lambda _c, _e: Domain(TConst('set', SET)))
 
 
@@ -4032,6 +4033,368 @@ def extend_half_semiring():
     d: is_semiring(half_open_sets) == ((Set[real]() in half_open_sets) & (all(implies(A in half_open_sets, implies(B in half_open_sets, A & B in half_open_sets)) for A in realsets for B in realsets) & all(implies(A in half_open_sets, implies(B in half_open_sets, any(any(all(V(i) in half_open_sets for i in nat) & (all(implies((w in V(i)) & (w in V(j)), i == j) for i in nat for j in nat for w in real) & (diff(A, B) == {w for w in real if any((i < n) & (w in V(i)) for i in nat)})) for n in nat) for V in realsetseqs))) for A in realsets for B in realsets))) = L.is_semiring_def
     cj = L.conjI(e1, L.conjI(s1, s2))
     return by(d, cj)
+
+@theorem(theory='measure_extension')
+def extend_geom(n: nat):
+    show(psum(lambda i: power(real(1) / 2, i + 1), n) == 1 - power(real(1) / 2, n))
+    match n:
+        case 0:
+            s0: psum(lambda i: power(real(1) / 2, i + 1), 0) == 0 = L.psum_def_1
+            p0: power(real(1) / 2, 0) == 1 = ring
+            r: psum(lambda i: power(real(1) / 2, i + 1), 0) == 1 - power(real(1) / 2, 0) = linarith(s0, p0)
+        case Suc(j):
+            ih = extend_geom(j)
+            sk: Suc(j) == j + 1 = linarith
+            s1: psum(lambda i: power(real(1) / 2, i + 1), Suc(j)) == psum(lambda i: power(real(1) / 2, i + 1), j) + power(real(1) / 2, j + 1) = L.psum_def_2
+            p2: power(real(1) / 2, j + 1) == power(real(1) / 2, j) * power(real(1) / 2, 1) = L.real_pow_add
+            p3: power(real(1) / 2, 1) == real(1) / 2 = L.real_pow_1
+            p1: power(real(1) / 2, j + 1) == power(real(1) / 2, j) * (real(1) / 2) = by(p3, p2)
+            s2: psum(lambda i: power(real(1) / 2, i + 1), j + 1) == psum(lambda i: power(real(1) / 2, i + 1), j) + power(real(1) / 2, j + 1) = by(sk, s1)
+            r2: psum(lambda i: power(real(1) / 2, i + 1), j + 1) == 1 - power(real(1) / 2, j + 1) = linarith(ih, s2, p1)
+
+
+@theorem(theory='measure_extension')
+def extend_int_sum(F: Fn[real, real], l: Fn[nat, real], r: Fn[nat, real], n: nat, x: real, y: real):
+    "Disjoint subintervals of an interval have at most its increase."
+    show(implies(all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & ((x <= y) & (all(l(i) <= r(i) for i in nat) & (all(implies((i < n) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) & all(implies((i < n) & ((j < n) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real)))), psum(lambda i: F(r(i)) - F(l(i)), n) <= F(y) - F(x)))
+    match n:
+        case 0:
+            if all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & ((x <= y) & (all(l(i) <= r(i) for i in nat) & (all(implies((i < 0) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) & all(implies((i < 0) & ((j < 0) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real)))):
+                h: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & ((x <= y) & (all(l(i) <= r(i) for i in nat) & (all(implies((i < 0) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) & all(implies((i < 0) & ((j < 0) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real))))
+                mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(h)
+                xy: x <= y = L.conjD1(L.conjD2(h))
+                m1 = mono(x, y)
+                fx: F(x) <= F(y) = by(m1, xy)
+                s0: psum(lambda i: F(r(i)) - F(l(i)), 0) == 0 = L.psum_def_1
+                z: psum(lambda i: F(r(i)) - F(l(i)), 0) <= F(y) - F(x) = linarith(s0, fx)
+        case Suc(m):
+            sk: Suc(m) == m + 1 = linarith
+            if all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & ((x <= y) & (all(l(i) <= r(i) for i in nat) & (all(implies((i < Suc(m)) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) & all(implies((i < Suc(m)) & ((j < Suc(m)) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real)))):
+                h: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & ((x <= y) & (all(l(i) <= r(i) for i in nat) & (all(implies((i < Suc(m)) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) & all(implies((i < Suc(m)) & ((j < Suc(m)) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real))))
+                mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(h)
+                xy: x <= y = L.conjD1(L.conjD2(h))
+                le: all(l(i) <= r(i) for i in nat) = L.conjD1(L.conjD2(L.conjD2(h)))
+                inn: all(implies((i < Suc(m)) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(h))))
+                dis: all(implies((i < Suc(m)) & ((j < Suc(m)) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real) = L.conjD2(L.conjD2(L.conjD2(L.conjD2(h))))
+                sm: psum(lambda i: F(r(i)) - F(l(i)), Suc(m)) == psum(lambda i: F(r(i)) - F(l(i)), m) + (F(r(m)) - F(l(m))) = L.psum_def_2
+                lm: l(m) <= r(m) = le
+                for i in nat:
+                    for j in nat:
+                        for t in real:
+                            if (i < m) & ((j < m) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))):
+                                q: (i < m) & ((j < m) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j))))))
+                                a1: i < Suc(m) = linarith(L.conjD1(q))
+                                a2: j < Suc(m) = linarith(L.conjD1(L.conjD2(q)))
+                                q2 = L.conjI(a1, L.conjI(a2, L.conjD2(L.conjD2(q))))
+                                d0 = dis(i, j, t)
+                                r0: i == j = by(d0, q2)
+                dism: all(implies((i < m) & ((j < m) & ((l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))))), i == j) for i in nat for j in nat for t in real) = r0
+                if ~(l(m) < r(m)):
+                    ne: ~(l(m) < r(m))
+                    em: l(m) == r(m) = linarith(ne, lm)
+                    fe: F(l(m)) == F(r(m)) == F(r(m)) = by(em, L.eq_refl)
+                    for i in nat:
+                        if (i < m) & (l(i) < r(i)):
+                            qi: (i < m) & (l(i) < r(i))
+                            a3: i < Suc(m) = linarith(L.conjD1(qi))
+                            q3 = L.conjI(a3, L.conjD2(qi))
+                            d1 = inn(i)
+                            r1: (x <= l(i)) & (r(i) <= y) = by(d1, q3)
+                    inm: all(implies((i < m) & (l(i) < r(i)), (x <= l(i)) & (r(i) <= y)) for i in nat) = r1
+                    ih = extend_int_sum(F, l, r, m, x, y)
+                    cj = L.conjI(mono, L.conjI(xy, L.conjI(le, L.conjI(inm, dism))))
+                    s1: psum(lambda i: F(r(i)) - F(l(i)), m) <= F(y) - F(x) = by(ih, cj)
+                    res1: psum(lambda i: F(r(i)) - F(l(i)), Suc(m)) <= F(y) - F(x) = linarith(sm, s1, fe)
+                if l(m) < r(m):
+                    ne2: l(m) < r(m)
+                    mm: (m < Suc(m)) & (l(m) < r(m)) = by(auto, ne2)
+                    d2 = inn(m)
+                    cm: (x <= l(m)) & (r(m) <= y) = by(d2, mm)
+
+                    for i in nat:
+                        ylf: any(y == (l(i) if r(i) <= l(m) else x) for y in real) = by(L.eq_refl, witness=(l(i) if r(i) <= l(m) else x))
+                    sklf: any(all(f(i) == (l(i) if r(i) <= l(m) else x) for i in nat) for f in realseqs) = by(L.skolem_thm, ylf)
+                    lf, hlf = choose(sklf)
+                    for i in nat:
+                        yrf: any(y == (r(i) if r(i) <= l(m) else x) for y in real) = by(L.eq_refl, witness=(r(i) if r(i) <= l(m) else x))
+                    skrf: any(all(f(i) == (r(i) if r(i) <= l(m) else x) for i in nat) for f in realseqs) = by(L.skolem_thm, yrf)
+                    rf, hrf = choose(skrf)
+                    for i in nat:
+                        ylg: any(y == (l(i) if r(m) <= l(i) else r(m)) for y in real) = by(L.eq_refl, witness=(l(i) if r(m) <= l(i) else r(m)))
+                    sklg: any(all(f(i) == (l(i) if r(m) <= l(i) else r(m)) for i in nat) for f in realseqs) = by(L.skolem_thm, ylg)
+                    lg, hlg = choose(sklg)
+                    for i in nat:
+                        yrg: any(y == (r(i) if r(m) <= l(i) else r(m)) for y in real) = by(L.eq_refl, witness=(r(i) if r(m) <= l(i) else r(m)))
+                    skrg: any(all(f(i) == (r(i) if r(m) <= l(i) else r(m)) for i in nat) for f in realseqs) = by(L.skolem_thm, yrg)
+                    rg, hrg = choose(skrg)
+                    for i in nat:
+                        li: l(i) <= r(i) = le
+                        if r(i) <= l(m):
+                            c1: r(i) <= l(m)
+                            e1a: (l(i) if r(i) <= l(m) else x) == l(i) = L.if_P1(c1)
+                            e1b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                            e1: lf(i) == l(i) = by(auto, e1b, e1a)
+                            e2a: (r(i) if r(i) <= l(m) else x) == r(i) = L.if_P1(c1)
+                            e2b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                            e2: rf(i) == r(i) = by(auto, e2b, e2a)
+                            a1l: lf(i) <= rf(i) = linarith(e1, e2, li)
+                        else:
+                            c2: ~(r(i) <= l(m))
+                            e3a: (l(i) if r(i) <= l(m) else x) == x = L.if_not_P1(c2)
+                            e3b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                            e3: lf(i) == x = by(auto, e3b, e3a)
+                            e4a: (r(i) if r(i) <= l(m) else x) == x = L.if_not_P1(c2)
+                            e4b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                            e4: rf(i) == x = by(auto, e4b, e4a)
+                            a2l: lf(i) <= rf(i) = linarith(e3, e4)
+                        al: lf(i) <= rf(i) = auto
+                        if r(m) <= l(i):
+                            c3: r(m) <= l(i)
+                            e5a: (l(i) if r(m) <= l(i) else r(m)) == l(i) = L.if_P1(c3)
+                            e5b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                            e5: lg(i) == l(i) = by(auto, e5b, e5a)
+                            e6a: (r(i) if r(m) <= l(i) else r(m)) == r(i) = L.if_P1(c3)
+                            e6b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                            e6: rg(i) == r(i) = by(auto, e6b, e6a)
+                            a1g: lg(i) <= rg(i) = linarith(e5, e6, li)
+                        else:
+                            c4: ~(r(m) <= l(i))
+                            e7a: (l(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(c4)
+                            e7b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                            e7: lg(i) == r(m) = by(auto, e7b, e7a)
+                            e8a: (r(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(c4)
+                            e8b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                            e8: rg(i) == r(m) = by(auto, e8b, e8a)
+                            a2g: lg(i) <= rg(i) = linarith(e7, e8)
+                        ag: lg(i) <= rg(i) = auto
+                    lfle: all(lf(i) <= rf(i) for i in nat) = al
+                    lgle: all(lg(i) <= rg(i) for i in nat) = ag
+                    xl: x <= l(m) = L.conjD1(cm)
+                    ry: r(m) <= y = L.conjD2(cm)
+                    for i in nat:
+                        if (i < m) & (lf(i) < rf(i)):
+                            qf: (i < m) & (lf(i) < rf(i))
+                            li2: l(i) <= r(i) = le
+                            if ~(r(i) <= l(m)):
+                                c5: ~(r(i) <= l(m))
+                                e9a: (l(i) if r(i) <= l(m) else x) == x = L.if_not_P1(c5)
+                                e9b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                                e9: lf(i) == x = by(auto, e9b, e9a)
+                                e10a: (r(i) if r(i) <= l(m) else x) == x = L.if_not_P1(c5)
+                                e10b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                                e10: rf(i) == x = by(auto, e10b, e10a)
+                                bad: False = linarith(e9, e10, L.conjD2(qf))
+                            c6: r(i) <= l(m) = by(auto, bad)
+                            f1a: (l(i) if r(i) <= l(m) else x) == l(i) = L.if_P1(c6)
+                            f1b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                            f1: lf(i) == l(i) = by(auto, f1b, f1a)
+                            f2a: (r(i) if r(i) <= l(m) else x) == r(i) = L.if_P1(c6)
+                            f2b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                            f2: rf(i) == r(i) = by(auto, f2b, f2a)
+                            lr: l(i) < r(i) = linarith(f1, f2, L.conjD2(qf))
+                            a4: i < Suc(m) = linarith(L.conjD1(qf))
+                            q4 = L.conjI(a4, lr)
+                            d3 = inn(i)
+                            r2: (x <= l(i)) & (r(i) <= y) = by(d3, q4)
+                            r3: (x <= lf(i)) & (rf(i) <= l(m)) = linarith(L.conjD1(r2), f1, f2, c6)
+                    inf: all(implies((i < m) & (lf(i) < rf(i)), (x <= lf(i)) & (rf(i) <= l(m))) for i in nat) = r3
+                    for i in nat:
+                        if (i < m) & (lg(i) < rg(i)):
+                            qg: (i < m) & (lg(i) < rg(i))
+                            li3: l(i) <= r(i) = le
+                            if ~(r(m) <= l(i)):
+                                c7: ~(r(m) <= l(i))
+                                g9a: (l(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(c7)
+                                g9b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                                g9: lg(i) == r(m) = by(auto, g9b, g9a)
+                                g10a: (r(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(c7)
+                                g10b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                                g10: rg(i) == r(m) = by(auto, g10b, g10a)
+                                badg: False = linarith(g9, g10, L.conjD2(qg))
+                            c8: r(m) <= l(i) = by(auto, badg)
+                            h1a: (l(i) if r(m) <= l(i) else r(m)) == l(i) = L.if_P1(c8)
+                            h1b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                            h1: lg(i) == l(i) = by(auto, h1b, h1a)
+                            h2a: (r(i) if r(m) <= l(i) else r(m)) == r(i) = L.if_P1(c8)
+                            h2b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                            h2: rg(i) == r(i) = by(auto, h2b, h2a)
+                            lr2: l(i) < r(i) = linarith(h1, h2, L.conjD2(qg))
+                            a5: i < Suc(m) = linarith(L.conjD1(qg))
+                            q5 = L.conjI(a5, lr2)
+                            d4 = inn(i)
+                            r4: (x <= l(i)) & (r(i) <= y) = by(d4, q5)
+                            r5: (r(m) <= lg(i)) & (rg(i) <= y) = linarith(L.conjD2(r4), h1, h2, c8)
+                    ing: all(implies((i < m) & (lg(i) < rg(i)), (r(m) <= lg(i)) & (rg(i) <= y)) for i in nat) = r5
+                    for i in nat:
+                        for j in nat:
+                            for t in real:
+                                if (i < m) & ((j < m) & ((lf(i) < t) & ((t <= rf(i)) & ((lf(j) < t) & (t <= rf(j)))))):
+                                    qd: (i < m) & ((j < m) & ((lf(i) < t) & ((t <= rf(i)) & ((lf(j) < t) & (t <= rf(j))))))
+                                    u1: (lf(i) < t) & ((t <= rf(i)) & ((lf(j) < t) & (t <= rf(j)))) = L.conjD2(L.conjD2(qd))
+                                    if ~(r(i) <= l(m)):
+                                        c9: ~(r(i) <= l(m))
+                                        k1a: (l(i) if r(i) <= l(m) else x) == x = L.if_not_P1(c9)
+                                        k1b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                                        k1: lf(i) == x = by(auto, k1b, k1a)
+                                        k2a: (r(i) if r(i) <= l(m) else x) == x = L.if_not_P1(c9)
+                                        k2b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                                        k2: rf(i) == x = by(auto, k2b, k2a)
+                                        badk: False = linarith(k1, k2, L.conjD1(u1), L.conjD1(L.conjD2(u1)))
+                                    ci: r(i) <= l(m) = by(auto, badk)
+                                    if ~(r(j) <= l(m)):
+                                        c10: ~(r(j) <= l(m))
+                                        k3a: (l(j) if r(j) <= l(m) else x) == x = L.if_not_P1(c10)
+                                        k3b: lf(j) == (l(j) if r(j) <= l(m) else x) = hlf
+                                        k3: lf(j) == x = by(auto, k3b, k3a)
+                                        k4a: (r(j) if r(j) <= l(m) else x) == x = L.if_not_P1(c10)
+                                        k4b: rf(j) == (r(j) if r(j) <= l(m) else x) = hrf
+                                        k4: rf(j) == x = by(auto, k4b, k4a)
+                                        badk2: False = linarith(k3, k4, L.conjD1(L.conjD2(L.conjD2(u1))), L.conjD2(L.conjD2(L.conjD2(u1))))
+                                    cj2: r(j) <= l(m) = by(auto, badk2)
+                                    w1a: (l(i) if r(i) <= l(m) else x) == l(i) = L.if_P1(ci)
+                                    w1b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                                    w1: lf(i) == l(i) = by(auto, w1b, w1a)
+                                    w2a: (r(i) if r(i) <= l(m) else x) == r(i) = L.if_P1(ci)
+                                    w2b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                                    w2: rf(i) == r(i) = by(auto, w2b, w2a)
+                                    w3a: (l(j) if r(j) <= l(m) else x) == l(j) = L.if_P1(cj2)
+                                    w3b: lf(j) == (l(j) if r(j) <= l(m) else x) = hlf
+                                    w3: lf(j) == l(j) = by(auto, w3b, w3a)
+                                    w4a: (r(j) if r(j) <= l(m) else x) == r(j) = L.if_P1(cj2)
+                                    w4b: rf(j) == (r(j) if r(j) <= l(m) else x) = hrf
+                                    w4: rf(j) == r(j) = by(auto, w4b, w4a)
+                                    u2: (l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))) = linarith(L.conjD1(u1), L.conjD1(L.conjD2(u1)), L.conjD1(L.conjD2(L.conjD2(u1))), L.conjD2(L.conjD2(L.conjD2(u1))), w1, w2, w3, w4)
+                                    a6: i < m = L.conjD1(qd)
+                                    a7: j < m = L.conjD1(L.conjD2(qd))
+                                    q6 = L.conjI(a6, L.conjI(a7, u2))
+                                    d5 = dism(i, j, t)
+                                    r6: i == j = by(d5, q6)
+                    disf: all(implies((i < m) & ((j < m) & ((lf(i) < t) & ((t <= rf(i)) & ((lf(j) < t) & (t <= rf(j)))))), i == j) for i in nat for j in nat for t in real) = r6
+                    for i in nat:
+                        for j in nat:
+                            for t in real:
+                                if (i < m) & ((j < m) & ((lg(i) < t) & ((t <= rg(i)) & ((lg(j) < t) & (t <= rg(j)))))):
+                                    qe: (i < m) & ((j < m) & ((lg(i) < t) & ((t <= rg(i)) & ((lg(j) < t) & (t <= rg(j))))))
+                                    v1: (lg(i) < t) & ((t <= rg(i)) & ((lg(j) < t) & (t <= rg(j)))) = L.conjD2(L.conjD2(qe))
+                                    if ~(r(m) <= l(i)):
+                                        c11: ~(r(m) <= l(i))
+                                        n1a: (l(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(c11)
+                                        n1b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                                        n1: lg(i) == r(m) = by(auto, n1b, n1a)
+                                        n2a: (r(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(c11)
+                                        n2b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                                        n2: rg(i) == r(m) = by(auto, n2b, n2a)
+                                        badn: False = linarith(n1, n2, L.conjD1(v1), L.conjD1(L.conjD2(v1)))
+                                    di: r(m) <= l(i) = by(auto, badn)
+                                    if ~(r(m) <= l(j)):
+                                        c12: ~(r(m) <= l(j))
+                                        n3a: (l(j) if r(m) <= l(j) else r(m)) == r(m) = L.if_not_P1(c12)
+                                        n3b: lg(j) == (l(j) if r(m) <= l(j) else r(m)) = hlg
+                                        n3: lg(j) == r(m) = by(auto, n3b, n3a)
+                                        n4a: (r(j) if r(m) <= l(j) else r(m)) == r(m) = L.if_not_P1(c12)
+                                        n4b: rg(j) == (r(j) if r(m) <= l(j) else r(m)) = hrg
+                                        n4: rg(j) == r(m) = by(auto, n4b, n4a)
+                                        badn2: False = linarith(n3, n4, L.conjD1(L.conjD2(L.conjD2(v1))), L.conjD2(L.conjD2(L.conjD2(v1))))
+                                    dj2: r(m) <= l(j) = by(auto, badn2)
+                                    z1a: (l(i) if r(m) <= l(i) else r(m)) == l(i) = L.if_P1(di)
+                                    z1b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                                    z1: lg(i) == l(i) = by(auto, z1b, z1a)
+                                    z2a: (r(i) if r(m) <= l(i) else r(m)) == r(i) = L.if_P1(di)
+                                    z2b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                                    z2: rg(i) == r(i) = by(auto, z2b, z2a)
+                                    z3a: (l(j) if r(m) <= l(j) else r(m)) == l(j) = L.if_P1(dj2)
+                                    z3b: lg(j) == (l(j) if r(m) <= l(j) else r(m)) = hlg
+                                    z3: lg(j) == l(j) = by(auto, z3b, z3a)
+                                    z4a: (r(j) if r(m) <= l(j) else r(m)) == r(j) = L.if_P1(dj2)
+                                    z4b: rg(j) == (r(j) if r(m) <= l(j) else r(m)) = hrg
+                                    z4: rg(j) == r(j) = by(auto, z4b, z4a)
+                                    v2: (l(i) < t) & ((t <= r(i)) & ((l(j) < t) & (t <= r(j)))) = linarith(L.conjD1(v1), L.conjD1(L.conjD2(v1)), L.conjD1(L.conjD2(L.conjD2(v1))), L.conjD2(L.conjD2(L.conjD2(v1))), z1, z2, z3, z4)
+                                    a8: i < m = L.conjD1(qe)
+                                    a9: j < m = L.conjD1(L.conjD2(qe))
+                                    q7 = L.conjI(a8, L.conjI(a9, v2))
+                                    d6 = dism(i, j, t)
+                                    r7: i == j = by(d6, q7)
+                    disg: all(implies((i < m) & ((j < m) & ((lg(i) < t) & ((t <= rg(i)) & ((lg(j) < t) & (t <= rg(j)))))), i == j) for i in nat for j in nat for t in real) = r7
+                    ihf = extend_int_sum(F, lf, rf, m, x, l(m))
+                    cjf = L.conjI(mono, L.conjI(xl, L.conjI(lfle, L.conjI(inf, disf))))
+                    sf: psum(lambda i: F(rf(i)) - F(lf(i)), m) <= F(l(m)) - F(x) = by(ihf, cjf)
+                    ihg = extend_int_sum(F, lg, rg, m, r(m), y)
+                    cjg = L.conjI(mono, L.conjI(ry, L.conjI(lgle, L.conjI(ing, disg))))
+                    sg: psum(lambda i: F(rg(i)) - F(lg(i)), m) <= F(y) - F(r(m)) = by(ihg, cjg)
+                    for i in nat:
+                        if i < m:
+                            il: i < m
+                            li4: l(i) <= r(i) = le
+                            if r(i) <= l(m):
+                                p1: r(i) <= l(m)
+                                e11a: (l(i) if r(i) <= l(m) else x) == l(i) = L.if_P1(p1)
+                                e11b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                                e11: lf(i) == l(i) = by(auto, e11b, e11a)
+                                e12a: (r(i) if r(i) <= l(m) else x) == r(i) = L.if_P1(p1)
+                                e12b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                                e12: rf(i) == r(i) = by(auto, e12b, e12a)
+                                nr: ~(r(m) <= l(i)) = linarith(p1, li4, ne2)
+                                e13a: (l(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(nr)
+                                e13b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                                e13: lg(i) == r(m) = by(auto, e13b, e13a)
+                                e14a: (r(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(nr)
+                                e14b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                                e14: rg(i) == r(m) = by(auto, e14b, e14a)
+                                fa: F(lf(i)) == F(l(i)) == F(l(i)) = by(e11, L.eq_refl)
+                                fb: F(rf(i)) == F(r(i)) == F(r(i)) = by(e12, L.eq_refl)
+                                fc: F(lg(i)) == F(r(m)) == F(r(m)) = by(e13, L.eq_refl)
+                                fd: F(rg(i)) == F(r(m)) == F(r(m)) = by(e14, L.eq_refl)
+                                pw1: F(r(i)) - F(l(i)) == (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))) = linarith(fa, fb, fc, fd)
+                            else:
+                                p2: ~(r(i) <= l(m))
+                                e15a: (l(i) if r(i) <= l(m) else x) == x = L.if_not_P1(p2)
+                                e15b: lf(i) == (l(i) if r(i) <= l(m) else x) = hlf
+                                e15: lf(i) == x = by(auto, e15b, e15a)
+                                e16a: (r(i) if r(i) <= l(m) else x) == x = L.if_not_P1(p2)
+                                e16b: rf(i) == (r(i) if r(i) <= l(m) else x) = hrf
+                                e16: rf(i) == x = by(auto, e16b, e16a)
+                                ga: F(lf(i)) == F(x) == F(x) = by(e15, L.eq_refl)
+                                gb: F(rf(i)) == F(x) == F(x) = by(e16, L.eq_refl)
+                                if r(m) <= l(i):
+                                    p3: r(m) <= l(i)
+                                    e17a: (l(i) if r(m) <= l(i) else r(m)) == l(i) = L.if_P1(p3)
+                                    e17b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                                    e17: lg(i) == l(i) = by(auto, e17b, e17a)
+                                    e18a: (r(i) if r(m) <= l(i) else r(m)) == r(i) = L.if_P1(p3)
+                                    e18b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                                    e18: rg(i) == r(i) = by(auto, e18b, e18a)
+                                    gc: F(lg(i)) == F(l(i)) == F(l(i)) = by(e17, L.eq_refl)
+                                    gd: F(rg(i)) == F(r(i)) == F(r(i)) = by(e18, L.eq_refl)
+                                    pw2: F(r(i)) - F(l(i)) == (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))) = linarith(ga, gb, gc, gd)
+                                else:
+                                    p4: ~(r(m) <= l(i))
+                                    e19a: (l(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(p4)
+                                    e19b: lg(i) == (l(i) if r(m) <= l(i) else r(m)) = hlg
+                                    e19: lg(i) == r(m) = by(auto, e19b, e19a)
+                                    e20a: (r(i) if r(m) <= l(i) else r(m)) == r(m) = L.if_not_P1(p4)
+                                    e20b: rg(i) == (r(i) if r(m) <= l(i) else r(m)) = hrg
+                                    e20: rg(i) == r(m) = by(auto, e20b, e20a)
+                                    he: F(lg(i)) == F(r(m)) == F(r(m)) = by(e19, L.eq_refl)
+                                    hf: F(rg(i)) == F(r(m)) == F(r(m)) = by(e20, L.eq_refl)
+                                    if l(i) < r(i):
+                                        ni: l(i) < r(i)
+                                        tt: (l(i) < min(r(i), r(m))) & ((min(r(i), r(m)) <= r(i)) & ((l(m) < min(r(i), r(m))) & (min(r(i), r(m)) <= r(m)))) = linarith(ni, p2, p4, ne2)
+                                        a6: i < Suc(m) = linarith(il)
+                                        a7: m < Suc(m) = linarith
+                                        q8 = L.conjI(a6, L.conjI(a7, tt))
+                                        d7 = dis(i, m, min(r(i), r(m)))
+                                        im: i == m = by(d7, q8)
+                                        bad8: False = linarith(im, il)
+                                    ei: ~(l(i) < r(i)) = by(auto, bad8)
+                                    zz: l(i) == r(i) = linarith(ei, li4)
+                                    zf: F(l(i)) == F(r(i)) == F(r(i)) = by(zz, L.eq_refl)
+                                    pw3: F(r(i)) - F(l(i)) == (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))) = linarith(zf, ga, gb, he, hf)
+                                pw4: F(r(i)) - F(l(i)) == (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))) = auto
+                            pw: F(r(i)) - F(l(i)) == (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))) = auto
+                    pc: psum(lambda i: F(r(i)) - F(l(i)), m) == psum(lambda i: (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))), m) = L.psum_cong(pw)
+                    pa: psum(lambda i: (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))), m) == psum(lambda i: F(rf(i)) - F(lf(i)), m) + psum(lambda i: F(rg(i)) - F(lg(i)), m) = L.psum_add
+                    res2: psum(lambda i: F(r(i)) - F(l(i)), Suc(m)) <= F(y) - F(x) = linarith(sm, pc, pa, sf, sg)
+                res: psum(lambda i: F(r(i)) - F(l(i)), Suc(m)) <= F(y) - F(x) = auto
 
 
 # The statements of the theorems above, each stored after the one before it.
