@@ -1812,6 +1812,361 @@ def mcomplete_seq_metric(m: Fn[nat, "'a metric"]):
     all1: all(implies(mcauchy(sm, u), any(limitin(mtopology(sm), u, z, sequentially) for z in seq_points)) for u in seqs_of_seqs) = auto
     return by(L.mcomplete_def, all1)
 
+
+# The contraction principle.
+
+@theorem(theory="polish_spaces")
+def polish_rec_add1(g: "nat ⇒ 'a ⇒ 'a", x: a, n: nat):
+    show(polish_rec(g, x, n + 1) == g(n, polish_rec(g, x, n)))
+    e: polish_rec(g, x, Suc(n)) == g(n, polish_rec(g, x, n)) = L.polish_rec_def_2
+    sn: n + 1 == Suc(n) = L.add_1_right
+    return by(sn, e)
+
+
+@theorem(theory="polish_spaces")
+def polish_le_epsilon(x: real, y: real):
+    given(h=all(implies(0 < e, x <= y + e) for e in real))
+    show(x <= y)
+    if x <= y:
+        r1: x <= y = auto
+    else:
+        c: y < x = linarith
+        h2: 0 < (x - y) / 2 = by(linarith, c)
+        i: implies(0 < (x - y) / 2, x <= y + (x - y) / 2) = h((x - y) / 2)
+        k: x <= y + (x - y) / 2 = by(i, h2)
+        no: False = by(linarith, k, c)
+        r2: x <= y = auto
+    return auto
+
+
+@theorem(theory="polish_spaces")
+def polish_iterate_in(m: "'a metric", f: Fn[a, a], x: a, n: nat):
+    given(hx=x in mspace(m), h=all(implies(y in mspace(m), f(y) in mspace(m)) for y in pts_a))
+    show(polish_rec(lambda k: lambda y: f(y), x, n) in mspace(m))
+    match n:
+        case 0:
+            e: polish_rec(lambda k: lambda y: f(y), x, 0) == x = L.polish_rec_def_1
+            return by(e, hx)
+        case Suc(p):
+            ih = polish_iterate_in(m, f, x, p)
+            e2: polish_rec(lambda k: lambda y: f(y), x, Suc(p)) == f(polish_rec(lambda k: lambda y: f(y), x, p)) = L.polish_rec_def_2
+            e3: p + 1 == Suc(p) = L.add_1_right
+            i: implies(polish_rec(lambda k: lambda y: f(y), x, p) in mspace(m), f(polish_rec(lambda k: lambda y: f(y), x, p)) in mspace(m)) = h(polish_rec(lambda k: lambda y: f(y), x, p))
+            j: f(polish_rec(lambda k: lambda y: f(y), x, p)) in mspace(m) = by(i, ih)
+            return by(e3, e2, j)
+
+
+@theorem(theory="polish_spaces")
+def polish_contraction_step(m: "'a metric", u: Fn[nat, a], q: real, n: nat):
+    given(q0=0 <= q, hu=all(u(k) in mspace(m) for k in nat), h=all(mdist(m, Pair(u(k + 1), u(k + 1 + 1))) <= q * mdist(m, Pair(u(k), u(k + 1))) for k in nat))
+    show(mdist(m, Pair(u(n), u(n + 1))) <= power(q, n) * mdist(m, Pair(u(0), u(1))))
+    match n:
+        case 0:
+            e: power(q, 0) == 1 = L.real_nat_power_def_1
+            ml: 1 * mdist(m, Pair(u(0), u(1))) == mdist(m, Pair(u(0), u(1))) = ring
+            mz: power(q, 0) * mdist(m, Pair(u(0), u(1))) == mdist(m, Pair(u(0), u(1))) = by(e, ml)
+            n1: 0 + 1 == 1 = linarith
+            a0: mdist(m, Pair(u(0), u(0 + 1))) == mdist(m, Pair(u(0), u(1))) = by(n1)
+            r: mdist(m, Pair(u(0), u(0 + 1))) <= power(q, 0) * mdist(m, Pair(u(0), u(1))) = by(linarith, a0, mz)
+            return r
+        case Suc(p):
+            ih = polish_contraction_step(m, u, q, p)
+            s: mdist(m, Pair(u(p + 1), u(p + 1 + 1))) <= q * mdist(m, Pair(u(p), u(p + 1))) = h(p)
+            t: q * mdist(m, Pair(u(p), u(p + 1))) <= q * (power(q, p) * mdist(m, Pair(u(0), u(1)))) = L.real_le_lmul(q0, ih)
+            sn: p + 1 == Suc(p) = L.add_1_right
+            ps: power(q, Suc(p)) == q * power(q, p) = L.real_nat_power_def_2
+            ps1: power(q, p + 1) == q * power(q, p) = by(sn, ps)
+            eq0: q * (power(q, p) * mdist(m, Pair(u(0), u(1)))) == q * power(q, p) * mdist(m, Pair(u(0), u(1))) = ring
+            eq: q * (power(q, p) * mdist(m, Pair(u(0), u(1)))) == power(q, p + 1) * mdist(m, Pair(u(0), u(1))) = by(ps1, eq0)
+            return by(linarith, s, t, eq)
+
+
+@theorem(theory="polish_spaces")
+def polish_contraction_tail(m: "'a metric", u: Fn[nat, a], q: real, c: real, n: nat, j: nat):
+    given(q0=0 <= q, c0=0 <= c, hu=all(u(k) in mspace(m) for k in nat), h=all(mdist(m, Pair(u(k), u(k + 1))) <= power(q, k) * (c * (1 - q)) for k in nat))
+    show(mdist(m, Pair(u(n), u(n + j))) <= power(q, n) * c * (1 - power(q, j)))
+    match j:
+        case 0:
+            um: u(n) in mspace(m) = hu(n)
+            z: mdist(m, Pair(u(n), u(n))) == 0 = L.polish_mdist_refl
+            e: power(q, 0) == 1 = L.real_nat_power_def_1
+            n0: n + 0 == n = L.add_0_right
+            a0: u(n + 0) == u(n) = by(n0)
+            z2: mdist(m, Pair(u(n), u(n + 0))) == 0 = by(a0, z)
+            ee: power(q, n) * c * (1 - power(q, 0)) == 0 = by(auto, e)
+            return by(linarith, z2, ee)
+        case Suc(p):
+            ih = polish_contraction_tail(m, u, q, c, n, p)
+            x1: u(n) in mspace(m) = hu(n)
+            x2: u(n + p) in mspace(m) = hu(n + p)
+            x3: u(n + p + 1) in mspace(m) = hu(n + p + 1)
+            tr: mdist(m, Pair(u(n), u(n + p + 1))) <= mdist(m, Pair(u(n), u(n + p))) + mdist(m, Pair(u(n + p), u(n + p + 1))) = L.mdist_triangle
+            s: mdist(m, Pair(u(n + p), u(n + p + 1))) <= power(q, n + p) * (c * (1 - q)) = h(n + p)
+            pa: power(q, n + p) == power(q, n) * power(q, p) = L.real_pow_add
+            s2: mdist(m, Pair(u(n + p), u(n + p + 1))) <= power(q, n) * power(q, p) * (c * (1 - q)) = by(pa, s)
+            sn: p + 1 == Suc(p) = L.add_1_right
+            ps: power(q, Suc(p)) == q * power(q, p) = L.real_nat_power_def_2
+            eq0: power(q, n) * c * (1 - power(q, p)) + power(q, n) * power(q, p) * (c * (1 - q)) == power(q, n) * c * (1 - q * power(q, p)) = ring
+            ps1: power(q, p + 1) == q * power(q, p) = by(sn, ps)
+            eq: power(q, n) * c * (1 - power(q, p)) + power(q, n) * power(q, p) * (c * (1 - q)) == power(q, n) * c * (1 - power(q, p + 1)) = by(ps1, eq0)
+            res: mdist(m, Pair(u(n), u(n + p + 1))) <= power(q, n) * c * (1 - power(q, p + 1)) = by(linarith, tr, s2, ih, eq)
+            na: n + (p + 1) == n + p + 1 = linarith
+            res2: mdist(m, Pair(u(n), u(n + (p + 1)))) <= power(q, n) * c * (1 - power(q, p + 1)) = by(na, res)
+            return res2
+
+
+@theorem(theory="polish_spaces")
+def polish_contraction_orbit(m: "'a metric", f: Fn[a, a], q: real, x: a):
+    given(hm=mcomplete(m), q0=0 <= q, q1=q < 1, hf=all(implies(y in mspace(m), f(y) in mspace(m)) for y in pts_a), hc=all(implies(y in mspace(m) and z in mspace(m), mdist(m, Pair(f(y), f(z))) <= q * mdist(m, Pair(y, z))) for y in pts_a for z in pts_a), xm=x in mspace(m))
+    show(any(l in mspace(m) and f(l) == l and limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) for l in pts_a))
+    am: all(implies(mcauchy(m, v), any(limitin(mtopology(m), v, w, sequentially) for w in pts_a)) for v in pt_seqs) = by(L.mcomplete_def, hm)
+    q1p: 0 < 1 - q = by(linarith, q1)
+    qnz: ~(1 - q == 0) = by(linarith, q1)
+    q1b: q <= 1 = by(linarith, q1)
+    u = Fn[nat, "'a"](lambda n: polish_rec(lambda k: lambda z: f(z), x, n))
+    for n in nat:
+        um0: polish_rec(lambda k: lambda z: f(z), x, n) in mspace(m) = L.polish_iterate_in(xm, hf)
+        um1: u(n) in mspace(m) = by(um0)
+    um: all(u(n) in mspace(m) for n in nat) = auto
+    for n in nat:
+        st: polish_rec(lambda k: lambda z: f(z), x, n + 1) == f(polish_rec(lambda k: lambda z: f(z), x, n)) = L.polish_rec_add1
+        st2: u(n + 1) == f(u(n)) = by(st)
+    rc: all(u(n + 1) == f(u(n)) for n in nat) = auto
+    b0: polish_rec(lambda k: lambda z: f(z), x, 0) == x = L.polish_rec_def_1
+    u0: u(0) == x = by(b0)
+    u1a: u(0 + 1) == f(u(0)) = rc(0)
+    n1: 0 + 1 == 1 = linarith
+    u1: u(1) == f(x) = by(n1, u1a, u0)
+    for k in nat:
+        a1: u(k) in mspace(m) = um(k)
+        a2: u(k + 1) in mspace(m) = um(k + 1)
+        a3: u(k + 1) == f(u(k)) = rc(k)
+        a4: u(k + 1 + 1) == f(u(k + 1)) = rc(k + 1)
+        both: u(k) in mspace(m) and u(k + 1) in mspace(m) = auto
+        i: implies(u(k) in mspace(m) and u(k + 1) in mspace(m), mdist(m, Pair(f(u(k)), f(u(k + 1)))) <= q * mdist(m, Pair(u(k), u(k + 1)))) = hc(u(k), u(k + 1))
+        c: mdist(m, Pair(f(u(k)), f(u(k + 1)))) <= q * mdist(m, Pair(u(k), u(k + 1))) = by(i, both)
+        c2: mdist(m, Pair(u(k + 1), u(k + 1 + 1))) <= q * mdist(m, Pair(u(k), u(k + 1))) = by(a3, a4, c)
+    step: all(mdist(m, Pair(u(k + 1), u(k + 1 + 1))) <= q * mdist(m, Pair(u(k), u(k + 1))) for k in nat) = auto
+    d0 = mdist(m, Pair(x, f(x)))
+    C = mdist(m, Pair(x, f(x))) / (1 - q)
+    fx: f(x) in mspace(m) = hf(x)
+    dn: 0 <= mdist(m, Pair(x, f(x))) = L.mdist_pos_le
+    cm: mdist(m, Pair(x, f(x))) / (1 - q) * (1 - q) == mdist(m, Pair(x, f(x))) = L.real_div_rmul(qnz)
+    zz: 0 * (1 - q) == 0 = ring
+    dn2: 0 * (1 - q) <= mdist(m, Pair(x, f(x))) = by(zz, dn)
+    cpos: 0 <= mdist(m, Pair(x, f(x))) / (1 - q) = by(L.real_le_rdiv_eq, q1p, dn2)
+    for k in nat:
+        s1: mdist(m, Pair(u(k), u(k + 1))) <= power(q, k) * mdist(m, Pair(u(0), u(1))) = L.polish_contraction_step(q0, um, step)
+        s2: mdist(m, Pair(u(0), u(1))) == mdist(m, Pair(x, f(x))) = by(u0, u1)
+        s3: mdist(m, Pair(u(k), u(k + 1))) <= power(q, k) * (mdist(m, Pair(x, f(x))) / (1 - q) * (1 - q)) = by(cm, s2, s1)
+    geo: all(mdist(m, Pair(u(k), u(k + 1))) <= power(q, k) * (mdist(m, Pair(x, f(x))) / (1 - q) * (1 - q)) for k in nat) = auto
+    for n in nat:
+        for j in nat:
+            t1: mdist(m, Pair(u(n), u(n + j))) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) * (1 - power(q, j)) = L.polish_contraction_tail(q0, cpos, um, geo)
+            pj: 0 <= power(q, j) = L.real_pow_le(q0)
+            pn: 0 <= power(q, n) = L.real_pow_le(q0)
+            pc: 0 <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) = L.real_le_mul(pn, cpos)
+            pp: 0 <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) * power(q, j) = L.real_le_mul(pc, pj)
+            ex: power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) * (1 - power(q, j)) == power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) - power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) * power(q, j) = ring
+            t2: mdist(m, Pair(u(n), u(n + j))) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) = by(linarith, t1, pp, ex)
+    tail: all(mdist(m, Pair(u(n), u(n + j))) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) for n in nat for j in nat) = auto
+    for e in real:
+        if 0 < e:
+            e0: 0 < e = auto
+            cp1: 0 < mdist(m, Pair(x, f(x))) / (1 - q) + 1 = by(linarith, cpos)
+            cp0: 0 <= mdist(m, Pair(x, f(x))) / (1 - q) + 1 = by(linarith, cp1)
+            y0: 0 < e / (mdist(m, Pair(x, f(x))) / (1 - q) + 1) = L.real_lt_div(e0, cp1)
+            ar: any(power(q, N) < e / (mdist(m, Pair(x, f(x))) / (1 - q) + 1) for N in nat) = L.real_arch_pow_inv(y0, q1)
+            N, hN = choose(ar)
+            cnz: ~(mdist(m, Pair(x, f(x))) / (1 - q) + 1 == 0) = by(linarith, cp1)
+            back: e / (mdist(m, Pair(x, f(x))) / (1 - q) + 1) * (mdist(m, Pair(x, f(x))) / (1 - q) + 1) == e = L.real_div_rmul(cnz)
+            for n in nat:
+                if N <= n:
+                    Nn: N <= n = auto
+                    mono: power(q, n) <= power(q, N) = L.real_pow_mono_inv(q0, q1b, Nn)
+                    pn2: 0 <= power(q, n) = L.real_pow_le(q0)
+                    le1: power(q, n) <= e / (mdist(m, Pair(x, f(x))) / (1 - q) + 1) = by(linarith, mono, hN)
+                    eq_self: mdist(m, Pair(x, f(x))) / (1 - q) + 1 <= mdist(m, Pair(x, f(x))) / (1 - q) + 1 = linarith
+                    le2: power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q) + 1) <= e / (mdist(m, Pair(x, f(x))) / (1 - q) + 1) * (mdist(m, Pair(x, f(x))) / (1 - q) + 1) = L.real_le_mul2(pn2, le1, cp0, eq_self)
+                    pN: 0 <= power(q, N) = L.real_pow_le(q0)
+                    le3: power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q) + 1) <= e = by(back, le2)
+                    ex2: power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q) + 1) == power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) + power(q, n) = ring
+                    le4: power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e - power(q, n) = by(linarith, le3, ex2)
+            small: all(implies(N <= n, power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e - power(q, n)) for n in nat) = auto
+            NN: any(all(implies(M <= n, power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e - power(q, n)) for n in nat) for M in nat) = by(small, witness=N)
+    smallall: all(implies(0 < e, any(all(implies(M <= n, power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e - power(q, n)) for n in nat) for M in nat)) for e in real) = auto
+
+    for e in real:
+        if 0 < e:
+            h2: 0 < e / 2 = linarith
+            sm: any(all(implies(M <= n, power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e / 2 - power(q, n)) for n in nat) for M in nat) = smallall(e / 2)
+            M, hM = choose(sm)
+            for i in nat:
+                for j in nat:
+                    if M <= i:
+                        if M <= j:
+                            mi: M <= i = auto
+                            mj: M <= j = auto
+                            ui: u(i) in mspace(m) = um(i)
+                            uj: u(j) in mspace(m) = um(j)
+                            if i <= j:
+                                ij: i <= j = auto
+                                sj: i + (j - i) == j = by(linarith, ij)
+                                t1: mdist(m, Pair(u(i), u(i + (j - i)))) <= power(q, i) * (mdist(m, Pair(x, f(x))) / (1 - q)) = tail(i, j - i)
+                                t2: mdist(m, Pair(u(i), u(j))) <= power(q, i) * (mdist(m, Pair(x, f(x))) / (1 - q)) = by(sj, t1)
+                                b1: implies(M <= i, power(q, i) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e / 2 - power(q, i)) = hM(i)
+                                b2: power(q, i) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e / 2 - power(q, i) = by(b1, mi)
+                                pi: 0 <= power(q, i) = L.real_pow_le(q0)
+                                r1: mdist(m, Pair(u(i), u(j))) < e = by(linarith, t2, b2, pi, h2)
+                            else:
+                                ji: j <= i = linarith
+                                si: j + (i - j) == i = by(linarith, ji)
+                                s1: mdist(m, Pair(u(j), u(j + (i - j)))) <= power(q, j) * (mdist(m, Pair(x, f(x))) / (1 - q)) = tail(j, i - j)
+                                s2: mdist(m, Pair(u(j), u(i))) <= power(q, j) * (mdist(m, Pair(x, f(x))) / (1 - q)) = by(si, s1)
+                                c1: implies(M <= j, power(q, j) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e / 2 - power(q, j)) = hM(j)
+                                c2: power(q, j) * (mdist(m, Pair(x, f(x))) / (1 - q)) <= e / 2 - power(q, j) = by(c1, mj)
+                                pj2: 0 <= power(q, j) = L.real_pow_le(q0)
+                                sy: mdist(m, Pair(u(i), u(j))) == mdist(m, Pair(u(j), u(i))) = L.mdist_sym
+                                r2: mdist(m, Pair(u(i), u(j))) < e = by(linarith, sy, s2, c2, pj2, h2)
+                            r3: mdist(m, Pair(u(i), u(j))) < e = auto
+            z: all(implies(M <= i, implies(M <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) = auto
+            y: any(all(implies(K <= i, implies(K <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for K in nat) = by(z, witness=M)
+    cy: all(implies(0 < e, any(all(implies(K <= i, implies(K <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for K in nat)) for e in real) = auto
+    cc: all(u(n) in mspace(m) for n in nat) and all(implies(0 < e, any(all(implies(K <= i, implies(K <= j, mdist(m, Pair(u(i), u(j))) < e)) for i in nat for j in nat) for K in nat)) for e in real) = auto
+    cau: mcauchy(m, u) = by(L.polish_mcauchy_parts, cc)
+    imp: implies(mcauchy(m, u), any(limitin(mtopology(m), u, w, sequentially) for w in pts_a)) = am(u)
+    ex: any(limitin(mtopology(m), u, w, sequentially) for w in pts_a) = by(imp, cau)
+    l, hl = choose(ex)
+    d: l in mspace(m) and all(implies(0 < e, any(all(implies(K <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for K in nat)) for e in real) = by(L.polish_limitin_seq, hl)
+    lm: l in mspace(m) = auto
+    near: all(implies(0 < e, any(all(implies(K <= n, u(n) in mspace(m) and mdist(m, Pair(u(n), l)) < e) for n in nat) for K in nat)) for e in real) = auto
+    for n in nat:
+        for e in real:
+            if 0 < e:
+                nw: any(all(implies(K <= k, u(k) in mspace(m) and mdist(m, Pair(u(k), l)) < e) for k in nat) for K in nat) = near(e)
+                K, hK = choose(nw)
+                k = max(K, n)
+                k1: K <= max(K, n) = L.polish_le_nat_max_left
+                k2: n <= max(K, n) = L.polish_le_nat_max_right
+                sk: n + (max(K, n) - n) == max(K, n) = by(linarith, k2)
+                t1: mdist(m, Pair(u(n), u(n + (max(K, n) - n)))) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) = tail(n, max(K, n) - n)
+                t2: mdist(m, Pair(u(n), u(max(K, n)))) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) = by(sk, t1)
+                i1: implies(K <= max(K, n), u(max(K, n)) in mspace(m) and mdist(m, Pair(u(max(K, n)), l)) < e) = hK(max(K, n))
+                i2: u(max(K, n)) in mspace(m) and mdist(m, Pair(u(max(K, n)), l)) < e = by(i1, k1)
+                ukm: u(max(K, n)) in mspace(m) = auto
+                ukd: mdist(m, Pair(u(max(K, n)), l)) < e = auto
+                un: u(n) in mspace(m) = um(n)
+                tr: mdist(m, Pair(u(n), l)) <= mdist(m, Pair(u(n), u(max(K, n)))) + mdist(m, Pair(u(max(K, n)), l)) = L.mdist_triangle
+                le: mdist(m, Pair(u(n), l)) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) + e = by(linarith, tr, t2, ukd)
+        all_e: all(implies(0 < e, mdist(m, Pair(u(n), l)) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) + e) for e in real) = auto
+        rt: mdist(m, Pair(u(n), l)) <= power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) = L.polish_le_epsilon(all_e)
+        d1: power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) == power(q, n) * mdist(m, Pair(x, f(x))) * real_inverse(1 - q) = L.real_divide_def
+        d2: mdist(m, Pair(x, f(x))) / (1 - q) == mdist(m, Pair(x, f(x))) * real_inverse(1 - q) = L.real_divide_def
+        d3: power(q, n) * mdist(m, Pair(x, f(x))) * real_inverse(1 - q) == power(q, n) * (mdist(m, Pair(x, f(x))) * real_inverse(1 - q)) = ring
+        asc: power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) == power(q, n) * (mdist(m, Pair(x, f(x))) / (1 - q)) = by(d1, d2, d3)
+        rt2: mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) = by(asc, rt)
+    rate: all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) = auto
+    flm: f(l) in mspace(m) = hf(l)
+    for e in real:
+        if 0 < e:
+            h3: 0 < e / 2 = linarith
+            nw2: any(all(implies(K <= k, u(k) in mspace(m) and mdist(m, Pair(u(k), l)) < e / 2) for k in nat) for K in nat) = near(e / 2)
+            K, hK = choose(nw2)
+            kk: K <= K = linarith
+            kk1: K <= K + 1 = linarith
+            a1: implies(K <= K, u(K) in mspace(m) and mdist(m, Pair(u(K), l)) < e / 2) = hK(K)
+            a2: implies(K <= K + 1, u(K + 1) in mspace(m) and mdist(m, Pair(u(K + 1), l)) < e / 2) = hK(K + 1)
+            b1: u(K) in mspace(m) and mdist(m, Pair(u(K), l)) < e / 2 = by(a1, kk)
+            b2: u(K + 1) in mspace(m) and mdist(m, Pair(u(K + 1), l)) < e / 2 = by(a2, kk1)
+            c1: u(K) in mspace(m) = auto
+            c2: u(K + 1) in mspace(m) = auto
+            d1: mdist(m, Pair(u(K), l)) < e / 2 = auto
+            d2: mdist(m, Pair(u(K + 1), l)) < e / 2 = auto
+            sy: mdist(m, Pair(l, u(K))) == mdist(m, Pair(u(K), l)) = L.mdist_sym
+            prem: l in mspace(m) and u(K) in mspace(m) = auto
+            ci: implies(l in mspace(m) and u(K) in mspace(m), mdist(m, Pair(f(l), f(u(K)))) <= q * mdist(m, Pair(l, u(K)))) = hc(l, u(K))
+            cf: mdist(m, Pair(f(l), f(u(K)))) <= q * mdist(m, Pair(l, u(K))) = by(ci, prem)
+            nx: u(K + 1) == f(u(K)) = rc(K)
+            cf2: mdist(m, Pair(f(l), u(K + 1))) <= q * mdist(m, Pair(l, u(K))) = by(nx, cf)
+            dn0: 0 <= mdist(m, Pair(l, u(K))) = L.mdist_pos_le
+            dself: mdist(m, Pair(l, u(K))) <= mdist(m, Pair(l, u(K))) = linarith
+            mono: q * mdist(m, Pair(l, u(K))) <= 1 * mdist(m, Pair(l, u(K))) = L.real_le_mul2(q0, q1b, dn0, dself)
+            tr: mdist(m, Pair(f(l), l)) <= mdist(m, Pair(f(l), u(K + 1))) + mdist(m, Pair(u(K + 1), l)) = L.mdist_triangle
+            le: mdist(m, Pair(f(l), l)) <= 0 + e = by(linarith, tr, cf2, mono, sy, d1, d2)
+    all_f: all(implies(0 < e, mdist(m, Pair(f(l), l)) <= 0 + e) for e in real) = auto
+    z0: mdist(m, Pair(f(l), l)) <= 0 = L.polish_le_epsilon(all_f)
+    z1: 0 <= mdist(m, Pair(f(l), l)) = L.mdist_pos_le
+    z2: mdist(m, Pair(f(l), l)) == 0 = by(linarith, z0, z1)
+    z3: (mdist(m, Pair(f(l), l)) == 0) == (f(l) == l) = L.mdist_eq_0
+    fix: f(l) == l = by(auto, z2, z3)
+    ueq: u == Fn[nat, "'a"](lambda n: polish_rec(lambda k: lambda z: f(z), x, n)) = auto
+    lim2: limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) = by(ueq, hl)
+    res: l in mspace(m) and f(l) == l and limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) = auto
+    return by(res, witness=l)
+
+
+@theorem(theory="polish_spaces")
+def contraction_fixpoint(m: "'a metric", f: Fn[a, a], q: real):
+    given(hm=mcomplete(m), ne=~(mspace(m) == Set[a]()), q0=0 <= q, q1=q < 1, hf=all(implies(y in mspace(m), f(y) in mspace(m)) for y in pts_a), hc=all(implies(y in mspace(m) and z in mspace(m), mdist(m, Pair(f(y), f(z))) <= q * mdist(m, Pair(y, z))) for y in pts_a for z in pts_a))
+    show(any(l in mspace(m) and f(l) == l and all(implies(y in mspace(m) and f(y) == y, y == l) for y in pts_a) and all(implies(x in mspace(m), limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat)) for x in pts_a) for l in pts_a))
+    q1p: 0 < 1 - q = by(linarith, q1)
+    for y in pts_a:
+        for z in pts_a:
+            if y in mspace(m) and z in mspace(m):
+                if f(y) == y:
+                    if f(z) == z:
+                        fy: f(y) == y = auto
+                        fz: f(z) == z = auto
+                        ym: y in mspace(m) = auto
+                        zm: z in mspace(m) = auto
+                        prem: y in mspace(m) and z in mspace(m) = auto
+                        ci: implies(y in mspace(m) and z in mspace(m), mdist(m, Pair(f(y), f(z))) <= q * mdist(m, Pair(y, z))) = hc(y, z)
+                        c: mdist(m, Pair(f(y), f(z))) <= q * mdist(m, Pair(y, z)) = by(ci, prem)
+                        c2: mdist(m, Pair(y, z)) <= q * mdist(m, Pair(y, z)) = by(fy, fz, c)
+                        dn: 0 <= mdist(m, Pair(y, z)) = L.mdist_pos_le
+                        if mdist(m, Pair(y, z)) == 0:
+                            z0: mdist(m, Pair(y, z)) == 0 = auto
+                        else:
+                            nz: ~(mdist(m, Pair(y, z)) == 0) = auto
+                            pos: 0 < mdist(m, Pair(y, z)) = by(linarith, dn, nz)
+                            pr: 0 < (1 - q) * mdist(m, Pair(y, z)) = L.real_lt_mul(q1p, pos)
+                            ex: (1 - q) * mdist(m, Pair(y, z)) == mdist(m, Pair(y, z)) - q * mdist(m, Pair(y, z)) = ring
+                            no: False = by(linarith, pr, ex, c2)
+                            z1: mdist(m, Pair(y, z)) == 0 = auto
+                        zz: mdist(m, Pair(y, z)) == 0 = auto
+                        iff0: (mdist(m, Pair(y, z)) == 0) == (y == z) = L.mdist_eq_0
+                        yz: y == z = by(auto, zz, iff0)
+    uniq: all(implies(y in mspace(m) and z in mspace(m), implies(f(y) == y, implies(f(z) == z, y == z))) for y in pts_a for z in pts_a) = auto
+    some: any(x in mspace(m) for x in pts_a) = by(blast, ne)
+    x0, hx0 = choose(some)
+    o0: any(l in mspace(m) and f(l) == l and limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x0, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x0, n), l)) <= power(q, n) * mdist(m, Pair(x0, f(x0))) / (1 - q) for n in nat) for l in pts_a) = L.polish_contraction_orbit(hm, q0, q1, hf, hc, hx0)
+    l, hl = choose(o0)
+    lm: l in mspace(m) = auto
+    lf: f(l) == l = auto
+    for y in pts_a:
+        if y in mspace(m) and f(y) == y:
+            yy: y in mspace(m) and l in mspace(m) = auto
+            yf: f(y) == y = auto
+            res1: y == l = by(uniq, yy, yf, lf)
+    only: all(implies(y in mspace(m) and f(y) == y, y == l) for y in pts_a) = auto
+    for x in pts_a:
+        if x in mspace(m):
+            xm: x in mspace(m) = auto
+            o1: any(w in mspace(m) and f(w) == w and limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), w, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), w)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) for w in pts_a) = L.polish_contraction_orbit(hm, q0, q1, hf, hc, xm)
+            w, hw = choose(o1)
+            wm: w in mspace(m) = auto
+            wf: f(w) == w = auto
+            prem2: w in mspace(m) and f(w) == w = auto
+            wl: w == l = by(only, prem2)
+            lim: limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), w, sequentially) = auto
+            rt: all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), w)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) = auto
+            lim_l: limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) = by(wl, lim)
+            rt_l: all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) = by(wl, rt)
+            res2: limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat) = auto
+    each: all(implies(x in mspace(m), limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat)) for x in pts_a) = auto
+    final: l in mspace(m) and f(l) == l and all(implies(y in mspace(m) and f(y) == y, y == l) for y in pts_a) and all(implies(x in mspace(m), limitin(mtopology(m), lambda n: polish_rec(lambda k: lambda z: f(z), x, n), l, sequentially) and all(mdist(m, Pair(polish_rec(lambda k: lambda z: f(z), x, n), l)) <= power(q, n) * mdist(m, Pair(x, f(x))) / (1 - q) for n in nat)) for x in pts_a) = auto
+    return by(final, witness=l)
+
 NEW += [
     ('polish_rec', {'name': 'is_metric_space_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'is_metric_space (Pair (s ∩ mspace m) (mdist m))'}),
     ('is_metric_space_submetric', {'name': 'mspace_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': 'mspace (submetric m s) = s ∩ mspace m'}),
@@ -1866,4 +2221,11 @@ NEW += [
     ('mcomplete_imp_closed_in', {'name': 'mcomplete_submetric', 'ty': 'thm', 'vars': {'m': "'a metric", 's': "'a set"}, 'prop': ['mcomplete m ', '⟶ s ⊆ mspace m ⟶ mcomplete (submetric m s) ⟷ closed_in (mtopology m) s']}),
     ('mcomplete_submetric', {'name': 'mcomplete_prod_metric', 'ty': 'thm', 'vars': {'m': "'a metric", 'k': "'b metric"}, 'prop': 'mcomplete m ⟶ mcomplete k ⟶ mcomplete (prod_metric m k)'}),
     ('mcomplete_prod_metric', {'name': 'mcomplete_seq_metric', 'ty': 'thm', 'vars': {'m': "nat ⇒ 'a metric"}, 'prop': '(∀n. mcomplete (m n)) ⟶ mcomplete (seq_metric m)'}),
+    ('mcomplete_seq_metric', {'name': 'polish_rec_add1', 'ty': 'thm', 'vars': {'g': "nat ⇒ 'a ⇒ 'a", 'x': "'a", 'n': 'nat'}, 'prop': 'polish_rec g x (n + 1) = g n (polish_rec g x n)'}),
+    ('polish_rec_add1', {'name': 'polish_le_epsilon', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': '(∀e. 0 < e ⟶ x ≤ y + e) ⟶ x ≤ y'}),
+    ('polish_le_epsilon', {'name': 'polish_iterate_in', 'ty': 'thm', 'vars': {'m': "'a metric", 'f': "'a ⇒ 'a", 'x': "'a", 'n': 'nat'}, 'prop': ['x ∈ mspace m ', '⟶ (∀y. y ∈ mspace m ⟶ f y ∈ mspace m) ⟶ polish_rec (λk. λy. f y) x n ∈ mspace m']}),
+    ('polish_iterate_in', {'name': 'polish_contraction_step', 'ty': 'thm', 'vars': {'m': "'a metric", 'u': "nat ⇒ 'a", 'q': 'real', 'n': 'nat'}, 'prop': ['0 ≤ q ', '⟶ (∀k. u k ∈ mspace m) ', '   ⟶ (∀k. mdist m (Pair (u (k + 1)) (u (k + 1 + 1))) ≤ ', '         q * mdist m (Pair (u k) (u (k + 1)))) ', '      ⟶ mdist m (Pair (u n) (u (n + 1))) ≤ q ^ n * mdist m (Pair (u 0) (u 1))']}),
+    ('polish_contraction_step', {'name': 'polish_contraction_tail', 'ty': 'thm', 'vars': {'m': "'a metric", 'u': "nat ⇒ 'a", 'q': 'real', 'c': 'real', 'n': 'nat', 'j': 'nat'}, 'prop': ['0 ≤ q ', '⟶ 0 ≤ c ', '   ⟶ (∀k. u k ∈ mspace m) ', '      ⟶ (∀k. mdist m (Pair (u k) (u (k + 1))) ≤ q ^ k * (c * (1 - q))) ', '         ⟶ mdist m (Pair (u n) (u (n + j))) ≤ q ^ n * c * (1 - q ^ j)']}),
+    ('polish_contraction_tail', {'name': 'polish_contraction_orbit', 'ty': 'thm', 'vars': {'m': "'a metric", 'f': "'a ⇒ 'a", 'q': 'real', 'x': "'a"}, 'prop': ['mcomplete m ', '⟶ 0 ≤ q ', '   ⟶ q < 1 ', '      ⟶ (∀y. y ∈ mspace m ⟶ f y ∈ mspace m) ', '         ⟶ (∀y. ∀z. y ∈ mspace m ∧ z ∈ mspace m ', '                 ⟶ mdist m (Pair (f y) (f z)) ≤ q * mdist m (Pair y z)) ', '            ⟶ x ∈ mspace m ', '               ⟶ (∃l. l ∈ mspace m ∧ ', '                     f l = l ∧ ', '                     limitin (mtopology m) (λn. polish_rec (λk. λz. f z) x n) l sequentially ∧ ', '                     (∀n. mdist m (Pair (polish_rec (λk. λz. f z) x n) l) ≤ ', '                        q ^ n * mdist m (Pair x (f x)) / (1 - q)))']}),
+    ('polish_contraction_orbit', {'name': 'contraction_fixpoint', 'ty': 'thm', 'vars': {'m': "'a metric", 'f': "'a ⇒ 'a", 'q': 'real'}, 'prop': ['mcomplete m ', '⟶ ¬(mspace m = ∅) ', '   ⟶ 0 ≤ q ', '      ⟶ q < 1 ', '         ⟶ (∀y. y ∈ mspace m ⟶ f y ∈ mspace m) ', '            ⟶ (∀y. ∀z. y ∈ mspace m ∧ z ∈ mspace m ', '                    ⟶ mdist m (Pair (f y) (f z)) ≤ q * mdist m (Pair y z)) ', '               ⟶ (∃l. l ∈ mspace m ∧ ', '                     f l = l ∧ ', '                     (∀y. y ∈ mspace m ∧ f y = y ⟶ y = l) ∧ ', '                     (∀x. x ∈ mspace m ', '                        ⟶ limitin (mtopology m) (λn. polish_rec (λk. λz. f z) x n) l sequentially ∧ ', '                           (∀n. mdist m (Pair (polish_rec (λk. λz. f z) x n) l) ≤ ', '                              q ^ n * mdist m (Pair x (f x)) / (1 - q))))']}),
 ]
