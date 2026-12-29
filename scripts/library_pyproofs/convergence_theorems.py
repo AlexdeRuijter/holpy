@@ -1628,6 +1628,198 @@ def fatou_limit(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], p: Fn
     return L.fatou(h, hx, hpos, rz, zpos, low, often, X=X, p=p, Z=Z, c=c)
 
 
+
+
+@theorem(theory='convergence_theorems')
+def borel_cantelli_measure(D: Set[Set[a]], m: "'a set ⇒ real", A: Fn[nat, Set[a]], b: real):
+    "Borel-Cantelli: when the sums of the measures are bounded, almost every point lies in only finitely many of the sets."
+    h, hA, bd = given(is_measure(D, m), all(A(n) in D for n in nat), all(psum(lambda n: m(A(n)), k) <= b for k in nat))
+    show(almost_everywhere(D, m, lambda w: any(all(implies(N <= n, ~(w in A(n))) for n in nat) for N in nat)))
+
+    def X(n: nat, w: a):
+        return real(1) if w in A(n) else real(0)
+
+    e1: 0 <= real(1) = linarith
+    for n in nat:
+        aD: A(n) in D = hA
+        i0 = L.lebesgue_integral_indicator(h, aD, e1)
+        rv: real(1) * m(A(n)) == m(A(n)) = ring
+        for w in a:
+            rf: X(n, w) == X(n, w) = L.eq_refl
+            if w in A(n):
+                y: w in A(n)
+                a1: X(n, w) == 1 = L.if_P1(y)
+                p0: 0 <= X(n, w) = linarith(a1)
+            else:
+                y: ~(w in A(n))
+                a1: X(n, w) == 0 = L.if_not_P1(y)
+                p0: 0 <= X(n, w) = linarith(a1)
+            ab: X(n, w) == abs(X(n, w)) = by(arith, p0)
+        xi: has_lebesgue_integral(D, m, lambda w: X(n, w), m(A(n))) = L.lint_same(i0, rf, rv)
+        rq: m(A(n)) == m(A(n)) = L.eq_refl
+        xa: has_lebesgue_integral(D, m, lambda w: abs(X(n, w)), m(A(n))) = L.lint_same(xi, ab, rq)
+
+    def q(n: nat):
+        return m(A(n))
+
+    ser = L.lebesgue_integral_series(h, xi, xa, bd, X=lambda n: lambda w: X(n, w), p=q, q=q, b=b)
+    Z, s1 = choose(ser)
+    z, s2 = choose(s1)
+    cv: almost_everywhere(D, m, lambda w: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real)) = L.conjD1(L.conjD2(s2))
+    for w in a:
+        if seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real):
+            hh: seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real)
+
+            def P(k: nat):
+                return psum(lambda n: X(n, w), k)
+
+            lp: seq_lim(lambda k: P(k), Z(w)) = L.conjD1(hh)
+            ls: seq_lim(lambda k: P(Suc(k)), Z(w)) = L.seq_lim_Suc(lp, u=lambda k: P(k))
+            ln: seq_lim(lambda k: -1 * P(k), -1 * Z(w)) = L.seq_lim_scale(lp, u=lambda k: P(k), c=-1)
+            ad: seq_lim(lambda k: P(Suc(k)) + -1 * P(k), Z(w) + -1 * Z(w)) = L.seq_lim_add(ls, ln)
+            for k in nat:
+                st: P(Suc(k)) == P(k) + X(k, w) = L.psum_def_2
+                e: P(Suc(k)) + -1 * P(k) == X(k, w) = by(arith, st)
+            v: Z(w) + -1 * Z(w) == 0 = ring
+            tm: seq_lim(lambda k: X(k, w), 0) = L.seq_lim_value(L.seq_lim_same(ad, e), v)
+            half: 0 < real(1) / 2 = linarith
+            N, near = choose(L.seq_lim_near(tm, half))
+            for n in nat:
+                if N <= n:
+                    o: N <= n
+                    t: abs(X(n, w) - 0) < real(1) / 2 = near
+                    if w in A(n):
+                        y: w in A(n)
+                        a1: X(n, w) == 1 = L.if_P1(y)
+                        f: False = by(arith, t, a1)
+                    no: ~(w in A(n)) = by(f)
+                t3: implies(N <= n, ~(w in A(n))) = auto
+            res: any(all(implies(N <= n, ~(w in A(n))) for n in nat) for N in nat) = by(t3, witness=N)
+        im: implies(seq_lim(lambda k: psum(lambda n: X(n, w), k), Z(w)) and any(all(psum(lambda n: abs(X(n, w)), k) <= c for k in nat) for c in real), any(all(implies(N <= n, ~(w in A(n))) for n in nat) for N in nat)) = res
+    return L.ae_mono(cv, im, R=Fn[a, bool](lambda w: any(all(implies(N <= n, ~(w in A(n))) for n in nat) for N in nat)))
+
+
+@theorem(theory='convergence_theorems')
+def measure_subtract(D: Set[Set[a]], m: "'a set ⇒ real", A: Set[a], B: Set[a]):
+    "The measure of a difference of nested sets is the difference of the measures."
+    h, hA, hB, sub = given(is_measure(D, m), A in D, B in D, all(implies(w in B, w in A) for w in a))
+    show(m(diff(A, B)) == m(A) - m(B))
+    dD: diff(A, B) in D = L.measure_diff(h, hA, hB)
+    for w in a:
+        d1: (w in diff(A, B)) == ((w in A) & ~(w in B)) = L.member_diff
+        sw: implies(w in B, w in A) = by(auto, sub)
+        ap: ~((w in B) and (w in diff(A, B))) = by(auto, d1)
+        un: (w in A) == ((w in B) or (w in diff(A, B))) = by(auto, d1, sw)
+    u = L.measure_two(h, hB, dD, ap, un)
+    mm: m(A) == m(B) + m(diff(A, B)) = L.conjD2(u)
+    return linarith(mm)
+
+
+@theorem(theory='convergence_theorems')
+def measure_continuity_decreasing(D: Set[Set[a]], m: "'a set ⇒ real", T: Fn[nat, Set[a]], C: Set[a]):
+    "The measure of a decreasing intersection of sets of finite measure is the limit of the measures."
+    h, hT, dec, c = given(is_measure(D, m), all(T(n) in D for n in nat), all(all(implies(w in T(Suc(n)), w in T(n)) for w in a) for n in nat),
+        all((w in C) == all(w in T(n) for n in nat) for w in a))
+    show((C in D) & seq_lim(lambda n: m(T(n)), m(C)))
+
+    def U(n: nat):
+        return diff(T(0), T(n))
+
+    t0: T(0) in D = hT
+    for n in nat:
+        tn: T(n) in D = hT
+        uD: U(n) in D = L.measure_diff(h, t0, tn)
+    for n in nat:
+        for w in a:
+            def Q(j: nat):
+                return (~(w in T(j))) or (w in T(0))
+
+            base: Q(0) = auto
+            for j in nat:
+                if Q(j):
+                    ih: (~(w in T(j))) or (w in T(0))
+                    dj: implies(w in T(Suc(j)), w in T(j)) = by(auto, dec)
+                    nx: (~(w in T(Suc(j)))) or (w in T(0)) = by(taut, ih, dj)
+                step: implies(Q(j), Q(Suc(j))) = nx
+            sb0: Q(n) = L.nat_induct(base, step, n=n, P=lambda j: (~(w in T(j))) or (w in T(0)))
+            sb: implies(w in T(n), w in T(0)) = by(taut, sb0)
+    for n in nat:
+        tn: T(n) in D = hT
+        sn: all(implies(w in T(n), w in T(0)) for w in a) = sb(n)
+        mu: m(U(n)) == m(T(0)) - m(T(n)) = L.measure_subtract(h, t0, tn, sn)
+        ge: 0 <= m(T(n)) = L.measure_nonneg(h, tn)
+        bnd: m(U(n)) <= m(T(0)) = linarith(mu, ge)
+    for n in nat:
+        for w in a:
+            d1: (w in U(n)) == ((w in T(0)) & ~(w in T(n))) = L.member_diff
+            d2: (w in U(Suc(n))) == ((w in T(0)) & ~(w in T(Suc(n)))) = L.member_diff
+            dj: implies(w in T(Suc(n)), w in T(n)) = by(auto, dec)
+            up: implies(w in U(n), w in U(Suc(n))) = by(taut, d1, d2, dj)
+    V = diff(T(0), C)
+    for w in a:
+        dv: (w in V) == ((w in T(0)) & ~(w in C)) = L.member_diff
+        cw: (w in C) == all(w in T(n) for n in nat) = c
+        if w in V:
+            y: w in V
+            inT: w in T(0) = by(auto, dv, y)
+            nc: ~(w in C) = by(auto, dv, y)
+            na: ~all(w in T(n) for n in nat) = by(taut, cw, nc)
+            ex: any(~(w in T(n)) for n in nat) = by(L.not_all, na)
+            n0, hn = choose(ex)
+            d1: (w in U(n0)) == ((w in T(0)) & ~(w in T(n0))) = L.member_diff
+            uu: w in U(n0) = by(taut, d1, inT, hn)
+            ex2: any(w in U(n) for n in nat) = by(uu, witness=n0)
+        if any(w in U(n) for n in nat):
+            y2: any(w in U(n) for n in nat)
+            n1, hn1 = choose(y2)
+            d1: (w in U(n1)) == ((w in T(0)) & ~(w in T(n1))) = L.member_diff
+            inT: w in T(0) = by(taut, d1, hn1)
+            nt: ~(w in T(n1)) = by(taut, d1, hn1)
+            if w in C:
+                wc: w in C
+                al: all(w in T(n) for n in nat) = by(taut, cw, wc)
+                at: w in T(n1) = al
+                f: False = by(taut, at, nt)
+            nc: ~(w in C) = by(f)
+            vv: w in V = by(taut, dv, inT, nc)
+        same: (w in V) == any(w in U(n) for n in nat) = by(taut, ex2, vv)
+    cont = L.measure_continuity_increasing(h, uD, up, bnd, same)
+    vD: V in D = L.conjD1(cont)
+    lim: seq_lim(lambda n: m(U(n)), m(V)) = L.conjD2(cont)
+    for w in a:
+        cw: (w in C) == all(w in T(n) for n in nat) = c
+        if w in C:
+            wc: w in C
+            al: all(w in T(n) for n in nat) = by(taut, cw, wc)
+            a0: w in T(0) = al
+        s0: implies(w in C, w in T(0)) = auto
+    for w in a:
+        dv: (w in V) == ((w in T(0)) & ~(w in C)) = L.member_diff
+        dd: (w in diff(T(0), V)) == ((w in T(0)) & ~(w in V)) = L.member_diff
+        sc: implies(w in C, w in T(0)) = by(auto, s0)
+        q: (w in diff(T(0), V)) == (w in C) = by(taut, dv, dd, sc)
+    cD2: diff(T(0), V) in D = L.measure_diff(h, t0, vD)
+    me = L.measure_eq(cD2, q, m=m)
+    cD: C in D = L.conjD1(me)
+    mc1: m(diff(T(0), V)) == m(C) = L.conjD2(me)
+    for w in a:
+        dv: (w in V) == ((w in T(0)) & ~(w in C)) = L.member_diff
+        vs: implies(w in V, w in T(0)) = by(taut, dv)
+    mv: m(diff(T(0), V)) == m(T(0)) - m(V) = L.measure_subtract(h, t0, vD, vs)
+    mC: m(C) == m(T(0)) - m(V) = linarith(mc1, mv)
+    cst: seq_lim(lambda n: m(T(0)), m(T(0))) = L.seq_lim_const
+    ng: seq_lim(lambda n: -1 * m(U(n)), -1 * m(V)) = L.seq_lim_scale(lim)
+    ad: seq_lim(lambda n: m(T(0)) + -1 * m(U(n)), m(T(0)) + -1 * m(V)) = L.seq_lim_add(cst, ng)
+    for n in nat:
+        tn: T(n) in D = hT
+        sn: all(implies(w in T(n), w in T(0)) for w in a) = sb(n)
+        mu: m(U(n)) == m(T(0)) - m(T(n)) = L.measure_subtract(h, t0, tn, sn)
+        e: m(T(0)) + -1 * m(U(n)) == m(T(n)) = by(arith, mu)
+    v: m(T(0)) + -1 * m(V) == m(C) = by(arith, mC)
+    fin: seq_lim(lambda n: m(T(n)), m(C)) = L.seq_lim_value(L.seq_lim_same(ad, e), v)
+    return L.conjI(cD, fin)
+
+
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
     ('completion_measure',
@@ -1910,4 +2102,25 @@ NEW = [
                '         ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ',
                '            ⟶ (∀d. c < d ⟶ (∀K. ∃n. K ≤ n ∧ p n ≤ d)) ',
                '               ⟶ (∃z. has_lebesgue_integral D m Z z ∧ z ≤ c)']}),
+    ('fatou_limit',
+     {'name': 'borel_cantelli_measure',
+      'ty': 'thm',
+      'vars': {'A': "nat ⇒ 'a set", 'D': "'a set set", 'b': 'real', 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n. A n ∈ D) ',
+               '   ⟶ (∀k. psum (λn. m (A n)) k ≤ b) ',
+               '      ⟶ almost_everywhere D m (λw. ∃N. ∀n. N ≤ n ⟶ ¬(w ∈ A n))']}),
+    ('borel_cantelli_measure',
+     {'name': 'measure_subtract',
+      'ty': 'thm',
+      'vars': {'A': "'a set", 'B': "'a set", 'D': "'a set set", 'm': "'a set ⇒ real"},
+      'prop': 'is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. w ∈ B ⟶ w ∈ A) ⟶ m (diff A B) = m A - m B'}),
+    ('measure_subtract',
+     {'name': 'measure_continuity_decreasing',
+      'ty': 'thm',
+      'vars': {'C': "'a set", 'D': "'a set set", 'T': "nat ⇒ 'a set", 'm': "'a set ⇒ real"},
+      'prop': ['is_measure D m ',
+               '⟶ (∀n. T n ∈ D) ',
+               '   ⟶ (∀n. ∀w. w ∈ T (Suc n) ⟶ w ∈ T n) ',
+               '      ⟶ (∀w. w ∈ C ⟷ (∀n. w ∈ T n)) ⟶ C ∈ D ∧ seq_lim (λn. m (T n)) (m C)']}),
 ]
