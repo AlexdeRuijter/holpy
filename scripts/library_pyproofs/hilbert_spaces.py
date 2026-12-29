@@ -1665,6 +1665,342 @@ def weak_closed(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], u: "'t ⇒ 'a
     return by(res, pall, lv, lim)
 
 
+# --- weakly convergent sequences are bounded -----------------------------------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_third_powers(k: nat):
+    show((0 < power(real(1) / 3, k)) and (power(real(1) / 3, Suc(k)) == power(real(1) / 3, k) / 3))
+    p: 0 < real(1) / 3 = linarith
+    a: 0 < power(real(1) / 3, k) = L.real_pow_lt(p)
+    b: power(real(1) / 3, Suc(k)) == real(1) / 3 * power(real(1) / 3, k) = auto
+    c: real(1) / 3 * power(real(1) / 3, k) == power(real(1) / 3, k) / 3 = ring
+    d: power(real(1) / 3, Suc(k)) == power(real(1) / 3, k) / 3 = by(b, c)
+    return by(L.conjI(a, d))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_fast_dist(V: "('a set, 'a ⇒ real) prod", x: "nat ⇒ 'a", c: "nat ⇒ real", k: nat, m: nat):
+    """Steps that shrink by a third add up to at most one and a half times the first."""
+    sv, xm, c0, c3, st = given(is_nspace(V), all(x(n) in nset(V) for n in nat), all(0 <= c(n) for n in nat),
+                               all(c(n + 1) <= c(n) / 3 for n in nat), all(nnorm(V, x(n + 1) - x(n)) <= c(n) for n in nat))
+    show(nnorm(V, x(k + m) - x(k)) <= 3 / 2 * (c(k) - c(k + m)))
+    match m:
+        case 0:
+            e: k + 0 == k = by(arith)
+            rf: x(k) == x(k) = auto
+            z: nnorm(V, x(k) - x(k)) == 0 = L.ns_norm_diff_zero(sv, rf)
+            a: nnorm(V, x(k + 0) - x(k)) == 0 = by(e, z)
+            f: c(k + 0) == c(k) = by(e)
+            b: 3 / 2 * (c(k) - c(k + 0)) == 0 = by(linarith, f)
+            return by(linarith, a, b)
+        case Suc(j):
+            ih: nnorm(V, x(k + j) - x(k)) <= 3 / 2 * (c(k) - c(k + j)) = hilbert_fast_dist(V, x, c, k, j)
+            e: k + (j + 1) == k + j + 1 = by(arith)
+            a: x(k) in nset(V) = xm
+            b: x(k + j) in nset(V) = xm
+            d: x(k + j + 1) in nset(V) = xm
+            u: x(k + j + 1) - x(k + j) in nset(V) = L.ns_sub(sv, d, b)
+            v: x(k + j) - x(k) in nset(V) = L.ns_sub(sv, b, a)
+            split: x(k + j + 1) - x(k) == x(k + j + 1) - x(k + j) + (x(k + j) - x(k)) = L.vs_regroup(L.ns_vset(sv))
+            tri: nnorm(V, x(k + j + 1) - x(k + j) + (x(k + j) - x(k))) <= nnorm(V, x(k + j + 1) - x(k + j)) + nnorm(V, x(k + j) - x(k)) = L.ns_triangle(sv, u, v)
+            tri2: nnorm(V, x(k + j + 1) - x(k)) <= nnorm(V, x(k + j + 1) - x(k + j)) + nnorm(V, x(k + j) - x(k)) = by(split, tri)
+            s1: nnorm(V, x(k + j + 1) - x(k + j)) <= c(k + j) = st
+            s2: c(k + j + 1) <= c(k + j) / 3 = by(c3(k + j))
+            le: nnorm(V, x(k + j + 1) - x(k)) <= 3 / 2 * (c(k) - c(k + j + 1)) = by(linarith, tri2, s1, s2, ih)
+            return by(e, le)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_signed_step(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, v: a, c: real):
+    """One of x + c v/|v| and x - c v/|v| pairs with v at least c |v|."""
+    h, hx, hv, c0, vp = given(is_ispace(H), x in iset(H), v in iset(H), 0 <= c, 0 < nnorm(inner_nspace(H), v))
+    show(any((y in iset(H)) and (nnorm(inner_nspace(H), y - x) <= c) and (c * nnorm(inner_nspace(H), v) <= abs(inner(H, v, y))) for y in ha))
+    V = inner_nspace(H)
+    n = nnorm(V, v)
+    ne: ~(nnorm(V, v) == 0) = linarith(vp)
+    i = real_inverse(nnorm(V, v))
+    ip: 0 < i = L.real_lt_inv(vp)
+    one: i * nnorm(V, v) == 1 = L.real_mul_linv(ne)
+    sq = hilbert_norm_sq(h, hv)
+    ci: 0 <= c * i = L.real_le_mul(c0, L.real_lt_imp_le(ip))
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    for t in real:
+        if abs(t) == c * i:
+            at: abs(t) == c * i
+            tv: scale(t, v) in iset(H) = hilbert_scale_in(h, hv)
+            y = x + scale(t, v)
+            yi: x + scale(t, v) in iset(H) = hilbert_add_in(h, hx, tv)
+            d: x + scale(t, v) - x == scale(t, v) = L.vs_cancel(vs)
+            ns1: nnorm(V, scale(t, v)) == abs(t) * nnorm(V, v) = hilbert_norm_scale(h, hv)
+            f: (c * i) * nnorm(V, v) == c * (i * nnorm(V, v)) = ring
+            f2: c * (i * nnorm(V, v)) == c * 1 = by(one)
+            f3: c * 1 == c = ring
+            f4: abs(t) * nnorm(V, v) == (c * i) * nnorm(V, v) = by(at)
+            f5: abs(t) * nnorm(V, v) == c = by(linarith, f, f2, f3, f4)
+            e0: nnorm(V, x + scale(t, v) - x) == nnorm(V, scale(t, v)) = by(d)
+            len_: nnorm(V, x + scale(t, v) - x) <= c = by(linarith, e0, ns1, f5)
+            p1: inner(H, v, x + scale(t, v)) == inner(H, v, x) + inner(H, v, scale(t, v)) = inner_add_right(h, hx, tv, hv)
+            p2: inner(H, v, scale(t, v)) == t * inner(H, v, v) = inner_scale_right(h, hv, hv)
+            p3: t * inner(H, v, v) == t * (nnorm(V, v) * nnorm(V, v)) = by(sq)
+            val: inner(H, v, x + scale(t, v)) == inner(H, v, x) + t * (nnorm(V, v) * nnorm(V, v)) = by(linarith, p1, p2, p3)
+    ac: abs(c * i) == c * i = L.real_abs_pos_eq(ci)
+    mc: abs(-(c * i)) == c * i = by(L.real_abs_neg, ac)
+    g1: c * i * (nnorm(V, v) * nnorm(V, v)) == c * (i * nnorm(V, v)) * nnorm(V, v) = ring
+    g2: c * (i * nnorm(V, v)) * nnorm(V, v) == c * 1 * nnorm(V, v) = by(one)
+    g3: c * 1 * nnorm(V, v) == c * nnorm(V, v) = ring
+    g4: c * i * (nnorm(V, v) * nnorm(V, v)) == c * nnorm(V, v) = by(g1, g2, g3)
+    g5: -(c * i) * (nnorm(V, v) * nnorm(V, v)) == -(c * i * (nnorm(V, v) * nnorm(V, v))) = ring
+    cn: 0 <= c * nnorm(V, v) = L.real_le_mul(c0, L.real_lt_imp_le(vp))
+    if 0 <= inner(H, v, x):
+        s0: 0 <= inner(H, v, x)
+        t = c * i
+        a0 = val(t, ac)
+        big: c * nnorm(V, v) <= inner(H, v, x + scale(c * i, v)) = by(linarith, a0, s0, g4)
+        a1: inner(H, v, x + scale(c * i, v)) <= abs(inner(H, v, x + scale(c * i, v))) = by(blast, hilbert_le_abs(inner(H, v, x + scale(c * i, v))))
+        fin: c * nnorm(V, v) <= abs(inner(H, v, x + scale(c * i, v))) = by(linarith, big, a1)
+        r: any((y in iset(H)) and (nnorm(V, y - x) <= c) and (c * nnorm(V, v) <= abs(inner(H, v, y))) for y in ha) = by(L.conjI(yi(c * i, ac), L.conjI(len_(c * i, ac), fin)), witness=x + scale(c * i, v))
+    else:
+        s1: ~(0 <= inner(H, v, x))
+        a0 = val(-(c * i), mc)
+        small: inner(H, v, x + scale(-(c * i), v)) <= -(c * nnorm(V, v)) = by(linarith, a0, s1, g4, g5)
+        a1: -(abs(inner(H, v, x + scale(-(c * i), v)))) <= inner(H, v, x + scale(-(c * i), v)) = by(blast, hilbert_le_abs(inner(H, v, x + scale(-(c * i), v))))
+        fin: c * nnorm(V, v) <= abs(inner(H, v, x + scale(-(c * i), v))) = by(linarith, small, a1)
+        r: any((y in iset(H)) and (nnorm(V, y - x) <= c) and (c * nnorm(V, v) <= abs(inner(H, v, y))) for y in ha) = by(L.conjI(yi(-(c * i), mc), L.conjI(len_(-(c * i), mc), fin)), witness=x + scale(-(c * i), v))
+    return r
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_iter_in(g: "nat ⇒ 'a ⇒ 'a", x: a, S: Set[a], k: nat):
+    h0, step = given(x in S, all(implies(y in S, g(n, y) in S) for n in nat for y in ha))
+    show(hilbert_iter(g, x, k) in S)
+    match k:
+        case 0:
+            e: hilbert_iter(g, x, 0) == x = L.hilbert_iter_def_1
+            return by(e, h0)
+        case Suc(j):
+            ih: hilbert_iter(g, x, j) in S = hilbert_iter_in(g, x, S, j)
+            st: g(j, hilbert_iter(g, x, j)) in S = by(step, ih)
+            e: hilbert_iter(g, x, Suc(j)) == g(j, hilbert_iter(g, x, j)) = L.hilbert_iter_def_2
+            sj: Suc(j) == j + 1 = by(arith)
+            e2: hilbert_iter(g, x, j + 1) == g(j, hilbert_iter(g, x, j)) = by(sj, e)
+            return by(e2, st)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_uniform_bounded(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a"):
+    """A sequence whose inner products with each vector are bounded has bounded norms."""
+    hh, um, pw = given(is_hilbert(H), all(u(n) in iset(H) for n in nat),
+                       all(implies(y in iset(H), any(all(abs(inner(H, u(n), y)) <= B for n in nat) for B in real)) for y in ha))
+    show(any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real))
+    d = L.is_hilbert_def(hh)
+    h: is_ispace(H) = L.conjD1(d)
+    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    vs: is_vset(iset(H)) = hilbert_vset(h)
+    if ~any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real):
+        nb: ~any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real)
+        c = Fn[nat, real](lambda k: power(real(1) / 3, k))
+        for k in nat:
+            tp = hilbert_third_powers(k)
+            cp: 0 < c(k) = L.conjD1(tp)
+            cs1: power(real(1) / 3, Suc(k)) == power(real(1) / 3, k) / 3 = L.conjD2(tp)
+            sk: Suc(k) == k + 1 = by(arith)
+            cs: c(k + 1) == c(k) / 3 = by(cs1, sk)
+            cp0: 0 <= c(k) = linarith(cp)
+        for B in real:
+            if all(implies(nnorm(V, u(n)) <= B, nnorm(V, u(n)) <= B) for n in nat):
+                if ~any(B < nnorm(V, u(n)) for n in nat):
+                    no: ~any(B < nnorm(V, u(n)) for n in nat)
+                    for n in nat:
+                        if B < nnorm(V, u(n)):
+                            gt: B < nnorm(V, u(n))
+                            some: any(B < nnorm(V, u(m)) for m in nat) = by(gt, witness=n)
+                            f0: False = by(auto, some, no)
+                        le: nnorm(V, u(n)) <= B = by(linarith, L.negI(f0))
+                    al: all(nnorm(V, u(n)) <= B for n in nat) = auto(le)
+                    ex: any(all(nnorm(V, u(n)) <= B2 for n in nat) for B2 in real) = by(al, witness=B)
+                    f: False = by(auto, ex, nb)
+                big: any(B < nnorm(V, u(n)) for n in nat) = auto(f)
+        bigs: all(any(B < nnorm(V, u(n)) for n in nat) for B in real) = auto(big)
+        for k in nat:
+            one: any((real(k) + 1) * real_inverse(c(k)) < nnorm(V, u(n)) for n in nat) = bigs((real(k) + 1) * real_inverse(c(k)))
+        exs: all(any((real(k) + 1) * real_inverse(c(k)) < nnorm(V, u(n)) for n in nat) for k in nat) = auto(one)
+        skn: any(all((real(k) + 1) * real_inverse(c(k)) < nnorm(V, u(N(k))) for k in nat) for N in Fn[nat, nat]) = by(L.skolem_thm, exs)
+        N, hN = choose(skn)
+        for k in nat:
+            cp1: 0 < c(k) = cp
+            cne: ~(c(k) == 0) = linarith(cp1)
+            i = real_inverse(c(k))
+            ip: 0 < i = L.real_lt_inv(cp1)
+            onei: i * c(k) == 1 = L.real_mul_linv(cne)
+            big1: (real(k) + 1) * i < nnorm(V, u(N(k))) = hN(k)
+            k0: 0 <= real(k) = L.real_pos
+            k1: 0 < real(k) + 1 = linarith(k0)
+            pr: 0 < (real(k) + 1) * i = L.real_lt_mul(k1, ip)
+            upos: 0 < nnorm(V, u(N(k))) = by(linarith, pr, big1)
+            g: 0 < nnorm(V, u(N(k))) - (real(k) + 1) * i = linarith(big1)
+            m: 0 < c(k) * (nnorm(V, u(N(k))) - (real(k) + 1) * i) = L.real_lt_mul(cp1, g)
+            f1: c(k) * (nnorm(V, u(N(k))) - (real(k) + 1) * i) == c(k) * nnorm(V, u(N(k))) - (real(k) + 1) * (i * c(k)) = ring
+            f2: (real(k) + 1) * (i * c(k)) == (real(k) + 1) * 1 = by(onei)
+            f3: (real(k) + 1) * 1 == real(k) + 1 = ring
+            prod: real(k) + 1 < c(k) * nnorm(V, u(N(k))) = by(linarith, m, f1, f2, f3)
+        for k in nat:
+            for y in ha:
+                uin: u(N(k)) in iset(H) = um
+                if y in iset(H):
+                    yi: y in iset(H)
+                    st = hilbert_signed_step(h, yi, uin, cp0(k), upos(k))
+                    res: any(implies(y in iset(H), (z in iset(H)) and (nnorm(V, z - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), z)))) for z in ha) = by(blast, st)
+                else:
+                    ny: ~(y in iset(H))
+                    imp: implies(y in iset(H), (y in iset(H)) and (nnorm(V, y - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), y)))) = by(blast, ny)
+                    res: any(implies(y in iset(H), (z in iset(H)) and (nnorm(V, z - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), z)))) for z in ha) = by(imp, witness=y)
+        ex1: all(any(implies(y in iset(H), (z in iset(H)) and (nnorm(V, z - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), z)))) for z in ha) for k in nat for y in ha) = auto(res)
+        for k in nat:
+            row: all(any(implies(y in iset(H), (z in iset(H)) and (nnorm(V, z - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), z)))) for z in ha) for y in ha) = auto(ex1)
+            rsk: any(all(implies(y in iset(H), (q(y) in iset(H)) and (nnorm(V, q(y) - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), q(y))))) for y in ha) for q in Fn[a, a]) = by(L.skolem_thm, row)
+        rows: all(any(all(implies(y in iset(H), (q(y) in iset(H)) and (nnorm(V, q(y) - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), q(y))))) for y in ha) for q in Fn[a, a]) for k in nat) = auto(rsk)
+        gsk: any(all(all(implies(y in iset(H), (g(k, y) in iset(H)) and (nnorm(V, g(k, y) - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), g(k, y))))) for y in ha) for k in nat) for g in Fn[nat, a, a]) = by(L.skolem_thm, rows)
+        g, hg = choose(gsk)
+        for k in nat:
+            for y in ha:
+                if y in iset(H):
+                    yi: y in iset(H)
+                    p: (g(k, y) in iset(H)) and (nnorm(V, g(k, y) - y) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), g(k, y)))) = by(hg, yi)
+                    gin: g(k, y) in iset(H) = L.conjD1(p)
+        stp: all(implies(y in iset(H), g(k, y) in iset(H)) for k in nat for y in ha) = auto(gin)
+        x0i: scale(0, u(0)) in iset(H) = hilbert_scale_in(h, um(0))
+        xs = Fn[nat, a](lambda k: hilbert_iter(g, scale(0, u(0)), k))
+        for k in nat:
+            xi: xs(k) in iset(H) = hilbert_iter_in(x0i, stp, g=g, x=scale(0, u(0)), S=iset(H), k=k)
+            xv: xs(k) in nset(V) = by(ns, xi)
+        for k in nat:
+            e: hilbert_iter(g, scale(0, u(0)), Suc(k)) == g(k, hilbert_iter(g, scale(0, u(0)), k)) = L.hilbert_iter_def_2
+            sj: Suc(k) == k + 1 = by(arith)
+            st: xs(k + 1) == g(k, xs(k)) = by(sj, e)
+            xin: xs(k) in iset(H) = xi
+            pp: (g(k, xs(k)) in iset(H)) and (nnorm(V, g(k, xs(k)) - xs(k)) <= c(k)) and (c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), g(k, xs(k))))) = by(hg(k, xs(k)), xin)
+            r1: nnorm(V, g(k, xs(k)) - xs(k)) <= c(k) = L.conjD1(L.conjD2(pp))
+            r2: c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), g(k, xs(k)))) = L.conjD2(L.conjD2(pp))
+            size: nnorm(V, xs(k + 1) - xs(k)) <= c(k) = by(st, r1)
+            val: c(k) * nnorm(V, u(N(k))) <= abs(inner(H, u(N(k)), xs(k + 1))) = by(st, r2)
+        xva: all(xs(k) in nset(V) for k in nat) = auto(xv)
+        cp0a: all(0 <= c(k) for k in nat) = auto(cp0)
+        csa: all(c(k + 1) == c(k) / 3 for k in nat) = auto(cs)
+        cs3: all(c(k + 1) <= c(k) / 3 for k in nat) = hilbert_le_of_eq(csa)
+        sizea: all(nnorm(V, xs(k + 1) - xs(k)) <= c(k) for k in nat) = auto(size)
+        for k in nat:
+            for m in nat:
+                fd: nnorm(V, xs(k + m) - xs(k)) <= 3 / 2 * (c(k) - c(k + m)) = hilbert_fast_dist(sv, xva, cp0a, cs3, sizea, k=k, m=m)
+                pos: 0 <= c(k + m) = cp0
+                fb: nnorm(V, xs(k + m) - xs(k)) <= 3 / 2 * c(k) = by(linarith, fd, pos)
+        for k in nat:
+            for i in nat:
+                if k <= i:
+                    ki: k <= i
+                    e: k + (i - k) == i = by(arith, ki)
+                    a = fb(k, i - k)
+                    far: nnorm(V, xs(i) - xs(k)) <= 3 / 2 * c(k) = by(e, a)
+        for e in real:
+            if 0 < e:
+                ep: 0 < e
+                e3: 0 < e / 3 = linarith(ep)
+                lt1: real(1) / 3 < 1 = linarith
+                M, hM = choose(L.real_arch_pow_inv(e3, lt1))
+                small: c(M) < e / 3 = auto(hM)
+                for i in nat:
+                    for j in nat:
+                        if M <= i:
+                            mi: M <= i
+                            if M <= j:
+                                mj: M <= j
+                                d1: nnorm(V, xs(i) - xs(M)) <= 3 / 2 * c(M) = by(far(M, i), mi)
+                                d2: nnorm(V, xs(j) - xs(M)) <= 3 / 2 * c(M) = by(far(M, j), mj)
+                                sw: nnorm(V, xs(M) - xs(j)) == nnorm(V, xs(j) - xs(M)) = L.vs_norm_swap(sv, xv(M), xv(j))
+                                u1: xs(i) - xs(M) in nset(V) = L.ns_sub(sv, xv(i), xv(M))
+                                u2: xs(M) - xs(j) in nset(V) = L.ns_sub(sv, xv(M), xv(j))
+                                split: xs(i) - xs(j) == xs(i) - xs(M) + (xs(M) - xs(j)) = L.vs_regroup(L.ns_vset(sv))
+                                tri: nnorm(V, xs(i) - xs(M) + (xs(M) - xs(j))) <= nnorm(V, xs(i) - xs(M)) + nnorm(V, xs(M) - xs(j)) = L.ns_triangle(sv, u1, u2)
+                                tri2: nnorm(V, xs(i) - xs(j)) <= nnorm(V, xs(i) - xs(M)) + nnorm(V, xs(M) - xs(j)) = by(split, tri)
+                                cres: nnorm(V, xs(i) - xs(j)) < e = by(linarith, tri2, sw, d1, d2, small)
+                ex: any(all(all(implies(M <= i, implies(M <= j, nnorm(V, xs(i) - xs(j)) < e)) for j in nat) for i in nat) for M in nat) = by(cres, witness=M)
+        cau2: all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(V, xs(i) - xs(j)) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = auto(ex)
+        cau: ncauchy(V, xs) = by(L.ncauchy_def, L.conjI(xva, cau2))
+        b2 = L.conjD2(L.is_banach_def(bn))
+        l, hl = choose(b2(xs, cau))
+        lv: l in nset(V) = L.conjD1(hl)
+        nl: nlimit(V, xs, l, sequentially) = L.conjD2(hl)
+        li: l in iset(H) = by(ns, lv)
+        B, hB = choose(pw(l, li))
+        k, hk = choose(L.real_arch_lt(x=2 * B))
+        m1: xs(k + 1) in nset(V) = xv
+        cx: nlimit(V, lambda m: xs(k + 1), xs(k + 1), sequentially) = L.banach_nlimit_const(sv, m1)
+        for m in nat:
+            ca: xs(k + 1) in nset(V) = auto(m1)
+        caa: all(xs(k + 1) in nset(V) for m in nat) = auto(ca)
+        sl: nlimit(V, lambda m: xs(m) - xs(k + 1), l - xs(k + 1), sequentially) = L.banach_nlimit_sub(sv, xva, caa, lv, m1, nl, cx, f=xs, g=Fn[nat, a](lambda m: xs(k + 1)))
+        for m in nat:
+            dm: xs(m) - xs(k + 1) in nset(V) = L.ns_sub(sv, xv, m1)
+        dma: all(xs(m) - xs(k + 1) in nset(V) for m in nat) = auto(dm)
+        dl: l - xs(k + 1) in nset(V) = L.ns_sub(sv, lv, m1)
+        tn: tendsto_real(lambda m: nnorm(V, xs(m) - xs(k + 1)), nnorm(V, l - xs(k + 1)), sequentially) = L.banach_nlimit_norm(sv, dma, dl, sl)
+        for m in nat:
+            if k + 1 <= m:
+                km: k + 1 <= m
+                bb: nnorm(V, xs(m) - xs(k + 1)) <= 3 / 2 * c(k + 1) = by(far(k + 1, m), km)
+        exm: any(all(implies(M <= m, nnorm(V, xs(m) - xs(k + 1)) <= 3 / 2 * c(k + 1)) for m in nat) for M in nat) = by(bb, witness=k + 1)
+        ev: eventually(lambda m: nnorm(V, xs(m) - xs(k + 1)) <= 3 / 2 * c(k + 1), sequentially) = by(L.eventually_sequentially, exm)
+        tl: ~(trivial_limit(sequentially)) = L.trivial_limit_sequentially
+        dist: nnorm(V, l - xs(k + 1)) <= 3 / 2 * c(k + 1) = L.reallim_ubound(tn, tl, ev)
+        uin: u(N(k)) in iset(H) = um
+        xk: xs(k + 1) in iset(H) = xi
+        dli: l - xs(k + 1) in iset(H) = hilbert_sub_in(h, li, xk)
+        cs_ = inner_cauchy_schwarz(h, uin, dli)
+        w = nnorm(V, u(N(k)))
+        w0: 0 <= nnorm(V, u(N(k))) = hilbert_norm_nonneg(h, uin)
+        g0: 0 <= 3 / 2 * c(k + 1) - nnorm(V, l - xs(k + 1)) = linarith(dist)
+        mm: 0 <= nnorm(V, u(N(k))) * (3 / 2 * c(k + 1) - nnorm(V, l - xs(k + 1))) = L.real_le_mul(w0, g0)
+        ff: nnorm(V, u(N(k))) * (3 / 2 * c(k + 1) - nnorm(V, l - xs(k + 1))) == 3 / 2 * (nnorm(V, u(N(k))) * c(k + 1)) - nnorm(V, u(N(k))) * nnorm(V, l - xs(k + 1)) = ring
+        ck: c(k + 1) == c(k) / 3 = cs
+        ff2: nnorm(V, u(N(k))) * c(k + 1) == nnorm(V, u(N(k))) * (c(k) / 3) = by(ck)
+        ff3: nnorm(V, u(N(k))) * (c(k) / 3) == c(k) * nnorm(V, u(N(k))) / 3 = ring
+        err: abs(inner(H, u(N(k)), l - xs(k + 1))) <= c(k) * nnorm(V, u(N(k))) / 2 = by(linarith, cs_, mm, ff, ff2, ff3)
+        sr: inner(H, u(N(k)), l - xs(k + 1)) == inner(H, u(N(k)), l) - inner(H, u(N(k)), xs(k + 1)) = inner_sub_right(h, li, xk, uin)
+        tri3: abs(inner(H, u(N(k)), xs(k + 1))) <= abs(inner(H, u(N(k)), l)) + abs(inner(H, u(N(k)), l - xs(k + 1))) = hilbert_abs_diff(sr)
+        v1 = val(k)
+        p1 = prod(k)
+        bnd: abs(inner(H, u(N(k)), l)) <= B = hB(N(k))
+        kb: 2 * B < real(k) = auto(hk)
+        f: False = by(linarith, v1, tri3, err, p1, bnd, kb)
+    return auto(f)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_le_of_eq(c: "nat ⇒ real"):
+    h = given(all(c(k + 1) == c(k) / 3 for k in nat))
+    show(all(c(k + 1) <= c(k) / 3 for k in nat))
+    for k in nat:
+        e: c(k + 1) == c(k) / 3 = h
+        le: c(k + 1) <= c(k) / 3 = linarith(e)
+    return auto(le)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_abs_diff(z: real, x: real, y: real):
+    e = given(z == x - y)
+    show(abs(y) <= abs(x) + abs(z))
+    a = hilbert_le_abs(x)
+    b = hilbert_le_abs(z)
+    ax: x <= abs(x) and -abs(x) <= x = a
+    bz: z <= abs(z) and -abs(z) <= z = b
+    u: y <= abs(x) + abs(z) = by(linarith, ax, bz, e)
+    l: -(abs(x) + abs(z)) <= y = by(linarith, ax, bz, e)
+    return by(L.real_abs_bounds, l, u)
+
+
 NEW = [
     ('hilbert_iter',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
@@ -1818,4 +2154,18 @@ NEW = [
      {'name': 'weak_closed_point', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ (∃p. p ∈ C ∧ inner H (l - p) (l - p) = 0)'}),
     ('weak_closed_point',
      {'name': 'weak_closed', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_hilbert H ⟶ vec_convex C ⟶ nclosed (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ l ∈ C'}),
+    ('weak_closed',
+     {'name': 'hilbert_third_powers', 'ty': 'thm', 'vars': {'k': 'nat'}, 'prop': '0 < (1 / 3) ^ k ∧ (1 / 3) ^ Suc k = (1 / 3) ^ k / 3'}),
+    ('hilbert_third_powers',
+     {'name': 'hilbert_fast_dist', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'k': 'nat', 'm': 'nat'}, 'prop': 'is_nspace V ⟶ (∀n. x n ∈ nset V) ⟶ (∀n. 0 ≤ c n) ⟶ (∀n. c (n + 1) ≤ c n / 3) ⟶ (∀n. nnorm V (x (n + 1) - x n) ≤ c n) ⟶ nnorm V (x (k + m) - x k) ≤ 3 / 2 * (c k - c (k + m))'}),
+    ('hilbert_fast_dist',
+     {'name': 'hilbert_signed_step', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'v': "'a", 'c': 'real'}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ v ∈ iset H ⟶ 0 ≤ c ⟶ 0 < nnorm (inner_nspace H) v ⟶ (∃y. y ∈ iset H ∧ nnorm (inner_nspace H) (y - x) ≤ c ∧ c * nnorm (inner_nspace H) v ≤ abs (inner H v y))'}),
+    ('hilbert_signed_step',
+     {'name': 'hilbert_iter_in', 'ty': 'thm', 'vars': {'g': "nat ⇒ 'a ⇒ 'a", 'x': "'a", 'S': "'a set", 'k': 'nat'}, 'prop': 'x ∈ S ⟶ (∀n. ∀y. y ∈ S ⟶ g n y ∈ S) ⟶ hilbert_iter g x k ∈ S'}),
+    ('hilbert_iter_in',
+     {'name': 'hilbert_le_of_eq', 'ty': 'thm', 'vars': {'c': 'nat ⇒ real'}, 'prop': '(∀k. c (k + 1) = c k / 3) ⟶ (∀k. c (k + 1) ≤ c k / 3)'}),
+    ('hilbert_le_of_eq',
+     {'name': 'hilbert_abs_diff', 'ty': 'thm', 'vars': {'z': 'real', 'x': 'real', 'y': 'real'}, 'prop': 'z = x - y ⟶ abs y ≤ abs x + abs z'}),
+    ('hilbert_abs_diff',
+     {'name': 'hilbert_uniform_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ (∃B. ∀n. abs (inner H (u n) y) ≤ B)) ⟶ (∃B. ∀n. nnorm (inner_nspace H) (u n) ≤ B)'}),
 ]
