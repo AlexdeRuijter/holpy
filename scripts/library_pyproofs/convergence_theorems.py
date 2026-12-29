@@ -1366,3 +1366,368 @@ def lebesgue_integral_series(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a,
     return by(ex1b, witness=Z)
 
 
+@theorem(theory='convergence_theorems')
+def ae_cut_rv(M: Set[Set[a]], N: Set[a], Z: Fn[a, real]):
+    "Setting a measurable function to zero on a measurable set keeps it measurable."
+    sg, nM, rz = given(sigma_algebra(M), N in M, random_var(M, Z))
+    show(random_var(M, lambda w: 0 if w in N else Z(w)))
+
+    def V(w: a):
+        return Z(w) if w in N else 0
+
+    def C(w: a):
+        return 0 if w in N else Z(w)
+
+    r1: random_var(M, lambda w: V(w)) = L.rv_restrict(sg, nM, rz)
+    r2: random_var(M, lambda w: Z(w) - V(w)) = L.rv_sub(sg, rz, r1)
+    for w in a:
+        if w in N:
+            y: w in N
+            e1: V(w) == Z(w) = L.if_P1(y)
+            e2: C(w) == 0 = L.if_P1(y)
+            q: Z(w) - V(w) == C(w) = linarith(e1, e2)
+        else:
+            y: ~(w in N)
+            e1: V(w) == 0 = L.if_not_P1(y)
+            e2: C(w) == Z(w) = L.if_not_P1(y)
+            q: Z(w) - V(w) == C(w) = linarith(e1, e2)
+    return L.rv_same(r2, q)
+
+
+@theorem(theory='convergence_theorems')
+def ae_le_of_eps(a: real, b: real):
+    "A number at most b plus every positive number is at most b."
+    e_hyp = given(all(implies(0 < e, a <= b + e) for e in real))
+    show(a <= b)
+    if b < a:
+        c: b < a
+        p: 0 < (a - b) / 2 = linarith(c)
+        x: a <= b + (a - b) / 2 = by(e_hyp, p)
+        r: a <= b = linarith(x, c)
+    else:
+        nc: ~(b < a)
+        r: a <= b = linarith(nc)
+    return r
+
+
+@theorem(theory='convergence_theorems')
+def ae_tail_inf(u: "nat ⇒ real", n: nat):
+    "A sequence of nonnegative numbers has a greatest lower bound from each index on."
+    pos = given(all(0 <= u(k) for k in nat))
+    show(any(all(implies(n <= k, y <= u(k)) for k in nat) and all(implies(all(implies(n <= k, c <= u(k)) for k in nat), c <= y) for c in real) for y in real))
+    for k in nat:
+        a0: 0 <= u(k) = pos
+        ng: -u(k) <= 0 = linarith(a0)
+    ex = L.tail_sup(ng, v=lambda k: -u(k), n=n, b=real(0))
+    s, hs = choose(ex)
+    up = L.conjD1(hs)
+    least = L.conjD2(hs)
+    for k in nat:
+        if n <= k:
+            o: n <= k
+            x: -u(k) <= s = by(up, o)
+            y: -s <= u(k) = linarith(x)
+        z: implies(n <= k, -s <= u(k)) = auto
+    for c in real:
+        if all(implies(n <= k, c <= u(k)) for k in nat):
+            lb: all(implies(n <= k, c <= u(k)) for k in nat)
+            for k in nat:
+                if n <= k:
+                    o: n <= k
+                    x: c <= u(k) = by(lb, o)
+                    y: -u(k) <= -c = linarith(x)
+                w: implies(n <= k, -u(k) <= -c) = auto
+            v: s <= -c = by(least, w)
+            r: c <= -s = linarith(v)
+        g: implies(all(implies(n <= k, c <= u(k)) for k in nat), c <= -s) = auto
+    both = L.conjI(z, g)
+    return by(both, witness=-s)
+
+
+@theorem(theory='convergence_theorems')
+def fatou(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], p: Fn[nat, real], Z: Fn[a, real], c: real):
+    "Fatou's lemma: a measurable function below the lower limit of nonnegative integrable functions is integrable, with integral at most the lower limit of the integrals (Tao, Corollary 1.4.47)."
+    h, hx, hpos, rz, zpos, low, often = given(is_measure(D, m), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat),
+        all(almost_everywhere(D, m, lambda w: 0 <= X(n, w)) for n in nat),
+        random_var(measurable_sets(D), Z), almost_everywhere(D, m, lambda w: 0 <= Z(w)),
+        almost_everywhere(D, m, lambda w: all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real)),
+        all(implies(c < d, all(any((K <= n) and (p(n) <= d) for n in nat) for K in nat)) for d in real))
+    show(any(has_lebesgue_integral(D, m, Z, z) and (z <= c) for z in real))
+    sg = L.sigma_algebra_measurable_sets(h)
+    d1 = L.ae_countable(h, hpos, Q=lambda n: lambda w: 0 <= X(n, w))
+    d2 = L.ae_and(h, d1, zpos, Q=lambda w: all(0 <= X(n, w) for n in nat), R=lambda w: 0 <= Z(w))
+    d3 = L.ae_and(h, d2, low, Q=lambda w: all(0 <= X(n, w) for n in nat) and (0 <= Z(w)), R=lambda w: all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real))
+    N, pn = choose(L.almost_everywhere_def(d3))
+    nD: N in D = L.conjD1(pn)
+    zn: m(N) == 0 = L.conjD1(L.conjD2(pn))
+    off = L.conjD2(L.conjD2(pn))
+    nM: N in measurable_sets(D) = L.measure_measurable_finite(h, nD)
+
+    def X1(n: nat, w: a):
+        return 0 if w in N else X(n, w)
+
+    for n in nat:
+        xn: has_lebesgue_integral(D, m, X(n), p(n)) = hx
+        x1: has_lebesgue_integral(D, m, lambda w: X1(n, w), p(n)) = L.ae_cut(xn, nD, zn, X=X(n))
+    for w in a:
+        if w in N:
+            cn: w in N
+            for n in nat:
+                a1: X1(n, w) == 0 = L.if_P1(cn)
+                p1: 0 <= X1(n, w) = linarith(a1)
+        else:
+            cn: ~(w in N)
+            o: (all(0 <= X(n, w) for n in nat) and (0 <= Z(w))) and all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real) = by(off, cn)
+            ox: all(0 <= X(n, w) for n in nat) = L.conjD1(L.conjD1(o))
+            for n in nat:
+                a1: X1(n, w) == X(n, w) = L.if_not_P1(cn)
+                a2: 0 <= X(n, w) = ox
+                p1: 0 <= X1(n, w) = linarith(a1, a2)
+    for w in a:
+        for n in nat:
+            pw: 0 <= X1(n, w) = p1
+    for n in nat:
+        for w in a:
+            pw2: all(0 <= X1(k, w) for k in nat) = pw(w)
+            ti: any(all(implies(n <= k, y <= X1(k, w)) for k in nat) and all(implies(all(implies(n <= k, c <= X1(k, w)) for k in nat), c <= y) for c in real) for y in real) = L.ae_tail_inf(pw2, u=lambda k: X1(k, w), n=n)
+        s1: any(all(all(implies(n <= k, V(w) <= X1(k, w)) for k in nat) and all(implies(all(implies(n <= k, c <= X1(k, w)) for k in nat), c <= V(w)) for c in real) for w in a) for V in funs) = by(L.skolem_thm, ti)
+    s2: any(all(all(all(implies(n <= k, W(n, w) <= X1(k, w)) for k in nat) and all(implies(all(implies(n <= k, c <= X1(k, w)) for k in nat), c <= W(n, w)) for c in real) for w in a) for n in nat) for W in processes) = by(L.skolem_thm, s1)
+    W, hw = choose(s2)
+    for n in nat:
+        for w in a:
+            b0: all(implies(n <= k, W(n, w) <= X1(k, w)) for k in nat) and all(implies(all(implies(n <= k, c <= X1(k, w)) for k in nat), c <= W(n, w)) for c in real) = hw
+            low1 = L.conjD1(b0)
+            great = L.conjD2(b0)
+    for n in nat:
+        for w in a:
+            o: n <= n = linarith
+            below: W(n, w) <= X1(n, w) = by(low1, o)
+            for k in nat:
+                if n <= k:
+                    o1: n <= k
+                    pk: 0 <= X1(k, w) = pw
+                z0: implies(n <= k, 0 <= X1(k, w)) = auto
+            gg: all(implies(all(implies(n <= k, c <= X1(k, w)) for k in nat), c <= W(n, w)) for c in real) = great(n, w)
+            wpos: 0 <= W(n, w) = by(gg, z0)
+            for k in nat:
+                if Suc(n) <= k:
+                    o2: Suc(n) <= k
+                    o3: n <= k = linarith(o2)
+                    lowk_a: all(implies(n <= k, W(n, w) <= X1(k, w)) for k in nat) = low1(n, w)
+                    l1: W(n, w) <= X1(k, w) = by(lowk_a, o3)
+                z1: implies(Suc(n) <= k, W(n, w) <= X1(k, w)) = auto
+    for n in nat:
+        for w in a:
+            gs: all(implies(all(implies(Suc(n) <= k, c <= X1(k, w)) for k in nat), c <= W(Suc(n), w)) for c in real) = great(Suc(n), w)
+            winc: W(n, w) <= W(Suc(n), w) = by(gs, z1)
+    for n in nat:
+        for e in real:
+            for k in nat:
+                xk: has_lebesgue_integral(D, m, lambda w: X1(k, w), p(k)) = x1
+                rk: random_var(measurable_sets(D), lambda w: X1(k, w)) = L.random_var_measurable_sets(xk)
+                nrk: random_var(measurable_sets(D), lambda w: -X1(k, w)) = L.rv_neg(sg, rk)
+                e0: {w for w in a if -X1(k, w) <= e} in measurable_sets(D) = L.rv_le(nrk)
+                c0: {w for w in a if ~(n <= k)} in measurable_sets(D) = L.event_const(sg)
+                e1: {w for w in a if ~(n <= k) or -X1(k, w) <= e} in measurable_sets(D) = L.event_or(sg, c0, e0)
+            e2: {w for w in a if all(~(n <= k) or -X1(k, w) <= e for k in nat)} in measurable_sets(D) = L.event_all(sg, e1)
+            for w in a:
+                if all(~(n <= k) or -X1(k, w) <= e for k in nat):
+                    al: all(~(n <= k) or -X1(k, w) <= e for k in nat)
+                    for k in nat:
+                        if n <= k:
+                            o: n <= k
+                            a1: ~(n <= k) or -X1(k, w) <= e = al
+                            a2: -X1(k, w) <= e = by(auto, a1, o)
+                            a3: -e <= X1(k, w) = linarith(a2)
+                        a4: implies(n <= k, -e <= X1(k, w)) = auto
+                    gr: all(implies(all(implies(n <= k, c <= X1(k, w)) for k in nat), c <= W(n, w)) for c in real) = great(n, w)
+                    g2: -e <= W(n, w) = by(gr, a4)
+                    one: -W(n, w) <= e = linarith(g2)
+                if -W(n, w) <= e:
+                    le: -W(n, w) <= e
+                    for k in nat:
+                        if n <= k:
+                            o: n <= k
+                            lowk_b: all(implies(n <= k, W(n, w) <= X1(k, w)) for k in nat) = low1(n, w)
+                            lw: W(n, w) <= X1(k, w) = by(lowk_b, o)
+                            b6: -X1(k, w) <= e = linarith(lw, le)
+                        b7: ~(n <= k) or -X1(k, w) <= e = auto
+                    two: all(~(n <= k) or -X1(k, w) <= e for k in nat) = b7
+                j: all(~(n <= k) or -X1(k, w) <= e for k in nat) == (-W(n, w) <= e) = L.iffI
+            f: {w for w in a if -W(n, w) <= e} in measurable_sets(D) = L.event_same(e2, j)
+        nw: random_var(measurable_sets(D), lambda w: -W(n, w)) = L.random_var_def
+    for n in nat:
+        nw1: random_var(measurable_sets(D), lambda w: -W(n, w)) = nw
+        nw2: random_var(measurable_sets(D), lambda w: -(-W(n, w))) = L.rv_neg(sg, nw1)
+        for w in a:
+            dn: -(-W(n, w)) == W(n, w) = ring
+        wr: random_var(measurable_sets(D), lambda w: W(n, w)) = L.rv_same(nw2, dn)
+    for n in nat:
+        xn: has_lebesgue_integral(D, m, lambda w: X1(n, w), p(n)) = x1
+        for w in a:
+            wp: 0 <= W(n, w) = wpos
+            bl1: W(n, w) <= X1(n, w) = below
+            lo: -X1(n, w) <= W(n, w) = linarith(wp, bl1)
+        we: any(has_lebesgue_integral(D, m, lambda w: W(n, w), r) for r in real) = L.lebesgue_integral_dominated(xn, wr, lo, bl1)
+    rs: any(all(has_lebesgue_integral(D, m, lambda w: W(n, w), r(n)) for n in nat) for r in coeffs) = by(L.skolem_thm, we)
+    r, hr = choose(rs)
+    for n in nat:
+        rn: has_lebesgue_integral(D, m, lambda w: W(n, w), r(n)) = hr
+        if c < r(n):
+            gt: c < r(n)
+            d1c: c < (c + r(n)) / 2 = linarith(gt)
+            d2c: (c + r(n)) / 2 < r(n) = linarith(gt)
+            oK: all(any((K <= k) and (p(k) <= (c + r(n)) / 2) for k in nat) for K in nat) = by(often, d1c)
+            ex: any((n <= k) and (p(k) <= (c + r(n)) / 2) for k in nat) = oK(n)
+            k, hk = choose(ex)
+            nk: n <= k = L.conjD1(hk)
+            pk: p(k) <= (c + r(n)) / 2 = L.conjD2(hk)
+            xk: has_lebesgue_integral(D, m, lambda w: X1(k, w), p(k)) = x1
+            for w in a:
+                lowk_c: all(implies(n <= k, W(n, w) <= X1(k, w)) for k in nat) = low1(n, w)
+                wx: W(n, w) <= X1(k, w) = by(lowk_c, nk)
+            rp: r(n) <= p(k) = L.lebesgue_integral_mono(rn, xk, wx)
+            rb: r(n) <= c = by(arith, rp, pk, d2c, gt)
+        else:
+            ng: ~(c < r(n))
+            rb: r(n) <= c = linarith(ng)
+    for n in nat:
+        rn: has_lebesgue_integral(D, m, lambda w: W(n, w), r(n)) = hr
+        for w in a:
+            wi: W(n, w) <= W(Suc(n), w) = winc
+        wae: almost_everywhere(D, m, lambda w: W(n, w) <= W(Suc(n), w)) = L.ae_all(h, wi, Q=lambda w: W(n, w) <= W(Suc(n), w))
+    bl = L.lebesgue_integral_beppo_levi(h, hr, wae, rb, X=lambda n: lambda w: W(n, w), p=r)
+    H, bl1 = choose(bl)
+    hh, bl2 = choose(bl1)
+    iH: has_lebesgue_integral(D, m, H, hh) = L.conjD1(bl2)
+    aH: almost_everywhere(D, m, lambda w: seq_lim(lambda n: W(n, w), H(w))) = L.conjD1(L.conjD2(bl2))
+    rl: seq_lim(r, hh) = L.conjD2(L.conjD2(bl2))
+    cst: seq_lim(lambda n: c, c) = L.seq_lim_const
+    hc: hh <= c = L.seq_lim_le(rl, cst, rb)
+    M0, pm = choose(L.almost_everywhere_def(aH))
+    mD: M0 in D = L.conjD1(pm)
+    mz: m(M0) == 0 = L.conjD1(L.conjD2(pm))
+    moff = L.conjD2(L.conjD2(pm))
+    for w in a:
+        t1: implies(~(w in N), ~(w in N)) = auto
+        t2: implies(~(w in M0), ~(w in M0)) = auto
+    k1: almost_everywhere(D, m, lambda w: ~(w in N)) = L.ae_intro(nD, zn, t1, Q=Fn[a, bool](lambda w: ~(w in N)))
+    k2: almost_everywhere(D, m, lambda w: ~(w in M0)) = L.ae_intro(mD, mz, t2, Q=Fn[a, bool](lambda w: ~(w in M0)))
+    k3 = L.ae_and(h, k1, k2, Q=Fn[a, bool](lambda w: ~(w in N)), R=Fn[a, bool](lambda w: ~(w in M0)))
+    N2, p2 = choose(L.almost_everywhere_def(k3))
+    cD: N2 in D = L.conjD1(p2)
+    cz: m(N2) == 0 = L.conjD1(L.conjD2(p2))
+    coff = L.conjD2(L.conjD2(p2))
+    cM: N2 in measurable_sets(D) = L.measure_measurable_finite(h, cD)
+
+    def Z2(w: a):
+        return 0 if w in N2 else Z(w)
+
+    def H2(w: a):
+        return 0 if w in N2 else H(w)
+
+    iH2: has_lebesgue_integral(D, m, lambda w: H2(w), hh) = L.ae_cut(iH, cD, cz, X=H)
+    for w in a:
+        if w in N2:
+            cn: w in N2
+            z1: Z2(w) == 0 = L.if_P1(cn)
+            h1: H2(w) == 0 = L.if_P1(cn)
+            u1: Z2(w) <= H2(w) = linarith(z1, h1)
+            u2: -H2(w) <= Z2(w) = linarith(z1, h1)
+        else:
+            cn: ~(w in N2)
+            both: ~(w in N) and ~(w in M0) = by(coff, cn)
+            nn: ~(w in N) = L.conjD1(both)
+            nm: ~(w in M0) = L.conjD2(both)
+            o: (all(0 <= X(n, w) for n in nat) and (0 <= Z(w))) and all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real) = by(off, nn)
+            zp: 0 <= Z(w) = L.conjD2(L.conjD1(o))
+            ol = L.conjD2(o)
+            lim: seq_lim(lambda n: W(n, w), H(w)) = by(moff, nm)
+            for n in nat:
+                wi: W(n, w) <= W(Suc(n), w) = winc
+            for n in nat:
+                wh: W(n, w) <= H(w) = L.ae_increasing_le(wi, lim, u=lambda n: W(n, w), l=H(w), k=n)
+            for e in real:
+                if 0 < e:
+                    pos: 0 < e
+                    exk: any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat) = by(ol, pos)
+                    K, hK = choose(exk)
+                    for k in nat:
+                        if K <= k:
+                            o: K <= k
+                            t1: Z(w) - e <= X(k, w) = by(hK, o)
+                            a1: X1(k, w) == X(k, w) = L.if_not_P1(nn)
+                            t2: Z(w) - e <= X1(k, w) = linarith(t1, a1)
+                        t3: implies(K <= k, Z(w) - e <= X1(k, w)) = auto
+                    gr: all(implies(all(implies(K <= k, c <= X1(k, w)) for k in nat), c <= W(K, w)) for c in real) = great(K, w)
+                    t4: Z(w) - e <= W(K, w) = by(gr, t3)
+                    t5: W(K, w) <= H(w) = wh(K)
+                    t6: Z(w) <= H(w) + e = linarith(t4, t5)
+                t7: implies(0 < e, Z(w) <= H(w) + e) = auto
+            zh: Z(w) <= H(w) = L.ae_le_of_eps(t7, a=Z(w), b=H(w))
+            hp: 0 <= H(w) = linarith(wh(0), wpos(0, w))
+            z1: Z2(w) == Z(w) = L.if_not_P1(cn)
+            h1: H2(w) == H(w) = L.if_not_P1(cn)
+            u1: Z2(w) <= H2(w) = linarith(z1, h1, zh)
+            u2: -H2(w) <= Z2(w) = linarith(z1, h1, zp, hp)
+    nzr: random_var(measurable_sets(D), lambda w: Z2(w)) = L.ae_cut_rv(sg, cM, rz)
+    dm = L.lebesgue_integral_dominated(iH2, nzr, u2, u1)
+    z, iz2 = choose(dm)
+    for w in a:
+        if ~(w in N2):
+            cn: ~(w in N2)
+            e: Z2(w) == Z(w) = L.if_not_P1(cn)
+        o2: implies(~(w in N2), Z2(w) == Z(w)) = auto
+    ae2: almost_everywhere(D, m, lambda w: Z2(w) == Z(w)) = L.ae_intro(cD, cz, o2, Q=lambda w: Z2(w) == Z(w))
+    iz: has_lebesgue_integral(D, m, Z, z) = L.lebesgue_integral_ae_eq(iz2, rz, ae2)
+    for w in a:
+        u3: Z2(w) <= H2(w) = u1
+    zle: z <= hh = L.lebesgue_integral_mono(iz2, iH2, u3)
+    zc: z <= c = linarith(zle, hc)
+    fin = L.conjI(iz, zc)
+    return by(fin, witness=z)
+
+
+@theorem(theory='convergence_theorems')
+def ae_limit_facts(u: "nat ⇒ real", l: real):
+    "The limit of nonnegative numbers is nonnegative, and the terms are eventually above it less any margin."
+    pos, lim = given(all(0 <= u(n) for n in nat), seq_lim(u, l))
+    show((0 <= l) and all(implies(0 < e, any(all(implies(K <= n, l - e <= u(n)) for n in nat) for K in nat)) for e in real))
+    zero: seq_lim(lambda n: real(0), 0) = L.seq_lim_const
+    l0: 0 <= l = L.seq_lim_le(zero, lim, pos)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            N, near = choose(L.seq_lim_near(lim, ep))
+            for n in nat:
+                if N <= n:
+                    o: N <= n
+                    t: abs(u(n) - l) < e = near
+                    t2: l - e <= u(n) = by(arith, t)
+                t3: implies(N <= n, l - e <= u(n)) = auto
+            t4: any(all(implies(K <= n, l - e <= u(n)) for n in nat) for K in nat) = by(t3, witness=N)
+        t5: implies(0 < e, any(all(implies(K <= n, l - e <= u(n)) for n in nat) for K in nat)) = auto
+    return L.conjI(l0, t5)
+
+
+@theorem(theory='convergence_theorems')
+def fatou_limit(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[nat, a, real], p: Fn[nat, real], Z: Fn[a, real], c: real):
+    "Fatou's lemma for a sequence that converges almost everywhere."
+    h, hx, hpos, rz, lim, often = given(is_measure(D, m), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat),
+        all(almost_everywhere(D, m, lambda w: 0 <= X(n, w)) for n in nat),
+        random_var(measurable_sets(D), Z), almost_everywhere(D, m, lambda w: seq_lim(lambda n: X(n, w), Z(w))),
+        all(implies(c < d, all(any((K <= n) and (p(n) <= d) for n in nat) for K in nat)) for d in real))
+    show(any(has_lebesgue_integral(D, m, Z, z) and (z <= c) for z in real))
+    d1 = L.ae_countable(h, hpos, Q=lambda n: lambda w: 0 <= X(n, w))
+    d2 = L.ae_and(h, d1, lim, Q=lambda w: all(0 <= X(n, w) for n in nat), R=lambda w: seq_lim(lambda n: X(n, w), Z(w)))
+    for w in a:
+        if all(0 <= X(n, w) for n in nat) and seq_lim(lambda n: X(n, w), Z(w)):
+            b: all(0 <= X(n, w) for n in nat) and seq_lim(lambda n: X(n, w), Z(w))
+            f = L.ae_limit_facts(L.conjD1(b), L.conjD2(b), u=lambda n: X(n, w), l=Z(w))
+            zp: 0 <= Z(w) = L.conjD1(f)
+            lw: all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real) = L.conjD2(f)
+        t1: implies(all(0 <= X(n, w) for n in nat) and seq_lim(lambda n: X(n, w), Z(w)), 0 <= Z(w)) = zp
+        t2: implies(all(0 <= X(n, w) for n in nat) and seq_lim(lambda n: X(n, w), Z(w)), all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real)) = lw
+    zpos: almost_everywhere(D, m, lambda w: 0 <= Z(w)) = L.ae_mono(d2, t1, R=lambda w: 0 <= Z(w))
+    low: almost_everywhere(D, m, lambda w: all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real)) = L.ae_mono(d2, t2, R=lambda w: all(implies(0 < e, any(all(implies(K <= n, Z(w) - e <= X(n, w)) for n in nat) for K in nat)) for e in real))
+    return L.fatou(h, hx, hpos, rz, zpos, low, often, X=X, p=p, Z=Z, c=c)
