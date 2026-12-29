@@ -90,6 +90,10 @@ NEW = [
      {"name": "prod_measure_rectangle", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "A": "'a set", "B": "'b set", "S": "('a, 'b) prod set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ A ∈ D ", "      ⟶ B ∈ E ", "         ⟶ (∀x. ∀y. Pair x y ∈ S ⟷ x ∈ A ∧ y ∈ B) ", "            ⟶ S ∈ prod_sets D m E k ∧ prod_measure D m E k S = k B * m A"]}),
     ('prod_measure_rectangle',
      {"name": "product_measurable", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "S": "('a, 'b) prod set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. Pair x y ∈ S) ", "      ⟶ S ∈ measurable_sets (prod_sets D m E k)"]}),
+    ('product_measurable',
+     {"name": "product_swap_integral", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "A": "'a set", "B": "'b set", "s": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "      ⟶ A ∈ D ", "         ⟶ B ∈ E ", "            ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. R x y} ∩ B) else 0) s ", "               ⟶ has_lebesgue_integral E k (λy. if y ∈ B then m ({x. R x y} ∩ A) else 0) s"]}),
+    ('product_swap_integral',
+     {"name": "product_swap", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ⟶ has_product D m E k R r ⟶ has_product E k D m (λy. λx. R x y) r"]}),
 ]
 
 
@@ -1843,3 +1847,312 @@ def product_measurable(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: 
             in2: S & T in prod_sets(D, m, E, k) = L.conjD1(vv)
         c: implies(T in prod_sets(D, m, E, k), S & T in prod_sets(D, m, E, k)) = auto
     return by(L.measure_measurable_in, c)
+
+
+@theorem(theory="product_measures")
+def product_swap_integral(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], A: Set[a], B: Set[b], s: real):
+    "The integrals of the slices of either variable over a rectangle are equal."
+    h, g, j, hA, hB, hs = given(is_measure(D, m), is_measure(E, k), joint_event(measurable_sets(D), measurable_sets(E), R), A in D, B in E,
+                                has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, s))
+    show(has_lebesgue_integral(E, k, lambda y: m({x for x in a if R(x, y)} & A) if y in B else 0, s))
+    sm: sigma_algebra(measurable_sets(D)) = L.sigma_algebra_measurable_sets(h)
+    sn: sigma_algebra(measurable_sets(E)) = L.sigma_algebra_measurable_sets(g)
+
+    def K(T: Fn[a, b, bool]):
+        return joint_event(measurable_sets(D), measurable_sets(E), T) and all(implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if T(x, y)} & B) if x in A else 0, t), has_lebesgue_integral(E, k, lambda y: m({x for x in a if T(x, y)} & A) if y in B else 0, t)) for t in real)
+
+    # rectangles
+    for A0 in psetsa:
+        for B0 in psetsb:
+            if A0 in measurable_sets(D):
+                am: A0 in measurable_sets(D)
+                if B0 in measurable_sets(E):
+                    bm: B0 in measurable_sets(E)
+                    jr: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: (x in A0) and (y in B0)) = L.joint_event_rectangle(sm, sn, am, bm)
+                    al: all(implies(G in D, A0 & G in D) for G in psetsa) = L.measure_measurable_in(am)
+                    bl: all(implies(G in E, B0 & G in E) for G in psetsb) = L.measure_measurable_in(bm)
+                    a0: A0 & A in D = by(al, hA)
+                    b0: B0 & B in E = by(bl, hB)
+                    kp: 0 <= k(B0 & B) = L.measure_nonneg(g, b0)
+                    mp: 0 <= m(A0 & A) = L.measure_nonneg(h, a0)
+                    i1 = L.lebesgue_integral_indicator(h, a0, kp)
+                    i2 = L.lebesgue_integral_indicator(g, b0, mp)
+                    ek = L.measure_empty(g)
+                    zk = L.conjD2(ek)
+                    zm = L.conjD2(L.measure_empty(h))
+                    for x in a:
+                        u1: (x in A0 & A) == ((x in A0) & (x in A)) = L.member_inter_iff
+                        if x in A:
+                            xa: x in A
+                            e1: (k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0) == k({y for y in b if (x in A0) and (y in B0)} & B) = L.if_P1(xa)
+                            if x in A0:
+                                x0: x in A0
+                                for y in b:
+                                    v1: (y in {y for y in b if (x in A0) and (y in B0)} & B) == ((y in {y for y in b if (x in A0) and (y in B0)}) & (y in B)) = L.member_inter_iff
+                                    v2: (y in {y for y in b if (x in A0) and (y in B0)}) == ((x in A0) and (y in B0)) = L.member_collect
+                                    v3: (y in B0 & B) == ((y in B0) & (y in B)) = L.member_inter_iff
+                                    v4: (y in {y for y in b if (x in A0) and (y in B0)} & B) == (y in B0 & B) = by(auto, v1, v2, v3, x0)
+                                q: {y for y in b if (x in A0) and (y in B0)} & B == B0 & B = L.member_ext(v4)
+                                w1: k({y for y in b if (x in A0) and (y in B0)} & B) == k(B0 & B) == k(B0 & B) = by(q, L.eq_refl)
+                                x1: x in A0 & A = by(auto, u1, x0, xa)
+                                e2: (k(B0 & B) if x in A0 & A else 0) == k(B0 & B) = L.if_P1(x1)
+                                fin: (k(B0 & B) if x in A0 & A else 0) == (k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0) = linarith(e1, w1, e2)
+                            else:
+                                x0: ~(x in A0)
+                                for y in b:
+                                    v1: (y in {y for y in b if (x in A0) and (y in B0)} & B) == ((y in {y for y in b if (x in A0) and (y in B0)}) & (y in B)) = L.member_inter_iff
+                                    v2: (y in {y for y in b if (x in A0) and (y in B0)}) == ((x in A0) and (y in B0)) = L.member_collect
+                                    v5: ~(y in Set[b]()) = L.member_empty
+                                    v4: (y in {y for y in b if (x in A0) and (y in B0)} & B) == (y in Set[b]()) = by(auto, v1, v2, v5, x0)
+                                q: {y for y in b if (x in A0) and (y in B0)} & B == Set[b]() = L.member_ext(v4)
+                                w1: k({y for y in b if (x in A0) and (y in B0)} & B) == 0 = by(q, zk)
+                                x1: ~(x in A0 & A) = by(auto, u1, x0)
+                                e2: (k(B0 & B) if x in A0 & A else 0) == 0 = L.if_not_P1(x1)
+                                fin: (k(B0 & B) if x in A0 & A else 0) == (k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0) = linarith(e1, w1, e2)
+                        else:
+                            xa: ~(x in A)
+                            e1: (k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0) == 0 = L.if_not_P1(xa)
+                            x1: ~(x in A0 & A) = by(auto, u1, xa)
+                            e2: (k(B0 & B) if x in A0 & A else 0) == 0 = L.if_not_P1(x1)
+                            fin: (k(B0 & B) if x in A0 & A else 0) == (k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0) = linarith(e1, e2)
+                    for y in b:
+                        u1: (y in B0 & B) == ((y in B0) & (y in B)) = L.member_inter_iff
+                        if y in B:
+                            yb: y in B
+                            e1: (m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0) == m({x for x in a if (x in A0) and (y in B0)} & A) = L.if_P1(yb)
+                            if y in B0:
+                                y0: y in B0
+                                for x in a:
+                                    v1: (x in {x for x in a if (x in A0) and (y in B0)} & A) == ((x in {x for x in a if (x in A0) and (y in B0)}) & (x in A)) = L.member_inter_iff
+                                    v2: (x in {x for x in a if (x in A0) and (y in B0)}) == ((x in A0) and (y in B0)) = L.member_collect
+                                    v3: (x in A0 & A) == ((x in A0) & (x in A)) = L.member_inter_iff
+                                    v4: (x in {x for x in a if (x in A0) and (y in B0)} & A) == (x in A0 & A) = by(auto, v1, v2, v3, y0)
+                                q: {x for x in a if (x in A0) and (y in B0)} & A == A0 & A = L.member_ext(v4)
+                                w1: m({x for x in a if (x in A0) and (y in B0)} & A) == m(A0 & A) == m(A0 & A) = by(q, L.eq_refl)
+                                y1: y in B0 & B = by(auto, u1, y0, yb)
+                                e2: (m(A0 & A) if y in B0 & B else 0) == m(A0 & A) = L.if_P1(y1)
+                                gin: (m(A0 & A) if y in B0 & B else 0) == (m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0) = linarith(e1, w1, e2)
+                            else:
+                                y0: ~(y in B0)
+                                for x in a:
+                                    v1: (x in {x for x in a if (x in A0) and (y in B0)} & A) == ((x in {x for x in a if (x in A0) and (y in B0)}) & (x in A)) = L.member_inter_iff
+                                    v2: (x in {x for x in a if (x in A0) and (y in B0)}) == ((x in A0) and (y in B0)) = L.member_collect
+                                    v5: ~(x in Set[a]()) = L.member_empty
+                                    v4: (x in {x for x in a if (x in A0) and (y in B0)} & A) == (x in Set[a]()) = by(auto, v1, v2, v5, y0)
+                                q: {x for x in a if (x in A0) and (y in B0)} & A == Set[a]() = L.member_ext(v4)
+                                w1: m({x for x in a if (x in A0) and (y in B0)} & A) == 0 = by(q, zm)
+                                y1: ~(y in B0 & B) = by(auto, u1, y0)
+                                e2: (m(A0 & A) if y in B0 & B else 0) == 0 = L.if_not_P1(y1)
+                                gin: (m(A0 & A) if y in B0 & B else 0) == (m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0) = linarith(e1, w1, e2)
+                        else:
+                            yb: ~(y in B)
+                            e1: (m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0) == 0 = L.if_not_P1(yb)
+                            y1: ~(y in B0 & B) = by(auto, u1, yb)
+                            e2: (m(A0 & A) if y in B0 & B else 0) == 0 = L.if_not_P1(y1)
+                            gin: (m(A0 & A) if y in B0 & B else 0) == (m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0) = linarith(e1, e2)
+                    rf1: k(B0 & B) * m(A0 & A) == k(B0 & B) * m(A0 & A) = L.eq_refl
+                    i1b = L.lint_same(i1, fin, rf1)
+                    rf2: m(A0 & A) * k(B0 & B) == k(B0 & B) * m(A0 & A) = arith
+                    i2b = L.lint_same(i2, gin, rf2)
+                    for t in real:
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0, t):
+                            tt: has_lebesgue_integral(D, m, lambda x: k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0, t)
+                            te: k(B0 & B) * m(A0 & A) == t = L.lebesgue_integral_unique(i1b, tt)
+                            res: has_lebesgue_integral(E, k, lambda y: m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0, t) = by(te, i2b)
+                    fa: all(implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if (x in A0) and (y in B0)} & B) if x in A else 0, t), has_lebesgue_integral(E, k, lambda y: m({x for x in a if (x in A0) and (y in B0)} & A) if y in B else 0, t)) for t in real) = auto
+                    kk = L.conjI(jr, fa)
+                    rect: K(lambda x, y: (x in A0) and (y in B0)) = by(auto, kk)
+            rect1: implies(A0 in measurable_sets(D), implies(B0 in measurable_sets(E), K(lambda x, y: (x in A0) and (y in B0)))) = auto
+
+    # complements
+    top = L.lebesgue_integral_indicator(h, hA, L.measure_nonneg(g, hB))
+    top2 = L.lebesgue_integral_indicator(g, hB, L.measure_nonneg(h, hA))
+    for S in prels:
+        if K(S):
+            ks: K(S)
+            js = L.conjD1(ks)
+            ka = L.conjD2(ks)
+            jn: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: ~S(x, y)) = L.joint_event_not(js)
+            ex = L.product_inner(h, g, js, hA, hB)
+            s0, hs0 = choose(ex)
+            i0 = L.conjD1(hs0)
+            i0b: has_lebesgue_integral(E, k, lambda y: m({x for x in a if S(x, y)} & A) if y in B else 0, s0) = by(ka, i0)
+            d1 = L.lebesgue_integral_sub(top, i0)
+            d2 = L.lebesgue_integral_sub(top2, i0b)
+            for x in a:
+                q1 = L.product_slice_facts(g, js, hB, x=x)
+                m1 = L.conjD1(q1)
+                for y in b:
+                    c1: (y in {y for y in b if ~S(x, y)} & B) == ((y in {y for y in b if ~S(x, y)}) & (y in B)) = L.member_inter_iff
+                    c2: (y in {y for y in b if S(x, y)} & B) == ((y in {y for y in b if S(x, y)}) & (y in B)) = L.member_inter_iff
+                    c3: (y in {y for y in b if ~S(x, y)}) == ~S(x, y) = L.member_collect
+                    c4: (y in {y for y in b if S(x, y)}) == S(x, y) = L.member_collect
+                    c5: (y in diff(B, {y for y in b if S(x, y)} & B)) == ((y in B) & ~(y in {y for y in b if S(x, y)} & B)) = L.member_diff
+                    c6: (y in {y for y in b if ~S(x, y)} & B) == (y in diff(B, {y for y in b if S(x, y)} & B)) = by(auto, c1, c2, c3, c4, c5)
+                    c7: implies(y in {y for y in b if S(x, y)} & B, y in B) = by(auto, c2)
+                q: {y for y in b if ~S(x, y)} & B == diff(B, {y for y in b if S(x, y)} & B) = L.member_ext(c6)
+                df: diff(B, {y for y in b if S(x, y)} & B) in E = L.measure_diff(g, hB, m1)
+                for y in b:
+                    c2: (y in {y for y in b if S(x, y)} & B) == ((y in {y for y in b if S(x, y)}) & (y in B)) = L.member_inter_iff
+                    c5: (y in diff(B, {y for y in b if S(x, y)} & B)) == ((y in B) & ~(y in {y for y in b if S(x, y)} & B)) = L.member_diff
+                    c7: implies(y in {y for y in b if S(x, y)} & B, y in B) = by(auto, c2)
+                    u1: (y in {y for y in b if S(x, y)} & B) | (y in diff(B, {y for y in b if S(x, y)} & B)) == (y in B) = by(auto, c5, c7)
+                    u2: ~((y in {y for y in b if S(x, y)} & B) and (y in diff(B, {y for y in b if S(x, y)} & B))) = by(auto, c5)
+                    u3: (y in B) == ((y in {y for y in b if S(x, y)} & B) | (y in diff(B, {y for y in b if S(x, y)} & B))) = by(auto, u1)
+                two = L.measure_two(g, m1, df, u2, u3)
+                tv: k(B) == k({y for y in b if S(x, y)} & B) + k(diff(B, {y for y in b if S(x, y)} & B)) = L.conjD2(two)
+                if x in A:
+                    u: x in A
+                    e1: (k(B) if x in A else 0) == k(B) = L.if_P1(u)
+                    e2: (k({y for y in b if S(x, y)} & B) if x in A else 0) == k({y for y in b if S(x, y)} & B) = L.if_P1(u)
+                    e3: (k({y for y in b if ~S(x, y)} & B) if x in A else 0) == k({y for y in b if ~S(x, y)} & B) = L.if_P1(u)
+                    e4: k({y for y in b if ~S(x, y)} & B) == k(diff(B, {y for y in b if S(x, y)} & B)) == k(diff(B, {y for y in b if S(x, y)} & B)) = by(q, L.eq_refl)
+                    fx: (k(B) if x in A else 0) - (k({y for y in b if S(x, y)} & B) if x in A else 0) == (k({y for y in b if ~S(x, y)} & B) if x in A else 0) = linarith(e1, e2, e3, e4, tv)
+                else:
+                    u: ~(x in A)
+                    e1: (k(B) if x in A else 0) == 0 = L.if_not_P1(u)
+                    e2: (k({y for y in b if S(x, y)} & B) if x in A else 0) == 0 = L.if_not_P1(u)
+                    e3: (k({y for y in b if ~S(x, y)} & B) if x in A else 0) == 0 = L.if_not_P1(u)
+                    fx: (k(B) if x in A else 0) - (k({y for y in b if S(x, y)} & B) if x in A else 0) == (k({y for y in b if ~S(x, y)} & B) if x in A else 0) = linarith(e1, e2, e3)
+            for y in b:
+                q1 = L.product_slice_facts(h, L.joint_flip(js), hA, x=y)
+                m1 = L.conjD1(q1)
+                for x in a:
+                    c1: (x in {x for x in a if ~S(x, y)} & A) == ((x in {x for x in a if ~S(x, y)}) & (x in A)) = L.member_inter_iff
+                    c2: (x in {x for x in a if S(x, y)} & A) == ((x in {x for x in a if S(x, y)}) & (x in A)) = L.member_inter_iff
+                    c3: (x in {x for x in a if ~S(x, y)}) == ~S(x, y) = L.member_collect
+                    c4: (x in {x for x in a if S(x, y)}) == S(x, y) = L.member_collect
+                    c5: (x in diff(A, {x for x in a if S(x, y)} & A)) == ((x in A) & ~(x in {x for x in a if S(x, y)} & A)) = L.member_diff
+                    c6: (x in {x for x in a if ~S(x, y)} & A) == (x in diff(A, {x for x in a if S(x, y)} & A)) = by(auto, c1, c2, c3, c4, c5)
+                    c7: implies(x in {x for x in a if S(x, y)} & A, x in A) = by(auto, c2)
+                q: {x for x in a if ~S(x, y)} & A == diff(A, {x for x in a if S(x, y)} & A) = L.member_ext(c6)
+                df: diff(A, {x for x in a if S(x, y)} & A) in D = L.measure_diff(h, hA, m1)
+                for x in a:
+                    c2: (x in {x for x in a if S(x, y)} & A) == ((x in {x for x in a if S(x, y)}) & (x in A)) = L.member_inter_iff
+                    c5: (x in diff(A, {x for x in a if S(x, y)} & A)) == ((x in A) & ~(x in {x for x in a if S(x, y)} & A)) = L.member_diff
+                    c7: implies(x in {x for x in a if S(x, y)} & A, x in A) = by(auto, c2)
+                    u2: ~((x in {x for x in a if S(x, y)} & A) and (x in diff(A, {x for x in a if S(x, y)} & A))) = by(auto, c5)
+                    u3: (x in A) == ((x in {x for x in a if S(x, y)} & A) | (x in diff(A, {x for x in a if S(x, y)} & A))) = by(auto, c5, c7)
+                two = L.measure_two(h, m1, df, u2, u3)
+                tv: m(A) == m({x for x in a if S(x, y)} & A) + m(diff(A, {x for x in a if S(x, y)} & A)) = L.conjD2(two)
+                if y in B:
+                    u: y in B
+                    e1: (m(A) if y in B else 0) == m(A) = L.if_P1(u)
+                    e2: (m({x for x in a if S(x, y)} & A) if y in B else 0) == m({x for x in a if S(x, y)} & A) = L.if_P1(u)
+                    e3: (m({x for x in a if ~S(x, y)} & A) if y in B else 0) == m({x for x in a if ~S(x, y)} & A) = L.if_P1(u)
+                    e4: m({x for x in a if ~S(x, y)} & A) == m(diff(A, {x for x in a if S(x, y)} & A)) == m(diff(A, {x for x in a if S(x, y)} & A)) = by(q, L.eq_refl)
+                    fy: (m(A) if y in B else 0) - (m({x for x in a if S(x, y)} & A) if y in B else 0) == (m({x for x in a if ~S(x, y)} & A) if y in B else 0) = linarith(e1, e2, e3, e4, tv)
+                else:
+                    u: ~(y in B)
+                    e1: (m(A) if y in B else 0) == 0 = L.if_not_P1(u)
+                    e2: (m({x for x in a if S(x, y)} & A) if y in B else 0) == 0 = L.if_not_P1(u)
+                    e3: (m({x for x in a if ~S(x, y)} & A) if y in B else 0) == 0 = L.if_not_P1(u)
+                    fy: (m(A) if y in B else 0) - (m({x for x in a if S(x, y)} & A) if y in B else 0) == (m({x for x in a if ~S(x, y)} & A) if y in B else 0) = linarith(e1, e2, e3)
+            r1: k(B) * m(A) - s0 == k(B) * m(A) - s0 = L.eq_refl
+            c1x = L.lint_same(d1, fx, r1)
+            r2: m(A) * k(B) - s0 == k(B) * m(A) - s0 = arith
+            c2y = L.lint_same(d2, fy, r2)
+            for t in real:
+                if has_lebesgue_integral(D, m, lambda x: k({y for y in b if ~S(x, y)} & B) if x in A else 0, t):
+                    tt: has_lebesgue_integral(D, m, lambda x: k({y for y in b if ~S(x, y)} & B) if x in A else 0, t)
+                    te: k(B) * m(A) - s0 == t = L.lebesgue_integral_unique(c1x, tt)
+                    res: has_lebesgue_integral(E, k, lambda y: m({x for x in a if ~S(x, y)} & A) if y in B else 0, t) = by(te, c2y)
+            fa: all(implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if ~S(x, y)} & B) if x in A else 0, t), has_lebesgue_integral(E, k, lambda y: m({x for x in a if ~S(x, y)} & A) if y in B else 0, t)) for t in real) = auto
+            kk = L.conjI(jn, fa)
+            nk: K(lambda x, y: ~S(x, y)) = by(auto, kk)
+        two: implies(K(S), K(lambda x, y: ~S(x, y))) = auto
+
+    # disjoint unions
+    for S in prelseqs:
+        if all(K(S(n)) for n in nat) and all(all(all(all(implies(S(i, x, y) and S(j, x, y), i == j) for y in b) for x in a) for j in nat) for i in nat):
+            hp: all(K(S(n)) for n in nat) and all(all(all(all(implies(S(i, x, y) and S(j, x, y), i == j) for y in b) for x in a) for j in nat) for i in nat)
+            kS = L.conjD1(hp)
+            dj = L.conjD2(hp)
+
+            def p(n: nat):
+                return lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0)
+
+            for n in nat:
+                kn: K(S(n)) = kS
+                jn: joint_event(measurable_sets(D), measurable_sets(E), S(n)) = L.conjD1(kn)
+                ka = L.conjD2(kn)
+                ex1 = L.product_inner(h, g, jn, hA, hB)
+                v, hv = choose(ex1)
+                iv = L.conjD1(hv)
+                ev: lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0) == v = L.lebesgue_integral_eq(iv)
+                pn: p(n) == v = by(ev)
+                xn: has_lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0, p(n)) = by(pn, iv)
+                yn: has_lebesgue_integral(E, k, lambda y: m({x for x in a if S(n, x, y)} & A) if y in B else 0, p(n)) = by(ka, xn)
+                fn: joint_event(measurable_sets(E), measurable_sets(D), lambda y, x: S(n, x, y)) = L.joint_flip(jn)
+            ju: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any(S(n, x, y) for n in nat)) = L.joint_event_union(jn)
+            u1 = L.product_inner_union(h, g, jn, hA, hB, dj, xn)
+            z1, h1 = choose(u1)
+            for i in nat:
+                for j in nat:
+                    for y in b:
+                        for x in a:
+                            if S(i, x, y) and S(j, x, y):
+                                b2: S(i, x, y) and S(j, x, y)
+                                d: i == j = by(dj, b2)
+                            dj2: implies(S(i, x, y) and S(j, x, y), i == j) = auto
+            u2 = L.product_inner_union(g, h, fn, hB, hA, dj2, yn)
+            z2, h2 = choose(u2)
+            zz: z1 == z2 = L.seq_lim_unique(L.conjD2(h1), L.conjD2(h2))
+            h2a = L.conjD1(h2)
+            y3: has_lebesgue_integral(E, k, lambda y: m({x for x in a if any(S(n, x, y) for n in nat)} & A) if y in B else 0, z1) = by(zz, h2a)
+            for t in real:
+                if has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, t):
+                    tt: has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, t)
+                    te: z1 == t = L.lebesgue_integral_unique(L.conjD1(h1), tt)
+                    res: has_lebesgue_integral(E, k, lambda y: m({x for x in a if any(S(n, x, y) for n in nat)} & A) if y in B else 0, t) = by(te, y3)
+            fa: all(implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, t), has_lebesgue_integral(E, k, lambda y: m({x for x in a if any(S(n, x, y) for n in nat)} & A) if y in B else 0, t)) for t in real) = auto
+            kk = L.conjI(ju, fa)
+            uk: K(lambda x, y: any(S(n, x, y) for n in nat)) = by(auto, kk)
+        three: implies(all(K(S(n)) for n in nat) and all(all(all(all(implies(S(i, x, y) and S(j, x, y), i == j) for y in b) for x in a) for j in nat) for i in nat), K(lambda x, y: any(S(n, x, y) for n in nat))) = auto
+
+    kr: K(R) = L.joint_induct(j, rect1, two, three, K=K)
+    ka = L.conjD2(kr)
+    return by(ka, hs)
+
+
+@theorem(theory="product_measures")
+def product_swap(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], r: real):
+    "The product measure does not depend on the order of the two variables."
+    h, g, hp = given(is_measure(D, m), is_measure(E, k), has_product(D, m, E, k, R, r))
+    show(has_product(E, k, D, m, lambda y, x: R(x, y), r))
+    d = L.has_product_def(hp)
+    j: joint_event(measurable_sets(D), measurable_sets(E), R) = L.conjD1(d)
+    ur = L.conjD2(L.conjD2(d))
+    jf: joint_event(measurable_sets(E), measurable_sets(D), lambda y, x: R(x, y)) = L.joint_flip(j)
+    for B in psetsb:
+        for A in psetsa:
+            for s in real:
+                if B in E:
+                    bb: B in E
+                    if A in D:
+                        aa: A in D
+                        if has_lebesgue_integral(E, k, lambda y: m({x for x in a if R(x, y)} & A) if y in B else 0, s):
+                            ss: has_lebesgue_integral(E, k, lambda y: m({x for x in a if R(x, y)} & A) if y in B else 0, s)
+                            back = L.product_swap_integral(g, h, jf, bb, aa, ss)
+                            fin: s <= r = L.product_le(hp, aa, bb, back)
+    ub: all(implies(B in E, implies(A in D, implies(has_lebesgue_integral(E, k, lambda y: m({x for x in a if R(x, y)} & A) if y in B else 0, s), s <= r))) for B in psetsb for A in psetsa for s in real) = auto
+    ex = L.product_intro(g, h, jf, ub)
+    t, ht = choose(ex)
+    ht1 = L.conjD1(ht)
+    le: t <= r = L.conjD2(ht)
+    jf2: joint_event(measurable_sets(E), measurable_sets(D), lambda y, x: R(x, y)) = by(jf)
+    for A in psetsa:
+        for B in psetsb:
+            for s in real:
+                if A in D:
+                    aa: A in D
+                    if B in E:
+                        bb: B in E
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, s):
+                            ss: has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, s)
+                            sw = L.product_swap_integral(h, g, j, aa, bb, ss)
+                            fin: s <= t = L.product_le(ht1, bb, aa, sw)
+    c1: all(implies(A in D, implies(B in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, s), s <= t))) for A in psetsa for B in psetsb for s in real) = auto
+    rt: r <= t = by(ur, c1)
+    eq: t == r = linarith(le, rt)
+    return by(eq, ht1)
