@@ -22,6 +22,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
   orthonormal sequences.
 
+- **Banach spaces** (library, `banach_spaces`). Limits and Cauchy sequences in a normed space, the
+  series test for completeness, the reals, R^J, closed subspaces and bounded continuous functions as
+  Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
+  extension from a dense subspace and the uniform boundedness principle of Banach and Steinhaus.
 - **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
   the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
   Lebesgue-Stieltjes measure of an increasing right continuous function.
