@@ -6,6 +6,45 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Proofs can be checked without holpy** (`holpy.replay`). `python -m holpy.replay export
+  ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
+  that also has the checker: one Python file that imports only the standard library and shares no
+  code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,720 stored
+  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. The
+  checker also checks the form of every definition and makes its rules itself, so that a definition
+  cannot add a contradiction, also through overloaded constants. See `docs/replay.md`.
+- **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
+  with the state of their certificates, oracles, and anything without a proof. It replays the
+  proofs and follows the citations, also those that a macro makes when it is expanded.
+  `--forbid oracle` turns it into a check. `docs/trust.md` defines the trusted base. Of the 4,871
+  library theorems 1,152 rest on definitions and axioms alone, 3,207 also on imports and 512 on
+  an oracle.
+- **`python -m holpy.trust --change THEORY.RULE` says what a change of a definition touches**: the proofs
+  to check again, the theorems that stay proved but mean something else, and the imports and axioms
+  whose meaning changes.
+- **`scripts/mutate_statements.py`** changes one thing in a pyproof statement, keeps the proof, and
+  records what notices. `docs/measurements.md` has the results, with how checking time grows.
+
+### Fixed
+
+- **The kernel could take a copied term for another one** (`holpy.kernel.term`). A term kept
+  `id(self)` as an attribute, and terms with the same one were equal. A term made by
+  `copy.deepcopy`, by `pickle` or by `Term(t)` had the attribute of its original. Once the
+  original was gone, a new term could get the same id, and with a copy of `true` that was equal to
+  `false` the kernel accepted a proof of `false`. Terms do not keep an id any more. The bundled
+  library was not affected: the separate checker of `holpy.replay` accepts all its proofs.
+- **A stored proof must prove its own statement** (`scripts/check_library.py`,
+  `holpy.server.monitor`). Both replayed a proof without comparing its result with the statement
+  it is stored under, so a valid proof of something else passed as `ok`. Now it is a `fail`. The
+  library had one such theorem, `natseg_rrec` (`iterate`): its proof was of the form with `n + 1`
+  for `n`. The statement is true and has a proof of its own now. pyproof's `recheck_theory`
+  always made this comparison.
+- **`recheck_theory` and `CompiledModule.check` refuse a proof with a hypothesis left**
+  (`holpy.pyproof`). They compared only the propositions, so a stored proof of `P ⊢ P` passed as a
+  proof of `P`.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,

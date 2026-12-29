@@ -72,9 +72,10 @@ class Row:
     name : str
         Theorem name.
     status : str
-        ``ok`` when the proof checks and contains no ``sorry`` lines;
+        ``ok`` when the proof checks, proves the statement and contains no ``sorry`` lines;
         ``gaps`` when it checks and contains at least one ``sorry`` line;
-        ``fail`` when the check raises; ``noproof`` when there is no
+        ``fail`` when the check raises or the proof proves another statement;
+        ``noproof`` when there is no
         stored proof.
     error_type : str
         Exception class name for a failed proof, otherwise an empty string.
@@ -184,7 +185,8 @@ def _theorem_row(
     Returns
     -------
     Row
-        ``fail`` if parsing or checking raises; ``noproof`` if there is
+        ``fail`` if parsing or checking raises or the proof proves another
+        statement; ``noproof`` if there is
         no proof; ``gaps`` if the stored proof checks but contains at
         least one ``sorry`` line; ``ok`` otherwise.
     """
@@ -227,9 +229,15 @@ def _theorem_row(
         # that ProofState.check_proof performs.
         report = proof_report.ProofReport()
         state.rpt = report
-        theory.check_proof(
+        proved = theory.check_proof(
             state.prf, rpt=report, no_gaps=False, check_level=check_level
         )
+        # A proof can check and still prove something else than the item says.
+        stated = item.get_extension()[0].th
+        if proved is None or not proved.can_prove(stated):
+            raise theory.CheckProofException(
+                f"the proof proves {proved}, not the stated {stated}"
+            )
         elapsed = time.perf_counter() - start
         status = "gaps" if any(
             line.get("rule") == "sorry" for line in item.proof

@@ -190,6 +190,15 @@ theorem rows for 0.5.0 (2026-12-29, Python 3.13,
 and `fail` 0. `ok` means the stored proof replays in this kernel; the 151 theorems without a
 stored proof are not verified by HolPy itself but are certified imports from HOL Light or Lean.
 
+`python -m holpy.trust --theorem realset.sup` says what one theorem rests on: the axioms, the
+imports and the oracles, also through the theorems it cites.
+[`docs/trust.md`](https://github.com/AlexdeRuijter/holpy/blob/main/docs/trust.md) says exactly what has
+to be trusted.
+
+To check a theorem without holpy, `python -m holpy.replay export ergodic.birkhoff -o birkhoff`
+writes it to a folder with all it rests on and a checker in one file, which needs only Python. See
+[`docs/replay.md`](https://github.com/AlexdeRuijter/holpy/blob/main/docs/replay.md).
+
 ## Experimental
 
 `holpy.integral` (symbolic integration) is experimental in 0.5.0. Its API
