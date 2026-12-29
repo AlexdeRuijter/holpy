@@ -13,6 +13,7 @@ a = TypeVar('a')
 SET = TConst('set', TVar('a'))
 register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
+register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET))))
 
 NEW = []
 
@@ -1771,3 +1772,482 @@ def extend_fdu_cover(R: Set[Set[a]], S: Fn[nat, Set[a]], n: nat):
         q: (w in {w for w in a if any((k < n) & (w in S(k)) for k in nat)}) == (w in {w for w in a if any((k < n) & (w in E(k)) for k in nat)}) = by(auto, em, em2, r1, r2)
     eq: {w for w in a if any((k < n) & (w in S(k)) for k in nat)} == {w for w in a if any((k < n) & (w in E(k)) for k in nat)} = L.member_ext(q)
     return by(eq, u)
+
+
+@theorem(theory='measure_extension')
+def extend_pre_parts(R: Set[Set[a]], p: "'a set ⇒ real"):
+    h = given(is_premeasure(R, p))
+    show(is_semiring(R) & ((p(Set[a]()) == 0) & all(implies(A in R, 0 <= p(A)) for A in sets)))
+    d = L.is_premeasure_def(h)
+    s: is_semiring(R) = L.conjD1(d)
+    z: p(Set[a]()) == 0 = L.conjD1(L.conjD2(d))
+    n = L.conjD1(L.conjD2(L.conjD2(d)))
+    for A in sets:
+        if A in R:
+            x: A in R
+            r: 0 <= p(A) = by(n, x)
+    return L.conjI(s, L.conjI(z, r))
+
+
+@theorem(theory='measure_extension')
+def extend_psum_stable(v: Fn[nat, real], m: nat, k: nat):
+    "Partial sums stay the same after the last nonzero term."
+    z = given(all(implies(m <= i, v(i) == 0) for i in nat))
+    show(psum(v, m + k) == psum(v, m))
+    match k:
+        case 0:
+            e: m + 0 == m = linarith
+            r0: psum(v, m + 0) == psum(v, m) = by(e)
+            return r0
+        case Suc(j):
+            ih = extend_psum_stable(v, m, j)
+            le: m <= m + j = linarith
+            vz: v(m + j) == 0 = by(z, le)
+            ps: psum(v, Suc(m + j)) == psum(v, m + j) + v(m + j) = L.psum_def_2
+            r: psum(v, Suc(m + j)) == psum(v, m) = linarith(ps, vz, ih)
+            sk: Suc(m + j) == m + (j + 1) = linarith
+            return by(sk, r)
+
+
+@theorem(theory='measure_extension')
+def extend_pre_finite(R: Set[Set[a]], p: "'a set ⇒ real", S: Fn[nat, Set[a]], U: Set[a], m: nat):
+    "A premeasure is finitely additive."
+    h, hS, dj, tail, hU, c = given(is_premeasure(R, p), all(S(k) in R for k in nat), all(implies((w in S(i)) & (w in S(j)), i == j) for i in nat for j in nat for w in a), all(implies(m <= i, S(i) == Set[a]()) for i in nat), U in R, all((w in U) == any(w in S(i) for i in nat) for w in a))
+    show(p(U) == psum(lambda k: p(S(k)), m))
+    d = L.is_premeasure_def(h)
+    add = L.conjD2(L.conjD2(L.conjD2(d)))
+    pz = L.conjD1(L.conjD2(extend_pre_parts(h)))
+    for w in a:
+        c1: (w in {w for w in a if any(w in S(i) for i in nat)}) == any(w in S(i) for i in nat) = L.member_collect
+        c2: (w in U) == any(w in S(i) for i in nat) = c
+        e: (w in {w for w in a if any(w in S(i) for i in nat)}) == (w in U) = by(auto, c1, c2)
+    q: {w for w in a if any(w in S(i) for i in nat)} == U = L.member_ext(e)
+    inR: {w for w in a if any(w in S(i) for i in nat)} in R = by(q, hU)
+    add1 = add(S)
+    lim: seq_lim(psum(lambda n: p(S(n))), p({w for w in a if any(w in S(i) for i in nat)})) = by(add1, hS, dj, inR)
+    for i in nat:
+        if m <= i:
+            le: m <= i
+            e2: S(i) == Set[a]() = by(tail, le)
+            r: p(S(i)) == 0 = by(e2, pz)
+        z: implies(m <= i, p(S(i)) == 0) = auto
+    for n in nat:
+        if m <= n:
+            le: m <= n
+            st = extend_psum_stable(z, k=n - m, v=lambda k: p(S(k)))
+            nn: m + (n - m) == n = linarith(le)
+            r: psum(lambda k: p(S(k)), n) == psum(lambda k: p(S(k)), m) = by(nn, st)
+        ev: implies(m <= n, psum(lambda k: p(S(k)), n) == psum(lambda k: p(S(k)), m)) = auto
+    l1: seq_lim(psum(lambda k: p(S(k))), psum(lambda k: p(S(k)), m)) = L.seq_lim_eventually(ev)
+    r: p({w for w in a if any(w in S(i) for i in nat)}) == psum(lambda k: p(S(k)), m) = L.seq_lim_unique(lim, l1)
+    return by(q, r)
+
+
+@theorem(theory='measure_extension')
+def extend_pre_sub(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], T: Fn[nat, Set[a]], n: nat, k: nat):
+    "Disjoint sets of the semiring inside one of its sets have together at most its measure."
+    h, hA, hT, dj, tail, sub = given(is_premeasure(R, p), A in R, all(T(i) in R for i in nat), all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a), all(implies(n <= i, T(i) == Set[a]()) for i in nat), all(implies(w in T(i), w in A) for i in nat for w in a))
+    show(psum(lambda i: p(T(i)), k) <= p(A))
+    s = L.conjD1(extend_pre_parts(h))
+    pz = L.conjD1(L.conjD2(extend_pre_parts(h)))
+    pn = L.conjD2(L.conjD2(extend_pre_parts(h)))
+    fa = extend_fdu_single(s, hA)
+    mn = extend_fdu_minus(s, fa, hT, C=Set[a](), n=n)
+    V, h1 = choose(extend_fdu_elim(mn))
+    m, k1 = choose(h1)
+    v1 = L.conjD1(k1)
+    v2 = L.conjD1(L.conjD2(k1))
+    v3 = L.conjD1(L.conjD2(L.conjD2(k1)))
+    v4 = L.conjD2(L.conjD2(L.conjD2(k1)))
+
+    def W(i: nat):
+        return T(i) if i < n else V(i - n)
+
+    for i in nat:
+        if i < n:
+            z: i < n
+            e: W(i) == T(i) = L.if_P1(z)
+            a1: T(i) in R = hT
+            r1: W(i) in R = by(e, a1)
+        else:
+            z: ~(i < n)
+            e: W(i) == V(i - n) = L.if_not_P1(z)
+            a2: V(i - n) in R = v1
+            r1: W(i) in R = by(e, a2)
+        wR: W(i) in R = r1
+        if n + m <= i:
+            le: n + m <= i
+            z: ~(i < n) = linarith(le)
+            e: W(i) == V(i - n) = L.if_not_P1(z)
+            ge: m <= i - n = linarith(le)
+            e2: V(i - n) == Set[a]() = by(v3, ge)
+            r: W(i) == Set[a]() = by(e, e2)
+        wt: implies(n + m <= i, W(i) == Set[a]()) = auto
+    for i in nat:
+        for w in a:
+            if w in W(i):
+                y: w in W(i)
+                if i < n:
+                    z: i < n
+                    e: W(i) == T(i) = L.if_P1(z)
+                    y1: w in T(i) = by(e, y)
+                    ina: w in A = by(sub, y1)
+                    s1: ((i < n) & (w in T(i))) | (~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = by(auto, L.conjI(z, y1))
+                else:
+                    z: ~(i < n)
+                    e: W(i) == V(i - n) = L.if_not_P1(z)
+                    y2: w in V(i - n) = by(e, y)
+                    ex: any(w in V(j) for j in nat) = by(y2, witness=i - n)
+                    inU: w in {w for w in a if (w in A) & ~any((k < n) & (w in T(k)) for k in nat)} = by(v4, ex)
+                    c1: (w in {w for w in a if (w in A) & ~any((k < n) & (w in T(k)) for k in nat)}) == ((w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = L.member_collect
+                    both: (w in A) & ~any((k < n) & (w in T(k)) for k in nat) = by(auto, c1, inU)
+                    side: ~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat) = L.conjI(L.conjI(L.conjI(z, y2), L.conjD1(both)), L.conjD2(both))
+                    s1: ((i < n) & (w in T(i))) | (~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = by(auto, side)
+                sd0: ((i < n) & (w in T(i))) | (~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = s1
+            sd: implies(w in W(i), ((i < n) & (w in T(i))) | (~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat))) = auto
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in W(i)) & (w in W(j)):
+                    x: (w in W(i)) & (w in W(j))
+                    x1: w in W(i) = L.conjD1(x)
+                    x2: w in W(j) = L.conjD2(x)
+                    f1 = sd(i, w)
+                    f2 = sd(j, w)
+                    s1: ((i < n) & (w in T(i))) | (~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = by(f1, x1)
+                    s2: ((j < n) & (w in T(j))) | (~(j < n) & (w in V(j - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = by(f2, x2)
+                    if (i < n) & (w in T(i)):
+                        p1: (i < n) & (w in T(i))
+                        if (j < n) & (w in T(j)):
+                            p2: (j < n) & (w in T(j))
+                            both: (w in T(i)) & (w in T(j)) = L.conjI(L.conjD2(p1), L.conjD2(p2))
+                            d = dj(i, j, w)
+                            e1: i == j = by(d, both)
+                        else:
+                            np: ~((j < n) & (w in T(j)))
+                            q: ~(j < n) & (w in V(j - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat) = by(auto, s2, np)
+                            ex: any((k < n) & (w in T(k)) for k in nat) = by(p1, witness=i)
+                            bad: False = by(auto, ex, L.conjD2(q))
+                            e1: i == j = by(auto, bad)
+                        r1: i == j = e1
+                    else:
+                        np: ~((i < n) & (w in T(i)))
+                        q: ~(i < n) & (w in V(i - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat) = by(auto, s1, np)
+                        if (j < n) & (w in T(j)):
+                            p2: (j < n) & (w in T(j))
+                            ex: any((k < n) & (w in T(k)) for k in nat) = by(p2, witness=j)
+                            bad: False = by(auto, ex, L.conjD2(q))
+                            e2: i == j = by(auto, bad)
+                        else:
+                            np2: ~((j < n) & (w in T(j)))
+                            q2: ~(j < n) & (w in V(j - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat) = by(auto, s2, np2)
+                            vi: w in V(i - n) = L.conjD2(L.conjD1(L.conjD1(q)))
+                            vj: w in V(j - n) = L.conjD2(L.conjD1(L.conjD1(q2)))
+                            both: (w in V(i - n)) & (w in V(j - n)) = L.conjI(vi, vj)
+                            d = v2(i - n, j - n, w)
+                            eq: i - n == j - n = by(d, both)
+                            ni: ~(i < n) = L.conjD1(L.conjD1(L.conjD1(q)))
+                            nj: ~(j < n) = L.conjD1(L.conjD1(L.conjD1(q2)))
+                            e2: i == j = linarith(eq, ni, nj)
+                        r1: i == j = e2
+                    f: i == j = r1
+                wd: implies((w in W(i)) & (w in W(j)), i == j) = by(auto, f)
+    for w in a:
+        cu: (w in {w for w in a if (w in A) & ~any((k < n) & (w in T(k)) for k in nat)}) == ((w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = L.member_collect
+        if w in A:
+            y: w in A
+            if any((k < n) & (w in T(k)) for k in nat):
+                ex: any((k < n) & (w in T(k)) for k in nat)
+                k0, hk = choose(ex)
+                lt: k0 < n = L.conjD1(hk)
+                e: W(k0) == T(k0) = L.if_P1(lt)
+                t0: w in T(k0) = L.conjD2(hk)
+                y1: w in W(k0) = by(e, t0)
+                got: any(w in W(i) for i in nat) = by(y1, witness=k0)
+            else:
+                ne: ~any((k < n) & (w in T(k)) for k in nat)
+                inU: w in {w for w in a if (w in A) & ~any((k < n) & (w in T(k)) for k in nat)} = by(auto, cu, y, ne)
+                ex2: any(w in V(j) for j in nat) = by(v4, inU)
+                j0, hj = choose(ex2)
+                nl: ~(j0 + n < n) = linarith
+                e: W(j0 + n) == V(j0 + n - n) = L.if_not_P1(nl)
+                ee: j0 + n - n == j0 = linarith
+                e3: W(j0 + n) == V(j0) = by(e, ee)
+                y1: w in W(j0 + n) = by(e3, hj)
+                got: any(w in W(i) for i in nat) = by(y1, witness=j0 + n)
+        if any(w in W(i) for i in nat):
+            i0, hi = choose(any(w in W(i) for i in nat))
+            f3 = sd(i0, w)
+            s: ((i0 < n) & (w in T(i0))) | (~(i0 < n) & (w in V(i0 - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat)) = by(f3, hi)
+            if (i0 < n) & (w in T(i0)):
+                p1: (i0 < n) & (w in T(i0))
+                t0: w in T(i0) = L.conjD2(p1)
+                back1: w in A = by(sub, t0)
+            else:
+                np: ~((i0 < n) & (w in T(i0)))
+                q: ~(i0 < n) & (w in V(i0 - n)) & (w in A) & ~any((k < n) & (w in T(k)) for k in nat) = by(auto, s, np)
+                back1: w in A = L.conjD2(L.conjD1(q))
+            back: w in A = back1
+        cov: (w in A) == any(w in W(i) for i in nat) = by(auto, got, back)
+    whole = extend_pre_finite(h, wR, wd, wt, hA, cov, S=lambda i: W(i), m=n + m)
+    for i in nat:
+        if i < n:
+            z: i < n
+            e: W(i) == T(i) = L.if_P1(z)
+            r0: p(W(i)) == p(T(i)) = by(e)
+            v5: (p(T(i)) if i < n else p(V(i - n))) == p(T(i)) = L.if_P1(z)
+            r1: p(W(i)) == (p(T(i)) if i < n else p(V(i - n))) = linarith(r0, v5)
+        else:
+            z: ~(i < n)
+            e: W(i) == V(i - n) = L.if_not_P1(z)
+            r0: p(W(i)) == p(V(i - n)) = by(e)
+            v5: (p(T(i)) if i < n else p(V(i - n))) == p(V(i - n)) = L.if_not_P1(z)
+            r1: p(W(i)) == (p(T(i)) if i < n else p(V(i - n))) = linarith(r0, v5)
+        pt: p(W(i)) == (p(T(i)) if i < n else p(V(i - n))) = r1
+    c1: psum(lambda i: p(W(i)), n + m) == psum(lambda i: p(T(i)) if i < n else p(V(i - n)), n + m) = L.psum_cong(pt)
+    c2: psum(lambda i: p(T(i)) if i < n else p(V(i - n)), n + m) == psum(lambda i: p(T(i)), n) + psum(lambda i: p(V(i)), m) = L.psum_concat
+    for i in nat:
+        a1: V(i) in R = v1
+        nv: 0 <= p(V(i)) = by(pn, a1)
+        a2: T(i) in R = hT
+        nt: 0 <= p(T(i)) = by(pn, a2)
+    pv: 0 <= psum(lambda i: p(V(i)), m) = L.psum_nonneg(nv)
+    top: psum(lambda i: p(T(i)), n) <= p(A) = linarith(whole, c1, c2, pv)
+    if k <= n:
+        le: k <= n
+        for i in nat:
+            a2: T(i) in R = hT
+            nt: 0 <= p(T(i)) = by(pn, a2)
+            st: psum(lambda i: p(T(i)), Suc(i)) == psum(lambda i: p(T(i)), i) + p(T(i)) = L.psum_def_2
+            inc: psum(lambda i: p(T(i)), i) <= psum(lambda i: p(T(i)), Suc(i)) = linarith(st, nt)
+        g: psum(lambda i: p(T(i)), k) <= psum(lambda i: p(T(i)), k + (n - k)) = L.increasing_steps(inc)
+        nn: k + (n - k) == n = linarith(le)
+        g2: psum(lambda i: p(T(i)), k) <= psum(lambda i: p(T(i)), n) = by(nn, g)
+        r1: psum(lambda i: p(T(i)), k) <= p(A) = linarith(g2, top)
+    else:
+        le: ~(k <= n)
+        for i in nat:
+            if n <= i:
+                ge: n <= i
+                e: T(i) == Set[a]() = by(tail, ge)
+                z0: p(T(i)) == 0 = by(e, pz)
+            tz: implies(n <= i, p(T(i)) == 0) = auto
+        st = extend_psum_stable(tz, k=k - n, v=lambda i: p(T(i)))
+        kk: n + (k - n) == k = linarith(le)
+        st2: psum(lambda i: p(T(i)), k) == psum(lambda i: p(T(i)), n) = by(kk, st)
+        r1: psum(lambda i: p(T(i)), k) <= p(A) = linarith(st2, top)
+    return r1
+
+
+@theorem(theory='measure_extension')
+def extend_pre_mono(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], B: Set[a]):
+    h, hA, hB, sub = given(is_premeasure(R, p), A in R, B in R, all(implies(w in A, w in B) for w in a))
+    show(p(A) <= p(B))
+    s = L.conjD1(extend_pre_parts(h))
+    pz = L.conjD1(L.conjD2(extend_pre_parts(h)))
+    e0 = L.conjD1(extend_semi_parts(s))
+
+    def T(i: nat):
+        return A if i == 0 else Set[a]()
+
+    for i in nat:
+        if i == 0:
+            z: i == 0
+            v: T(i) == A = L.if_P1(z)
+            t1: T(i) in R = by(v, hA)
+            nb: ~(1 <= i) = linarith(z)
+            tl1: implies(1 <= i, T(i) == Set[a]()) = by(auto, nb)
+        else:
+            z: ~(i == 0)
+            v: T(i) == Set[a]() = L.if_not_P1(z)
+            t1: T(i) in R = by(v, e0)
+            tl1: implies(1 <= i, T(i) == Set[a]()) = by(auto, v)
+        t: T(i) in R = t1
+        tl: implies(1 <= i, T(i) == Set[a]()) = tl1
+    for i in nat:
+        for w in a:
+            if w in T(i):
+                y: w in T(i)
+                if ~(i == 0):
+                    z: ~(i == 0)
+                    v: T(i) == Set[a]() = L.if_not_P1(z)
+                    y1: w in Set[a]() = by(v, y)
+                    em: ~(w in Set[a]()) = L.member_empty
+                    bad: False = by(auto, y1, em)
+                i0: i == 0 = by(auto, bad)
+                v: T(i) == A = L.if_P1(i0)
+                ya: w in A = by(v, y)
+                yb: w in B = by(sub, ya)
+            tb: implies(w in T(i), w in B) = auto
+    for i in nat:
+        for j in nat:
+            for w in a:
+                if (w in T(i)) & (w in T(j)):
+                    x: (w in T(i)) & (w in T(j))
+                    em: ~(w in Set[a]()) = L.member_empty
+                    if ~(i == 0):
+                        z: ~(i == 0)
+                        v: T(i) == Set[a]() = L.if_not_P1(z)
+                        x1: w in T(i) = L.conjD1(x)
+                        y: w in Set[a]() = by(v, x1)
+                        b1: False = by(auto, y, em)
+                    if ~(j == 0):
+                        z: ~(j == 0)
+                        v: T(j) == Set[a]() = L.if_not_P1(z)
+                        x2: w in T(j) = L.conjD2(x)
+                        y: w in Set[a]() = by(v, x2)
+                        b2: False = by(auto, y, em)
+                    i0: i == 0 = by(auto, b1)
+                    j0: j == 0 = by(auto, b2)
+                    ij: i == j = linarith(i0, j0)
+                dj: implies((w in T(i)) & (w in T(j)), i == j) = by(auto, ij)
+    r = extend_pre_sub(h, hB, t, dj, tl, tb, k=Suc(0), T=lambda i: T(i), n=1)
+    s1: psum(lambda i: p(T(i)), Suc(0)) == psum(lambda i: p(T(i)), 0) + p(T(0)) = L.psum_def_2
+    s0: psum(lambda i: p(T(i)), 0) == 0 = L.psum_def_1
+    v0: T(0) == A = L.if_P1
+    v1: p(T(0)) == p(A) == p(A) = by(v0, L.eq_refl)
+    s2: psum(lambda i: p(T(i)), Suc(0)) == p(A) = linarith(s1, s0, v1)
+    return linarith(r, s2)
+
+
+@theorem(theory='measure_extension')
+def extend_pre_layer(R: Set[Set[a]], A: Set[a], S: Fn[nat, Set[a]], n: nat):
+    "The points of A that are covered first by the n-th set, as disjoint sets of the semiring."
+    h, hA, hS = given(is_semiring(R), A in R, all(S(k) in R for k in nat))
+    show(any(all(T(i) in R for i in nat) & (all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a) & (any(all(implies(m <= i, T(i) == Set[a]()) for i in nat) for m in nat) & all(any(w in T(i) for i in nat) == ((w in A) & ((w in S(n)) & ~any((k < n) & (w in S(k)) for k in nat))) for w in a))) for T in setseqs))
+    cl = L.conjD2(extend_semi_parts(h))
+    sn: S(n) in R = hS
+    both: (A in R) & (S(n) in R) = L.conjI(hA, sn)
+    k = cl(A, S(n))
+    inR: A & S(n) in R = by(k, both)
+    f1 = extend_fdu_single(h, inR)
+    f2 = extend_fdu_minus(h, f1, hS, C=Set[a](), n=n)
+    T1, h1 = choose(extend_fdu_elim(f2))
+    m, k1 = choose(h1)
+    t1 = L.conjD1(k1)
+    d1 = L.conjD1(L.conjD2(k1))
+    l1 = L.conjD1(L.conjD2(L.conjD2(k1)))
+    c1 = L.conjD2(L.conjD2(L.conjD2(k1)))
+    ex: any(all(implies(m2 <= i, T1(i) == Set[a]()) for i in nat) for m2 in nat) = by(l1, witness=m)
+    for w in a:
+        c2: (w in {w for w in a if (w in A & S(n)) & ~any((k < n) & (w in S(k)) for k in nat)}) == ((w in A & S(n)) & ~any((k < n) & (w in S(k)) for k in nat)) = L.member_collect
+        c3: (w in A & S(n)) == ((w in A) & (w in S(n))) = L.member_inter_iff
+        c4: (w in {w for w in a if (w in A & S(n)) & ~any((k < n) & (w in S(k)) for k in nat)}) == any(w in T1(i) for i in nat) = c1
+        c5: any(w in T1(i) for i in nat) == ((w in A) & ((w in S(n)) & ~any((k < n) & (w in S(k)) for k in nat))) = by(auto, c2, c3, c4)
+    both2 = L.conjI(t1, L.conjI(d1, L.conjI(ex, c5)))
+    return by(both2, witness=lambda i: T1(i))
+
+
+@theorem(theory='measure_extension')
+def extend_pre_subadd(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a], S: Fn[nat, Set[a]], b: real):
+    "A premeasure is countably subadditive."
+    h, hA, hS, cov, bd = given(is_premeasure(R, p), A in R, all(S(k) in R for k in nat), all(implies(w in A, any(w in S(n) for n in nat)) for w in a), all(psum(lambda i: p(S(i)), k) <= b for k in nat))
+    show(p(A) <= b)
+    s = L.conjD1(extend_pre_parts(h))
+    pn = L.conjD2(L.conjD2(extend_pre_parts(h)))
+    d = L.is_premeasure_def(h)
+    add = L.conjD2(L.conjD2(L.conjD2(d)))
+    for n in nat:
+        q = extend_pre_layer(s, hA, hS, n=n)
+    sk: any(all(all(V(n)(i) in R for i in nat) & (all(implies((w in V(n)(i)) & (w in V(n)(j)), i == j) for i in nat for j in nat for w in a) & (any(all(implies(m <= i, V(n)(i) == Set[a]()) for i in nat) for m in nat) & all(any(w in V(n)(i) for i in nat) == ((w in A) & ((w in S(n)) & ~any((k < n) & (w in S(k)) for k in nat))) for w in a))) for n in nat) for V in setsqs) = by(L.skolem_thm, q)
+    V, hV = choose(sk)
+    for n in nat:
+        hv = hV(n)
+        vt: all(V(n)(i) in R for i in nat) = L.conjD1(hv)
+        vd: all(implies((w in V(n)(i)) & (w in V(n)(j)), i == j) for i in nat for j in nat for w in a) = L.conjD1(L.conjD2(hv))
+        vl: any(all(implies(m <= i, V(n)(i) == Set[a]()) for i in nat) for m in nat) = L.conjD1(L.conjD2(L.conjD2(hv)))
+        vc: all(any(w in V(n)(i) for i in nat) == ((w in A) & ((w in S(n)) & ~any((k < n) & (w in S(k)) for k in nat))) for w in a) = L.conjD2(L.conjD2(L.conjD2(hv)))
+
+    def W(k: nat):
+        return V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k)))
+
+    for k in nat:
+        wR: W(k) in R = vt(pair_fst(extend_walk(k)), pair_snd(extend_walk(k)))
+    for k in nat:
+        for l in nat:
+            for w in a:
+                if (w in W(k)) & (w in W(l)):
+                    x: (w in W(k)) & (w in W(l))
+                    x1: w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k))) = L.conjD1(x)
+                    x2: w in V(pair_fst(extend_walk(l)))(pair_snd(extend_walk(l))) = L.conjD2(x)
+                    e1: any(w in V(pair_fst(extend_walk(k)))(i) for i in nat) = by(x1, witness=pair_snd(extend_walk(k)))
+                    e2: any(w in V(pair_fst(extend_walk(l)))(i) for i in nat) = by(x2, witness=pair_snd(extend_walk(l)))
+                    c1 = vc(pair_fst(extend_walk(k)))
+                    c2 = vc(pair_fst(extend_walk(l)))
+                    y1: (w in A) & ((w in S(pair_fst(extend_walk(k)))) & ~any((m < pair_fst(extend_walk(k))) & (w in S(m)) for m in nat)) = by(auto, c1, e1)
+                    y2: (w in A) & ((w in S(pair_fst(extend_walk(l)))) & ~any((m < pair_fst(extend_walk(l))) & (w in S(m)) for m in nat)) = by(auto, c2, e2)
+                    if pair_fst(extend_walk(k)) < pair_fst(extend_walk(l)):
+                        lt: pair_fst(extend_walk(k)) < pair_fst(extend_walk(l))
+                        z: any((m < pair_fst(extend_walk(l))) & (w in S(m)) for m in nat) = by(L.conjI(lt, L.conjD1(L.conjD2(y1))), witness=pair_fst(extend_walk(k)))
+                        bad: False = by(auto, z, L.conjD2(L.conjD2(y2)))
+                    if pair_fst(extend_walk(l)) < pair_fst(extend_walk(k)):
+                        lt: pair_fst(extend_walk(l)) < pair_fst(extend_walk(k))
+                        z: any((m < pair_fst(extend_walk(k))) & (w in S(m)) for m in nat) = by(L.conjI(lt, L.conjD1(L.conjD2(y2))), witness=pair_fst(extend_walk(l)))
+                        bad2: False = by(auto, z, L.conjD2(L.conjD2(y1)))
+                    n1: ~(pair_fst(extend_walk(k)) < pair_fst(extend_walk(l))) = by(auto, bad)
+                    n2: ~(pair_fst(extend_walk(l)) < pair_fst(extend_walk(k))) = by(auto, bad2)
+                    ef: pair_fst(extend_walk(k)) == pair_fst(extend_walk(l)) = linarith(n1, n2)
+                    x3: w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(l))) = by(ef, x2)
+                    both: (w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k)))) & (w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(l)))) = L.conjI(x1, x3)
+                    dd = vd(pair_fst(extend_walk(k)), pair_snd(extend_walk(k)), pair_snd(extend_walk(l)), w)
+                    eg: pair_snd(extend_walk(k)) == pair_snd(extend_walk(l)) = by(auto, dd, both)
+                    r: k == l = extend_walk_inj(ef, eg)
+                dj: implies((w in W(k)) & (w in W(l)), k == l) = by(auto, r)
+    for w in a:
+        if w in A:
+            y: w in A
+            ex: any(w in S(n) for n in nat) = by(cov, y)
+            n0, h0 = choose(ex)
+            fi: any((w in S(k)) & ~any((l < k) & (w in S(l)) for l in nat) for k in nat) = L.first_index(h0, Q=lambda k: w in S(k))
+            n, hn = choose(fi)
+            c1 = vc(n)
+            z: (w in A) & ((w in S(n)) & ~any((k < n) & (w in S(k)) for k in nat)) = L.conjI(y, hn)
+            e: any(w in V(n)(i) for i in nat) = by(auto, c1, z)
+            i, hi = choose(e)
+            le0: i <= n + i = linarith
+            wk: any((pair_fst(extend_walk(k)) == (n + i) - i) & (pair_snd(extend_walk(k)) == i) for k in nat) = extend_walk_surj(le0, s=n + i, j=i)
+            k, hk = choose(wk)
+            kk: (n + i) - i == n = linarith
+            h1: pair_fst(extend_walk(k)) == (n + i) - i = L.conjD1(hk)
+            e1: pair_fst(extend_walk(k)) == n = linarith(h1, kk)
+            e2: pair_snd(extend_walk(k)) == i = L.conjD2(hk)
+            wq: w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k))) = by(e1, e2, hi)
+            got: any(w in W(k) for k in nat) = by(wq, witness=k)
+        if any(w in W(k) for k in nat):
+            k, hk = choose(any(w in W(k) for k in nat))
+            hw: w in V(pair_fst(extend_walk(k)))(pair_snd(extend_walk(k))) = hk
+            e1x: any(w in V(pair_fst(extend_walk(k)))(i) for i in nat) = by(hw, witness=pair_snd(extend_walk(k)))
+            c2 = vc(pair_fst(extend_walk(k)))
+            yy: (w in A) & ((w in S(pair_fst(extend_walk(k)))) & ~any((m < pair_fst(extend_walk(k))) & (w in S(m)) for m in nat)) = by(auto, c2, e1x)
+            back: w in A = L.conjD1(yy)
+        cu: (w in {w for w in a if any(w in W(k) for k in nat)}) == any(w in W(k) for k in nat) = L.member_collect
+        ue: (w in {w for w in a if any(w in W(k) for k in nat)}) == (w in A) = by(auto, cu, got, back)
+    q: {w for w in a if any(w in W(k) for k in nat)} == A = L.member_ext(ue)
+    inR: {w for w in a if any(w in W(k) for k in nat)} in R = by(q, hA)
+    add1 = add(lambda k: W(k))
+    lim: seq_lim(psum(lambda n: p(W(n))), p({w for w in a if any(w in W(k) for k in nat)})) = by(add1, wR, dj, inR)
+    lim2: seq_lim(psum(lambda n: p(W(n))), p(A)) = by(q, lim)
+    for i in nat:
+        for j in nat:
+            vij: V(i)(j) in R = vt
+            nn: 0 <= p(V(i)(j)) = by(pn, vij)
+    for i in nat:
+        si: S(i) in R = hS
+        m, hm = choose(vl(i))
+        for j in nat:
+            for w in a:
+                if w in V(i)(j):
+                    y: w in V(i)(j)
+                    e1: any(w in V(i)(j) for j in nat) = by(y, witness=j)
+                    c2 = vc(i)
+                    yy: (w in A) & ((w in S(i)) & ~any((l < i) & (w in S(l)) for l in nat)) = by(auto, c2, e1)
+                    ins: w in S(i) = L.conjD1(L.conjD2(yy))
+                sb: implies(w in V(i)(j), w in S(i)) = auto
+        ti = vt(i)
+        di = vd(i)
+        for k in nat:
+            row: psum(lambda j: p(V(i)(j)), k) <= p(S(i)) = extend_pre_sub(h, si, ti, di, hm, sb, k=k, T=lambda j: V(i)(j), n=m)
+    for N in nat:
+        le: psum(lambda n: p(W(n)), N) <= b = extend_double_le(nn, row, bd, v=lambda i: lambda j: p(V(i)(j)), r=lambda i: p(S(i)), B=b, N=N)
+    cl: seq_lim(lambda n: b, b) = L.seq_lim_const
+    return L.seq_lim_le(lim2, cl, le)
