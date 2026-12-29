@@ -27,7 +27,7 @@
         {"args": "real_abs_bounds", "id": "14", "prevs": ["13"], "rule": "rewrite_fact_sym", "th": "is_nspace V, x ∈ nset V, y ∈ nset V ⊢ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)"},
         {"args": "y ∈ nset V", "id": "15", "prevs": ["14"], "rule": "implies_intr", "th": "is_nspace V, x ∈ nset V ⊢ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)"},
         {"args": "", "id": "16", "prevs": ["0", "1", "15"], "rule": "intros", "th": "⊢ is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)"}
-      ], "prop": ["is_nspace V ", "⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)"], "source": {"function": "banach_norm_diff", "line": 31, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "x": "'a", "y": "'a"}},
+      ], "prop": ["is_nspace V ", "⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)"], "source": {"function": "banach_norm_diff", "line": 32, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "x": "'a", "y": "'a"}},
     {"name": "banach_nlimit_squeeze", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀x. f x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. f x ∈ nset V ⊢ ∀x. f x ∈ nset V"},
@@ -48,12 +48,12 @@
         {"args": "tendsto_real g 0 net", "id": "16", "prevs": ["15"], "rule": "implies_intr", "th": "is_nspace V, ∀x. f x ∈ nset V, l ∈ nset V, ∀x. nnorm V (f x - l) ≤ g x ⊢ tendsto_real g 0 net ⟶ nlimit V f l net"},
         {"args": "", "id": "17", "prevs": ["2", "3", "16"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V ⊢ l ∈ nset V ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net"},
         {"args": "", "id": "18", "prevs": ["0", "1", "17"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net"}
-      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ l ∈ nset V ", "      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net"], "source": {"function": "banach_nlimit_squeeze", "line": 49, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "g": "'t ⇒ real", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ l ∈ nset V ", "      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net"], "source": {"function": "banach_nlimit_squeeze", "line": 50, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "g": "'t ⇒ real", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_norm_null", "num_gaps": 0, "proof": [
         {"args": "nlimit V f l net", "id": "0", "prevs": [], "rule": "assume", "th": "nlimit V f l net ⊢ nlimit V f l net"},
         {"args": "nlimit_def", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "nlimit V f l net ⊢ tendsto_real (λx. nnorm V (f x - l)) 0 net"},
         {"args": "nlimit V f l net", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x - l)) 0 net"}
-      ], "prop": "nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x - l)) 0 net", "source": {"function": "banach_nlimit_norm_null", "line": 67, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
+      ], "prop": "nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x - l)) 0 net", "source": {"function": "banach_nlimit_norm_null", "line": 68, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_const", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "l ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "l ∈ nset V ⊢ l ∈ nset V"},
@@ -65,7 +65,7 @@
         {"args": "reallim_const, {'a: 't, a: (0::real), net: net}", "id": "7", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ tendsto_real (λx. 0) 0 net"},
         {"args": "banach_nlimit_squeeze, {'a: 'a, 't: 't, V: V, f: λx::'t. l, g: λx::'t. (0::real), l: l, net: net}", "id": "8", "prevs": ["0", "2", "1", "6", "7"], "rule": "apply_theorem_for", "th": "is_nspace V, l ∈ nset V ⊢ nlimit V (λx. l) l net"},
         {"args": "", "id": "9", "prevs": ["0", "1", "8"], "rule": "intros", "th": "⊢ is_nspace V ⟶ l ∈ nset V ⟶ nlimit V (λx. l) l net"}
-      ], "prop": "is_nspace V ⟶ l ∈ nset V ⟶ nlimit V (λx. l) l net", "source": {"function": "banach_nlimit_const", "line": 74, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "net": "'t net"}},
+      ], "prop": "is_nspace V ⟶ l ∈ nset V ⟶ nlimit V (λx. l) l net", "source": {"function": "banach_nlimit_const", "line": 76, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_add", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀x. f x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. f x ∈ nset V ⊢ ∀x. f x ∈ nset V"},
@@ -96,7 +96,7 @@
         {"args": "", "id": "26", "prevs": ["4", "5", "25"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V, ∀x. g x ∈ nset V, l ∈ nset V ⊢ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net"},
         {"args": "", "id": "27", "prevs": ["2", "3", "26"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V ⊢ (∀x. g x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net"},
         {"args": "", "id": "28", "prevs": ["0", "1", "27"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ (∀x. g x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net"}
-      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ (∀x. g x ∈ nset V) ", "      ⟶ l ∈ nset V ", "         ⟶ k ∈ nset V ", "            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net"], "source": {"function": "banach_nlimit_add", "line": 89, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "g": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ (∀x. g x ∈ nset V) ", "      ⟶ l ∈ nset V ", "         ⟶ k ∈ nset V ", "            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net"], "source": {"function": "banach_nlimit_add", "line": 92, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "g": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_scale", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀x. f x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. f x ∈ nset V ⊢ ∀x. f x ∈ nset V"},
@@ -120,7 +120,7 @@
         {"args": "banach_nlimit_squeeze, {'a: 'a, 't: 't, V: V, f: λx. scale c0 (f x), g: λx. abs c0 * nnorm V (f x - l), l: scale c0 l, net: net}", "id": "19", "prevs": ["0", "6", "7", "14", "18"], "rule": "apply_theorem_for", "th": "is_nspace V, ∀x. f x ∈ nset V, l ∈ nset V, nlimit V f l net ⊢ nlimit V (λx. scale c0 (f x)) (scale c0 l) net"},
         {"args": "", "id": "20", "prevs": ["2", "3", "19"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V ⊢ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net"},
         {"args": "", "id": "21", "prevs": ["0", "1", "20"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net"}
-      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net"], "source": {"function": "banach_nlimit_scale", "line": 115, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "c0": "real", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net"], "source": {"function": "banach_nlimit_scale", "line": 118, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "c0": "real", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_vs_sub_sub", "num_gaps": 0, "proof": [
         {"args": "is_vset S", "id": "0", "prevs": [], "rule": "assume", "th": "is_vset S ⊢ is_vset S"},
         {"args": "vs_minus, {'a: 'a, S: S, x: p - q, y: l - k}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ p - q - (l - k) = p - q + scale (-1) (l - k)"},
@@ -136,7 +136,7 @@
         {"args": "vs_sub_add4, {'a: 'a, S: S, p: p, q: k, r: q, s: l}", "id": "11", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ p + k - (q + l) = p - q + (k - l)"},
         {"args": "p - q - (l - k) = p - l + (k - q)", "id": "12", "prevs": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"], "rule": "congruence", "th": "is_vset S ⊢ p - q - (l - k) = p - l + (k - q)"},
         {"args": "is_vset S", "id": "13", "prevs": ["12"], "rule": "implies_intr", "th": "⊢ is_vset S ⟶ p - q - (l - k) = p - l + (k - q)"}
-      ], "prop": "is_vset S ⟶ p - q - (l - k) = p - l + (k - q)", "source": {"function": "banach_vs_sub_sub", "line": 141, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "k": "'a", "l": "'a", "p": "'a", "q": "'a"}},
+      ], "prop": "is_vset S ⟶ p - q - (l - k) = p - l + (k - q)", "source": {"function": "banach_vs_sub_sub", "line": 145, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "k": "'a", "l": "'a", "p": "'a", "q": "'a"}},
     {"name": "banach_nlimit_sub", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀x. f x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. f x ∈ nset V ⊢ ∀x. f x ∈ nset V"},
@@ -169,7 +169,7 @@
         {"args": "", "id": "28", "prevs": ["4", "5", "27"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V, ∀x. g x ∈ nset V, l ∈ nset V ⊢ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net"},
         {"args": "", "id": "29", "prevs": ["2", "3", "28"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V ⊢ (∀x. g x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net"},
         {"args": "", "id": "30", "prevs": ["0", "1", "29"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ (∀x. g x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net"}
-      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ (∀x. g x ∈ nset V) ", "      ⟶ l ∈ nset V ", "         ⟶ k ∈ nset V ", "            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net"], "source": {"function": "banach_nlimit_sub", "line": 161, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "g": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ (∀x. g x ∈ nset V) ", "      ⟶ l ∈ nset V ", "         ⟶ k ∈ nset V ", "            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net"], "source": {"function": "banach_nlimit_sub", "line": 166, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "g": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_bounded_linear", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -201,7 +201,7 @@
         {"args": "", "id": "27", "prevs": ["4", "5", "26"], "rule": "intros", "th": "bounded_linear V W h, is_nspace W, ∀x. f x ∈ nset V, is_nspace V ⊢ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net"},
         {"args": "", "id": "28", "prevs": ["2", "3", "27"], "rule": "intros", "th": "is_nspace W, is_nspace V ⊢ bounded_linear V W h ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net"},
         {"args": "", "id": "29", "prevs": ["0", "1", "28"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W h ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net"}
-      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ bounded_linear V W h ", "      ⟶ (∀x. f x ∈ nset V) ", "         ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net"], "source": {"function": "banach_nlimit_bounded_linear", "line": 190, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "f": "'t ⇒ 'a", "h": "'a ⇒ 'b", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ bounded_linear V W h ", "      ⟶ (∀x. f x ∈ nset V) ", "         ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net"], "source": {"function": "banach_nlimit_bounded_linear", "line": 195, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "f": "'t ⇒ 'a", "h": "'a ⇒ 'b", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_unique", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "¬(trivial_limit net)", "id": "1", "prevs": [], "rule": "assume", "th": "¬(trivial_limit net) ⊢ ¬(trivial_limit net)"},
@@ -235,7 +235,7 @@
         {"args": "", "id": "29", "prevs": ["4", "5", "28"], "rule": "intros", "th": "¬(trivial_limit net), is_nspace V, l ∈ nset V, ∀x. f x ∈ nset V ⊢ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0"},
         {"args": "", "id": "30", "prevs": ["2", "3", "29"], "rule": "intros", "th": "¬(trivial_limit net), is_nspace V ⊢ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0"},
         {"args": "", "id": "31", "prevs": ["0", "1", "30"], "rule": "intros", "th": "⊢ is_nspace V ⟶ ¬(trivial_limit net) ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0"}
-      ], "prop": ["is_nspace V ", "⟶ ¬(trivial_limit net) ", "   ⟶ (∀x. f x ∈ nset V) ", "      ⟶ l ∈ nset V ", "         ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0"], "source": {"function": "banach_nlimit_unique", "line": 219, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ ¬(trivial_limit net) ", "   ⟶ (∀x. f x ∈ nset V) ", "      ⟶ l ∈ nset V ", "         ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0"], "source": {"function": "banach_nlimit_unique", "line": 224, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_unique_definite", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_definite V", "id": "1", "prevs": [], "rule": "assume", "th": "is_definite V ⊢ is_definite V"},
@@ -251,7 +251,7 @@
         {"args": "", "id": "11", "prevs": ["4", "5", "10"], "rule": "intros", "th": "is_nspace V, is_definite V, ¬(trivial_limit net), ∀x. f x ∈ nset V ⊢ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k"},
         {"args": "", "id": "12", "prevs": ["2", "3", "11"], "rule": "intros", "th": "is_nspace V, is_definite V ⊢ ¬(trivial_limit net) ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k"},
         {"args": "", "id": "13", "prevs": ["0", "1", "12"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_definite V ⟶ ¬(trivial_limit net) ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k"}
-      ], "prop": ["is_nspace V ", "⟶ is_definite V ", "   ⟶ ¬(trivial_limit net) ", "      ⟶ (∀x. f x ∈ nset V) ", "         ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k"], "source": {"function": "banach_nlimit_unique_definite", "line": 248, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ is_definite V ", "   ⟶ ¬(trivial_limit net) ", "      ⟶ (∀x. f x ∈ nset V) ", "         ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k"], "source": {"function": "banach_nlimit_unique_definite", "line": 253, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "k": "'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_norm", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀x. f x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. f x ∈ nset V ⊢ ∀x. f x ∈ nset V"},
@@ -266,7 +266,7 @@
         {"args": "reallim_shift", "id": "10", "prevs": ["9"], "rule": "rewrite_fact", "th": "is_nspace V, ∀x. f x ∈ nset V, l ∈ nset V, nlimit V f l net ⊢ tendsto_real (λt. nnorm V (f t)) (nnorm V l) net"},
         {"args": "", "id": "11", "prevs": ["2", "3", "10"], "rule": "intros", "th": "is_nspace V, ∀x. f x ∈ nset V ⊢ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λt. nnorm V (f t)) (nnorm V l) net"},
         {"args": "", "id": "12", "prevs": ["0", "1", "11"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀x. f x ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λt. nnorm V (f t)) (nnorm V l) net"}
-      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x)) (nnorm V l) net"], "source": {"function": "banach_nlimit_norm", "line": 258, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀x. f x ∈ nset V) ", "   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x)) (nnorm V l) net"], "source": {"function": "banach_nlimit_norm", "line": 263, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
     {"name": "banach_nlimit_sequentially", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀n. u n ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀n. u n ∈ nset V ⊢ ∀n. u n ∈ nset V"},
@@ -284,12 +284,12 @@
         {"args": "nlimit V u l sequentially ⟷ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))", "id": "13", "prevs": ["2", "3", "4", "12"], "rule": "congruence", "th": "is_nspace V, ∀n. u n ∈ nset V, l ∈ nset V ⊢ nlimit V u l sequentially ⟷ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))"},
         {"args": "l ∈ nset V", "id": "14", "prevs": ["13"], "rule": "implies_intr", "th": "is_nspace V, ∀n. u n ∈ nset V ⊢ l ∈ nset V ⟶ nlimit V u l sequentially ⟷ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))"},
         {"args": "", "id": "15", "prevs": ["0", "1", "14"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟷ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))"}
-      ], "prop": ["is_nspace V ", "⟶ (∀n. u n ∈ nset V) ", "   ⟶ l ∈ nset V ", "      ⟶ nlimit V u l sequentially ⟷ ", "         (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))"], "source": {"function": "banach_nlimit_sequentially", "line": 276, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "u": "nat ⇒ 'a"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀n. u n ∈ nset V) ", "   ⟶ l ∈ nset V ", "      ⟶ nlimit V u l sequentially ⟷ ", "         (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))"], "source": {"function": "banach_nlimit_sequentially", "line": 281, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "u": "nat ⇒ 'a"}},
     {"name": "banach_ncauchy_parts", "num_gaps": 0, "proof": [
         {"args": "ncauchy V u", "id": "0", "prevs": [], "rule": "assume", "th": "ncauchy V u ⊢ ncauchy V u"},
         {"args": "ncauchy_def", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "ncauchy V u ⊢ (∀n. u n ∈ nset V) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))"},
         {"args": "ncauchy V u", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ ncauchy V u ⟶ (∀n. u n ∈ nset V) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))"}
-      ], "prop": ["ncauchy V u ", "⟶ (∀n. u n ∈ nset V) ∧ ", "   (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))"], "source": {"function": "banach_ncauchy_parts", "line": 294, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
+      ], "prop": ["ncauchy V u ", "⟶ (∀n. u n ∈ nset V) ∧ ", "   (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))"], "source": {"function": "banach_ncauchy_parts", "line": 299, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
     {"name": "banach_nlimit_ncauchy", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀n. u n ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀n. u n ∈ nset V ⊢ ∀n. u n ∈ nset V"},
@@ -327,7 +327,7 @@
         {"args": "ncauchy_def", "id": "33", "prevs": ["32"], "rule": "rewrite_fact_sym", "th": "∀n. u n ∈ nset V, is_nspace V, l ∈ nset V, nlimit V u l sequentially ⊢ ncauchy V u"},
         {"args": "", "id": "34", "prevs": ["2", "3", "33"], "rule": "intros", "th": "∀n. u n ∈ nset V, is_nspace V ⊢ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u"},
         {"args": "", "id": "35", "prevs": ["0", "1", "34"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u"}
-      ], "prop": ["is_nspace V ", "⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u"], "source": {"function": "banach_nlimit_ncauchy", "line": 301, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "u": "nat ⇒ 'a"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u"], "source": {"function": "banach_nlimit_ncauchy", "line": 307, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "u": "nat ⇒ 'a"}},
     {"name": "banach_finite_bound", "num_gaps": 0, "proof": [
         {"args": "(n::nat) < 0", "id": "0", "prevs": [], "rule": "assume", "th": "(n::nat) < 0 ⊢ (n::nat) < 0"},
         {"args": "false", "id": "1", "prevs": ["0"], "rule": "nat_linarith", "th": "(n::nat) < 0 ⊢ false"},
@@ -374,7 +374,7 @@
         {"args": "∃B. ∀n. n < m ⟶ f n ≤ B", "id": "42", "prevs": ["41"], "rule": "implies_intr", "th": "⊢ (∃B. ∀n. n < m ⟶ f n ≤ B) ⟶ (∃B. ∀n. n < Suc m ⟶ f n ≤ B)"},
         {"args": "(m::nat)", "id": "43", "prevs": ["42"], "rule": "forall_intr", "th": "⊢ ∀m. (∃B. ∀n. n < m ⟶ f n ≤ B) ⟶ (∃B. ∀n. n < Suc m ⟶ f n ≤ B)"},
         {"args": "nat_induct, N, ∃B. ∀n. n < N ⟶ f n ≤ B", "id": "44", "prevs": ["5", "43"], "rule": "induct", "th": "⊢ ∃B. ∀n. n < N ⟶ f n ≤ B"}
-      ], "prop": "∃B. ∀n. n < N ⟶ f n ≤ B", "source": {"function": "banach_finite_bound", "line": 333, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"N": "nat", "f": "nat ⇒ real"}},
+      ], "prop": "∃B. ∀n. n < N ⟶ f n ≤ B", "source": {"function": "banach_finite_bound", "line": 339, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"N": "nat", "f": "nat ⇒ real"}},
     {"name": "banach_ncauchy_bounded", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "ncauchy V u", "id": "1", "prevs": [], "rule": "assume", "th": "ncauchy V u ⊢ ncauchy V u"},
@@ -426,7 +426,7 @@
         {"args": "(N::nat)", "id": "47", "prevs": ["46"], "rule": "forall_intr", "th": "is_nspace V, ncauchy V u ⊢ ∀N. (∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < 1) ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)"},
         {"args": "exE", "id": "48", "prevs": ["5", "47"], "rule": "apply_theorem", "th": "ncauchy V u, is_nspace V ⊢ ∃B. ∀n. nnorm V (u n) ≤ B"},
         {"args": "", "id": "49", "prevs": ["0", "1", "48"], "rule": "intros", "th": "⊢ is_nspace V ⟶ ncauchy V u ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)"}
-      ], "prop": "is_nspace V ⟶ ncauchy V u ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)", "source": {"function": "banach_ncauchy_bounded", "line": 365, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
+      ], "prop": "is_nspace V ⟶ ncauchy V u ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)", "source": {"function": "banach_ncauchy_bounded", "line": 372, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
     {"name": "banach_cauchy_subsequence", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "ncauchy V u", "id": "1", "prevs": [], "rule": "assume", "th": "ncauchy V u ⊢ ncauchy V u"},
@@ -477,7 +477,7 @@
         {"args": "nlimit V (λn. u (r n)) l sequentially", "id": "46", "prevs": ["45"], "rule": "implies_intr", "th": "is_nspace V, ncauchy V u, l ∈ nset V, ∀i. ∀j. i < j ⟶ r i < r j ⊢ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially"},
         {"args": "", "id": "47", "prevs": ["2", "3", "46"], "rule": "intros", "th": "is_nspace V, ncauchy V u ⊢ (∀i. ∀j. i < j ⟶ r i < r j) ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially"},
         {"args": "", "id": "48", "prevs": ["0", "1", "47"], "rule": "intros", "th": "⊢ is_nspace V ⟶ ncauchy V u ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially"}
-      ], "prop": ["is_nspace V ", "⟶ ncauchy V u ", "   ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ", "      ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially"], "source": {"function": "banach_cauchy_subsequence", "line": 400, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "r": "nat ⇒ nat", "u": "nat ⇒ 'a"}},
+      ], "prop": ["is_nspace V ", "⟶ ncauchy V u ", "   ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ", "      ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially"], "source": {"function": "banach_cauchy_subsequence", "line": 407, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "l": "'a", "r": "nat ⇒ nat", "u": "nat ⇒ 'a"}},
     {"name": "banach_vec_psum_in", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀i. u i ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀i. u i ∈ nset V ⊢ ∀i. u i ∈ nset V"},
@@ -494,7 +494,7 @@
         {"args": "(m::nat)", "id": "12", "prevs": ["11"], "rule": "forall_intr", "th": "is_nspace V, ∀i. u i ∈ nset V ⊢ ∀m. vec_psum u m ∈ nset V ⟶ vec_psum u (Suc m) ∈ nset V"},
         {"args": "nat_induct, n, vec_psum u n ∈ nset V", "id": "13", "prevs": ["4", "12"], "rule": "induct", "th": "is_nspace V, ∀i. u i ∈ nset V ⊢ vec_psum u n ∈ nset V"},
         {"args": "", "id": "14", "prevs": ["0", "1", "13"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ vec_psum u n ∈ nset V"}
-      ], "prop": "is_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ vec_psum u n ∈ nset V", "source": {"function": "banach_vec_psum_in", "line": 447, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "n": "nat", "u": "nat ⇒ 'a"}},
+      ], "prop": "is_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ vec_psum u n ∈ nset V", "source": {"function": "banach_vec_psum_in", "line": 454, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "n": "nat", "u": "nat ⇒ 'a"}},
     {"name": "banach_vs_add_sub_swap", "num_gaps": 0, "proof": [
         {"args": "is_vset S", "id": "0", "prevs": [], "rule": "assume", "th": "is_vset S ⊢ is_vset S"},
         {"args": "vs_minus, {'a: 'a, S: S, x: p + q, y: l}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ p + q - l = p + q + scale (-1) l"},
@@ -504,7 +504,7 @@
         {"args": "vs_assoc, {'a: 'a, S: S, x: p, y: q, z: scale (-1) l}", "id": "5", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ p + q + scale (-1) l = p + (q + scale (-1) l)"},
         {"args": "p + q - l = p - l + q", "id": "6", "prevs": ["1", "2", "3", "4", "5"], "rule": "congruence", "th": "is_vset S ⊢ p + q - l = p - l + q"},
         {"args": "is_vset S", "id": "7", "prevs": ["6"], "rule": "implies_intr", "th": "⊢ is_vset S ⟶ p + q - l = p - l + q"}
-      ], "prop": "is_vset S ⟶ p + q - l = p - l + q", "source": {"function": "banach_vs_add_sub_swap", "line": 466, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "l": "'a", "p": "'a", "q": "'a"}},
+      ], "prop": "is_vset S ⟶ p + q - l = p - l + q", "source": {"function": "banach_vs_add_sub_swap", "line": 474, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "l": "'a", "p": "'a", "q": "'a"}},
     {"name": "banach_psum_increment", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀j. u j ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀j. u j ∈ nset V ⊢ ∀j. u j ∈ nset V"},
@@ -533,14 +533,14 @@
         {"args": "(m::nat)", "id": "24", "prevs": ["23"], "rule": "forall_intr", "th": "is_nspace V, ∀j. u j ∈ nset V ⊢ ∀m. nnorm V (vec_psum u (i + m) - vec_psum u i) ≤ vec_psum (λj. nnorm V (u j)) (i + m) - vec_psum (λj. nnorm V (u j)) i ⟶ nnorm V (vec_psum u (i + Suc m) - vec_psum u i) ≤ vec_psum (λj. nnorm V (u j)) (i + Suc m) - vec_psum (λj. nnorm V (u j)) i"},
         {"args": "nat_induct, k, nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i", "id": "25", "prevs": ["8", "24"], "rule": "induct", "th": "is_nspace V, ∀j. u j ∈ nset V ⊢ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i"},
         {"args": "", "id": "26", "prevs": ["0", "1", "25"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀j. u j ∈ nset V) ⟶ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i"}
-      ], "prop": ["is_nspace V ", "⟶ (∀j. u j ∈ nset V) ", "   ⟶ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ ", "      vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i"], "source": {"function": "banach_psum_increment", "line": 478, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "i": "nat", "k": "nat", "u": "nat ⇒ 'a"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀j. u j ∈ nset V) ", "   ⟶ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ ", "      vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i"], "source": {"function": "banach_psum_increment", "line": 487, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "i": "nat", "k": "nat", "u": "nat ⇒ 'a"}},
     {"name": "banach_increasing_from", "num_gaps": 0, "proof": [
         {"args": "0 + n = n", "id": "0", "prevs": [], "rule": "nat_linarith", "th": "⊢ 0 + n = n"},
         {"args": "∀k. u k ≤ u (Suc k)", "id": "1", "prevs": [], "rule": "assume", "th": "∀k. u k ≤ u (Suc k) ⊢ ∀k. u k ≤ u (Suc k)"},
         {"args": "real_step_mono, {k: n, m: (0::nat), s: u}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "∀k. u k ≤ u (Suc k) ⊢ u 0 ≤ u (0 + n)"},
         {"args": "", "id": "3", "prevs": ["0", "2"], "rule": "rewrite_fact_with_prev", "th": "∀k. u k ≤ u (Suc k) ⊢ u 0 ≤ u n"},
         {"args": "∀k. u k ≤ u (Suc k)", "id": "4", "prevs": ["3"], "rule": "implies_intr", "th": "⊢ (∀k. u k ≤ u (Suc k)) ⟶ u 0 ≤ u n"}
-      ], "prop": "(∀k. u k ≤ u (Suc k)) ⟶ u 0 ≤ u n", "source": {"function": "banach_increasing_from", "line": 510, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat", "u": "nat ⇒ real"}},
+      ], "prop": "(∀k. u k ≤ u (Suc k)) ⟶ u 0 ≤ u n", "source": {"function": "banach_increasing_from", "line": 519, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat", "u": "nat ⇒ real"}},
     {"name": "banach_abs_between", "num_gaps": 0, "proof": [
         {"args": "l ≤ y", "id": "0", "prevs": [], "rule": "assume", "th": "l ≤ y ⊢ l ≤ y"},
         {"args": "y ≤ B", "id": "1", "prevs": [], "rule": "assume", "th": "y ≤ B ⊢ y ≤ B"},
@@ -560,7 +560,7 @@
         {"args": "conjI", "id": "15", "prevs": ["14", "7"], "rule": "apply_theorem", "th": "l ≤ y, y ≤ B ⊢ -(max (abs B) (abs l)) ≤ y ∧ y ≤ max (abs B) (abs l)"},
         {"args": "real_abs_bounds", "id": "16", "prevs": ["15"], "rule": "rewrite_fact_sym", "th": "l ≤ y, y ≤ B ⊢ abs y ≤ max (abs B) (abs l)"},
         {"args": "", "id": "17", "prevs": ["0", "1", "16"], "rule": "intros", "th": "⊢ l ≤ y ⟶ y ≤ B ⟶ abs y ≤ max (abs B) (abs l)"}
-      ], "prop": "l ≤ y ⟶ y ≤ B ⟶ abs y ≤ max (abs B) (abs l)", "source": {"function": "banach_abs_between", "line": 519, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"B": "real", "l": "real", "y": "real"}},
+      ], "prop": "l ≤ y ⟶ y ≤ B ⟶ abs y ≤ max (abs B) (abs l)", "source": {"function": "banach_abs_between", "line": 529, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"B": "real", "l": "real", "y": "real"}},
     {"name": "banach_increasing_bounded", "num_gaps": 0, "proof": [
         {"args": "∀n. u n ≤ u (Suc n)", "id": "0", "prevs": [], "rule": "assume", "th": "∀n. u n ≤ u (Suc n) ⊢ ∀n. u n ≤ u (Suc n)"},
         {"args": "∀n. u n ≤ B", "id": "1", "prevs": [], "rule": "assume", "th": "∀n. u n ≤ B ⊢ ∀n. u n ≤ B"},
@@ -587,7 +587,7 @@
         {"args": "disjI1, {A: ∀n. u n ≤ u (Suc n), B: ∀n. u (Suc n) ≤ u n}", "id": "22", "prevs": ["0"], "rule": "apply_theorem_for", "th": "∀n. u n ≤ u (Suc n) ⊢ (∀n. u n ≤ u (Suc n)) ∨ (∀n. u (Suc n) ≤ u n)"},
         {"args": "convergent_real_bounded_monotone, {s: u}", "id": "23", "prevs": ["21", "22"], "rule": "apply_theorem_for", "th": "∀n. u n ≤ u (Suc n), ∀n. u n ≤ B ⊢ ∃s. tendsto_real u s sequentially"},
         {"args": "", "id": "24", "prevs": ["0", "1", "23"], "rule": "intros", "th": "⊢ (∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ B) ⟶ (∃s. tendsto_real u s sequentially)"}
-      ], "prop": "(∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ B) ⟶ (∃s. tendsto_real u s sequentially)", "source": {"function": "banach_increasing_bounded", "line": 537, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"B": "real", "u": "nat ⇒ real"}},
+      ], "prop": "(∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ B) ⟶ (∃s. tendsto_real u s sequentially)", "source": {"function": "banach_increasing_bounded", "line": 548, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"B": "real", "u": "nat ⇒ real"}},
     {"name": "banach_series_converges", "num_gaps": 0, "proof": [
         {"args": "is_banach V", "id": "0", "prevs": [], "rule": "assume", "th": "is_banach V ⊢ is_banach V"},
         {"args": "∀i. u i ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀i. u i ∈ nset V ⊢ ∀i. u i ∈ nset V"},
@@ -664,7 +664,7 @@
         {"args": "exE", "id": "72", "prevs": ["10", "71"], "rule": "apply_theorem", "th": "is_banach V, ∀i. u i ∈ nset V, ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B ⊢ ∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially"},
         {"args": "∀n. vec_psum (λj. nnorm V (u j)) n ≤ B", "id": "73", "prevs": ["72"], "rule": "implies_intr", "th": "is_banach V, ∀i. u i ∈ nset V ⊢ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)"},
         {"args": "", "id": "74", "prevs": ["0", "1", "73"], "rule": "intros", "th": "⊢ is_banach V ⟶ (∀i. u i ∈ nset V) ⟶ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)"}
-      ], "prop": ["is_banach V ", "⟶ (∀i. u i ∈ nset V) ", "   ⟶ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ", "      ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)"], "source": {"function": "banach_series_converges", "line": 557, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"B": "real", "V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
+      ], "prop": ["is_banach V ", "⟶ (∀i. u i ∈ nset V) ", "   ⟶ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ", "      ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)"], "source": {"function": "banach_series_converges", "line": 568, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"B": "real", "V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
     {"name": "banach_psum_telescope", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀i. w i ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀i. w i ∈ nset V ⊢ ∀i. w i ∈ nset V"},
@@ -689,7 +689,7 @@
         {"args": "∀i. v i ∈ nset V", "id": "20", "prevs": ["19"], "rule": "implies_intr", "th": "is_nspace V, v 0 = w 0, ∀i. v (Suc i) = w (Suc i) - w i ⊢ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k"},
         {"args": "∀i. v (Suc i) = w (Suc i) - w i", "id": "21", "prevs": ["20"], "rule": "implies_intr", "th": "is_nspace V, v 0 = w 0 ⊢ (∀i. v (Suc i) = w (Suc i) - w i) ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k"},
         {"args": "", "id": "22", "prevs": ["0", "1", "2", "21"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀i. w i ∈ nset V) ⟶ v 0 = w 0 ⟶ (∀i. v (Suc i) = w (Suc i) - w i) ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k"}
-      ], "prop": ["is_nspace V ", "⟶ (∀i. w i ∈ nset V) ", "   ⟶ v 0 = w 0 ", "      ⟶ (∀i. v (Suc i) = w (Suc i) - w i) ", "         ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k"], "source": {"function": "banach_psum_telescope", "line": 618, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "k": "nat", "v": "nat ⇒ 'a", "w": "nat ⇒ 'a"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀i. w i ∈ nset V) ", "   ⟶ v 0 = w 0 ", "      ⟶ (∀i. v (Suc i) = w (Suc i) - w i) ", "         ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k"], "source": {"function": "banach_psum_telescope", "line": 629, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "k": "nat", "v": "nat ⇒ 'a", "w": "nat ⇒ 'a"}},
     {"name": "banach_half_powers", "num_gaps": 0, "proof": [
         {"args": "0 < 1 / 2", "id": "0", "prevs": [], "rule": "real_linarith", "th": "⊢ 0 < 1 / 2"},
         {"args": "real_pow_lt, {n: n, x: 1 / 2}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "⊢ 0 < (1 / 2) ^ n"},
@@ -699,7 +699,7 @@
         {"args": "conjI", "id": "5", "prevs": ["3", "4"], "rule": "apply_theorem", "th": "⊢ (1 / 2) ^ Suc n ≤ (1 / 2) ^ n / 2 ∧ (1 / 2) ^ n / 2 ≤ (1 / 2) ^ Suc n"},
         {"args": "real_le_antisym", "id": "6", "prevs": ["5"], "rule": "rewrite_fact", "th": "⊢ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2"},
         {"args": "conjI, {A: 0 < (1 / 2) ^ n, B: (1 / 2) ^ Suc n = (1 / 2) ^ n / 2}", "id": "7", "prevs": ["1", "6"], "rule": "apply_theorem_for", "th": "⊢ 0 < (1 / 2) ^ n ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2"}
-      ], "prop": "0 < (1 / 2) ^ n ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2", "source": {"function": "banach_half_powers", "line": 641, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat"}},
+      ], "prop": "0 < (1 / 2) ^ n ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2", "source": {"function": "banach_half_powers", "line": 653, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat"}},
     {"name": "banach_fast_norm_sums", "num_gaps": 0, "proof": [
         {"args": "vec_psum_def_2, {'a: real, n: (0::nat), u: a}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ vec_psum a (Suc 0) = vec_psum a 0 + a 0"},
         {"args": "vec_psum_def_1, {'a: real, u: a}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ vec_psum a 0 = scale 0 (a 0)"},
@@ -723,7 +723,7 @@
         {"args": "nat_induct, k, vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k", "id": "19", "prevs": ["6", "18"], "rule": "induct", "th": "∀i. a (Suc i) ≤ (1 / 2) ^ i ⊢ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k"},
         {"args": "∀i. a (Suc i) ≤ (1 / 2) ^ i", "id": "20", "prevs": ["19"], "rule": "implies_intr", "th": "⊢ (∀i. a (Suc i) ≤ (1 / 2) ^ i) ⟶ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k"},
         {"args": "0 ≤ a 0", "id": "21", "prevs": ["20"], "rule": "implies_intr", "th": "⊢ 0 ≤ a 0 ⟶ (∀i. a (Suc i) ≤ (1 / 2) ^ i) ⟶ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k"}
-      ], "prop": ["0 ≤ a 0 ", "⟶ (∀i. a (Suc i) ≤ (1 / 2) ^ i) ⟶ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k"], "source": {"function": "banach_fast_norm_sums", "line": 651, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"a": "nat ⇒ real", "k": "nat"}},
+      ], "prop": ["0 ≤ a 0 ", "⟶ (∀i. a (Suc i) ≤ (1 / 2) ^ i) ⟶ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k"], "source": {"function": "banach_fast_norm_sums", "line": 664, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"a": "nat ⇒ real", "k": "nat"}},
     {"name": "banach_nat_step", "num_gaps": 0, "proof": [
         {"args": "i + Suc 0 = Suc i", "id": "0", "prevs": [], "rule": "nat_linarith", "th": "⊢ i + Suc 0 = Suc i"},
         {"args": "∀k. r k < r (Suc k)", "id": "1", "prevs": [], "rule": "assume", "th": "∀k. r k < r (Suc k) ⊢ ∀k. r k < r (Suc k)"},
@@ -740,7 +740,7 @@
         {"args": "(m::nat)", "id": "12", "prevs": ["11"], "rule": "forall_intr", "th": "∀k. r k < r (Suc k) ⊢ ∀m. r i < r (i + Suc m) ⟶ r i < r (i + Suc (Suc m))"},
         {"args": "nat_induct, d, r i < r (i + Suc d)", "id": "13", "prevs": ["3", "12"], "rule": "induct", "th": "∀k. r k < r (Suc k) ⊢ r i < r (i + Suc d)"},
         {"args": "∀k. r k < r (Suc k)", "id": "14", "prevs": ["13"], "rule": "implies_intr", "th": "⊢ (∀k. r k < r (Suc k)) ⟶ r i < r (i + Suc d)"}
-      ], "prop": "(∀k. r k < r (Suc k)) ⟶ r i < r (i + Suc d)", "source": {"function": "banach_nat_step", "line": 679, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"d": "nat", "i": "nat", "r": "nat ⇒ nat"}},
+      ], "prop": "(∀k. r k < r (Suc k)) ⟶ r i < r (i + Suc d)", "source": {"function": "banach_nat_step", "line": 692, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"d": "nat", "i": "nat", "r": "nat ⇒ nat"}},
     {"name": "banach_nat_strict", "num_gaps": 0, "proof": [
         {"args": "∀k. r k < r (Suc k)", "id": "0", "prevs": [], "rule": "assume", "th": "∀k. r k < r (Suc k) ⊢ ∀k. r k < r (Suc k)"},
         {"args": "i, nat", "id": "1", "prevs": [], "rule": "variable", "th": "⊢ _VAR (i::nat)"},
@@ -750,7 +750,7 @@
         {"args": "banach_nat_step, {d: (j::nat) - i - 1, i: (i::nat), r: r}", "id": "5", "prevs": ["0"], "rule": "apply_theorem_for", "th": "∀k. r k < r (Suc k) ⊢ r i < r (i + Suc (j - i - 1))"},
         {"args": "", "id": "6", "prevs": ["4", "5"], "rule": "rewrite_fact_with_prev", "th": "(i::nat) < j, ∀k. r k < r (Suc k) ⊢ r i < r j"},
         {"args": "", "id": "7", "prevs": ["0", "1", "2", "3", "6"], "rule": "intros", "th": "⊢ (∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)"}
-      ], "prop": "(∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)", "source": {"function": "banach_nat_strict", "line": 699, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"r": "nat ⇒ nat"}},
+      ], "prop": "(∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)", "source": {"function": "banach_nat_strict", "line": 713, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"r": "nat ⇒ nat"}},
     {"name": "banach_nat_at", "num_gaps": 0, "proof": [
         {"args": "P 0", "id": "0", "prevs": [], "rule": "assume", "th": "P 0 ⊢ P 0"},
         {"args": "∀m. P (Suc m)", "id": "1", "prevs": [], "rule": "assume", "th": "∀m. P (Suc m) ⊢ ∀m. P (Suc m)"},
@@ -762,14 +762,14 @@
         {"args": "(j::nat)", "id": "7", "prevs": ["6"], "rule": "forall_intr", "th": "∀m. P (Suc m) ⊢ ∀j. P j ⟶ P (Suc j)"},
         {"args": "nat_induct, k, P k", "id": "8", "prevs": ["0", "7"], "rule": "induct", "th": "P 0, ∀m. P (Suc m) ⊢ P k"},
         {"args": "", "id": "9", "prevs": ["0", "1", "8"], "rule": "intros", "th": "⊢ P 0 ⟶ (∀m. P (Suc m)) ⟶ P k"}
-      ], "prop": "P 0 ⟶ (∀m. P (Suc m)) ⟶ P k", "source": {"function": "banach_nat_at", "line": 712, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"P": "nat ⇒ bool", "k": "nat"}},
+      ], "prop": "P 0 ⟶ (∀m. P (Suc m)) ⟶ P k", "source": {"function": "banach_nat_at", "line": 727, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"P": "nat ⇒ bool", "k": "nat"}},
     {"name": "banach_nat_all", "num_gaps": 0, "proof": [
         {"args": "P 0", "id": "0", "prevs": [], "rule": "assume", "th": "P 0 ⊢ P 0"},
         {"args": "∀m. P (Suc m)", "id": "1", "prevs": [], "rule": "assume", "th": "∀m. P (Suc m) ⊢ ∀m. P (Suc m)"},
         {"args": "banach_nat_at, {P: P, k: (k::nat)}", "id": "2", "prevs": ["0", "1"], "rule": "apply_theorem_for", "th": "P 0, ∀m. P (Suc m) ⊢ P k"},
         {"args": "(k::nat)", "id": "3", "prevs": ["2"], "rule": "forall_intr", "th": "P 0, ∀m. P (Suc m) ⊢ ∀k. P k"},
         {"args": "", "id": "4", "prevs": ["0", "1", "3"], "rule": "intros", "th": "⊢ P 0 ⟶ (∀m. P (Suc m)) ⟶ (∀k. P k)"}
-      ], "prop": "P 0 ⟶ (∀m. P (Suc m)) ⟶ (∀k. P k)", "source": {"function": "banach_nat_all", "line": 724, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"P": "nat ⇒ bool"}},
+      ], "prop": "P 0 ⟶ (∀m. P (Suc m)) ⟶ (∀k. P k)", "source": {"function": "banach_nat_all", "line": 740, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"P": "nat ⇒ bool"}},
     {"name": "banach_complete_of_series", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)", "id": "1", "prevs": [], "rule": "assume", "th": "∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially) ⊢ ∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)"},
@@ -875,7 +875,7 @@
         {"args": "conjI, {A: is_nspace V, B: ∀u. ncauchy V u ⟶ (∃l. l ∈ nset V ∧ nlimit V u l sequentially)}", "id": "101", "prevs": ["0", "100"], "rule": "apply_theorem_for", "th": "is_nspace V, ∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially) ⊢ is_nspace V ∧ (∀u. ncauchy V u ⟶ (∃l. l ∈ nset V ∧ nlimit V u l sequentially))"},
         {"args": "is_banach_def", "id": "102", "prevs": ["101"], "rule": "rewrite_fact_sym", "th": "is_nspace V, ∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially) ⊢ is_banach V"},
         {"args": "", "id": "103", "prevs": ["0", "1", "102"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ⟶ is_banach V"}
-      ], "prop": ["is_nspace V ", "⟶ (∀u. (∀i. u i ∈ nset V) ", "      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ", "         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ", "   ⟶ is_banach V"], "source": {"function": "banach_complete_of_series", "line": 733, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀u. (∀i. u i ∈ nset V) ", "      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ", "         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ", "   ⟶ is_banach V"], "source": {"function": "banach_complete_of_series", "line": 750, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
     {"name": "banach_of_series", "num_gaps": 0, "proof": [
         {"args": "classical, {A: is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))) ∨ ¬(is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)))"},
         {"args": "is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))", "id": "1", "prevs": [], "rule": "assume", "th": "is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ⊢ is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))"},
@@ -931,7 +931,7 @@
         {"args": "¬(is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)))", "id": "51", "prevs": ["50"], "rule": "implies_intr", "th": "is_nspace V ⊢ ¬(is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))) ⟶ is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))"},
         {"args": "disjE, {A: is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)), B: ¬(is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))), C: is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))}", "id": "52", "prevs": ["0", "2", "51"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))"},
         {"args": "is_nspace V", "id": "53", "prevs": ["52"], "rule": "implies_intr", "th": "⊢ is_nspace V ⟶ is_banach V ⟷ (∀u. (∀i. u i ∈ nset V) ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))"}
-      ], "prop": ["is_nspace V ", "⟶ is_banach V ⟷ ", "   (∀u. (∀i. u i ∈ nset V) ", "      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ", "         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))"], "source": {"function": "banach_of_series", "line": 856, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
+      ], "prop": ["is_nspace V ", "⟶ is_banach V ⟷ ", "   (∀u. (∀i. u i ∈ nset V) ", "      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ", "         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))"], "source": {"function": "banach_of_series", "line": 873, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
     {"name": "banach_mcauchy", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_definite V", "id": "1", "prevs": [], "rule": "assume", "th": "is_definite V ⊢ is_definite V"},
@@ -944,8 +944,8 @@
         {"args": "mcauchy_def, {'a: 'a, m: nmetric V, u: u}", "id": "8", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ mcauchy (nmetric V) u ⟷ (∀n. u n ∈ mspace (nmetric V)) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ mdist (nmetric V) (Pair (u i) (u j)) < e))"},
         {"args": "mcauchy (nmetric V) u ⟷ ncauchy V u", "id": "9", "prevs": ["2", "3", "7", "8"], "rule": "congruence", "th": "is_nspace V, is_definite V ⊢ mcauchy (nmetric V) u ⟷ ncauchy V u"},
         {"args": "", "id": "10", "prevs": ["0", "1", "9"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_definite V ⟶ mcauchy (nmetric V) u ⟷ ncauchy V u"}
-      ], "prop": "is_nspace V ⟶ is_definite V ⟶ mcauchy (nmetric V) u ⟷ ncauchy V u", "source": {"function": "banach_mcauchy", "line": 882, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
-    {"name": "banach_is_banach_mcomplete", "num_gaps": 0, "proof": [
+      ], "prop": "is_nspace V ⟶ is_definite V ⟶ mcauchy (nmetric V) u ⟷ ncauchy V u", "source": {"function": "banach_mcauchy", "line": 899, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "nat ⇒ 'a"}},
+    {"name": "is_banach_mcomplete", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_definite V", "id": "1", "prevs": [], "rule": "assume", "th": "is_definite V ⊢ is_definite V"},
         {"args": "classical, {A: is_banach V ⟷ mcomplete (nmetric V)}", "id": "2", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (is_banach V ⟷ mcomplete (nmetric V)) ∨ ¬(is_banach V ⟷ mcomplete (nmetric V))"},
@@ -1024,7 +1024,7 @@
         {"args": "¬(is_banach V ⟷ mcomplete (nmetric V))", "id": "75", "prevs": ["74"], "rule": "implies_intr", "th": "is_nspace V, is_definite V ⊢ ¬(is_banach V ⟷ mcomplete (nmetric V)) ⟶ is_banach V ⟷ mcomplete (nmetric V)"},
         {"args": "disjE, {A: is_banach V ⟷ mcomplete (nmetric V), B: ¬(is_banach V ⟷ mcomplete (nmetric V)), C: is_banach V ⟷ mcomplete (nmetric V)}", "id": "76", "prevs": ["2", "4", "75"], "rule": "apply_theorem_for", "th": "is_nspace V, is_definite V ⊢ is_banach V ⟷ mcomplete (nmetric V)"},
         {"args": "", "id": "77", "prevs": ["0", "1", "76"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_definite V ⟶ is_banach V ⟷ mcomplete (nmetric V)"}
-      ], "prop": "is_nspace V ⟶ is_definite V ⟶ is_banach V ⟷ mcomplete (nmetric V)", "source": {"function": "banach_is_banach_mcomplete", "line": 896, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
+      ], "prop": "is_nspace V ⟶ is_definite V ⟶ is_banach V ⟷ mcomplete (nmetric V)", "source": {"function": "is_banach_mcomplete", "line": 914, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
     {"name": "banach_ntopology_laws", "num_gaps": 0, "proof": [
         {"args": "member_collect, {'a: 'a set, P: λu. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))), x: (v::'a set)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ v ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟷ v ⊆ nset V ∧ (∀x. x ∈ v ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ v)))"},
         {"args": "(v::'a set)", "id": "1", "prevs": ["0"], "rule": "forall_intr", "th": "⊢ ∀v. v ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟷ v ⊆ nset V ∧ (∀x. x ∈ v ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ v)))"},
@@ -1182,8 +1182,8 @@
         {"args": "conjI, {A: ∀s. ∀t. s ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ∧ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ s ∩ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}, B: ∀k. k ⊆ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ ⋃k ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃q. 0 < q ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < q ⟶ y ∈ u)))}}", "id": "153", "prevs": ["93", "152"], "rule": "apply_theorem_for", "th": "⊢ (∀s. ∀t. s ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ∧ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ s ∩ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}) ∧ (∀k. k ⊆ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ ⋃k ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})"},
         {"args": "conjI, {A: ∅ ∈ {u. u ⊆ nset V ∧ (∀x1. x1 ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x1) < r ⟶ y ∈ u)))}, B: (∀s. ∀t. s ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ∧ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ s ∩ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}) ∧ (∀k. k ⊆ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ ⋃k ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})}", "id": "154", "prevs": ["14", "153"], "rule": "apply_theorem_for", "th": "⊢ ∅ ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ∧ (∀s. ∀t. s ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ∧ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ s ∩ t ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}) ∧ (∀k. k ⊆ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))} ⟶ ⋃k ∈ {u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})"},
         {"args": "istopology_def", "id": "155", "prevs": ["154"], "rule": "rewrite_fact_sym", "th": "⊢ istopology ({u. u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})"}
-      ], "prop": ["istopology ", "  ({u. u ⊆ nset V ∧ ", "   (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})"], "source": {"function": "banach_ntopology_laws", "line": 954, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
-    {"name": "banach_open_in_ntopology", "num_gaps": 0, "proof": [
+      ], "prop": ["istopology ", "  ({u. u ⊆ nset V ∧ ", "   (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})"], "source": {"function": "banach_ntopology_laws", "line": 972, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
+    {"name": "open_in_ntopology", "num_gaps": 0, "proof": [
         {"args": "classical, {A: open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))) ∨ ¬(open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))))"},
         {"args": "open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))", "id": "1", "prevs": [], "rule": "assume", "th": "open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⊢ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
         {"args": "open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟶ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
@@ -1199,10 +1199,10 @@
         {"args": "falseE, {A: open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}", "id": "12", "prevs": ["11"], "rule": "apply_theorem_for", "th": "¬(open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))) ⊢ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
         {"args": "¬(open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))))", "id": "13", "prevs": ["12"], "rule": "implies_intr", "th": "⊢ ¬(open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))) ⟶ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
         {"args": "disjE, {A: open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))), B: ¬(open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))), C: open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))}", "id": "14", "prevs": ["0", "2", "13"], "rule": "apply_theorem_for", "th": "⊢ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"}
-      ], "prop": ["open_in (ntopology V) u ⟷ ", "u ⊆ nset V ∧ ", "(∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"], "source": {"function": "banach_open_in_ntopology", "line": 1056, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "'a set"}},
-    {"name": "banach_topspace_ntopology", "num_gaps": 0, "proof": [
+      ], "prop": ["open_in (ntopology V) u ⟷ ", "u ⊆ nset V ∧ ", "(∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"], "source": {"function": "open_in_ntopology", "line": 1075, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "u": "'a set"}},
+    {"name": "topspace_ntopology", "num_gaps": 0, "proof": [
         {"args": "open_in_topspace, {'a: 'a, top: ntopology V}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ open_in (ntopology V) (topspace (ntopology V))"},
-        {"args": "banach_open_in_ntopology", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "⊢ topspace (ntopology V) ⊆ nset V ∧ (∀x. x ∈ topspace (ntopology V) ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ topspace (ntopology V))))"},
+        {"args": "open_in_ntopology", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "⊢ topspace (ntopology V) ⊆ nset V ∧ (∀x. x ∈ topspace (ntopology V) ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ topspace (ntopology V))))"},
         {"args": "conjD1, {A: topspace (ntopology V) ⊆ nset V, B: ∀x. x ∈ topspace (ntopology V) ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ topspace (ntopology V)))}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "⊢ topspace (ntopology V) ⊆ nset V"},
         {"args": "subset_def", "id": "3", "prevs": ["2"], "rule": "rewrite_fact", "th": "⊢ ∀x. x ∈ topspace (ntopology V) ⟶ x ∈ nset V"},
         {"args": "(x::'a)", "id": "4", "prevs": ["3"], "rule": "forall_elim", "th": "⊢ x ∈ topspace (ntopology V) ⟶ x ∈ nset V"},
@@ -1220,15 +1220,15 @@
         {"args": "x ∈ nset V", "id": "16", "prevs": ["15"], "rule": "implies_intr", "th": "⊢ x ∈ nset V ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ nset V))"},
         {"args": "(x::'a)", "id": "17", "prevs": ["16"], "rule": "forall_intr", "th": "⊢ ∀x. x ∈ nset V ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ nset V))"},
         {"args": "conjI", "id": "18", "prevs": ["8", "17"], "rule": "apply_theorem", "th": "⊢ nset V ⊆ nset V ∧ (∀x. x ∈ nset V ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ nset V)))"},
-        {"args": "banach_open_in_ntopology", "id": "19", "prevs": ["18"], "rule": "rewrite_fact_sym", "th": "⊢ open_in (ntopology V) (nset V)"},
+        {"args": "open_in_ntopology", "id": "19", "prevs": ["18"], "rule": "rewrite_fact_sym", "th": "⊢ open_in (ntopology V) (nset V)"},
         {"args": "open_in_subset, {'a: 'a, s: nset V, top: ntopology V}", "id": "20", "prevs": ["19"], "rule": "apply_theorem_for", "th": "⊢ nset V ⊆ topspace (ntopology V)"},
         {"args": "subset_def", "id": "21", "prevs": ["20"], "rule": "rewrite_fact", "th": "⊢ ∀x. x ∈ nset V ⟶ x ∈ topspace (ntopology V)"},
         {"args": "(x::'a)", "id": "22", "prevs": ["21"], "rule": "forall_elim", "th": "⊢ x ∈ nset V ⟶ x ∈ topspace (ntopology V)"},
         {"args": "iffI", "id": "23", "prevs": ["4", "22"], "rule": "apply_theorem", "th": "⊢ x ∈ topspace (ntopology V) ⟷ x ∈ nset V"},
         {"args": "(x::'a)", "id": "24", "prevs": ["23"], "rule": "forall_intr", "th": "⊢ ∀x. x ∈ topspace (ntopology V) ⟷ x ∈ nset V"},
         {"args": "set_equal_iff", "id": "25", "prevs": ["24"], "rule": "rewrite_fact_sym", "th": "⊢ topspace (ntopology V) = nset V"}
-      ], "prop": "topspace (ntopology V) = nset V", "source": {"function": "banach_topspace_ntopology", "line": 1067, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
-    {"name": "banach_ball_open", "num_gaps": 0, "proof": [
+      ], "prop": "topspace (ntopology V) = nset V", "source": {"function": "topspace_ntopology", "line": 1086, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
+    {"name": "ntopology_ball_open", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "x ∈ nset V ⊢ x ∈ nset V"},
         {"args": "member_collect, {'a: 'a, P: λy. y ∈ nset V ∧ nnorm V (y - x) < r, x: (y::'a)}", "id": "2", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ y ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r} ⟷ y ∈ nset V ∧ nnorm V (y - x) < r"},
@@ -1260,10 +1260,10 @@
         {"args": "y ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r}", "id": "28", "prevs": ["27"], "rule": "implies_intr", "th": "is_nspace V, x ∈ nset V ⊢ y ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r} ⟶ (∃q. 0 < q ∧ (∀z. z ∈ nset V ⟶ nnorm V (z - y) < q ⟶ z ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r}))"},
         {"args": "(y::'a)", "id": "29", "prevs": ["28"], "rule": "forall_intr", "th": "is_nspace V, x ∈ nset V ⊢ ∀y. y ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r} ⟶ (∃q. 0 < q ∧ (∀z. z ∈ nset V ⟶ nnorm V (z - y) < q ⟶ z ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r}))"},
         {"args": "conjI", "id": "30", "prevs": ["8", "29"], "rule": "apply_theorem", "th": "is_nspace V, x ∈ nset V ⊢ {y. y ∈ nset V ∧ nnorm V (y - x) < r} ⊆ nset V ∧ (∀y. y ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r} ⟶ (∃q. 0 < q ∧ (∀z. z ∈ nset V ⟶ nnorm V (z - y) < q ⟶ z ∈ {y1. y1 ∈ nset V ∧ nnorm V (y1 - x) < r})))"},
-        {"args": "banach_open_in_ntopology", "id": "31", "prevs": ["30"], "rule": "rewrite_fact_sym", "th": "is_nspace V, x ∈ nset V ⊢ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})"},
+        {"args": "open_in_ntopology", "id": "31", "prevs": ["30"], "rule": "rewrite_fact_sym", "th": "is_nspace V, x ∈ nset V ⊢ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})"},
         {"args": "", "id": "32", "prevs": ["0", "1", "31"], "rule": "intros", "th": "⊢ is_nspace V ⟶ x ∈ nset V ⟶ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})"}
-      ], "prop": ["is_nspace V ", "⟶ x ∈ nset V ⟶ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})"], "source": {"function": "banach_ball_open", "line": 1090, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "r": "real", "x": "'a"}},
-    {"name": "banach_limitin_ntopology", "num_gaps": 0, "proof": [
+      ], "prop": ["is_nspace V ", "⟶ x ∈ nset V ⟶ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})"], "source": {"function": "ntopology_ball_open", "line": 1110, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "r": "real", "x": "'a"}},
+    {"name": "limitin_ntopology", "num_gaps": 0, "proof": [
         {"args": "classical, {A: limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net) ∨ ¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net)"},
         {"args": "limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net", "id": "1", "prevs": [], "rule": "assume", "th": "limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ⊢ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"},
         {"args": "limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ⟶ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"},
@@ -1277,7 +1277,7 @@
         {"args": "negE", "id": "10", "prevs": ["4", "9"], "rule": "apply_theorem", "th": "¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net), l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net, limitin (ntopology V) f l net ⊢ false"},
         {"args": "l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net", "id": "11", "prevs": ["10"], "rule": "implies_intr", "th": "¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net), limitin (ntopology V) f l net ⊢ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ⟶ false"},
         {"args": "negI", "id": "12", "prevs": ["11"], "rule": "apply_theorem", "th": "¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net), limitin (ntopology V) f l net ⊢ ¬(l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net)"},
-        {"args": "banach_topspace_ntopology, {'a: 'a, V: V}", "id": "13", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ topspace (ntopology V) = nset V"},
+        {"args": "topspace_ntopology, {'a: 'a, V: V}", "id": "13", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ topspace (ntopology V) = nset V"},
         {"args": "limitin_def", "id": "14", "prevs": ["7"], "rule": "rewrite_fact", "th": "limitin (ntopology V) f l net ⊢ l ∈ topspace (ntopology V) ∧ (∀u. open_in (ntopology V) u ∧ l ∈ u ⟶ eventually (λx. f x ∈ u) net)"},
         {"args": "conjD1, {A: l ∈ topspace (ntopology V), B: ∀u. open_in (ntopology V) u ∧ l ∈ u ⟶ eventually (λx. f x ∈ u) net}", "id": "15", "prevs": ["14"], "rule": "apply_theorem_for", "th": "limitin (ntopology V) f l net ⊢ l ∈ topspace (ntopology V)"},
         {"args": "", "id": "16", "prevs": ["13", "15"], "rule": "rewrite_fact_with_prev", "th": "limitin (ntopology V) f l net ⊢ l ∈ nset V"},
@@ -1304,7 +1304,7 @@
         {"args": "abs (nnorm V (f x - l) - 0) < e", "id": "37", "prevs": ["22", "35", "36"], "rule": "congruence", "th": "is_nspace V, f x ∈ {y. y ∈ nset V ∧ nnorm V (y - l) < e}, limitin (ntopology V) f l net ⊢ abs (nnorm V (f x - l) - 0) < e"},
         {"args": "f x ∈ {y. y ∈ nset V ∧ nnorm V (y - l) < e}", "id": "38", "prevs": ["37"], "rule": "implies_intr", "th": "is_nspace V, limitin (ntopology V) f l net ⊢ f x ∈ {y. y ∈ nset V ∧ nnorm V (y - l) < e} ⟶ abs (nnorm V (f x - l) - 0) < e"},
         {"args": "(x::'t)", "id": "39", "prevs": ["38"], "rule": "forall_intr", "th": "is_nspace V, limitin (ntopology V) f l net ⊢ ∀x. f x ∈ {y. y ∈ nset V ∧ nnorm V (y - l) < e} ⟶ abs (nnorm V (f x - l) - 0) < e"},
-        {"args": "banach_ball_open, {'a: 'a, V: V, r: (e::real), x: l}", "id": "40", "prevs": ["26", "16"], "rule": "apply_theorem_for", "th": "is_nspace V, limitin (ntopology V) f l net ⊢ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - l) < e})"},
+        {"args": "ntopology_ball_open, {'a: 'a, V: V, r: (e::real), x: l}", "id": "40", "prevs": ["26", "16"], "rule": "apply_theorem_for", "th": "is_nspace V, limitin (ntopology V) f l net ⊢ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - l) < e})"},
         {"args": "l", "id": "41", "prevs": ["28"], "rule": "forall_elim", "th": "⊢ l ∈ {y. y ∈ nset V ∧ nnorm V (y - l) < e} ⟷ l ∈ nset V ∧ nnorm V (l - l) < e"},
         {"args": "l", "id": "42", "prevs": [], "rule": "reflexive", "th": "⊢ l = l"},
         {"args": "ns_norm_diff_zero, {'a: 'a, V: V, p: l, q: l}", "id": "43", "prevs": ["26", "42"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ nnorm V (l - l) = 0"},
@@ -1326,10 +1326,10 @@
         {"args": "classical, {A: l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net}", "id": "59", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ∨ ¬(l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net)"},
         {"args": "¬(limitin (ntopology V) f l net)", "id": "60", "prevs": [], "rule": "assume", "th": "¬(limitin (ntopology V) f l net) ⊢ ¬(limitin (ntopology V) f l net)"},
         {"args": "conjD1, {A: l ∈ nset V, B: eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net}", "id": "61", "prevs": ["5"], "rule": "apply_theorem_for", "th": "l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ⊢ l ∈ nset V"},
-        {"args": "banach_topspace_ntopology", "id": "62", "prevs": ["61"], "rule": "rewrite_fact_sym", "th": "l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ⊢ l ∈ topspace (ntopology V)"},
+        {"args": "topspace_ntopology", "id": "62", "prevs": ["61"], "rule": "rewrite_fact_sym", "th": "l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net ⊢ l ∈ topspace (ntopology V)"},
         {"args": "open_in (ntopology V) u ∧ l ∈ u", "id": "63", "prevs": [], "rule": "assume", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ open_in (ntopology V) u ∧ l ∈ u"},
         {"args": "conjD1, {A: open_in (ntopology V) u, B: l ∈ u}", "id": "64", "prevs": ["63"], "rule": "apply_theorem_for", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ open_in (ntopology V) u"},
-        {"args": "banach_open_in_ntopology", "id": "65", "prevs": ["64"], "rule": "rewrite_fact", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
+        {"args": "open_in_ntopology", "id": "65", "prevs": ["64"], "rule": "rewrite_fact", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
         {"args": "conjD2, {A: u ⊆ nset V, B: ∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))}", "id": "66", "prevs": ["65"], "rule": "apply_theorem_for", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ ∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))"},
         {"args": "conjD2, {A: open_in (ntopology V) u, B: l ∈ u}", "id": "67", "prevs": ["63"], "rule": "apply_theorem_for", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ l ∈ u"},
         {"args": "", "id": "68", "prevs": ["66", "67"], "rule": "apply_fact", "th": "open_in (ntopology V) u ∧ l ∈ u ⊢ ∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - l) < r ⟶ y ∈ u)"},
@@ -1381,8 +1381,8 @@
         {"args": "¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net)", "id": "114", "prevs": ["113"], "rule": "implies_intr", "th": "is_nspace V ⊢ ¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net) ⟶ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"},
         {"args": "disjE, {A: limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net, B: ¬(limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net), C: limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net}", "id": "115", "prevs": ["0", "2", "114"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"},
         {"args": "is_nspace V", "id": "116", "prevs": ["115"], "rule": "implies_intr", "th": "⊢ is_nspace V ⟶ limitin (ntopology V) f l net ⟷ l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"}
-      ], "prop": ["is_nspace V ", "⟶ limitin (ntopology V) f l net ⟷ ", "   l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"], "source": {"function": "banach_limitin_ntopology", "line": 1130, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
-    {"name": "banach_ntopology_mtopology", "num_gaps": 0, "proof": [
+      ], "prop": ["is_nspace V ", "⟶ limitin (ntopology V) f l net ⟷ ", "   l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net"], "source": {"function": "limitin_ntopology", "line": 1151, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "f": "'t ⇒ 'a", "l": "'a", "net": "'t net"}},
+    {"name": "ntopology_mtopology", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_definite V", "id": "1", "prevs": [], "rule": "assume", "th": "is_definite V ⊢ is_definite V"},
         {"args": "classical, {A: open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u}", "id": "2", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u) ∨ ¬(open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u)"},
@@ -1553,7 +1553,7 @@
         {"args": "falseE, {A: (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))}", "id": "167", "prevs": ["166"], "rule": "apply_theorem_for", "th": "¬((∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))), is_nspace V, is_definite V, u ⊆ nset V ⊢ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))"},
         {"args": "¬((∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u)))", "id": "168", "prevs": ["167"], "rule": "implies_intr", "th": "is_nspace V, is_definite V, u ⊆ nset V ⊢ ¬((∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))) ⟶ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))"},
         {"args": "disjE, {A: (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u)), B: ¬((∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))), C: (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))}", "id": "169", "prevs": ["9", "11", "168"], "rule": "apply_theorem_for", "th": "is_nspace V, is_definite V, u ⊆ nset V ⊢ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u))) ⟷ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ mball (nmetric V) (Pair x r) ⊆ u))"},
-        {"args": "banach_open_in_ntopology, {'a: 'a, V: V, u: (u::'a set)}", "id": "170", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
+        {"args": "open_in_ntopology, {'a: 'a, V: V, u: (u::'a set)}", "id": "170", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ open_in (ntopology V) u ⟷ u ⊆ nset V ∧ (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))"},
         {"args": "open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u", "id": "171", "prevs": ["7", "8", "169", "170"], "rule": "congruence", "th": "is_nspace V, is_definite V, u ⊆ nset V ⊢ open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u"},
         {"args": "negE", "id": "172", "prevs": ["6", "171"], "rule": "apply_theorem", "th": "¬(open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u), is_nspace V, is_definite V, u ⊆ nset V ⊢ false"},
         {"args": "u ⊆ nset V", "id": "173", "prevs": ["172"], "rule": "implies_intr", "th": "¬(open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u), is_nspace V, is_definite V ⊢ u ⊆ nset V ⟶ false"},
@@ -1604,7 +1604,7 @@
         {"args": "(u::'a set)", "id": "218", "prevs": ["217"], "rule": "forall_intr", "th": "is_nspace V, is_definite V ⊢ ∀u. open_in (ntopology V) u ⟷ open_in (mtopology (nmetric V)) u"},
         {"args": "topology_eq, {'a: 'a, top1: ntopology V, top2: mtopology (nmetric V)}", "id": "219", "prevs": ["218"], "rule": "apply_theorem_for", "th": "is_nspace V, is_definite V ⊢ ntopology V = mtopology (nmetric V)"},
         {"args": "", "id": "220", "prevs": ["0", "1", "219"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_definite V ⟶ ntopology V = mtopology (nmetric V)"}
-      ], "prop": "is_nspace V ⟶ is_definite V ⟶ ntopology V = mtopology (nmetric V)", "source": {"function": "banach_ntopology_mtopology", "line": 1223, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
+      ], "prop": "is_nspace V ⟶ is_definite V ⟶ ntopology V = mtopology (nmetric V)", "source": {"function": "ntopology_mtopology", "line": 1244, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod"}},
     {"name": "banach_real_cauchy", "num_gaps": 0, "proof": [
         {"args": "is_nspace_real_line", "id": "0", "prevs": [], "rule": "theorem", "th": ""},
         {"args": "ncauchy real_line u", "id": "1", "prevs": [], "rule": "assume", "th": "ncauchy real_line u ⊢ ncauchy real_line u"},
@@ -1639,7 +1639,7 @@
         {"args": "(B::real)", "id": "30", "prevs": ["29"], "rule": "forall_intr", "th": "ncauchy real_line u ⊢ ∀B. (∀n. nnorm real_line (u n) ≤ B) ⟶ (∃l. tendsto_real u l sequentially)"},
         {"args": "exE", "id": "31", "prevs": ["2", "30"], "rule": "apply_theorem", "th": "ncauchy real_line u ⊢ ∃l. tendsto_real u l sequentially"},
         {"args": "ncauchy real_line u", "id": "32", "prevs": ["31"], "rule": "implies_intr", "th": "⊢ ncauchy real_line u ⟶ (∃l. tendsto_real u l sequentially)"}
-      ], "prop": "ncauchy real_line u ⟶ (∃l. tendsto_real u l sequentially)", "source": {"function": "banach_real_cauchy", "line": 1323, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"u": "nat ⇒ real"}},
+      ], "prop": "ncauchy real_line u ⟶ (∃l. tendsto_real u l sequentially)", "source": {"function": "banach_real_cauchy", "line": 1344, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"u": "nat ⇒ real"}},
     {"name": "is_banach_real_line", "num_gaps": 0, "proof": [
         {"args": "is_nspace_real_line", "id": "0", "prevs": [], "rule": "theorem", "th": ""},
         {"args": "ncauchy real_line u", "id": "1", "prevs": [], "rule": "assume", "th": "ncauchy real_line u ⊢ ncauchy real_line u"},
@@ -1657,7 +1657,7 @@
         {"args": "(u::nat ⇒ real)", "id": "13", "prevs": ["12"], "rule": "forall_intr", "th": "⊢ ∀u. ncauchy real_line u ⟶ (∃k. k ∈ nset real_line ∧ nlimit real_line u k sequentially)"},
         {"args": "conjI, {A: is_nspace real_line, B: ∀u. ncauchy real_line u ⟶ (∃k. k ∈ nset real_line ∧ nlimit real_line u k sequentially)}", "id": "14", "prevs": ["0", "13"], "rule": "apply_theorem_for", "th": "⊢ is_nspace real_line ∧ (∀u. ncauchy real_line u ⟶ (∃k. k ∈ nset real_line ∧ nlimit real_line u k sequentially))"},
         {"args": "is_banach_def", "id": "15", "prevs": ["14"], "rule": "rewrite_fact_sym", "th": "⊢ is_banach real_line"}
-      ], "prop": "is_banach real_line", "source": {"function": "is_banach_real_line", "line": 1352, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {}},
+      ], "prop": "is_banach real_line", "source": {"function": "is_banach_real_line", "line": 1373, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {}},
     {"name": "banach_vec_limit", "num_gaps": 0, "proof": [
         {"args": "finite J", "id": "0", "prevs": [], "rule": "assume", "th": "finite J ⊢ finite J"},
         {"args": "∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)", "id": "1", "prevs": [], "rule": "assume", "th": "∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e) ⊢ ∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)"},
@@ -1731,7 +1731,7 @@
         {"args": "(M::'a ⇒ real)", "id": "69", "prevs": ["68"], "rule": "forall_intr", "th": "finite J ⊢ ∀M. (∀k. k ∈ J ⟶ tendsto_real (λn. u n k) (M k) sequentially) ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)"},
         {"args": "exE", "id": "70", "prevs": ["53", "69"], "rule": "apply_theorem", "th": "∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e), finite J ⊢ ∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially"},
         {"args": "", "id": "71", "prevs": ["0", "1", "70"], "rule": "intros", "th": "⊢ finite J ⟶ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)) ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)"}
-      ], "prop": ["finite J ", "⟶ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)) ", "   ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)"], "source": {"function": "banach_vec_limit", "line": 1371, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"J": "'a set", "u": "nat ⇒ 'a ⇒ real"}},
+      ], "prop": ["finite J ", "⟶ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)) ", "   ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)"], "source": {"function": "banach_vec_limit", "line": 1392, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"J": "'a set", "u": "nat ⇒ 'a ⇒ real"}},
     {"name": "is_banach_vec_space", "num_gaps": 0, "proof": [
         {"args": "finite J", "id": "0", "prevs": [], "rule": "assume", "th": "finite J ⊢ finite J"},
         {"args": "is_nspace_vec_space, {'a: 'a, J: J}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "finite J ⊢ is_nspace (vec_space J)"},
@@ -1757,7 +1757,7 @@
         {"args": "conjI, {A: is_nspace (vec_space J), B: ∀u. ncauchy (vec_space J) u ⟶ (∃k. k ∈ nset (vec_space J) ∧ nlimit (vec_space J) u k sequentially)}", "id": "21", "prevs": ["1", "20"], "rule": "apply_theorem_for", "th": "finite J ⊢ is_nspace (vec_space J) ∧ (∀u. ncauchy (vec_space J) u ⟶ (∃k. k ∈ nset (vec_space J) ∧ nlimit (vec_space J) u k sequentially))"},
         {"args": "is_banach_def", "id": "22", "prevs": ["21"], "rule": "rewrite_fact_sym", "th": "finite J ⊢ is_banach (vec_space J)"},
         {"args": "finite J", "id": "23", "prevs": ["22"], "rule": "implies_intr", "th": "⊢ finite J ⟶ is_banach (vec_space J)"}
-      ], "prop": "finite J ⟶ is_banach (vec_space J)", "source": {"function": "is_banach_vec_space", "line": 1434, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"J": "'a set"}},
+      ], "prop": "finite J ⟶ is_banach (vec_space J)", "source": {"function": "is_banach_vec_space", "line": 1455, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"J": "'a set"}},
     {"name": "is_banach_coord_space", "num_gaps": 0, "proof": [
         {"args": "finite J", "id": "0", "prevs": [], "rule": "assume", "th": "finite J ⊢ finite J"},
         {"args": "is_nspace_coord_space, {'a: 'a, J: J}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "finite J ⊢ is_nspace (coord_space J)"},
@@ -1789,7 +1789,7 @@
         {"args": "conjI, {A: is_nspace (coord_space J), B: ∀u. ncauchy (coord_space J) u ⟶ (∃k. k ∈ nset (coord_space J) ∧ nlimit (coord_space J) u k sequentially)}", "id": "27", "prevs": ["1", "26"], "rule": "apply_theorem_for", "th": "finite J ⊢ is_nspace (coord_space J) ∧ (∀u. ncauchy (coord_space J) u ⟶ (∃k. k ∈ nset (coord_space J) ∧ nlimit (coord_space J) u k sequentially))"},
         {"args": "is_banach_def", "id": "28", "prevs": ["27"], "rule": "rewrite_fact_sym", "th": "finite J ⊢ is_banach (coord_space J)"},
         {"args": "finite J", "id": "29", "prevs": ["28"], "rule": "implies_intr", "th": "⊢ finite J ⟶ is_banach (coord_space J)"}
-      ], "prop": "finite J ⟶ is_banach (coord_space J)", "source": {"function": "is_banach_coord_space", "line": 1462, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"J": "'a set"}},
+      ], "prop": "finite J ⟶ is_banach (coord_space J)", "source": {"function": "is_banach_coord_space", "line": 1483, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"J": "'a set"}},
     {"name": "banach_subspace_nspace", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "S ⊆ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "S ⊆ nset V ⊢ S ⊆ nset V"},
@@ -1823,7 +1823,7 @@
         {"args": "∀s. ∀x. x ∈ S ⟶ scale s x ∈ S", "id": "29", "prevs": ["28"], "rule": "implies_intr", "th": "is_nspace V, ∃x. x ∈ S, ∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S, S ⊆ nset V ⊢ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))"},
         {"args": "", "id": "30", "prevs": ["2", "3", "29"], "rule": "intros", "th": "is_nspace V, S ⊆ nset V ⊢ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))"},
         {"args": "", "id": "31", "prevs": ["0", "1", "30"], "rule": "intros", "th": "⊢ is_nspace V ⟶ S ⊆ nset V ⟶ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))"}
-      ], "prop": ["is_nspace V ", "⟶ S ⊆ nset V ", "   ⟶ (∃x. x ∈ S) ", "      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ", "         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))"], "source": {"function": "banach_subspace_nspace", "line": 1494, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "V": "('a set, 'a ⇒ real) prod"}},
+      ], "prop": ["is_nspace V ", "⟶ S ⊆ nset V ", "   ⟶ (∃x. x ∈ S) ", "      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ", "         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))"], "source": {"function": "banach_subspace_nspace", "line": 1515, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "V": "('a set, 'a ⇒ real) prod"}},
     {"name": "banach_subspace_banach", "num_gaps": 0, "proof": [
         {"args": "is_banach V", "id": "0", "prevs": [], "rule": "assume", "th": "is_banach V ⊢ is_banach V"},
         {"args": "S ⊆ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "S ⊆ nset V ⊢ S ⊆ nset V"},
@@ -1874,7 +1874,7 @@
         {"args": "", "id": "46", "prevs": ["4", "5", "45"], "rule": "intros", "th": "is_banach V, S ⊆ nset V, ∃x. x ∈ S, ∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S ⊢ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ⟶ is_banach (Pair S (nnorm V))"},
         {"args": "", "id": "47", "prevs": ["2", "3", "46"], "rule": "intros", "th": "is_banach V, S ⊆ nset V ⊢ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ⟶ is_banach (Pair S (nnorm V))"},
         {"args": "", "id": "48", "prevs": ["0", "1", "47"], "rule": "intros", "th": "⊢ is_banach V ⟶ S ⊆ nset V ⟶ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ⟶ is_banach (Pair S (nnorm V))"}
-      ], "prop": ["is_banach V ", "⟶ S ⊆ nset V ", "   ⟶ (∃x. x ∈ S) ", "      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ", "         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ", "            ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ", "               ⟶ is_banach (Pair S (nnorm V))"], "source": {"function": "banach_subspace_banach", "line": 1525, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "V": "('a set, 'a ⇒ real) prod"}},
+      ], "prop": ["is_banach V ", "⟶ S ⊆ nset V ", "   ⟶ (∃x. x ∈ S) ", "      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ", "         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ", "            ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ", "               ⟶ is_banach (Pair S (nnorm V))"], "source": {"function": "banach_subspace_banach", "line": 1546, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "V": "('a set, 'a ⇒ real) prod"}},
     {"name": "banach_abs_tri", "num_gaps": 0, "proof": [
         {"args": "abs (a0 - b0) ≤ abs (a0 - b0)", "id": "0", "prevs": [], "rule": "real_linarith", "th": "⊢ abs (a0 - b0) ≤ abs (a0 - b0)"},
         {"args": "real_abs_bounds", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "⊢ -(abs (a0 - b0)) ≤ a0 - b0 ∧ a0 - b0 ≤ abs (a0 - b0)"},
@@ -1888,7 +1888,7 @@
         {"args": "a0 - c0 ≤ abs (a0 - b0) + abs (b0 - c0)", "id": "9", "prevs": ["3", "8"], "rule": "real_linarith", "th": "⊢ a0 - c0 ≤ abs (a0 - b0) + abs (b0 - c0)"},
         {"args": "conjI, {A: -(abs (a0 - b0) + abs (b0 - c0)) ≤ a0 - c0, B: a0 - c0 ≤ abs (a0 - b0) + abs (b0 - c0)}", "id": "10", "prevs": ["7", "9"], "rule": "apply_theorem_for", "th": "⊢ -(abs (a0 - b0) + abs (b0 - c0)) ≤ a0 - c0 ∧ a0 - c0 ≤ abs (a0 - b0) + abs (b0 - c0)"},
         {"args": "real_abs_bounds", "id": "11", "prevs": ["10"], "rule": "rewrite_fact_sym", "th": "⊢ abs (a0 - c0) ≤ abs (a0 - b0) + abs (b0 - c0)"}
-      ], "prop": "abs (a0 - c0) ≤ abs (a0 - b0) + abs (b0 - c0)", "source": {"function": "banach_abs_tri", "line": 1575, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"a0": "real", "b0": "real", "c0": "real"}},
+      ], "prop": "abs (a0 - c0) ≤ abs (a0 - b0) + abs (b0 - c0)", "source": {"function": "banach_abs_tri", "line": 1596, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"a0": "real", "b0": "real", "c0": "real"}},
     {"name": "banach_continuous_real", "num_gaps": 0, "proof": [
         {"args": "classical, {A: continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))) ∨ ¬(continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e)))))"},
         {"args": "continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))", "id": "1", "prevs": [], "rule": "assume", "th": "continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e)))) ⊢ continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))"},
@@ -2067,7 +2067,7 @@
         {"args": "falseE, {A: continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))}", "id": "174", "prevs": ["173"], "rule": "apply_theorem_for", "th": "¬(continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))) ⊢ continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))"},
         {"args": "¬(continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e)))))", "id": "175", "prevs": ["174"], "rule": "implies_intr", "th": "⊢ ¬(continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))) ⟶ continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))"},
         {"args": "disjE, {A: continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e)))), B: ¬(continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))), C: continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))}", "id": "176", "prevs": ["0", "2", "175"], "rule": "apply_theorem_for", "th": "⊢ continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))"}
-      ], "prop": ["continuous_map top euclideanreal f ⟷ ", "(∀x. x ∈ topspace top ", "   ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))"], "source": {"function": "banach_continuous_real", "line": 1592, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "top": "'a topology"}},
+      ], "prop": ["continuous_map top euclideanreal f ⟷ ", "(∀x. x ∈ topspace top ", "   ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))"], "source": {"function": "banach_continuous_real", "line": 1614, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "top": "'a topology"}},
     {"name": "banach_nonempty", "num_gaps": 0, "proof": [
         {"args": "classical, {A: ¬(S = ∅)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ ¬(S = ∅) ∨ ¬¬(S = ∅)"},
         {"args": "¬(S = ∅)", "id": "1", "prevs": [], "rule": "assume", "th": "¬(S = ∅) ⊢ ¬(S = ∅)"},
@@ -2087,7 +2087,7 @@
         {"args": "¬¬(S = ∅)", "id": "15", "prevs": ["14"], "rule": "implies_intr", "th": "x ∈ S ⊢ ¬¬(S = ∅) ⟶ ¬(S = ∅)"},
         {"args": "disjE, {A: ¬(S = ∅), B: ¬¬(S = ∅), C: ¬(S = ∅)}", "id": "16", "prevs": ["0", "2", "15"], "rule": "apply_theorem_for", "th": "x ∈ S ⊢ ¬(S = ∅)"},
         {"args": "x ∈ S", "id": "17", "prevs": ["16"], "rule": "implies_intr", "th": "⊢ x ∈ S ⟶ ¬(S = ∅)"}
-      ], "prop": "x ∈ S ⟶ ¬(S = ∅)", "source": {"function": "banach_nonempty", "line": 1722, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "real set", "x": "real"}},
+      ], "prop": "x ∈ S ⟶ ¬(S = ∅)", "source": {"function": "banach_nonempty", "line": 1744, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "real set", "x": "real"}},
     {"name": "banach_cont_parts", "num_gaps": 0, "proof": [
         {"args": "nset_def, {'a: 'a ⇒ real, V: cont_space top}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ nset (cont_space top) = pair_fst (cont_space top)"},
         {"args": "cont_space_def, {'a: 'a, top: top}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ cont_space top = Pair ({f. continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}) (λf. inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))"},
@@ -2102,7 +2102,7 @@
         {"args": "", "id": "10", "prevs": ["8", "9"], "rule": "transitive", "th": "⊢ nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})"},
         {"args": "(f::'a ⇒ real)", "id": "11", "prevs": ["10"], "rule": "forall_intr", "th": "⊢ ∀f. nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})"},
         {"args": "conjI, {A: ∀f. f ∈ nset (cont_space top) ⟷ continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b), B: ∀f. nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})}", "id": "12", "prevs": ["5", "11"], "rule": "apply_theorem_for", "th": "⊢ (∀f. f ∈ nset (cont_space top) ⟷ continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)) ∧ (∀f. nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))"}
-      ], "prop": ["(∀f. f ∈ nset (cont_space top) ⟷ ", "   continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)) ∧ ", "(∀f. nnorm (cont_space top) f = ", "   inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))"], "source": {"function": "banach_cont_parts", "line": 1734, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
+      ], "prop": ["(∀f. f ∈ nset (cont_space top) ⟷ ", "   continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)) ∧ ", "(∀f. nnorm (cont_space top) f = ", "   inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))"], "source": {"function": "banach_cont_parts", "line": 1757, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
     {"name": "banach_cont_bounds", "num_gaps": 0, "proof": [
         {"args": "0 ≤ b", "id": "0", "prevs": [], "rule": "assume", "th": "0 ≤ b ⊢ 0 ≤ b"},
         {"args": "∀x. x ∈ topspace top ⟶ abs (f x) ≤ b", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. x ∈ topspace top ⟶ abs (f x) ≤ b ⊢ ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b"},
@@ -2138,7 +2138,7 @@
         {"args": "conjI, {A: nnorm (cont_space top) f ≤ b, B: ∀_bound0. _bound0 ∈ topspace top ⟶ abs (f _bound0) ≤ nnorm (cont_space top) f}", "id": "31", "prevs": ["21", "30"], "rule": "apply_theorem_for", "th": "0 ≤ b, ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b ⊢ nnorm (cont_space top) f ≤ b ∧ (∀_bound0. _bound0 ∈ topspace top ⟶ abs (f _bound0) ≤ nnorm (cont_space top) f)"},
         {"args": "conjI, {A: 0 ≤ nnorm (cont_space top) f, B: nnorm (cont_space top) f ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)}", "id": "32", "prevs": ["18", "31"], "rule": "apply_theorem_for", "th": "0 ≤ b, ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b ⊢ 0 ≤ nnorm (cont_space top) f ∧ nnorm (cont_space top) f ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"},
         {"args": "", "id": "33", "prevs": ["0", "1", "32"], "rule": "intros", "th": "⊢ 0 ≤ b ⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ 0 ≤ nnorm (cont_space top) f ∧ nnorm (cont_space top) f ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"}
-      ], "prop": ["0 ≤ b ", "⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ", "   ⟶ 0 ≤ nnorm (cont_space top) f ∧ ", "      nnorm (cont_space top) f ≤ b ∧ ", "      (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"], "source": {"function": "banach_cont_bounds", "line": 1748, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"b": "real", "f": "'a ⇒ real", "top": "'a topology"}},
+      ], "prop": ["0 ≤ b ", "⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ", "   ⟶ 0 ≤ nnorm (cont_space top) f ∧ ", "      nnorm (cont_space top) f ≤ b ∧ ", "      (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"], "source": {"function": "banach_cont_bounds", "line": 1772, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"b": "real", "f": "'a ⇒ real", "top": "'a topology"}},
     {"name": "banach_cont_in", "num_gaps": 0, "proof": [
         {"args": "continuous_map top euclideanreal f", "id": "0", "prevs": [], "rule": "assume", "th": "continuous_map top euclideanreal f ⊢ continuous_map top euclideanreal f"},
         {"args": "∀x. x ∈ topspace top ⟶ abs (f x) ≤ b", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. x ∈ topspace top ⟶ abs (f x) ≤ b ⊢ ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b"},
@@ -2149,7 +2149,7 @@
         {"args": "conjI, {A: continuous_map top euclideanreal f, B: ∃c. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ c}", "id": "6", "prevs": ["0", "5"], "rule": "apply_theorem_for", "th": "continuous_map top euclideanreal f, ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b ⊢ continuous_map top euclideanreal f ∧ (∃c. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ c)"},
         {"args": "f ∈ nset (cont_space top)", "id": "7", "prevs": ["4", "6"], "rule": "congruence", "th": "continuous_map top euclideanreal f, ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b ⊢ f ∈ nset (cont_space top)"},
         {"args": "", "id": "8", "prevs": ["0", "1", "7"], "rule": "intros", "th": "⊢ continuous_map top euclideanreal f ⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ f ∈ nset (cont_space top)"}
-      ], "prop": ["continuous_map top euclideanreal f ", "⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ f ∈ nset (cont_space top)"], "source": {"function": "banach_cont_in", "line": 1789, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"b": "real", "f": "'a ⇒ real", "top": "'a topology"}},
+      ], "prop": ["continuous_map top euclideanreal f ", "⟶ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b) ⟶ f ∈ nset (cont_space top)"], "source": {"function": "banach_cont_in", "line": 1813, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"b": "real", "f": "'a ⇒ real", "top": "'a topology"}},
     {"name": "banach_cont_mem", "num_gaps": 0, "proof": [
         {"args": "banach_cont_parts, {'a: 'a, top: top}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (∀f. f ∈ nset (cont_space top) ⟷ continuous_map top euclideanreal f ∧ (∃b. ∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)) ∧ (∀f. nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)}))"},
         {"args": "conjD1, {A: ∀g. g ∈ nset (cont_space top) ⟷ continuous_map top euclideanreal g ∧ (∃c. ∀x. x ∈ topspace top ⟶ abs (g x) ≤ c), B: ∀f. nnorm (cont_space top) f = inf ({b. 0 ≤ b ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ b)})}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "⊢ ∀g. g ∈ nset (cont_space top) ⟷ continuous_map top euclideanreal g ∧ (∃c. ∀x. x ∈ topspace top ⟶ abs (g x) ≤ c)"},
@@ -2178,7 +2178,7 @@
         {"args": "(c::real)", "id": "24", "prevs": ["23"], "rule": "forall_intr", "th": "f ∈ nset (cont_space top) ⊢ ∀c. (∀x. x ∈ topspace top ⟶ abs (f x) ≤ c) ⟶ continuous_map top euclideanreal f ∧ 0 ≤ nnorm (cont_space top) f ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"},
         {"args": "exE", "id": "25", "prevs": ["5", "24"], "rule": "apply_theorem", "th": "f ∈ nset (cont_space top) ⊢ continuous_map top euclideanreal f ∧ 0 ≤ nnorm (cont_space top) f ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"},
         {"args": "f ∈ nset (cont_space top)", "id": "26", "prevs": ["25"], "rule": "implies_intr", "th": "⊢ f ∈ nset (cont_space top) ⟶ continuous_map top euclideanreal f ∧ 0 ≤ nnorm (cont_space top) f ∧ (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"}
-      ], "prop": ["f ∈ nset (cont_space top) ", "⟶ continuous_map top euclideanreal f ∧ ", "   0 ≤ nnorm (cont_space top) f ∧ ", "   (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"], "source": {"function": "banach_cont_mem", "line": 1801, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "top": "'a topology"}},
+      ], "prop": ["f ∈ nset (cont_space top) ", "⟶ continuous_map top euclideanreal f ∧ ", "   0 ≤ nnorm (cont_space top) f ∧ ", "   (∀x. x ∈ topspace top ⟶ abs (f x) ≤ nnorm (cont_space top) f)"], "source": {"function": "banach_cont_mem", "line": 1826, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "top": "'a topology"}},
     {"name": "banach_abs_add", "num_gaps": 0, "proof": [
         {"args": "banach_abs_tri, {a0: x + y, b0: y, c0: (0::real)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ abs (x + y - 0) ≤ abs (x + y - y) + abs (y - 0)"},
         {"args": "(abs::real ⇒ real)", "id": "1", "prevs": [], "rule": "reflexive", "th": "⊢ (abs::real ⇒ real) = abs"},
@@ -2189,7 +2189,7 @@
         {"args": "y - 0 = y", "id": "6", "prevs": [], "rule": "real_ring", "th": "⊢ y - 0 = y"},
         {"args": "", "id": "7", "prevs": ["1", "6"], "rule": "combination", "th": "⊢ abs (y - 0) = abs y"},
         {"args": "abs (x + y) ≤ abs x + abs y", "id": "8", "prevs": ["0", "3", "5", "7"], "rule": "real_linarith", "th": "⊢ abs (x + y) ≤ abs x + abs y"}
-      ], "prop": "abs (x + y) ≤ abs x + abs y", "source": {"function": "banach_abs_add", "line": 1830, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"x": "real", "y": "real"}},
+      ], "prop": "abs (x + y) ≤ abs x + abs y", "source": {"function": "banach_abs_add", "line": 1854, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"x": "real", "y": "real"}},
     {"name": "banach_cont_add", "num_gaps": 0, "proof": [
         {"args": "continuous_map top euclideanreal f", "id": "0", "prevs": [], "rule": "assume", "th": "continuous_map top euclideanreal f ⊢ continuous_map top euclideanreal f"},
         {"args": "continuous_map top euclideanreal g", "id": "1", "prevs": [], "rule": "assume", "th": "continuous_map top euclideanreal g ⊢ continuous_map top euclideanreal g"},
@@ -2243,7 +2243,7 @@
         {"args": "", "id": "49", "prevs": ["2", "3", "4", "5", "48"], "rule": "intros", "th": "continuous_map top euclideanreal f, continuous_map top euclideanreal g ⊢ ∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃W. open_in top W ∧ x ∈ W ∧ (∀y. y ∈ W ⟶ abs ((f + g) y - ((f + g) x)) < e)))"},
         {"args": "banach_continuous_real", "id": "50", "prevs": ["49"], "rule": "rewrite_fact_sym", "th": "continuous_map top euclideanreal f, continuous_map top euclideanreal g ⊢ continuous_map top euclideanreal (f + g)"},
         {"args": "", "id": "51", "prevs": ["0", "1", "50"], "rule": "intros", "th": "⊢ continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (f + g)"}
-      ], "prop": ["continuous_map top euclideanreal f ", "⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (f + g)"], "source": {"function": "banach_cont_add", "line": 1843, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "g": "'a ⇒ real", "top": "'a topology"}},
+      ], "prop": ["continuous_map top euclideanreal f ", "⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (f + g)"], "source": {"function": "banach_cont_add", "line": 1868, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "g": "'a ⇒ real", "top": "'a topology"}},
     {"name": "banach_cont_scale", "num_gaps": 0, "proof": [
         {"args": "x, 'a", "id": "0", "prevs": [], "rule": "variable", "th": "⊢ _VAR (x::'a)"},
         {"args": "x ∈ topspace top", "id": "1", "prevs": [], "rule": "assume", "th": "x ∈ topspace top ⊢ x ∈ topspace top"},
@@ -2289,7 +2289,7 @@
         {"args": "", "id": "41", "prevs": ["0", "1", "2", "3", "40"], "rule": "intros", "th": "continuous_map top euclideanreal f ⊢ ∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃W. open_in top W ∧ x ∈ W ∧ (∀y. y ∈ W ⟶ abs (scale s f y - scale s f x) < e)))"},
         {"args": "banach_continuous_real", "id": "42", "prevs": ["41"], "rule": "rewrite_fact_sym", "th": "continuous_map top euclideanreal f ⊢ continuous_map top euclideanreal (scale s f)"},
         {"args": "continuous_map top euclideanreal f", "id": "43", "prevs": ["42"], "rule": "implies_intr", "th": "⊢ continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal (scale s f)"}
-      ], "prop": ["continuous_map top euclideanreal f ", "⟶ continuous_map top euclideanreal (scale s f)"], "source": {"function": "banach_cont_scale", "line": 1902, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "s": "real", "top": "'a topology"}},
+      ], "prop": ["continuous_map top euclideanreal f ", "⟶ continuous_map top euclideanreal (scale s f)"], "source": {"function": "banach_cont_scale", "line": 1927, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "s": "real", "top": "'a topology"}},
     {"name": "banach_cont_zero", "num_gaps": 0, "proof": [
         {"args": "x, 'a", "id": "0", "prevs": [], "rule": "variable", "th": "⊢ _VAR (x::'a)"},
         {"args": "x ∈ topspace top", "id": "1", "prevs": [], "rule": "assume", "th": "x ∈ topspace top ⊢ x ∈ topspace top"},
@@ -2323,7 +2323,7 @@
         {"args": "", "id": "29", "prevs": ["0", "1", "10", "11", "28"], "rule": "intros", "th": "⊢ ∀x. x ∈ topspace top ⟶ (∀e::real. 0 < e ⟶ (∃W. open_in top W ∧ x ∈ W ∧ (∀y. y ∈ W ⟶ abs (0 - 0) < e)))"},
         {"args": "continuous_map top euclideanreal (λx. 0)", "id": "30", "prevs": ["9", "29"], "rule": "congruence", "th": "⊢ continuous_map top euclideanreal (λx. 0)"},
         {"args": "conjI, {A: ∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0, B: continuous_map top euclideanreal (λx. 0)}", "id": "31", "prevs": ["4", "30"], "rule": "apply_theorem_for", "th": "⊢ (∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0) ∧ continuous_map top euclideanreal (λx. 0)"}
-      ], "prop": ["(∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0) ∧ ", "continuous_map top euclideanreal (λx. 0)"], "source": {"function": "banach_cont_zero", "line": 1952, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
+      ], "prop": ["(∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0) ∧ ", "continuous_map top euclideanreal (λx. 0)"], "source": {"function": "banach_cont_zero", "line": 1976, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
     {"name": "is_nspace_cont_space", "num_gaps": 0, "proof": [
         {"args": "is_vset_real", "id": "0", "prevs": [], "rule": "theorem", "th": ""},
         {"args": "is_vset_fun, {'a: 'a, 'b: real}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "⊢ is_vset (univ::('a ⇒ real) set)"},
@@ -2427,12 +2427,12 @@
         {"args": "", "id": "99", "prevs": ["32", "7", "98"], "rule": "intros", "th": "⊢ ∀s. ∀f. f ∈ nset (cont_space top) ⟶ nnorm (cont_space top) (scale s f) = abs s * nnorm (cont_space top) f"},
         {"args": "nm_intro, {'a: 'a ⇒ real, N: nnorm (cont_space top), S: nset (cont_space top)}", "id": "100", "prevs": ["46", "53", "99"], "rule": "apply_theorem_for", "th": "⊢ is_norm (nset (cont_space top)) (nnorm (cont_space top))"},
         {"args": "ns_intro, {'a: 'a ⇒ real, V: cont_space top}", "id": "101", "prevs": ["44", "100"], "rule": "apply_theorem_for", "th": "⊢ is_nspace (cont_space top)"}
-      ], "prop": "is_nspace (cont_space top)", "source": {"function": "is_nspace_cont_space", "line": 1981, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
+      ], "prop": "is_nspace (cont_space top)", "source": {"function": "is_nspace_cont_space", "line": 2006, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
     {"name": "banach_abs_sym", "num_gaps": 0, "proof": [
         {"args": "x - y = -(y - x)", "id": "0", "prevs": [], "rule": "real_ring", "th": "⊢ x - y = -(y - x)"},
         {"args": "real_abs_neg, {x: y - x}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ abs (-(y - x)) = abs (y - x)"},
         {"args": "abs (x - y) = abs (y - x)", "id": "2", "prevs": ["0", "1"], "rule": "congruence", "th": "⊢ abs (x - y) = abs (y - x)"}
-      ], "prop": "abs (x - y) = abs (y - x)", "source": {"function": "banach_abs_sym", "line": 2110, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"x": "real", "y": "real"}},
+      ], "prop": "abs (x - y) = abs (y - x)", "source": {"function": "banach_abs_sym", "line": 2135, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"x": "real", "y": "real"}},
     {"name": "banach_cont_diff", "num_gaps": 0, "proof": [
         {"args": "f ∈ nset (cont_space top)", "id": "0", "prevs": [], "rule": "assume", "th": "f ∈ nset (cont_space top) ⊢ f ∈ nset (cont_space top)"},
         {"args": "g ∈ nset (cont_space top)", "id": "1", "prevs": [], "rule": "assume", "th": "g ∈ nset (cont_space top) ⊢ g ∈ nset (cont_space top)"},
@@ -2448,7 +2448,7 @@
         {"args": "abs (f x - g x) ≤ nnorm (cont_space top) (f - g)", "id": "11", "prevs": ["8", "10"], "rule": "real_linarith", "th": "f ∈ nset (cont_space top), g ∈ nset (cont_space top), x ∈ topspace top ⊢ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)"},
         {"args": "x ∈ topspace top", "id": "12", "prevs": ["11"], "rule": "implies_intr", "th": "f ∈ nset (cont_space top), g ∈ nset (cont_space top) ⊢ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)"},
         {"args": "", "id": "13", "prevs": ["0", "1", "12"], "rule": "intros", "th": "⊢ f ∈ nset (cont_space top) ⟶ g ∈ nset (cont_space top) ⟶ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)"}
-      ], "prop": ["f ∈ nset (cont_space top) ", "⟶ g ∈ nset (cont_space top) ", "   ⟶ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)"], "source": {"function": "banach_cont_diff", "line": 2119, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "g": "'a ⇒ real", "top": "'a topology", "x": "'a"}},
+      ], "prop": ["f ∈ nset (cont_space top) ", "⟶ g ∈ nset (cont_space top) ", "   ⟶ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)"], "source": {"function": "banach_cont_diff", "line": 2145, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "'a ⇒ real", "g": "'a ⇒ real", "top": "'a topology", "x": "'a"}},
     {"name": "banach_cont_complete", "num_gaps": 0, "proof": [
         {"args": "classical, {A: ∃m. x ∈ topspace top ⟶ tendsto_real (λn. u n x) m sequentially}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (∃m. x ∈ topspace top ⟶ tendsto_real (λn. u n x) m sequentially) ∨ ¬(∃m. x ∈ topspace top ⟶ tendsto_real (λn. u n x) m sequentially)"},
         {"args": "∃m. x ∈ topspace top ⟶ tendsto_real (λn. u n x) m sequentially", "id": "1", "prevs": [], "rule": "assume", "th": "∃m. x ∈ topspace top ⟶ tendsto_real (λn. u n x) m sequentially ⊢ ∃m. x ∈ topspace top ⟶ tendsto_real (λn. u n x) m sequentially"},
@@ -2619,7 +2619,7 @@
         {"args": "(g::'a ⇒ real)", "id": "166", "prevs": ["165"], "rule": "forall_intr", "th": "ncauchy (cont_space top) u ⊢ ∀g. (∀x. x ∈ topspace top ⟶ tendsto_real (λn. u n x) (g x) sequentially) ⟶ (∃g1. g1 ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g1 sequentially)"},
         {"args": "exE", "id": "167", "prevs": ["56", "166"], "rule": "apply_theorem", "th": "ncauchy (cont_space top) u ⊢ ∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially"},
         {"args": "ncauchy (cont_space top) u", "id": "168", "prevs": ["167"], "rule": "implies_intr", "th": "⊢ ncauchy (cont_space top) u ⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)"}
-      ], "prop": ["ncauchy (cont_space top) u ", "⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)"], "source": {"function": "banach_cont_complete", "line": 2135, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology", "u": "nat ⇒ 'a ⇒ real"}},
+      ], "prop": ["ncauchy (cont_space top) u ", "⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)"], "source": {"function": "banach_cont_complete", "line": 2161, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology", "u": "nat ⇒ 'a ⇒ real"}},
     {"name": "is_banach_cont_space", "num_gaps": 0, "proof": [
         {"args": "is_nspace_cont_space, {'a: 'a, top: top}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ is_nspace (cont_space top)"},
         {"args": "banach_cont_complete", "id": "1", "prevs": [], "rule": "theorem", "th": ""},
@@ -2628,7 +2628,7 @@
         {"args": "(u::nat ⇒ 'a ⇒ real)", "id": "4", "prevs": ["3"], "rule": "forall_intr", "th": "⊢ ∀u. ncauchy (cont_space top) u ⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)"},
         {"args": "conjI, {A: is_nspace (cont_space top), B: ∀u. ncauchy (cont_space top) u ⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)}", "id": "5", "prevs": ["0", "4"], "rule": "apply_theorem_for", "th": "⊢ is_nspace (cont_space top) ∧ (∀u. ncauchy (cont_space top) u ⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially))"},
         {"args": "is_banach_def", "id": "6", "prevs": ["5"], "rule": "rewrite_fact_sym", "th": "⊢ is_banach (cont_space top)"}
-      ], "prop": "is_banach (cont_space top)", "source": {"function": "is_banach_cont_space", "line": 2312, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
+      ], "prop": "is_banach (cont_space top)", "source": {"function": "is_banach_cont_space", "line": 2338, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"top": "'a topology"}},
     {"name": "banach_op_parts", "num_gaps": 0, "proof": [
         {"args": "nset_def, {'a: 'a ⇒ 'b, V: op_space V W}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ nset (op_space V W) = pair_fst (op_space V W)"},
         {"args": "op_space_def, {'a: 'a, 'b: 'b, V: V, W: W}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ op_space V W = Pair ({h. bounded_linear V W h}) (op_norm V W)"},
@@ -2640,7 +2640,7 @@
         {"args": "pair_snd_def_1, {'a: ('a ⇒ 'b) set, 'b: ('a ⇒ 'b) ⇒ real, x: {h. bounded_linear V W h}, y: op_norm V W}", "id": "7", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ pair_snd (Pair ({h. bounded_linear V W h}) (op_norm V W)) = op_norm V W"},
         {"args": "nnorm (op_space V W) = op_norm V W", "id": "8", "prevs": ["6", "1", "7"], "rule": "congruence", "th": "⊢ nnorm (op_space V W) = op_norm V W"},
         {"args": "conjI, {A: ∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h, B: nnorm (op_space V W) = op_norm V W}", "id": "9", "prevs": ["5", "8"], "rule": "apply_theorem_for", "th": "⊢ (∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h) ∧ nnorm (op_space V W) = op_norm V W"}
-      ], "prop": ["(∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h) ∧ ", "nnorm (op_space V W) = op_norm V W"], "source": {"function": "banach_op_parts", "line": 2326, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}},
+      ], "prop": ["(∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h) ∧ ", "nnorm (op_space V W) = op_norm V W"], "source": {"function": "banach_op_parts", "line": 2352, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}},
     {"name": "op_norm_least", "num_gaps": 0, "proof": [
         {"args": "0 ≤ b", "id": "0", "prevs": [], "rule": "assume", "th": "0 ≤ b ⊢ 0 ≤ b"},
         {"args": "∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x", "id": "1", "prevs": [], "rule": "assume", "th": "∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x ⊢ ∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x"},
@@ -2658,7 +2658,7 @@
         {"args": "real_inf_le, {a: (0::real), b: b, s: {c. 0 ≤ c ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ c * nnorm V x)}, y: b}", "id": "13", "prevs": ["6", "7", "12"], "rule": "apply_theorem_for", "th": "0 ≤ b, ∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x ⊢ inf ({c. 0 ≤ c ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ c * nnorm V x)}) ≤ b"},
         {"args": "op_norm_def", "id": "14", "prevs": ["13"], "rule": "rewrite_fact_sym", "th": "0 ≤ b, ∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x ⊢ op_norm V W h ≤ b"},
         {"args": "", "id": "15", "prevs": ["0", "1", "14"], "rule": "intros", "th": "⊢ 0 ≤ b ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x) ⟶ op_norm V W h ≤ b"}
-      ], "prop": "0 ≤ b ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x) ⟶ op_norm V W h ≤ b", "source": {"function": "op_norm_least", "line": 2338, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "b": "real", "h": "'a ⇒ 'b"}},
+      ], "prop": "0 ≤ b ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x) ⟶ op_norm V W h ≤ b", "source": {"function": "op_norm_least", "line": 2365, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "b": "real", "h": "'a ⇒ 'b"}},
     {"name": "op_norm_bound", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -2722,7 +2722,7 @@
         {"args": "(B::real)", "id": "59", "prevs": ["58"], "rule": "forall_intr", "th": "is_nspace V ⊢ ∀B. 0 ≤ B ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ B * nnorm V x) ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)"},
         {"args": "exE", "id": "60", "prevs": ["3", "59"], "rule": "apply_theorem", "th": "bounded_linear V W h, is_nspace V ⊢ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)"},
         {"args": "", "id": "61", "prevs": ["0", "1", "2", "60"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W h ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)"}
-      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ bounded_linear V W h ", "      ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)"], "source": {"function": "op_norm_bound", "line": 2360, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b"}},
+      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ bounded_linear V W h ", "      ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)"], "source": {"function": "op_norm_bound", "line": 2387, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b"}},
     {"name": "banach_univ_vset", "num_gaps": 0, "proof": [
         {"args": "is_vset S", "id": "0", "prevs": [], "rule": "assume", "th": "is_vset S ⊢ is_vset S"},
         {"args": "is_vset_def", "id": "1", "prevs": ["0"], "rule": "rewrite_fact", "th": "is_vset S ⊢ ((∀x::'b. ∀y. x + y = y + x) ∧ (∀x::'b. ∀y. ∀z. x + y + z = x + (y + z)) ∧ (∀x::'b. ∀y. x + scale 0 y = x) ∧ (∀x::'b. ∀y. x - y = x + scale (-1) y) ∧ (∀x::'b. scale 1 x = x) ∧ (∀c. ∀e. ∀x::'b. scale c (scale e x) = scale (c * e) x) ∧ (∀c. ∀e. ∀x::'b. scale (c + e) x = scale c x + scale e x) ∧ (∀c. ∀x::'b. ∀y. scale c (x + y) = scale c x + scale c y)) ∧ (∃x. x ∈ S) ∧ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ∧ (∀c. ∀x. x ∈ S ⟶ scale c x ∈ S)"},
@@ -2756,7 +2756,7 @@
         {"args": "(c::real)", "id": "29", "prevs": ["28"], "rule": "forall_intr", "th": "⊢ ∀c. ∀x::'b. x ∈ univ ⟶ scale c x ∈ univ"},
         {"args": "vs_intro, {'a: 'b, S: (univ::'b set)}", "id": "30", "prevs": ["3", "5", "7", "9", "11", "13", "15", "16", "18", "25", "29"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ is_vset (univ::'b set)"},
         {"args": "is_vset S", "id": "31", "prevs": ["30"], "rule": "implies_intr", "th": "⊢ is_vset S ⟶ is_vset (univ::'b set)"}
-      ], "prop": "is_vset S ⟶ is_vset (univ::'b set)", "source": {"function": "banach_univ_vset", "line": 2417, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'b set"}},
+      ], "prop": "is_vset S ⟶ is_vset (univ::'b set)", "source": {"function": "banach_univ_vset", "line": 2444, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'b set"}},
     {"name": "is_nspace_op_space", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -2891,7 +2891,7 @@
         {"args": "(w::'b)", "id": "130", "prevs": ["129"], "rule": "forall_intr", "th": "is_nspace W, is_nspace V ⊢ ∀w. w ∈ nset W ⟶ is_nspace (op_space V W)"},
         {"args": "exE", "id": "131", "prevs": ["3", "130"], "rule": "apply_theorem", "th": "is_nspace W, is_nspace V ⊢ is_nspace (op_space V W)"},
         {"args": "", "id": "132", "prevs": ["0", "1", "131"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ is_nspace (op_space V W)"}
-      ], "prop": "is_nspace V ⟶ is_nspace W ⟶ is_nspace (op_space V W)", "source": {"function": "is_nspace_op_space", "line": 2451, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}},
+      ], "prop": "is_nspace V ⟶ is_nspace W ⟶ is_nspace (op_space V W)", "source": {"function": "is_nspace_op_space", "line": 2478, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}},
     {"name": "op_norm_compose", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -2918,7 +2918,7 @@
         {"args": "bounded_linear W U k", "id": "22", "prevs": ["21"], "rule": "implies_intr", "th": "is_nspace W, is_nspace U, is_nspace V, bounded_linear V W h ⊢ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h"},
         {"args": "", "id": "23", "prevs": ["2", "3", "22"], "rule": "intros", "th": "is_nspace W, is_nspace V ⊢ is_nspace U ⟶ bounded_linear V W h ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h"},
         {"args": "", "id": "24", "prevs": ["0", "1", "23"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ is_nspace U ⟶ bounded_linear V W h ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h"}
-      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ is_nspace U ", "      ⟶ bounded_linear V W h ", "         ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h"], "source": {"function": "op_norm_compose", "line": 2596, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"U": "('c set, 'c ⇒ real) prod", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b", "k": "'b ⇒ 'c"}},
+      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ is_nspace U ", "      ⟶ bounded_linear V W h ", "         ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h"], "source": {"function": "op_norm_compose", "line": 2623, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"U": "('c set, 'c ⇒ real) prod", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b", "k": "'b ⇒ 'c"}},
     {"name": "banach_op_sub", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -2948,7 +2948,7 @@
         {"args": "conjI, {A: bounded_linear V W (h - g), B: ∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x}", "id": "25", "prevs": ["9", "24"], "rule": "apply_theorem_for", "th": "is_nspace V, is_nspace W, h ∈ nset (op_space V W), g ∈ nset (op_space V W) ⊢ bounded_linear V W (h - g) ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)"},
         {"args": "", "id": "26", "prevs": ["2", "3", "25"], "rule": "intros", "th": "is_nspace V, is_nspace W ⊢ h ∈ nset (op_space V W) ⟶ g ∈ nset (op_space V W) ⟶ bounded_linear V W (h - g) ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)"},
         {"args": "", "id": "27", "prevs": ["0", "1", "26"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ h ∈ nset (op_space V W) ⟶ g ∈ nset (op_space V W) ⟶ bounded_linear V W (h - g) ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)"}
-      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ h ∈ nset (op_space V W) ", "      ⟶ g ∈ nset (op_space V W) ", "         ⟶ bounded_linear V W (h - g) ∧ ", "            (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)"], "source": {"function": "banach_op_sub", "line": 2623, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "g": "'a ⇒ 'b", "h": "'a ⇒ 'b"}},
+      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ h ∈ nset (op_space V W) ", "      ⟶ g ∈ nset (op_space V W) ", "         ⟶ bounded_linear V W (h - g) ∧ ", "            (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)"], "source": {"function": "banach_op_sub", "line": 2650, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "g": "'a ⇒ 'b", "h": "'a ⇒ 'b"}},
     {"name": "banach_op_complete", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_banach W", "id": "1", "prevs": [], "rule": "assume", "th": "is_banach W ⊢ is_banach W"},
@@ -3156,7 +3156,7 @@
         {"args": "exE", "id": "203", "prevs": ["79", "202"], "rule": "apply_theorem", "th": "is_banach W, ncauchy (op_space V W) u, is_nspace V, is_definite W ⊢ ∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially"},
         {"args": "", "id": "204", "prevs": ["2", "3", "203"], "rule": "intros", "th": "is_banach W, is_nspace V ⊢ is_definite W ⟶ ncauchy (op_space V W) u ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)"},
         {"args": "", "id": "205", "prevs": ["0", "1", "204"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ ncauchy (op_space V W) u ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)"}
-      ], "prop": ["is_nspace V ", "⟶ is_banach W ", "   ⟶ is_definite W ", "      ⟶ ncauchy (op_space V W) u ", "         ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)"], "source": {"function": "banach_op_complete", "line": 2651, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "u": "nat ⇒ 'a ⇒ 'b"}},
+      ], "prop": ["is_nspace V ", "⟶ is_banach W ", "   ⟶ is_definite W ", "      ⟶ ncauchy (op_space V W) u ", "         ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)"], "source": {"function": "banach_op_complete", "line": 2678, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "u": "nat ⇒ 'a ⇒ 'b"}},
     {"name": "is_banach_op_space", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_banach W", "id": "1", "prevs": [], "rule": "assume", "th": "is_banach W ⊢ is_banach W"},
@@ -3170,7 +3170,7 @@
         {"args": "is_banach_def", "id": "9", "prevs": ["8"], "rule": "rewrite_fact_sym", "th": "is_nspace V, is_banach W, is_definite W ⊢ is_banach (op_space V W)"},
         {"args": "is_definite W", "id": "10", "prevs": ["9"], "rule": "implies_intr", "th": "is_nspace V, is_banach W ⊢ is_definite W ⟶ is_banach (op_space V W)"},
         {"args": "", "id": "11", "prevs": ["0", "1", "10"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ is_banach (op_space V W)"}
-      ], "prop": "is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ is_banach (op_space V W)", "source": {"function": "is_banach_op_space", "line": 2888, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}},
+      ], "prop": "is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ is_banach (op_space V W)", "source": {"function": "is_banach_op_space", "line": 2915, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}},
     {"name": "banach_sub_zero", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "ns_vset, {'a: 'a, V: V}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ is_vset (nset V)"},
@@ -3179,7 +3179,7 @@
         {"args": "vs_add_zero, {'a: 'a, S: nset V, x: y, y: x}", "id": "4", "prevs": ["1"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ y + scale 0 x = y"},
         {"args": "y - scale 0 x = y", "id": "5", "prevs": ["2", "3", "4"], "rule": "congruence", "th": "is_nspace V ⊢ y - scale 0 x = y"},
         {"args": "is_nspace V", "id": "6", "prevs": ["5"], "rule": "implies_intr", "th": "⊢ is_nspace V ⟶ y - scale 0 x = y"}
-      ], "prop": "is_nspace V ⟶ y - scale 0 x = y", "source": {"function": "banach_sub_zero", "line": 2905, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "x": "'a", "y": "'a"}},
+      ], "prop": "is_nspace V ⟶ y - scale 0 x = y", "source": {"function": "banach_sub_zero", "line": 2932, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "x": "'a", "y": "'a"}},
     {"name": "bounded_linear_iff_continuous", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -3201,20 +3201,20 @@
         {"args": "negI", "id": "17", "prevs": ["16"], "rule": "apply_theorem", "th": "¬(continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h), continuous_map (ntopology V) (ntopology W) h ⊢ ¬(bounded_linear V W h)"},
         {"args": "ns_vset, {'a: 'a, V: V}", "id": "18", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ is_vset (nset V)"},
         {"args": "vs_nonempty, {'a: 'a, S: nset V}", "id": "19", "prevs": ["18"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ ∃x. x ∈ nset V"},
-        {"args": "banach_open_in_ntopology", "id": "20", "prevs": [], "rule": "theorem", "th": ""},
+        {"args": "open_in_ntopology", "id": "20", "prevs": [], "rule": "theorem", "th": ""},
         {"args": "{'a: 'a, V: V}", "id": "21", "prevs": ["20"], "rule": "substitution", "th": "⊢ open_in (ntopology V) ?u ⟷ ?u ⊆ nset V ∧ (∀x. x ∈ ?u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ ?u)))"},
         {"args": "{u: {x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}}}", "id": "22", "prevs": ["21"], "rule": "substitution", "th": "⊢ open_in (ntopology V) ({x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}}) ⟷ {x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⊆ nset V ∧ (∀x. x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y1. y1 ∈ nset W ∧ nnorm W (y1 - scale 0 (h e)) < 1}})))"},
         {"args": "continuous_map_def", "id": "23", "prevs": ["12"], "rule": "rewrite_fact", "th": "continuous_map (ntopology V) (ntopology W) h ⊢ (∀x. x ∈ topspace (ntopology V) ⟶ h x ∈ topspace (ntopology W)) ∧ (∀u. open_in (ntopology W) u ⟶ open_in (ntopology V) ({x. x ∈ topspace (ntopology V) ∧ h x ∈ u}))"},
         {"args": "conjD2, {A: ∀x. x ∈ topspace (ntopology V) ⟶ h x ∈ topspace (ntopology W), B: ∀u. open_in (ntopology W) u ⟶ open_in (ntopology V) ({x. x ∈ topspace (ntopology V) ∧ h x ∈ u})}", "id": "24", "prevs": ["23"], "rule": "apply_theorem_for", "th": "continuous_map (ntopology V) (ntopology W) h ⊢ ∀u. open_in (ntopology W) u ⟶ open_in (ntopology V) ({x. x ∈ topspace (ntopology V) ∧ h x ∈ u})"},
         {"args": "ns_zero_in, {'a: 'b, V: W, x: h e}", "id": "25", "prevs": ["1"], "rule": "apply_theorem_for", "th": "is_nspace W ⊢ scale 0 (h e) ∈ nset W"},
-        {"args": "banach_ball_open, {'a: 'b, V: W, r: (1::real), x: scale 0 (h e)}", "id": "26", "prevs": ["1", "25"], "rule": "apply_theorem_for", "th": "is_nspace W ⊢ open_in (ntopology W) ({y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1})"},
+        {"args": "ntopology_ball_open, {'a: 'b, V: W, r: (1::real), x: scale 0 (h e)}", "id": "26", "prevs": ["1", "25"], "rule": "apply_theorem_for", "th": "is_nspace W ⊢ open_in (ntopology W) ({y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1})"},
         {"args": "", "id": "27", "prevs": ["24", "26"], "rule": "apply_fact", "th": "continuous_map (ntopology V) (ntopology W) h, is_nspace W ⊢ open_in (ntopology V) ({x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}})"},
         {"args": "", "id": "28", "prevs": ["22", "27"], "rule": "equal_elim", "th": "continuous_map (ntopology V) (ntopology W) h, is_nspace W ⊢ {x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⊆ nset V ∧ (∀x. x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y1. y1 ∈ nset W ∧ nnorm W (y1 - scale 0 (h e)) < 1}})))"},
         {"args": "conjD2, {A: {x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⊆ nset V, B: ∀x. x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟶ (∃d. 0 < d ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < d ⟶ y ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y1. y1 ∈ nset W ∧ nnorm W (y1 - scale 0 (h e)) < 1}}))}", "id": "29", "prevs": ["28"], "rule": "apply_theorem_for", "th": "continuous_map (ntopology V) (ntopology W) h, is_nspace W ⊢ ∀x. x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟶ (∃d. 0 < d ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < d ⟶ y ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y1. y1 ∈ nset W ∧ nnorm W (y1 - scale 0 (h e)) < 1}}))"},
         {"args": "member_collect, {'a: 'a, P: λx. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}, x: (x::'a)}", "id": "30", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟷ x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}"},
         {"args": "(x::'a)", "id": "31", "prevs": ["30"], "rule": "forall_intr", "th": "⊢ ∀x. x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟷ x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}"},
         {"args": "scale 0 (e::'a)", "id": "32", "prevs": ["31"], "rule": "forall_elim", "th": "⊢ scale 0 e ∈ {x. x ∈ topspace (ntopology V) ∧ h x ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}} ⟷ scale 0 e ∈ topspace (ntopology V) ∧ h (scale 0 e) ∈ {y. y ∈ nset W ∧ nnorm W (y - scale 0 (h e)) < 1}"},
-        {"args": "banach_topspace_ntopology, {'a: 'a, V: V}", "id": "33", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ topspace (ntopology V) = nset V"},
+        {"args": "topspace_ntopology, {'a: 'a, V: V}", "id": "33", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ topspace (ntopology V) = nset V"},
         {"args": "", "id": "34", "prevs": ["33"], "rule": "symmetric", "th": "⊢ nset V = topspace (ntopology V)"},
         {"args": "ns_zero_in, {'a: 'a, V: V, x: (e::'a)}", "id": "35", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_nspace V ⊢ scale 0 e ∈ nset V"},
         {"args": "", "id": "36", "prevs": ["34", "35"], "rule": "rewrite_fact_with_prev", "th": "is_nspace V ⊢ scale 0 e ∈ topspace (ntopology V)"},
@@ -3370,7 +3370,7 @@
         {"args": "x ∈ topspace (ntopology V)", "id": "186", "prevs": [], "rule": "assume", "th": "x ∈ topspace (ntopology V) ⊢ x ∈ topspace (ntopology V)"},
         {"args": "", "id": "187", "prevs": ["33", "186"], "rule": "rewrite_fact_with_prev", "th": "x ∈ topspace (ntopology V) ⊢ x ∈ nset V"},
         {"args": "", "id": "188", "prevs": ["100", "187"], "rule": "implies_elim", "th": "∀x. x ∈ nset V ⟶ h x ∈ nset W, x ∈ topspace (ntopology V) ⊢ h x ∈ nset W"},
-        {"args": "banach_topspace_ntopology", "id": "189", "prevs": ["188"], "rule": "rewrite_fact_sym", "th": "∀x. x ∈ nset V ⟶ h x ∈ nset W, x ∈ topspace (ntopology V) ⊢ h x ∈ topspace (ntopology W)"},
+        {"args": "topspace_ntopology", "id": "189", "prevs": ["188"], "rule": "rewrite_fact_sym", "th": "∀x. x ∈ nset V ⟶ h x ∈ nset W, x ∈ topspace (ntopology V) ⊢ h x ∈ topspace (ntopology W)"},
         {"args": "x ∈ topspace (ntopology V)", "id": "190", "prevs": ["189"], "rule": "implies_intr", "th": "∀x. x ∈ nset V ⟶ h x ∈ nset W ⊢ x ∈ topspace (ntopology V) ⟶ h x ∈ topspace (ntopology W)"},
         {"args": "(x::'a)", "id": "191", "prevs": ["190"], "rule": "forall_intr", "th": "∀x. x ∈ nset V ⟶ h x ∈ nset W ⊢ ∀x. x ∈ topspace (ntopology V) ⟶ h x ∈ topspace (ntopology W)"},
         {"args": "{u: {x. x ∈ topspace (ntopology V) ∧ h x ∈ u}}", "id": "192", "prevs": ["21"], "rule": "substitution", "th": "⊢ open_in (ntopology V) ({x. x ∈ topspace (ntopology V) ∧ h x ∈ u}) ⟷ {x. x ∈ topspace (ntopology V) ∧ h x ∈ u} ⊆ nset V ∧ (∀x. x ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ u} ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ {x1. x1 ∈ topspace (ntopology V) ∧ h x1 ∈ u})))"},
@@ -3462,7 +3462,7 @@
         {"args": "∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)", "id": "278", "prevs": ["277"], "rule": "implies_intr", "th": "is_nspace V, is_nspace W, ∀x. x ∈ nset V ⟶ h x ∈ nset W, ∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y ⊢ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h"},
         {"args": "", "id": "279", "prevs": ["2", "3", "278"], "rule": "intros", "th": "is_nspace V, is_nspace W ⊢ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h"},
         {"args": "", "id": "280", "prevs": ["0", "1", "279"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h"}
-      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ", "      ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ", "         ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ", "            ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h"], "source": {"function": "bounded_linear_iff_continuous", "line": 2916, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b"}},
+      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ", "      ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ", "         ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ", "            ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h"], "source": {"function": "bounded_linear_iff_continuous", "line": 2944, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b"}},
     {"name": "banach_inv_null", "num_gaps": 0, "proof": [
         {"args": "real_pos, {n: (n::nat)}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (0::real) ≤ of_nat n"},
         {"args": "(0::real) < of_nat n + 1", "id": "1", "prevs": ["0"], "rule": "real_linarith", "th": "⊢ (0::real) < of_nat n + 1"},
@@ -3476,7 +3476,7 @@
         {"args": "reallim_inverse_suc", "id": "9", "prevs": [], "rule": "theorem", "th": ""},
         {"args": "tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially", "id": "10", "prevs": ["8", "9"], "rule": "congruence", "th": "⊢ tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially"},
         {"args": "conjI, {A: ∀n. 0 < 1 / (of_nat n + 1), B: tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially}", "id": "11", "prevs": ["4", "10"], "rule": "apply_theorem_for", "th": "⊢ (∀n. 0 < 1 / (of_nat n + 1)) ∧ tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially"}
-      ], "prop": ["(∀n. 0 < 1 / (of_nat n + 1)) ∧ ", "tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially"], "source": {"function": "banach_inv_null", "line": 3133, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {}},
+      ], "prop": ["(∀n. 0 < 1 / (of_nat n + 1)) ∧ ", "tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially"], "source": {"function": "banach_inv_null", "line": 3161, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {}},
     {"name": "banach_dist_tri", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "x ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "x ∈ nset V ⊢ x ∈ nset V"},
@@ -3491,7 +3491,7 @@
         {"args": "nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)", "id": "10", "prevs": ["6", "9"], "rule": "real_linarith", "th": "is_nspace V, x ∈ nset V, y ∈ nset V, z ∈ nset V ⊢ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)"},
         {"args": "", "id": "11", "prevs": ["2", "3", "10"], "rule": "intros", "th": "is_nspace V, x ∈ nset V ⊢ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)"},
         {"args": "", "id": "12", "prevs": ["0", "1", "11"], "rule": "intros", "th": "⊢ is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)"}
-      ], "prop": ["is_nspace V ", "⟶ x ∈ nset V ", "   ⟶ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)"], "source": {"function": "banach_dist_tri", "line": 3151, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "x": "'a", "y": "'a", "z": "'a"}},
+      ], "prop": ["is_nspace V ", "⟶ x ∈ nset V ", "   ⟶ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)"], "source": {"function": "banach_dist_tri", "line": 3180, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "x": "'a", "y": "'a", "z": "'a"}},
     {"name": "bounded_linear_extension", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_banach W", "id": "1", "prevs": [], "rule": "assume", "th": "is_banach W ⊢ is_banach W"},
@@ -3788,7 +3788,7 @@
         {"args": "", "id": "292", "prevs": ["4", "5", "291"], "rule": "intros", "th": "is_banach W, is_nspace V, D ⊆ nset V, is_definite W ⊢ (∃x. x ∈ D) ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ⟶ bounded_linear (Pair D (nnorm V)) W h ⟶ (∃H. bounded_linear V W H ∧ (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)"},
         {"args": "", "id": "293", "prevs": ["2", "3", "292"], "rule": "intros", "th": "is_banach W, is_nspace V ⊢ is_definite W ⟶ D ⊆ nset V ⟶ (∃x. x ∈ D) ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ⟶ bounded_linear (Pair D (nnorm V)) W h ⟶ (∃H. bounded_linear V W H ∧ (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)"},
         {"args": "", "id": "294", "prevs": ["0", "1", "293"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ D ⊆ nset V ⟶ (∃x. x ∈ D) ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ⟶ bounded_linear (Pair D (nnorm V)) W h ⟶ (∃H. bounded_linear V W H ∧ (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)"}
-      ], "prop": ["is_nspace V ", "⟶ is_banach W ", "   ⟶ is_definite W ", "      ⟶ D ⊆ nset V ", "         ⟶ (∃x. x ∈ D) ", "            ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ", "               ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ", "                  ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ", "                     ⟶ bounded_linear (Pair D (nnorm V)) W h ", "                        ⟶ (∃H. bounded_linear V W H ∧ ", "                              (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)"], "source": {"function": "bounded_linear_extension", "line": 3165, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"D": "'a set", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b"}},
+      ], "prop": ["is_nspace V ", "⟶ is_banach W ", "   ⟶ is_definite W ", "      ⟶ D ⊆ nset V ", "         ⟶ (∃x. x ∈ D) ", "            ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ", "               ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ", "                  ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ", "                     ⟶ bounded_linear (Pair D (nnorm V)) W h ", "                        ⟶ (∃H. bounded_linear V W H ∧ ", "                              (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)"], "source": {"function": "bounded_linear_extension", "line": 3194, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"D": "'a set", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "h": "'a ⇒ 'b"}},
     {"name": "banach_rec_upto", "num_gaps": 0, "proof": [
         {"args": "x0", "id": "0", "prevs": [], "rule": "reflexive", "th": "⊢ x0 = x0"},
         {"args": "classical, {A: m < 0 ⟶ x0 = s m x0}", "id": "1", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ (m < 0 ⟶ x0 = s m x0) ∨ ¬(m < 0 ⟶ x0 = s m x0)"},
@@ -3939,7 +3939,7 @@
         {"args": "∃f. f 0 = x0 ∧ (∀m. m < k ⟶ f (m + 1) = s m (f m))", "id": "146", "prevs": ["145"], "rule": "implies_intr", "th": "⊢ (∃f. f 0 = x0 ∧ (∀m. m < k ⟶ f (m + 1) = s m (f m))) ⟶ (∃f. f 0 = x0 ∧ (∀m. m < Suc k ⟶ f (m + 1) = s m (f m)))"},
         {"args": "(k::nat)", "id": "147", "prevs": ["146"], "rule": "forall_intr", "th": "⊢ ∀k. (∃f. f 0 = x0 ∧ (∀m. m < k ⟶ f (m + 1) = s m (f m))) ⟶ (∃f. f 0 = x0 ∧ (∀m. m < Suc k ⟶ f (m + 1) = s m (f m)))"},
         {"args": "nat_induct, n, ∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))", "id": "148", "prevs": ["25", "147"], "rule": "induct", "th": "⊢ ∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))"}
-      ], "prop": "∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))", "source": {"function": "banach_rec_upto", "line": 3484, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat", "s": "nat ⇒ 'a ⇒ 'a", "x0": "'a"}},
+      ], "prop": "∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))", "source": {"function": "banach_rec_upto", "line": 3511, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat", "s": "nat ⇒ 'a ⇒ 'a", "x0": "'a"}},
     {"name": "banach_rec_agree", "num_gaps": 0, "proof": [
         {"args": "f 0 = g 0", "id": "0", "prevs": [], "rule": "assume", "th": "f 0 = g 0 ⊢ f 0 = g 0"},
         {"args": "∀m. m < n ⟶ f (m + 1) = s m (f m)", "id": "1", "prevs": [], "rule": "assume", "th": "∀m. m < n ⟶ f (m + 1) = s m (f m) ⊢ ∀m. m < n ⟶ f (m + 1) = s m (f m)"},
@@ -3965,7 +3965,7 @@
         {"args": "nat_induct, k, k ≤ n ⟶ k ≤ p ⟶ f k = g k", "id": "21", "prevs": ["3", "20"], "rule": "induct", "th": "f 0 = g 0, ∀m. m < p ⟶ g (m + 1) = s m (g m), ∀m. m < n ⟶ f (m + 1) = s m (f m) ⊢ k ≤ n ⟶ k ≤ p ⟶ f k = g k"},
         {"args": "∀m. m < p ⟶ g (m + 1) = s m (g m)", "id": "22", "prevs": ["21"], "rule": "implies_intr", "th": "f 0 = g 0, ∀m. m < n ⟶ f (m + 1) = s m (f m) ⊢ (∀m. m < p ⟶ g (m + 1) = s m (g m)) ⟶ k ≤ n ⟶ k ≤ p ⟶ f k = g k"},
         {"args": "", "id": "23", "prevs": ["0", "1", "22"], "rule": "intros", "th": "⊢ f 0 = g 0 ⟶ (∀m. m < n ⟶ f (m + 1) = s m (f m)) ⟶ (∀m. m < p ⟶ g (m + 1) = s m (g m)) ⟶ k ≤ n ⟶ k ≤ p ⟶ f k = g k"}
-      ], "prop": ["f 0 = g 0 ", "⟶ (∀m. m < n ⟶ f (m + 1) = s m (f m)) ", "   ⟶ (∀m. m < p ⟶ g (m + 1) = s m (g m)) ⟶ k ≤ n ⟶ k ≤ p ⟶ f k = g k"], "source": {"function": "banach_rec_agree", "line": 3559, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "nat ⇒ 'a", "g": "nat ⇒ 'a", "k": "nat", "n": "nat", "p": "nat", "s": "nat ⇒ 'a ⇒ 'a"}},
+      ], "prop": ["f 0 = g 0 ", "⟶ (∀m. m < n ⟶ f (m + 1) = s m (f m)) ", "   ⟶ (∀m. m < p ⟶ g (m + 1) = s m (g m)) ⟶ k ≤ n ⟶ k ≤ p ⟶ f k = g k"], "source": {"function": "banach_rec_agree", "line": 3586, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"f": "nat ⇒ 'a", "g": "nat ⇒ 'a", "k": "nat", "n": "nat", "p": "nat", "s": "nat ⇒ 'a ⇒ 'a"}},
     {"name": "banach_recursion", "num_gaps": 0, "proof": [
         {"args": "banach_rec_upto, {'a: 'a, n: (n::nat), s: s, x0: x0}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ ∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))"},
         {"args": "(n::nat)", "id": "1", "prevs": ["0"], "rule": "forall_intr", "th": "⊢ ∀n. ∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))"},
@@ -4004,12 +4004,12 @@
         {"args": "∀n. F n 0 = x0 ∧ (∀m. m < n ⟶ F n (m + 1) = s m (F n m))", "id": "34", "prevs": ["33"], "rule": "implies_intr", "th": "⊢ (∀n. F n 0 = x0 ∧ (∀m. m < n ⟶ F n (m + 1) = s m (F n m))) ⟶ (∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n)))"},
         {"args": "(F::nat ⇒ nat ⇒ 'a)", "id": "35", "prevs": ["34"], "rule": "forall_intr", "th": "⊢ ∀F. (∀n. F n 0 = x0 ∧ (∀m. m < n ⟶ F n (m + 1) = s m (F n m))) ⟶ (∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n)))"},
         {"args": "exE", "id": "36", "prevs": ["2", "35"], "rule": "apply_theorem", "th": "⊢ ∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n))"}
-      ], "prop": "∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n))", "source": {"function": "banach_recursion", "line": 3587, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"s": "nat ⇒ 'a ⇒ 'a", "x0": "'a"}},
+      ], "prop": "∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n))", "source": {"function": "banach_recursion", "line": 3615, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"s": "nat ⇒ 'a ⇒ 'a", "x0": "'a"}},
     {"name": "banach_add_sub_left", "num_gaps": 0, "proof": [
         {"args": "is_vset S", "id": "0", "prevs": [], "rule": "assume", "th": "is_vset S ⊢ is_vset S"},
         {"args": "vs_cancel, {'a: 'a, S: S, x: z, y: x}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ x + z - x = z"},
         {"args": "is_vset S", "id": "2", "prevs": ["1"], "rule": "implies_intr", "th": "⊢ is_vset S ⟶ x + z - x = z"}
-      ], "prop": "is_vset S ⟶ x + z - x = z", "source": {"function": "banach_add_sub_left", "line": 3633, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "x": "'a", "z": "'a"}},
+      ], "prop": "is_vset S ⟶ x + z - x = z", "source": {"function": "banach_add_sub_left", "line": 3661, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "x": "'a", "z": "'a"}},
     {"name": "banach_double", "num_gaps": 0, "proof": [
         {"args": "is_vset S", "id": "0", "prevs": [], "rule": "assume", "th": "is_vset S ⊢ is_vset S"},
         {"args": "vs_sub_add4, {'a: 'b, S: S, p: p, q: q, r: p, s: scale (-1) q}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ p + q - (p + scale (-1) q) = p - p + (q - scale (-1) q)"},
@@ -4023,7 +4023,7 @@
         {"args": "vs_scale_add_left, {'a: 'b, S: S, s: (1::real), t: (1::real), x: q}", "id": "9", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_vset S ⊢ scale (1 + 1) q = scale 1 q + scale 1 q"},
         {"args": "p + q - (p + scale (-1) q) = scale 2 q", "id": "10", "prevs": ["1", "2", "3", "4", "5", "6", "7", "8", "9"], "rule": "congruence", "th": "is_vset S ⊢ p + q - (p + scale (-1) q) = scale 2 q"},
         {"args": "is_vset S", "id": "11", "prevs": ["10"], "rule": "implies_intr", "th": "⊢ is_vset S ⟶ p + q - (p + scale (-1) q) = scale 2 q"}
-      ], "prop": "is_vset S ⟶ p + q - (p + scale (-1) q) = scale 2 q", "source": {"function": "banach_double", "line": 3640, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'b set", "p": "'b", "q": "'b"}},
+      ], "prop": "is_vset S ⟶ p + q - (p + scale (-1) q) = scale 2 q", "source": {"function": "banach_double", "line": 3669, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'b set", "p": "'b", "q": "'b"}},
     {"name": "banach_gliding_step", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -4226,7 +4226,7 @@
         {"args": "", "id": "198", "prevs": ["4", "5", "197"], "rule": "intros", "th": "is_nspace V, x ∈ nset V, is_nspace W, bounded_linear V W T ⊢ 0 < r ⟶ 0 < op_norm V W T ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))"},
         {"args": "", "id": "199", "prevs": ["2", "3", "198"], "rule": "intros", "th": "is_nspace V, is_nspace W ⊢ bounded_linear V W T ⟶ x ∈ nset V ⟶ 0 < r ⟶ 0 < op_norm V W T ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))"},
         {"args": "", "id": "200", "prevs": ["0", "1", "199"], "rule": "intros", "th": "⊢ is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W T ⟶ x ∈ nset V ⟶ 0 < r ⟶ 0 < op_norm V W T ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))"}
-      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ bounded_linear V W T ", "      ⟶ x ∈ nset V ", "         ⟶ 0 < r ", "            ⟶ 0 < op_norm V W T ", "               ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))"], "source": {"function": "banach_gliding_step", "line": 3661, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"T": "'a ⇒ 'b", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "r": "real", "x": "'a"}},
+      ], "prop": ["is_nspace V ", "⟶ is_nspace W ", "   ⟶ bounded_linear V W T ", "      ⟶ x ∈ nset V ", "         ⟶ 0 < r ", "            ⟶ 0 < op_norm V W T ", "               ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))"], "source": {"function": "banach_gliding_step", "line": 3691, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"T": "'a ⇒ 'b", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod", "r": "real", "x": "'a"}},
     {"name": "banach_seq_in", "num_gaps": 0, "proof": [
         {"args": "x 0 ∈ S", "id": "0", "prevs": [], "rule": "assume", "th": "x 0 ∈ S ⊢ x 0 ∈ S"},
         {"args": "∀m. x (m + 1) = s m (x m)", "id": "1", "prevs": [], "rule": "assume", "th": "∀m. x (m + 1) = s m (x m) ⊢ ∀m. x (m + 1) = s m (x m)"},
@@ -4241,7 +4241,7 @@
         {"args": "nat_induct, n, x n ∈ S", "id": "10", "prevs": ["0", "9"], "rule": "induct", "th": "x 0 ∈ S, ∀m. x (m + 1) = s m (x m), ∀m. ∀y. y ∈ S ⟶ s m y ∈ S ⊢ x n ∈ S"},
         {"args": "∀m. ∀y. y ∈ S ⟶ s m y ∈ S", "id": "11", "prevs": ["10"], "rule": "implies_intr", "th": "x 0 ∈ S, ∀m. x (m + 1) = s m (x m) ⊢ (∀m. ∀y. y ∈ S ⟶ s m y ∈ S) ⟶ x n ∈ S"},
         {"args": "", "id": "12", "prevs": ["0", "1", "11"], "rule": "intros", "th": "⊢ x 0 ∈ S ⟶ (∀m. x (m + 1) = s m (x m)) ⟶ (∀m. ∀y. y ∈ S ⟶ s m y ∈ S) ⟶ x n ∈ S"}
-      ], "prop": "x 0 ∈ S ⟶ (∀m. x (m + 1) = s m (x m)) ⟶ (∀m. ∀y. y ∈ S ⟶ s m y ∈ S) ⟶ x n ∈ S", "source": {"function": "banach_seq_in", "line": 3777, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "n": "nat", "s": "nat ⇒ 'a ⇒ 'a", "x": "nat ⇒ 'a"}},
+      ], "prop": "x 0 ∈ S ⟶ (∀m. x (m + 1) = s m (x m)) ⟶ (∀m. ∀y. y ∈ S ⟶ s m y ∈ S) ⟶ x n ∈ S", "source": {"function": "banach_seq_in", "line": 3801, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"S": "'a set", "n": "nat", "s": "nat ⇒ 'a ⇒ 'a", "x": "nat ⇒ 'a"}},
     {"name": "banach_third_powers", "num_gaps": 0, "proof": [
         {"args": "0 < 1 / 3", "id": "0", "prevs": [], "rule": "real_linarith", "th": "⊢ 0 < 1 / 3"},
         {"args": "real_pow_lt, {n: n, x: 1 / 3}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "⊢ 0 < (1 / 3) ^ n"},
@@ -4253,7 +4253,7 @@
         {"args": "conjI", "id": "7", "prevs": ["5", "6"], "rule": "apply_theorem", "th": "⊢ (1 / 3) ^ (n + 1) ≤ (1 / 3) ^ n / 3 ∧ (1 / 3) ^ n / 3 ≤ (1 / 3) ^ (n + 1)"},
         {"args": "real_le_antisym", "id": "8", "prevs": ["7"], "rule": "rewrite_fact", "th": "⊢ (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3"},
         {"args": "conjI, {A: 0 < (1 / 3) ^ n, B: (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3}", "id": "9", "prevs": ["1", "8"], "rule": "apply_theorem_for", "th": "⊢ 0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3"}
-      ], "prop": "0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3", "source": {"function": "banach_third_powers", "line": 3792, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat"}},
+      ], "prop": "0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3", "source": {"function": "banach_third_powers", "line": 3817, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"n": "nat"}},
     {"name": "banach_geom_steps", "num_gaps": 0, "proof": [
         {"args": "is_nspace V", "id": "0", "prevs": [], "rule": "assume", "th": "is_nspace V ⊢ is_nspace V"},
         {"args": "∀m. x m ∈ nset V", "id": "1", "prevs": [], "rule": "assume", "th": "∀m. x m ∈ nset V ⊢ ∀m. x m ∈ nset V"},
@@ -4283,7 +4283,7 @@
         {"args": "nat_induct, k, nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))", "id": "25", "prevs": ["8", "24"], "rule": "induct", "th": "is_nspace V, ∀m. x m ∈ nset V, ∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m ⊢ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))"},
         {"args": "∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m", "id": "26", "prevs": ["25"], "rule": "implies_intr", "th": "is_nspace V, ∀m. x m ∈ nset V ⊢ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))"},
         {"args": "", "id": "27", "prevs": ["0", "1", "26"], "rule": "intros", "th": "⊢ is_nspace V ⟶ (∀m. x m ∈ nset V) ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))"}
-      ], "prop": ["is_nspace V ", "⟶ (∀m. x m ∈ nset V) ", "   ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ", "      ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))"], "source": {"function": "banach_geom_steps", "line": 3804, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "k": "nat", "n": "nat", "x": "nat ⇒ 'a"}},
+      ], "prop": ["is_nspace V ", "⟶ (∀m. x m ∈ nset V) ", "   ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ", "      ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))"], "source": {"function": "banach_geom_steps", "line": 3830, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"V": "('a set, 'a ⇒ real) prod", "k": "nat", "n": "nat", "x": "nat ⇒ 'a"}},
     {"name": "banach_le_epsilon", "num_gaps": 0, "proof": [
         {"args": "classical, {A: a ≤ b}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ a ≤ b ∨ ¬(a ≤ b)"},
         {"args": "a ≤ b", "id": "1", "prevs": [], "rule": "assume", "th": "a ≤ b ⊢ a ≤ b"},
@@ -4297,7 +4297,7 @@
         {"args": "¬(a ≤ b)", "id": "9", "prevs": ["8"], "rule": "implies_intr", "th": "∀e. 0 < e ⟶ a ≤ b + e ⊢ ¬(a ≤ b) ⟶ a ≤ b"},
         {"args": "disjE, {A: a ≤ b, B: ¬(a ≤ b), C: a ≤ b}", "id": "10", "prevs": ["0", "2", "9"], "rule": "apply_theorem_for", "th": "∀e. 0 < e ⟶ a ≤ b + e ⊢ a ≤ b"},
         {"args": "∀e. 0 < e ⟶ a ≤ b + e", "id": "11", "prevs": ["10"], "rule": "implies_intr", "th": "⊢ (∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b"}
-      ], "prop": "(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b", "source": {"function": "banach_le_epsilon", "line": 3832, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"a": "real", "b": "real"}},
+      ], "prop": "(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b", "source": {"function": "banach_le_epsilon", "line": 3858, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"a": "real", "b": "real"}},
     {"name": "uniform_boundedness", "num_gaps": 0, "proof": [
         {"args": "is_banach V", "id": "0", "prevs": [], "rule": "assume", "th": "is_banach V ⊢ is_banach V"},
         {"args": "is_nspace W", "id": "1", "prevs": [], "rule": "assume", "th": "is_nspace W ⊢ is_nspace W"},
@@ -4529,5 +4529,5 @@
         {"args": "disjE, {A: ∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M, B: ¬(∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M), C: ∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M}", "id": "227", "prevs": ["4", "6", "226"], "rule": "apply_theorem_for", "th": "is_banach V, is_nspace W, ∀h. h ∈ F ⟶ bounded_linear V W h, ∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C) ⊢ ∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M"},
         {"args": "", "id": "228", "prevs": ["2", "3", "227"], "rule": "intros", "th": "is_banach V, is_nspace W ⊢ (∀h. h ∈ F ⟶ bounded_linear V W h) ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)"},
         {"args": "", "id": "229", "prevs": ["0", "1", "228"], "rule": "intros", "th": "⊢ is_banach V ⟶ is_nspace W ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)"}
-      ], "prop": ["is_banach V ", "⟶ is_nspace W ", "   ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ", "      ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ", "         ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)"], "source": {"function": "uniform_boundedness", "line": 3844, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"F": "('a ⇒ 'b) set", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}}
+      ], "prop": ["is_banach V ", "⟶ is_nspace W ", "   ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ", "      ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ", "         ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)"], "source": {"function": "uniform_boundedness", "line": 3871, "module": "scripts.library_pyproofs.banach_spaces"}, "ty": "thm", "vars": {"F": "('a ⇒ 'b) set", "V": "('a set, 'a ⇒ real) prod", "W": "('b set, 'b ⇒ real) prod"}}
   ], "description": "Complete normed spaces, bounded linear maps, continuous functions", "imports": ["polish_spaces", "vectors"], "name": "banach_spaces"}
