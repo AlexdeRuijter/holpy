@@ -5324,6 +5324,27 @@ banach_spaces	banach_third_powers	ok		0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1
 banach_spaces	banach_geom_steps	ok		is_nspace V ⟶ (∀m. x m ∈ nset V) ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))	1326		0.44	
 banach_spaces	banach_le_epsilon	ok		(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b	408		0.04	
 banach_spaces	uniform_boundedness	ok		is_banach V ⟶ is_nspace W ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)	3923		1.39	
+banach_spaces	banach_sub_step	ok		is_vset S ⟶ y - p + q = y - (p - q)	86		0.01	
+banach_spaces	banach_two_approx	ok		is_vset S ⟶ c + z - p - (c - q) = z - (p - q)	48		0.01	
+banach_spaces	banach_baire_norm	ok		is_banach V ⟶ is_definite V ⟶ (∀n. open_in (ntopology V) (g n)) ⟶ (∀n. ∀x. ∀r. x ∈ nset V ⟶ 0 < r ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) < r ∧ y ∈ g n)) ⟶ (∃y. y ∈ nset V ∧ (∀n. y ∈ g n))	338		0.16	
+banach_spaces	banach_surjective_ball	ok		is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ bounded_linear V W T ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ⟶ (∃n. ∃c. ∃r. c ∈ nset W ∧ 0 < r ∧ (∀z. z ∈ nset W ⟶ nnorm W (z - c) < r ⟶ (∀e. 0 < e ⟶ (∃x. x ∈ nset V ∧ nnorm V x ≤ of_nat n ∧ nnorm W (z - T x) < e))))	1142		0.56	
+banach_spaces	banach_approx_solve	ok		is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ bounded_linear V W T ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ⟶ (∃M. 0 ≤ M ∧ (∀y. y ∈ nset W ⟶ (∀e. 0 < e ⟶ (∃x. x ∈ nset V ∧ nnorm V x ≤ M * nnorm W y ∧ nnorm W (y - T x) < e))))	2796		1.18	
+banach_spaces	banach_geom_sum	ok		(∀j. a j ≤ c * (1 / 2) ^ j) ⟶ vec_psum a n ≤ 2 * c - 2 * c * (1 / 2) ^ n	637		0.11	
+banach_spaces	banach_norm_psum	ok		is_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ nnorm V (vec_psum u n) ≤ vec_psum (λj. nnorm V (u j)) n	282		0.06	
+banach_spaces	banach_halves	ok		a 0 ≤ c * (1 / 2) ^ (0::nat) ⟶ (∀m. a (m + 1) ≤ c * (1 / 2) ^ (m + 1)) ⟶ a n ≤ c * (1 / 2) ^ n	49		0.02	
+banach_spaces	banach_half_le	ok		(1 / 2) ^ (N + k) ≤ (1 / 2) ^ N	743		0.10	
+banach_spaces	banach_half_small	ok		0 < e ⟶ (∃N::nat. ∀n. N ≤ n ⟶ (1 / 2) ^ n < e)	587		0.09	
+banach_spaces	banach_sub_back	ok		is_vset S ⟶ y - (y - p) = p	25		0.00	
+banach_spaces	banach_telescope	ok		is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W T ⟶ (∀i. x i ∈ nset V) ⟶ r 0 = y ⟶ (∀m. r (m + 1) = r m - T (x m)) ⟶ T (vec_psum x n) = y - r n	133		0.04	
+banach_spaces	open_mapping	ok		is_banach V ⟶ is_banach W ⟶ is_definite W ⟶ bounded_linear V W T ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ⟶ (∃K. 0 ≤ K ∧ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y ∧ nnorm V x ≤ K * nnorm W y)))	3023		1.24	
+banach_spaces	closed_graph	ok		is_banach V ⟶ is_banach W ⟶ is_definite V ⟶ is_definite W ⟶ (∀x. x ∈ nset V ⟶ T x ∈ nset W) ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ T (x + y) = T x + T y) ⟶ (∀s. ∀x. x ∈ nset V ⟶ T (scale s x) = scale s (T x)) ⟶ (∀u. ∀x. ∀y. (∀n. u n ∈ nset V) ⟶ x ∈ nset V ⟶ y ∈ nset W ⟶ nlimit V u x sequentially ⟶ nlimit W (λn. T (u n)) y sequentially ⟶ T x = y) ⟶ bounded_linear V W T	1780		0.64	
+banach_spaces	banach_ratio_le	ok		0 ≤ q ⟶ a 0 ≤ c ⟶ (∀m. a (m + 1) ≤ q * a m) ⟶ a n ≤ c * q ^ n	201		0.04	
+banach_spaces	banach_ratio_sum	ok		q ≤ 1 ⟶ (∀j. a j ≤ c * q ^ j) ⟶ (1 - q) * vec_psum a n ≤ c - c * q ^ n	703		0.10	
+banach_spaces	banach_neumann_shift	ok		is_nspace V ⟶ bounded_linear V V T ⟶ (∀i. x i ∈ nset V) ⟶ (∀m. x (m + 1) = T (x m)) ⟶ x 0 + T (vec_psum x n) = vec_psum x (n + 1)	544		0.09	
+banach_spaces	banach_neumann_solve	ok		is_banach V ⟶ is_definite V ⟶ bounded_linear V V T ⟶ op_norm V V T < 1 ⟶ x 0 ∈ nset V ⟶ (∀m. x (m + 1) = T (x m)) ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum x) l sequentially ∧ l - T l = x 0)	1130		0.48	
+banach_spaces	banach_one_sub_inj	ok		is_nspace V ⟶ is_definite V ⟶ bounded_linear V V T ⟶ op_norm V V T < 1 ⟶ a0 ∈ nset V ⟶ b0 ∈ nset V ⟶ a0 - T a0 = b0 - T b0 ⟶ a0 = b0	447		0.09	
+banach_spaces	neumann_series	ok		is_banach V ⟶ is_definite V ⟶ bounded_linear V V T ⟶ op_norm V V T < 1 ⟶ (∃S. bounded_linear V V S ∧ (∀y. y ∈ nset V ⟶ S y - T (S y) = y ∧ S (y - T y) = y) ∧ op_norm V V S ≤ 1 / (1 - op_norm V V T) ∧ (∀x. x 0 ∈ nset V ⟶ (∀m. x (m + 1) = T (x m)) ⟶ nlimit V (vec_psum x) (S (x 0)) sequentially))	1163		0.37	
+banach_spaces	open_mapping_open	ok		is_banach V ⟶ is_banach W ⟶ is_definite W ⟶ bounded_linear V W T ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ⟶ open_in (ntopology V) U ⟶ open_in (ntopology W) ({y. ∃x. x ∈ U ∧ T x = y})	693		0.24	
 spaces	open_in_subopen	ok		open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))	416		0.35	
 spaces	closed_in_subset	ok		closed_in top s ⟶ s ⊆ topspace top	8		0.00	
 spaces	closed_in_empty	ok		closed_in top ∅	87		0.02	
