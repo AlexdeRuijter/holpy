@@ -5488,6 +5488,129 @@ spaces	compact_in_closed_inter	ok		compact_in top c ⟶ closed_in top s ⟶ comp
 spaces	compact_imp_locally_compact_space	ok		compact_space top ⟶ locally_compact_space top	206		0.10	
 spaces	locally_compact_space_euclideanreal	ok		locally_compact_space euclideanreal	510		0.12	
 spaces	locally_compact_space_closed_subtopology	ok		locally_compact_space top ⟶ closed_in top s ⟶ locally_compact_space (subtopology top s)	520		0.21	
+polish_spaces	is_metric_space_submetric	ok		is_metric_space (Pair (s ∩ mspace m) (mdist m))	98		0.22	
+polish_spaces	mspace_submetric	ok		mspace (submetric m s) = s ∩ mspace m	17		0.01	
+polish_spaces	mdist_submetric	ok		mdist (submetric m s) = mdist m	17		0.00	
+polish_spaces	in_mball_submetric	ok		y ∈ mball (submetric m s) (Pair x r) ⟷ x ∈ s ∧ y ∈ s ∧ y ∈ mball m (Pair x r)	575		0.24	
+polish_spaces	mtopology_submetric	ok		mtopology (submetric m s) = subtopology (mtopology m) s	1210		0.82	
+polish_spaces	polish_mdist_refl	ok		x ∈ mspace m ⟶ mdist m (Pair x x) = 0	37		0.01	
+polish_spaces	polish_centre_in_mball	ok		x ∈ mspace m ⟶ 0 < r ⟶ x ∈ mball m (Pair x r)	111		0.03	
+polish_spaces	polish_limitin_seq	ok		limitin (mtopology m) u l sequentially ⟷ l ∈ mspace m ∧ (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ u n ∈ mspace m ∧ mdist m (Pair (u n) l) < e))	173		0.12	
+polish_spaces	polish_le_max_left	ok		x ≤ max x y	125		0.02	
+polish_spaces	polish_le_max_right	ok		y ≤ max x y	130		0.02	
+polish_spaces	polish_pair_split	ok		p = q ⟷ pair_fst p = pair_fst q ∧ pair_snd p = pair_snd q	232		0.08	
+polish_spaces	polish_max_triangle	ok		p ≤ r + t ⟶ q ≤ s + u ⟶ max p q ≤ max r s + max t u	225		0.03	
+polish_spaces	polish_max_zero	ok		0 ≤ p ⟶ 0 ≤ q ⟶ max p q = 0 ⟷ p = 0 ∧ q = 0	418		0.07	
+polish_spaces	is_metric_space_prod_metric	ok		is_metric_space (Pair ({p. pair_fst p ∈ mspace m ∧ pair_snd p ∈ mspace k}) (λq. max (mdist m (Pair (pair_fst (pair_fst q)) (pair_fst (pair_snd q)))) (mdist k (Pair (pair_snd (pair_fst q)) (pair_snd (pair_snd q))))))	1205		0.83	
+polish_spaces	mspace_prod_metric	ok		mspace (prod_metric m k) = {p. pair_fst p ∈ mspace m ∧ pair_snd p ∈ mspace k}	17		0.01	
+polish_spaces	polish_in_prod_mspace	ok		p ∈ mspace (prod_metric m k) ⟷ pair_fst p ∈ mspace m ∧ pair_snd p ∈ mspace k	45		0.02	
+polish_spaces	mdist_prod_metric	ok		mdist (prod_metric m k) (Pair x y) = max (mdist m (Pair (pair_fst x) (pair_fst y))) (mdist k (Pair (pair_snd x) (pair_snd y)))	45		0.03	
+polish_spaces	polish_in_prod_mball	ok		q ∈ mball (prod_metric m k) (Pair p r) ⟷ pair_fst q ∈ mball m (Pair (pair_fst p) r) ∧ pair_snd q ∈ mball k (Pair (pair_snd p) r)	670		0.35	
+polish_spaces	mtopology_prod_metric	ok		mtopology (prod_metric m k) = prod_topology (mtopology m) (mtopology k)	835		0.49	
+polish_spaces	polish_min_le_left	ok		min x y ≤ x	128		0.01	
+polish_spaces	polish_min_le_right	ok		min x y ≤ y	123		0.01	
+polish_spaces	polish_le_min	ok		z ≤ x ⟶ z ≤ y ⟶ z ≤ min x y	115		0.01	
+polish_spaces	polish_min_triangle	ok		p ≤ q + r ⟶ 0 ≤ q ⟶ 0 ≤ r ⟶ 0 ≤ c ⟶ min p c ≤ min q c + min r c	334		0.04	
+polish_spaces	polish_inv_suc	ok		0 < 1 / (of_nat n + 1) ∧ 1 / (of_nat n + 1) ≤ 1	217		0.03	
+polish_spaces	polish_inv_suc_mono	ok		i ≤ n ⟶ 1 / (of_nat n + 1) ≤ 1 / (of_nat i + 1)	221		0.03	
+polish_spaces	polish_small_inv	ok		0 < e ⟶ (∃N. 1 / (of_nat N + 1) < e)	190		0.03	
+polish_spaces	polish_seq_sup	ok		(∀n. x n ∈ mspace (m n)) ⟶ (∀n. y n ∈ mspace (m n)) ⟶ (∀n. min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1)) ≤ sup ({r. ∃n1. r = min (mdist (m n1) (Pair (x n1) (y n1))) (1 / (of_nat n1 + 1))})) ∧ (∀c. (∀n. min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1)) ≤ c) ⟶ sup ({r. ∃n. r = min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1))}) ≤ c)	315		0.13	
+polish_spaces	polish_seq_term	ok		(∀n1. x n1 ∈ mspace (m n1)) ⟶ (∀n1. y n1 ∈ mspace (m n1)) ⟶ min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1)) ≤ sup ({r. ∃n1. r = min (mdist (m n1) (Pair (x n1) (y n1))) (1 / (of_nat n1 + 1))})	13		0.02	
+polish_spaces	polish_seq_sup_nonneg	ok		(∀n. x n ∈ mspace (m n)) ⟶ (∀n. y n ∈ mspace (m n)) ⟶ 0 ≤ sup ({r. ∃n. r = min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1))})	98		0.03	
+polish_spaces	polish_seq_sup_le	ok		(∀n. x n ∈ mspace (m n)) ⟶ (∀n. y n ∈ mspace (m n)) ⟶ (∀n. min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1)) ≤ c) ⟶ sup ({r. ∃n. r = min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1))}) ≤ c	13		0.02	
+polish_spaces	is_metric_space_seq_metric	ok		is_metric_space (Pair ({x. ∀n. x n ∈ mspace (m n)}) (λp. sup ({r. ∃n. r = min (mdist (m n) (Pair (pair_fst p n) (pair_snd p n))) (1 / (of_nat n + 1))})))	1181		0.91	
+polish_spaces	mspace_seq_metric	ok		mspace (seq_metric m) = {x. ∀n. x n ∈ mspace (m n)}	17		0.01	
+polish_spaces	polish_in_seq_mspace	ok		x ∈ mspace (seq_metric m) ⟷ (∀n. x n ∈ mspace (m n))	45		0.02	
+polish_spaces	mdist_seq_metric	ok		mdist (seq_metric m) (Pair x y) = sup ({r. ∃n. r = min (mdist (m n) (Pair (x n) (y n))) (1 / (of_nat n + 1))})	48		0.04	
+polish_spaces	polish_seq_coord	ok		x ∈ mspace (seq_metric m) ⟶ y ∈ mspace (seq_metric m) ⟶ mdist (seq_metric m) (Pair x y) < 1 / (of_nat n + 1) ⟶ x n ∈ mspace (m n) ∧ y n ∈ mspace (m n) ∧ mdist (m n) (Pair (x n) (y n)) ≤ mdist (seq_metric m) (Pair x y)	200		0.06	
+polish_spaces	polish_seq_dist_le	ok		x ∈ mspace (seq_metric m) ⟶ y ∈ mspace (seq_metric m) ⟶ (∀n. n ≤ N ⟶ mdist (m n) (Pair (x n) (y n)) ≤ c) ⟶ 1 / (of_nat N + 1) ≤ c ⟶ mdist (seq_metric m) (Pair x y) ≤ c	312		0.06	
+polish_spaces	polish_eventually_upto	ok		(∀k. eventually (λj. P k j) sequentially) ⟶ eventually (λj. ∀k. k ≤ N ⟶ P k j) sequentially	247		0.04	
+polish_spaces	limitin_seq_metric	ok		limitin (mtopology (seq_metric m)) u l sequentially ⟷ l ∈ mspace (seq_metric m) ∧ eventually (λj. u j ∈ mspace (seq_metric m)) sequentially ∧ (∀k. limitin (mtopology (m k)) (λj. u j k) (l k) sequentially)	1638		0.42	
+polish_spaces	polish_le_nat_max_left	ok		i ≤ max i j	288		0.03	
+polish_spaces	polish_le_nat_max_right	ok		j ≤ max i j	345		0.04	
+polish_spaces	polish_mcauchy_parts	ok		mcauchy m u ⟷ (∀n. u n ∈ mspace m) ∧ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ mdist m (Pair (u i) (u j)) < e))	3		0.00	
+polish_spaces	convergent_imp_mcauchy	ok		(∀n. u n ∈ mspace m) ⟶ limitin (mtopology m) u l sequentially ⟶ mcauchy m u	573		0.34	
+polish_spaces	mcauchy_convergent_subsequence	ok		mcauchy m u ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ⟶ limitin (mtopology m) (λn. u (r n)) l sequentially ⟶ limitin (mtopology m) u l sequentially	782		0.18	
+polish_spaces	mcomplete_real_euclidean_metric	ok		mcomplete real_euclidean_metric	2001		0.47	
+polish_spaces	polish_closed_in_limit	ok		closed_in (mtopology m) s ⟶ (∀n. u n ∈ s) ⟶ limitin (mtopology m) u l sequentially ⟶ l ∈ s	117		0.03	
+polish_spaces	polish_closed_in_seq	ok		s ⊆ mspace m ⟶ (∀u. ∀l. (∀n. u n ∈ s) ⟶ limitin (mtopology m) u l sequentially ⟶ l ∈ s) ⟶ closed_in (mtopology m) s	516		0.23	
+polish_spaces	polish_limitin_submetric	ok		(∀n. u n ∈ s) ⟶ l ∈ s ⟶ limitin (mtopology (submetric m s)) u l sequentially ⟷ limitin (mtopology m) u l sequentially	604		0.52	
+polish_spaces	mcauchy_submetric	ok		mcauchy (submetric m s) u ⟷ (∀n. u n ∈ s) ∧ mcauchy m u	462		0.24	
+polish_spaces	closed_imp_mcomplete_submetric	ok		mcomplete m ⟶ closed_in (mtopology m) s ⟶ mcomplete (submetric m s)	76		0.03	
+polish_spaces	mcomplete_imp_closed_in	ok		s ⊆ mspace m ⟶ mcomplete (submetric m s) ⟶ closed_in (mtopology m) s	103		0.04	
+polish_spaces	mcomplete_submetric	ok		mcomplete m ⟶ s ⊆ mspace m ⟶ mcomplete (submetric m s) ⟷ closed_in (mtopology m) s	114		0.04	
+polish_spaces	mcomplete_prod_metric	ok		mcomplete m ⟶ mcomplete k ⟶ mcomplete (prod_metric m k)	1035		0.30	
+polish_spaces	mcomplete_seq_metric	ok		(∀n. mcomplete (m n)) ⟶ mcomplete (seq_metric m)	595		0.17	
+polish_spaces	polish_rec_add1	ok		polish_rec g x (n + 1) = g n (polish_rec g x n)	12		0.00	
+polish_spaces	polish_le_epsilon	ok		(∀e. 0 < e ⟶ x ≤ y + e) ⟶ x ≤ y	427		0.05	
+polish_spaces	polish_iterate_in	ok		x ∈ mspace m ⟶ (∀y. y ∈ mspace m ⟶ f y ∈ mspace m) ⟶ polish_rec (λk. λy. f y) x n ∈ mspace m	65		0.25	
+polish_spaces	polish_contraction_step	ok		0 ≤ q ⟶ (∀k. u k ∈ mspace m) ⟶ (∀k. mdist m (Pair (u (k + 1)) (u (k + 1 + 1))) ≤ q * mdist m (Pair (u k) (u (k + 1)))) ⟶ mdist m (Pair (u n) (u (n + 1))) ≤ q ^ n * mdist m (Pair (u 0) (u 1))	373		0.09	
+polish_spaces	polish_contraction_tail	ok		0 ≤ q ⟶ 0 ≤ c ⟶ (∀k. u k ∈ mspace m) ⟶ (∀k. mdist m (Pair (u k) (u (k + 1))) ≤ q ^ k * (c * (1 - q))) ⟶ mdist m (Pair (u n) (u (n + j))) ≤ q ^ n * c * (1 - q ^ j)	709		0.13	
+polish_spaces	polish_contraction_orbit	ok		mcomplete m ⟶ 0 ≤ q ⟶ q < 1 ⟶ (∀y. y ∈ mspace m ⟶ f y ∈ mspace m) ⟶ (∀y. ∀z. y ∈ mspace m ∧ z ∈ mspace m ⟶ mdist m (Pair (f y) (f z)) ≤ q * mdist m (Pair y z)) ⟶ x ∈ mspace m ⟶ (∃l. l ∈ mspace m ∧ f l = l ∧ limitin (mtopology m) (λn. polish_rec (λk. λz. f z) x n) l sequentially ∧ (∀n. mdist m (Pair (polish_rec (λk. λz. f z) x n) l) ≤ q ^ n * mdist m (Pair x (f x)) / (1 - q)))	4390		1.32	
+polish_spaces	contraction_fixpoint	ok		mcomplete m ⟶ ¬(mspace m = ∅) ⟶ 0 ≤ q ⟶ q < 1 ⟶ (∀y. y ∈ mspace m ⟶ f y ∈ mspace m) ⟶ (∀y. ∀z. y ∈ mspace m ∧ z ∈ mspace m ⟶ mdist m (Pair (f y) (f z)) ≤ q * mdist m (Pair y z)) ⟶ (∃l. l ∈ mspace m ∧ f l = l ∧ (∀y. y ∈ mspace m ∧ f y = y ⟶ y = l) ∧ (∀x. x ∈ mspace m ⟶ limitin (mtopology m) (λn. polish_rec (λk. λz. f z) x n) l sequentially ∧ (∀n. mdist m (Pair (polish_rec (λk. λz. f z) x n) l) ≤ q ^ n * mdist m (Pair x (f x)) / (1 - q))))	642		0.30	
+polish_spaces	polish_baire_step	ok		open_in (mtopology m) (g n) ⟶ closure_of (mtopology m) (g n) = mspace m ⟶ c ∈ mspace m ⟶ 0 < r ⟶ (∃q. pair_fst q ∈ mspace m ∧ 0 < pair_snd q ∧ pair_snd q ≤ 1 / (of_nat n + 1) ∧ (∀y. y ∈ mspace m ∧ mdist m (Pair (pair_fst q) y) ≤ pair_snd q ⟶ y ∈ mball m (Pair c r) ∧ y ∈ g n))	848		0.26	
+polish_spaces	polish_baire_state	ok		open_in (mtopology m) (g n) ⟶ closure_of (mtopology m) (g n) = mspace m ⟶ c ∈ mspace m ⟶ 0 < r ⟶ pair_fst (SOME q. pair_fst q ∈ mspace m ∧ 0 < pair_snd q ∧ pair_snd q ≤ 1 / (of_nat n + 1) ∧ (∀y. y ∈ mspace m ∧ mdist m (Pair (pair_fst q) y) ≤ pair_snd q ⟶ y ∈ mball m (Pair c r) ∧ y ∈ g n)) ∈ mspace m ∧ 0 < pair_snd (SOME q. pair_fst q ∈ mspace m ∧ 0 < pair_snd q ∧ pair_snd q ≤ 1 / (of_nat n + 1) ∧ (∀y. y ∈ mspace m ∧ mdist m (Pair (pair_fst q) y) ≤ pair_snd q ⟶ y ∈ mball m (Pair c r) ∧ y ∈ g n)) ∧ pair_snd (SOME q. pair_fst q ∈ mspace m ∧ 0 < pair_snd q ∧ pair_snd q ≤ 1 / (of_nat n + 1) ∧ (∀y. y ∈ mspace m ∧ mdist m (Pair (pair_fst q) y) ≤ pair_snd q ⟶ y ∈ mball m (Pair c r) ∧ y ∈ g n)) ≤ 1 / (of_nat n + 1) ∧ (∀y. y ∈ mspace m ∧ mdist m (Pair (pair_fst (SOME q. pair_fst q ∈ mspace m ∧ 0 < pair_snd q ∧ pair_snd q ≤ 1 / (of_nat n + 1) ∧ (∀y1. y1 ∈ mspace m ∧ mdist m (Pair (pair_fst q) y1) ≤ pair_snd q ⟶ y1 ∈ mball m (Pair c r) ∧ y1 ∈ g n))) y) ≤ pair_snd (SOME q. pair_fst q ∈ mspace m ∧ 0 < pair_snd q ∧ pair_snd q ≤ 1 / (of_nat n + 1) ∧ (∀y1. y1 ∈ mspace m ∧ mdist m (Pair (pair_fst q) y1) ≤ pair_snd q ⟶ y1 ∈ mball m (Pair c r) ∧ y1 ∈ g n)) ⟶ y ∈ mball m (Pair c r) ∧ y ∈ g n)	92		0.11	
+polish_spaces	polish_baire_seq	ok		(∀n. open_in (mtopology m) (g n) ∧ closure_of (mtopology m) (g n) = mspace m) ⟶ x ∈ mspace m ⟶ 0 < r0 ⟶ (∃c. ∃r. c 0 = x ∧ r 0 = r0 ∧ (∀n. c n ∈ mspace m ∧ 0 < r n ∧ c (n + 1) ∈ mspace m ∧ 0 < r (n + 1) ∧ r (n + 1) ≤ 1 / (of_nat n + 1) ∧ (∀y. y ∈ mspace m ∧ mdist m (Pair (c (n + 1)) y) ≤ r (n + 1) ⟶ y ∈ mball m (Pair (c n) (r n)) ∧ y ∈ g n)))	534		1.86	
+polish_spaces	polish_decreasing	ok		(∀n. A (Suc n) ⊆ A n) ⟶ i ≤ j ⟶ A j ⊆ A i	533		0.08	
+polish_spaces	baire_category	ok		mcomplete m ⟶ (∀n. open_in (mtopology m) (g n) ∧ closure_of (mtopology m) (g n) = mspace m) ⟶ closure_of (mtopology m) ({x. x ∈ mspace m ∧ (∀n. x ∈ g n)}) = mspace m	1640		0.91	
+polish_spaces	polish_finite_max	ok		finite k ⟶ (∃N. ∀c. c ∈ k ⟶ f c ≤ N)	250		0.07	
+polish_spaces	polish_strict_mono	ok		(∀n. r n < r (Suc n)) ⟶ i < j ⟶ r i < r j	738		0.38	
+polish_spaces	polish_cluster_subseq	ok		l ∈ mspace m ⟶ (∀n. u n ∈ mspace m) ⟶ (∀e. 0 < e ⟶ (∀N. ∃n. N ≤ n ∧ mdist m (Pair (u n) l) < e)) ⟶ (∃r. (∀i. ∀j. i < j ⟶ r i < r j) ∧ limitin (mtopology m) (λn. u (r n)) l sequentially)	1179		0.48	
+polish_spaces	polish_compact_cluster	ok		compact_in (mtopology m) s ⟶ (∀n. u n ∈ s) ⟶ (∃l. l ∈ s ∧ (∀e. 0 < e ⟶ (∀N. ∃n. N ≤ n ∧ mdist m (Pair (u n) l) < e)))	811		0.48	
+polish_spaces	compact_in_imp_seq_compact_in	ok		compact_in (mtopology m) s ⟶ seq_compact_in (mtopology m) s	134		0.08	
+polish_spaces	polish_increasing	ok		(∀n. A n ⊆ A (Suc n)) ⟶ i ≤ j ⟶ A i ⊆ A j	531		0.33	
+polish_spaces	seq_compact_in_imp_totally_bounded_in	ok		seq_compact_in (mtopology m) s ⟶ totally_bounded_in m s	1516		1.72	
+polish_spaces	seq_compact_in_imp_mcomplete	ok		seq_compact_in (mtopology m) s ⟶ mcomplete (submetric m s)	142		0.09	
+polish_spaces	lebesgue_number_lemma	ok		seq_compact_in (mtopology m) s ⟶ (∀t. t ∈ U ⟶ open_in (mtopology m) t) ⟶ s ⊆ ⋃U ⟶ (∃e. 0 < e ∧ (∀x. x ∈ s ⟶ (∃t. t ∈ U ∧ mball m (Pair x e) ⊆ t)))	1654		1.20	
+polish_spaces	seq_compact_in_imp_compact_in	ok		seq_compact_in (mtopology m) s ⟶ compact_in (mtopology m) s	453		0.24	
+polish_spaces	polish_infinite_piece	ok		finite k ⟶ (∀N. ∃n. N ≤ n ∧ n ∈ J) ⟶ (∀n. n ∈ J ⟶ (∃c. c ∈ k ∧ u n ∈ mball m (Pair c e))) ⟶ (∃c. c ∈ k ∧ (∀N. ∃n. N ≤ n ∧ n ∈ J ∧ u n ∈ mball m (Pair c e)))	564		0.28	
+polish_spaces	polish_shrink	ok		totally_bounded_in m s ⟶ (∀n1. u n1 ∈ s) ⟶ (∀N. ∃i. N ≤ i ∧ i ∈ J) ⟶ (∃J2. J2 ⊆ J ∧ (∀N. ∃i. N ≤ i ∧ i ∈ J2) ∧ (∃z. ∀i. i ∈ J2 ⟶ u i ∈ mball m (Pair z (1 / (of_nat n + 1)))))	211		0.15	
+polish_spaces	totally_bounded_in_mcomplete_imp_seq_compact_in	ok		s ⊆ mspace m ⟶ totally_bounded_in m s ⟶ mcomplete (submetric m s) ⟶ seq_compact_in (mtopology m) s	2882		4.51	
+polish_spaces	compact_in_eq_seq_compact_in	ok		compact_in (mtopology m) s ⟷ seq_compact_in (mtopology m) s	90		0.03	
+polish_spaces	compact_in_eq_totally_bounded_mcomplete	ok		s ⊆ mspace m ⟶ compact_in (mtopology m) s ⟷ totally_bounded_in m s ∧ mcomplete (submetric m s)	134		0.05	
+polish_spaces	compact_uniformly_continuous	ok		compact_space (mtopology m) ⟶ continuous_map (mtopology m) (mtopology m2) f ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀x. ∀y. x ∈ mspace m ∧ y ∈ mspace m ∧ mdist m (Pair x y) < d ⟶ mdist m2 (Pair (f x) (f y)) < e)))	975		0.52	
+polish_spaces	polish_reach_diagonal	ok		u 0 = Pair 0 0 ⟶ (∀n. u (n + 1) = (if pair_fst (u n) = 0 then Pair (pair_snd (u n) + 1) 0 else Pair (pair_fst (u n) - 1) (pair_snd (u n) + 1))) ⟶ (∀d. ∀j. j ≤ d ⟶ (∃n. u n = Pair (d - j) j))	2158		0.95	
+polish_spaces	polish_pairs_countable	ok		countable (univ::(nat, nat) prod set)	595		0.18	
+polish_spaces	polish_picked	ok		(∀v. v ∈ B2 ⟷ v ∈ B2 ∧ (∃x. x ∈ v)) ⟶ (∀v. v ∈ B2 ⟶ (SOME x. x ∈ v) ∈ v ∧ (SOME x. x ∈ v) ∈ image (λw. SOME x. x ∈ w) B2)	148		0.05	
+polish_spaces	polish_second_countable_imp_separable	ok		second_countable top ⟶ separable_space top	428		0.25	
+polish_spaces	polish_separable_imp_second_countable	ok		separable_space (mtopology m) ⟶ second_countable (mtopology m)	1204		0.77	
+polish_spaces	separable_space_eq_second_countable	ok		separable_space (mtopology m) ⟷ second_countable (mtopology m)	90		0.02	
+polish_spaces	polish_second_countable_subtopology	ok		second_countable top ⟶ second_countable (subtopology top s)	488		0.20	
+polish_spaces	separable_space_submetric	ok		separable_space (mtopology m) ⟶ separable_space (mtopology (submetric m s))	20		0.00	
+polish_spaces	totally_bounded_in_imp_separable_space	ok		totally_bounded_in m (mspace m) ⟶ separable_space (mtopology m)	995		1.55	
+polish_spaces	compact_space_imp_separable_space	ok		compact_space (mtopology m) ⟶ separable_space (mtopology m)	26		0.01	
+polish_spaces	polish_countable_union	ok		(∀n. countable (A n)) ⟶ (∃c. countable c ∧ (∀n. ∀x. x ∈ A n ⟶ x ∈ c) ∧ (∀x. x ∈ c ⟶ (∃n. x ∈ A n)))	353		0.54	
+polish_spaces	polish_separable_cover	ok		(∀n. s n ⊆ mspace m) ⟶ (∀n. separable_space (mtopology (submetric m (s n)))) ⟶ (∀x. x ∈ mspace m ⟶ (∃n. x ∈ s n)) ⟶ separable_space (mtopology m)	620		0.47	
+polish_spaces	polish_space_mtopology	ok		mcomplete m ⟶ separable_space (mtopology m) ⟶ polish_space (mtopology m)	34		0.01	
+polish_spaces	polish_space_euclideanreal	ok		polish_space euclideanreal	377		0.23	
+polish_spaces	polish_space_closed_subset	ok		polish_space top ⟶ closed_in top s ⟶ polish_space (subtopology top s)	107		0.02	
+polish_spaces	polish_compact_imp_mcomplete	ok		compact_space (mtopology m) ⟶ mcomplete m	118		0.06	
+polish_spaces	polish_space_compact	ok		compact_space (mtopology m) ⟶ polish_space (mtopology m)	15		0.00	
+polish_spaces	polish_pullback_opens	ok		top = mtopology m ⟶ topspace top = mspace m ⟶ mspace k = topspace top2 ⟶ (∀y. ∀z. mdist k (Pair y z) = mdist m (Pair (g y) (g z))) ⟶ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ⟶ (∀w. open_in top2 w ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ w})) ⟶ (∀y. y ∈ topspace top2 ⟶ g y ∈ topspace top) ⟶ (∀w. open_in top w ⟶ open_in top2 ({y. y ∈ topspace top2 ∧ g y ∈ w})) ⟶ (∀y. y ∈ topspace top2 ⟶ f (g y) = y) ⟶ (∀x. x ∈ topspace top ⟶ g (f x) = x) ⟶ (∀U. open_in (mtopology k) U ⟷ open_in top2 U)	958		0.81	
+polish_spaces	polish_separable_image	ok		separable_space top ⟶ continuous_map top top2 f ⟶ (∀y. y ∈ topspace top2 ⟶ (∃x. x ∈ topspace top ∧ f x = y)) ⟶ separable_space top2	445		0.18	
+polish_spaces	polish_space_homeomorphic_image	ok		polish_space top ⟶ homeomorphic_maps top top2 f g ⟶ polish_space top2	1417		1.00	
+polish_spaces	polish_separable_prod	ok		separable_space top ⟶ separable_space top2 ⟶ separable_space (prod_topology top top2)	1020		0.70	
+polish_spaces	polish_space_prod_topology	ok		polish_space top ⟶ polish_space top2 ⟶ polish_space (prod_topology top top2)	135		0.03	
+polish_spaces	polish_dense_sequence	ok		separable_space (mtopology m) ⟶ z ∈ mspace m ⟶ (∃f. (∀k::nat. f k ∈ mspace m) ∧ (∀x. x ∈ mspace m ⟶ (∀r. 0 < r ⟶ (∃k. mdist m (Pair x (f k)) < r))))	363		0.45	
+polish_spaces	polish_dense_sequence_separable	ok		(∀k. f k ∈ mspace m) ⟶ (∀x. x ∈ mspace m ⟶ (∀r. 0 < r ⟶ (∃k. mdist m (Pair x (f k)) < r))) ⟶ separable_space (mtopology m)	387		0.17	
+polish_spaces	polish_separable_empty	ok		(∀x. ¬(x ∈ mspace m)) ⟶ separable_space (mtopology m)	112		0.03	
+polish_spaces	polish_seq_approx	ok		(∀n. x n ∈ mspace (m n)) ⟶ (∀n. (∀k. e n k ∈ mspace (m n)) ∧ (∀y. y ∈ mspace (m n) ⟶ (∀r. 0 < r ⟶ (∃k. mdist (m n) (Pair y (e n k)) < r)))) ⟶ E 0 = (λk. z) ⟶ (∀N. ∀k. ∀i. E (Suc N) k i = (if i = N then e N (pair_snd (u k)) else E N (pair_fst (u k)) i)) ⟶ (∀p. p ∈ univ ⟶ (∃k. u k = p)) ⟶ 0 < c ⟶ (∀N. ∃k. (∀i. i < N ⟶ mdist (m i) (Pair (x i) (E N k i)) < c) ∧ (∀i. N ≤ i ⟶ E N k i = z i))	985		0.29	
+polish_spaces	polish_space_seq_metric	ok		(∀n. mcomplete (m n)) ⟶ (∀n. separable_space (mtopology (m n))) ⟶ polish_space (mtopology (seq_metric m))	1675		1.28	
+polish_spaces	polish_nonempty_of_member	ok		x ∈ s ⟶ ¬(s = ∅)	38		0.01	
+polish_spaces	polish_setdist_le	ok		C ⊆ mspace m ⟶ x ∈ mspace m ⟶ c ∈ C ⟶ inf ({t. ∃c1. c1 ∈ C ∧ t = mdist m (Pair x c1)}) ≤ mdist m (Pair x c)	200		0.07	
+polish_spaces	polish_le_setdist	ok		(∃c. c ∈ C) ⟶ (∀c. c ∈ C ⟶ b ≤ mdist m (Pair x c)) ⟶ b ≤ inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)})	213		0.07	
+polish_spaces	polish_setdist_lipschitz	ok		C ⊆ mspace m ⟶ (∃c. c ∈ C) ⟶ x ∈ mspace m ⟶ y ∈ mspace m ⟶ inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)}) ≤ mdist m (Pair x y) + inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair y c)})	236		0.05	
+polish_spaces	polish_inv_near	ok		0 < x ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀y. abs (y - x) < d ⟶ 0 < y ∧ abs (1 / y - 1 / x) < e))	6259		1.31	
+polish_spaces	polish_inv_cancel	ok		0 < x ⟶ 1 / x * x = 1	35		0.01	
+polish_spaces	polish_abs_swap	ok		abs (x - y) = abs (y - x)	1002		0.13	
+polish_spaces	polish_le_abs	ok		-(abs x) ≤ x ∧ x ≤ abs x	58		0.01	
+polish_spaces	polish_abs_triangle	ok		abs (x - z) ≤ abs (x - y) + abs (y - z)	580		0.07	
+polish_spaces	polish_abs_lt_intro	ok		x ≤ p + y ⟶ y ≤ q + x ⟶ q = p ⟶ p < d ⟶ d ≤ c ⟶ abs (x - y) < c	555		0.06	
+polish_spaces	polish_recip_bound	ok		0 < x ⟶ 0 < B ⟶ 1 / x ≤ B ⟶ 1 / B ≤ x	476		0.06	
+polish_spaces	polish_open_complete	ok		mcomplete m ⟶ U ⊆ mspace m ⟶ C ⊆ mspace m ⟶ (∃c. c ∈ C) ⟶ (∀x. x ∈ U ⟶ 0 < inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)})) ⟶ (∀c. c ∈ C ⟷ c ∈ mspace m ∧ ¬(c ∈ U)) ⟶ mspace k = U ⟶ (∀y. ∀z. mdist k (Pair y z) = mdist m (Pair y z) + abs (1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair y c)}) - 1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair z c)}))) ⟶ mcomplete k	2120		1.21	
+polish_spaces	polish_open_topology	ok		U ⊆ mspace m ⟶ open_in (mtopology m) U ⟶ C ⊆ mspace m ⟶ (∃c. c ∈ C) ⟶ (∀x. x ∈ U ⟶ 0 < inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair x c)})) ⟶ mspace k = U ⟶ (∀y. ∀z. mdist k (Pair y z) = mdist m (Pair y z) + abs (1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair y c)}) - 1 / inf ({t. ∃c. c ∈ C ∧ t = mdist m (Pair z c)}))) ⟶ mtopology k = subtopology (mtopology m) U	1703		0.77	
+polish_spaces	polish_open_complement_metric	ok		mcomplete m ⟶ open_in (mtopology m) U ⟶ (∀c. c ∈ C ⟷ c ∈ mspace m ∧ ¬(c ∈ U)) ⟶ (∃c. c ∈ C) ⟶ (∃k. mcomplete k ∧ mtopology k = subtopology (mtopology m) U)	1679		1.39	
+polish_spaces	polish_space_open_subset	ok		polish_space top ⟶ open_in top U ⟶ polish_space (subtopology top U)	555		0.22	
 convergence_modes	modes_choice_bound	ok		r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k	429		0.06	
 convergence_modes	modes_increasing_choice	ok		(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))	505		0.08	
 convergence_modes	modes_level_in	ok		is_measure D m ⟶ random_var (measurable_sets D) Y ⟶ B ∈ D ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ B) ⟶ {w. e ≤ abs (Y w)} ∈ D	77		0.02	

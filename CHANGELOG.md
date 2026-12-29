@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Complete and Polish spaces** (library, `polish_spaces`, 123 theorems). Subspaces, products and
+  countable products of metric spaces; completeness, with Banach's fixed point theorem
+  (`contraction_fixpoint`) and Baire's theorem (`baire_category`); compact, sequentially compact and
+  totally bounded complete sets agree, with Lebesgue's number lemma and uniform continuity on compact
+  spaces; a metric space is separable exactly when it is second countable; closed and open subsets,
+  products, countable products and homeomorphic images of Polish spaces are Polish.
 - **Convergence in measure and in L¹** (library, `convergence_modes`): the implications between
   the modes of convergence with examples that the others fail, Egorov's theorem, Riesz's
   subsequence theorem, uniqueness of limits, sums and multiples, completeness of L¹, Cauchy in
