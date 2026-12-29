@@ -22,6 +22,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
   orthonormal sequences.
 
+- **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
+  the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
+  Lebesgue-Stieltjes measure of an increasing right continuous function.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,
