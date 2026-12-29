@@ -1,7 +1,7 @@
 # Roadmap to 1.0
 
 What holpy 1.0 should be able to show, what is there, and what is missing. This is a plan: the order can change, and
-nothing here is a promise. State: 2026-12-29, release 0.5.0 and the pull requests that were open that day.
+nothing here is a promise. State: 2026-12-29, release 0.5.1 and the pull requests that were open that day.
 
 **The aim.** Mathematics can be developed in Python, and its proofs can be handed over as files that anyone can check
 without holpy.
