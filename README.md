@@ -88,7 +88,7 @@ oracle it rests on, and `python -m holpy.pyproof check <module>` exits
 non-zero when a proof fails or has a gap. While you work on one theorem of a
 long module, `check <module> --only <theorem>` compiles that proof alone, and
 `--jobs 4` checks a whole module in four processes. The tutorial
-[`docs/tutorial/pyproof.ipynb`](docs/tutorial/pyproof.ipynb) walks through the
+[`docs/tutorial/pyproof.ipynb`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/docs/tutorial/pyproof.ipynb) walks through the
 language, and the docstring of `holpy.pyproof` holds its syntax table.
 
 ## Your own theories
@@ -237,12 +237,12 @@ data types, syntax, proof state, automation, and the original application
 modules are his work; the bundled theory library originates from his project.
 
 This repository is a fork of Bohua Zhan's holpy, used with his agreement; see
-[`AUTHORS.md`](AUTHORS.md) and [`LICENSE`](LICENSE).
+[`AUTHORS.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/AUTHORS.md) and [`LICENSE`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/LICENSE).
 
 This distribution is maintained by **Alex de Ruijter**
 (`A.L.deRuijter@tudelft.nl`), who prepared the PyPI packaging, the
 `holpy.*` namespace migration, and the build/test infrastructure. See
-[`AUTHORS.md`](AUTHORS.md) for the full attribution and contributor list.
+[`AUTHORS.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.0/AUTHORS.md) for the full attribution and contributor list.
 
 ## Documentation
 

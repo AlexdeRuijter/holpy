@@ -4,7 +4,8 @@
 tag.** Those steps are done by Alex only. Agents prepare and verify; Alex
 uploads and tags.
 
-This is the procedure for `v0.5.0`; for another version replace `0.5.0` throughout. Run every command from a clean checkout of
+This is the procedure for `v0.5.0`; for another version replace `0.5.0` throughout. The links in
+`README.md` name the tag too, because PyPI shows that file. Run every command from a clean checkout of
 `main`, not from a branch with uncommitted changes. Build and upload the same
 commit that you tag.
 
