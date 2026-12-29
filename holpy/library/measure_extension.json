@@ -9,5 +9,6 @@
     {"name": "extension_sets", "prop": "extension_sets R p = outer_sets R p ∩ caratheodory_sets (outer_sets R p) (outer_value R p)", "ty": "def", "type": "'a set set ⇒ ('a set ⇒ real) ⇒ 'a set set"},
     {"name": "half_open_sets", "prop": "half_open_sets = {A. ∃a. ∃b. a ≤ b ∧ A = {x. a < x ∧ x ≤ b}}", "ty": "def", "type": "real set set"},
     {"name": "stieltjes_value", "prop": "stieltjes_value F A = (THE r. ∃a. ∃b. a ≤ b ∧ A = {x. a < x ∧ x ≤ b} ∧ r = F b - F a)", "ty": "def", "type": "(real ⇒ real) ⇒ real set ⇒ real"},
-    {"name": "stieltjes_function", "prop": "stieltjes_function F ⟷ (∀x. ∀y. x ≤ y ⟶ F x ≤ F y) ∧ (∀x. ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. x < y ⟶ y < x + d ⟶ F y < F x + e)))", "ty": "def", "type": "(real ⇒ real) ⇒ bool"}
+    {"name": "stieltjes_function", "prop": "stieltjes_function F ⟷ (∀x. ∀y. x ≤ y ⟶ F x ≤ F y) ∧ (∀x. ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. x < y ⟶ y < x + d ⟶ F y < F x + e)))", "ty": "def", "type": "(real ⇒ real) ⇒ bool"},
+    {"name": "measure_within", "prop": "measure_within m S A = m (A ∩ S)", "ty": "def", "type": "('a set ⇒ real) ⇒ 'a set ⇒ 'a set ⇒ real"}
   ], "description": "Outer measures, the extension theorem, Lebesgue-Stieltjes measures", "imports": ["measures"], "name": "measure_extension"}
