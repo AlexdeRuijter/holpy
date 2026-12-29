@@ -9,6 +9,7 @@ for one theorem. Numbers are for the library as of 2026-12-29.
 python -m holpy.trust                                  # the bundled library, summed up per theory
 python -m holpy.trust --theorem ergodic.birkhoff       # one theorem, in full
 python -m holpy.trust logic nat --forbid oracle        # exit code 1 if a theorem rests on an oracle
+python -m holpy.trust --change nat.nat_less_eq_def_1   # what a change of this definition touches
 python -m holpy.trust mythy --path ~/my-theories --import my_macros    # your own theories
 ```
 
