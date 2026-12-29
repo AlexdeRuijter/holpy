@@ -5734,6 +5734,70 @@ def lebesgue_stieltjes_closed_open_interval(F: Fn[real, real], a: real, b: real)
     val: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t < b)}) == sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) - sup({v for v in real if any((t < a) & (v == F(t)) for t in real)}) = linarith(cv, pv, L.conjD2(ci))
     return L.conjI(ox, val)
 
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_borel(F: Fn[real, real], A: Set[real]):
+    "Every Borel set is measurable for the Lebesgue-Stieltjes measure. Tao, Exercise 1.7.10."
+    h = given(stieltjes_function(F))
+    hA = given(A in borel_reals)
+    show(A in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))))
+    lm = lebesgue_stieltjes_measure(h)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(lm)
+    hv: all(implies(c <= d, ({t for t in real if (c < t) & (t <= d)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c < t) & (t <= d)}) == F(d) - F(c))) for c in real for d in real) = L.conjD2(lm)
+    sa = L.sigma_algebra_measurable_sets(mx)
+    se: sigma_algebra(measurable_sets(extension_sets(half_open_sets, stieltjes_value(F)))) = sa
+    md: measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) == {E for E in realsets if all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), E & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets)} = L.measurable_sets_def
+    sd = L.sigma_algebra_def(se)
+    cu: all(implies(all(S(n) in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for n in nat), {x for x in real if any(x in S(n) for n in nat)} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F)))) for S in realsetseqs) = L.conjD2(L.conjD2(sd))
+    for c in real:
+        def T(n: nat):
+            return {t for t in real if (c - of_nat(n) < t) & (t <= c)}
+
+        for n in nat:
+            nn: 0 <= of_nat(n) = linarith
+            le: c - of_nat(n) <= c = linarith(nn)
+            v0 = hv(c - of_nat(n), c)
+            v1: ({t for t in real if (c - of_nat(n) < t) & (t <= c)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c - of_nat(n) < t) & (t <= c)}) == F(c) - F(c - of_nat(n))) = by(v0, le)
+            tm: T(n) in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(v1)
+            for B in realsets:
+                if B in extension_sets(half_open_sets, stieltjes_value(F)):
+                    bm: B in extension_sets(half_open_sets, stieltjes_value(F))
+                    ib = L.measure_inter(mx, tm, bm)
+                    cut: T(n) & B in extension_sets(half_open_sets, stieltjes_value(F)) = ib
+                c0: implies(B in extension_sets(half_open_sets, stieltjes_value(F)), T(n) & B in extension_sets(half_open_sets, stieltjes_value(F))) = auto
+            cA: all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), T(n) & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets) = c0
+            mc: (T(n) in {E for E in realsets if all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), E & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets)}) == all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), T(n) & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets) = L.member_collect
+            tc: T(n) in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) = by(auto, md, mc, cA)
+        tcs: all(T(n) in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for n in nat) = tc
+        ut0 = cu(T)
+        ut: {x for x in real if any(x in T(n) for n in nat)} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) = by(ut0, tcs)
+        for x in real:
+            cU: (x in {x for x in real if any(x in T(n) for n in nat)}) == any(x in T(n) for n in nat) = L.member_collect
+            cH: (x in {w for w in real if w <= c}) == (x <= c) = L.member_collect
+            for n in nat:
+                mt: (x in T(n)) == ((c - of_nat(n) < x) & (x <= c)) = L.member_collect
+            if any(x in T(n) for n in nat):
+                e1: any(x in T(n) for n in nat)
+                n, hn = choose(e1)
+                m1 = mt(n)
+                k1: (c - of_nat(n) < x) & (x <= c) = by(auto, m1, hn)
+                k2: x <= c = L.conjD2(k1)
+            if x <= c:
+                xc: x <= c
+                ar: any(c - x + 1 <= of_nat(n) for n in nat) = L.real_arch_simple
+                n, hn2 = choose(ar)
+                k3: (c - of_nat(n) < x) & (x <= c) = linarith(hn2, xc)
+                m2 = mt(n)
+                k4: x in T(n) = by(auto, m2, k3)
+                e2: any(x in T(n) for n in nat) = by(k4, witness=n)
+            ee: (x in {x for x in real if any(x in T(n) for n in nat)}) == (x in {w for w in real if w <= c}) = by(auto, cU, cH, k2, e2)
+        eu: {x for x in real if any(x in T(n) for n in nat)} == {w for w in real if w <= c} = L.member_ext(ee)
+        hl: {w for w in real if w <= c} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) = by(eu, ut)
+    hls: all({w for w in real if w <= c} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for c in real) = hl
+    rd: random_var(measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))), lambda x: x) == all({w for w in real if w <= c} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for c in real) = L.random_var_def
+    rv: random_var(measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))), lambda x: x) = by(auto, rd, hls)
+    bl = L.borel_least(se, rv, hA)
+    return bl
+
 
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
