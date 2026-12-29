@@ -5142,3 +5142,116 @@ product_measures	product_divide	ok		0 < c ⟶ c * x ≤ y ⟶ x ≤ 1 / c * y	16
 product_measures	product_level	ok		is_measure D m ⟶ is_measure E k ⟶ (∀z. 0 ≤ F z) ⟶ 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y)) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ {z. c ≤ F z} ∈ prod_sets D m E k	725		0.30	
 product_measures	product_tonelli_converse	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀z. 0 ≤ F z) ⟶ (∀c. 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r	1583		1.71	
 product_measures	product_integrable	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ -(F (Pair x y)))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. abs (F (Pair x y))) (G x)) ⟶ (∃s. has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F s)	1305		0.27	
+spaces	open_in_subopen	ok		open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))	416		0.35	
+spaces	closed_in_subset	ok		closed_in top s ⟶ s ⊆ topspace top	8		0.00	
+spaces	closed_in_empty	ok		closed_in top ∅	87		0.02	
+spaces	closed_in_topspace	ok		closed_in top (topspace top)	78		0.02	
+spaces	closed_in_union	ok		closed_in top s ⟶ closed_in top t ⟶ closed_in top (s ∪ t)	282		0.08	
+spaces	closed_in_Inter	ok		¬(k = ∅) ⟶ (∀s. s ∈ k ⟶ closed_in top s) ⟶ closed_in top (⋂k)	682		0.30	
+spaces	closed_in_inter	ok		closed_in top s ⟶ closed_in top t ⟶ closed_in top (s ∩ t)	316		0.11	
+spaces	open_in_closed_in_eq	ok		open_in top s ⟷ s ⊆ topspace top ∧ closed_in top (diff (topspace top) s)	263		0.09	
+spaces	open_in_diff	ok		open_in top s ⟶ closed_in top t ⟶ open_in top (diff s t)	129		0.03	
+spaces	closed_in_diff	ok		closed_in top s ⟶ open_in top t ⟶ closed_in top (diff s t)	131		0.03	
+spaces	closed_in_Union	ok		finite k ⟶ (∀s. s ∈ k ⟶ closed_in top s) ⟶ closed_in top (⋃k)	410		0.33	
+spaces	istopology_subtopology	ok		istopology ({u. ∃t. open_in top t ∧ u = t ∩ s})	1043		0.50	
+spaces	open_in_subtopology	ok		open_in (subtopology top s) u ⟷ (∃t. open_in top t ∧ u = t ∩ s)	53		0.03	
+spaces	topspace_subtopology	ok		topspace (subtopology top s) = topspace top ∩ s	151		0.04	
+spaces	closed_in_subtopology	ok		closed_in (subtopology top s) u ⟷ (∃c. closed_in top c ∧ u = c ∩ s)	738		0.43	
+spaces	open_in_subtopology_inter	ok		open_in top t ⟶ open_in (subtopology top s) (t ∩ s)	24		0.01	
+spaces	subtopology_subtopology	ok		subtopology (subtopology top s) t = subtopology top (s ∩ t)	564		0.22	
+spaces	subtopology_superset	ok		topspace top ⊆ s ⟶ subtopology top s = top	308		0.10	
+spaces	subtopology_topspace	ok		subtopology top (topspace top) = top	7		0.00	
+spaces	in_closure_of	ok		x ∈ closure_of top s ⟷ x ∈ topspace top ∧ (∀t. open_in top t ⟶ x ∈ t ⟶ (∃y. y ∈ s ∧ y ∈ t))	25		0.01	
+spaces	closure_of_subset_topspace	ok		closure_of top s ⊆ topspace top	13		0.00	
+spaces	closure_of_subset	ok		s ⊆ topspace top ⟶ s ⊆ closure_of top s	43		0.01	
+spaces	closed_in_closure_of	ok		closed_in top (closure_of top s)	342		0.19	
+spaces	closure_of_minimal	ok		s ⊆ c ⟶ closed_in top c ⟶ closure_of top s ⊆ c	125		0.04	
+spaces	closure_of_mono	ok		s ⊆ t ⟶ closure_of top s ⊆ closure_of top t	87		0.02	
+spaces	closure_of_eq	ok		closure_of top s = s ⟷ closed_in top s	111		0.03	
+spaces	in_interior_of	ok		x ∈ interior_of top s ⟷ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s)	25		0.01	
+spaces	interior_of_subset	ok		interior_of top s ⊆ s	52		0.01	
+spaces	interior_of_maximal	ok		t ⊆ s ⟶ open_in top t ⟶ t ⊆ interior_of top s	36		0.01	
+spaces	open_in_interior_of	ok		open_in top (interior_of top s)	73		0.18	
+spaces	interior_of_subset_topspace	ok		interior_of top s ⊆ topspace top	7		0.00	
+spaces	interior_of_mono	ok		s ⊆ t ⟶ interior_of top s ⊆ interior_of top t	18		0.00	
+spaces	interior_of_eq	ok		interior_of top s = s ⟷ open_in top s	106		0.03	
+spaces	istopology_prod_topology	ok		istopology ({w. ∀p. p ∈ w ⟶ (∃u. ∃v. open_in top u ∧ open_in top2 v ∧ pair_fst p ∈ u ∧ pair_snd p ∈ v ∧ (∀q. pair_fst q ∈ u ⟶ pair_snd q ∈ v ⟶ q ∈ w))})	710		1.06	
+spaces	open_in_prod_topology	ok		open_in (prod_topology top top2) w ⟷ (∀p. p ∈ w ⟶ (∃u. ∃v. open_in top u ∧ open_in top2 v ∧ pair_fst p ∈ u ∧ pair_snd p ∈ v ∧ (∀q. pair_fst q ∈ u ⟶ pair_snd q ∈ v ⟶ q ∈ w)))	53		0.09	
+spaces	open_in_prod_rectangle	ok		open_in top u ⟶ open_in top2 v ⟶ open_in (prod_topology top top2) ({p. pair_fst p ∈ u ∧ pair_snd p ∈ v})	129		0.07	
+spaces	topspace_prod_topology	ok		topspace (prod_topology top top2) = {p. pair_fst p ∈ topspace top ∧ pair_snd p ∈ topspace top2}	206		0.11	
+spaces	continuous_map_in_topspace	ok		continuous_map top top2 f ⟶ x ∈ topspace top ⟶ f x ∈ topspace top2	9		0.01	
+spaces	continuous_map_open_preimage	ok		continuous_map top top2 f ⟶ open_in top2 u ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ u})	9		0.01	
+spaces	continuous_map_intro	ok		(∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ⟶ (∀u. open_in top2 u ⟶ open_in top ({x. x ∈ topspace top ∧ f x ∈ u})) ⟶ continuous_map top top2 f	12		0.01	
+spaces	continuous_map_pointwise	ok		continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2 ∧ (∀u. open_in top2 u ⟶ f x ∈ u ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀z. z ∈ v ⟶ f z ∈ u))))	396		0.42	
+spaces	continuous_map_id	ok		continuous_map top top (λx. x)	220		0.09	
+spaces	continuous_map_const	ok		c ∈ topspace top2 ⟶ continuous_map top top2 (λx. c)	109		0.03	
+spaces	continuous_map_eq	ok		continuous_map top top2 f ⟶ (∀x. x ∈ topspace top ⟶ f x = g x) ⟶ continuous_map top top2 g	281		0.14	
+spaces	continuous_map_compose	ok		continuous_map top top2 f ⟶ continuous_map top2 top3 g ⟶ continuous_map top top3 (λx. g (f x))	520		0.31	
+spaces	continuous_map_closed_preimage	ok		continuous_map top top2 f ⟷ (∀x. x ∈ topspace top ⟶ f x ∈ topspace top2) ∧ (∀c. closed_in top2 c ⟶ closed_in top ({x. x ∈ topspace top ∧ f x ∈ c}))	878		0.79	
+spaces	continuous_map_from_subtopology	ok		continuous_map top top2 f ⟶ continuous_map (subtopology top s) top2 f	441		0.23	
+spaces	continuous_map_into_subtopology	ok		continuous_map top (subtopology top2 s) f ⟷ continuous_map top top2 f ∧ (∀x. x ∈ topspace top ⟶ f x ∈ s)	853		0.61	
+spaces	continuous_map_limit	ok		continuous_map top top2 f ⟶ limitin top g l net ⟶ limitin top2 (λx. f (g x)) (f l) net	235		0.07	
+spaces	continuous_map_fst	ok		continuous_map (prod_topology top top2) top (λp. pair_fst p)	444		0.24	
+spaces	continuous_map_snd	ok		continuous_map (prod_topology top top2) top2 (λp. pair_snd p)	475		0.43	
+spaces	continuous_map_pair	ok		continuous_map top (prod_topology top2 top3) (λx. Pair (f x) (g x)) ⟷ continuous_map top top2 f ∧ continuous_map top top3 g	1540		0.92	
+spaces	closed_in_closed_subtopology	ok		closed_in top c ⟶ closed_in (subtopology top c) d ⟶ closed_in top d	50		0.01	
+spaces	continuous_map_pasting_closed	ok		closed_in top c1 ⟶ closed_in top c2 ⟶ topspace top ⊆ c1 ∪ c2 ⟶ continuous_map (subtopology top c1) top2 f ⟶ continuous_map (subtopology top c2) top2 f ⟶ continuous_map top top2 f	515		0.25	
+spaces	continuous_map_euclideanreal	ok		continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀z. z ∈ v ⟶ abs (f z - f x) < e))))	697		0.24	
+spaces	continuous_map_real_at	ok		continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ real_continuous f (atpointof top x))	776		0.50	
+spaces	continuous_map_real_const	ok		continuous_map top euclideanreal (λx. c)	14		0.00	
+spaces	continuous_map_real_add	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x + g x)	26		0.01	
+spaces	continuous_map_real_mul	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x * g x)	26		0.01	
+spaces	continuous_map_real_max	ok		continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. max (f x) (g x))	26		0.01	
+spaces	continuous_map_real_line	ok		continuous_map euclideanreal euclideanreal f ⟷ real_continuous_on f univ	687		0.18	
+spaces	hausdorff_space_separate	ok		hausdorff_space top ⟶ x ∈ topspace top ⟶ y ∈ topspace top ⟶ ¬(x = y) ⟶ (∃u. ∃v. open_in top u ∧ open_in top v ∧ x ∈ u ∧ y ∈ v ∧ u ∩ v = ∅)	7		0.01	
+spaces	limitin_hausdorff_unique	ok		hausdorff_space top ⟶ ¬(trivial_limit net) ⟶ limitin top f k net ⟶ limitin top f l net ⟶ k = l	238		0.08	
+spaces	hausdorff_space_mtopology	ok		hausdorff_space (mtopology m)	1167		0.52	
+spaces	hausdorff_space_subtopology	ok		hausdorff_space top ⟶ hausdorff_space (subtopology top s)	283		0.12	
+spaces	hausdorff_space_prod	ok		hausdorff_space top ⟶ hausdorff_space top2 ⟶ hausdorff_space (prod_topology top top2)	757		0.38	
+spaces	closed_in_hausdorff_singleton	ok		hausdorff_space top ⟶ x ∈ topspace top ⟶ closed_in top ({x})	414		0.15	
+spaces	closed_in_equalizer	ok		hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ continuous_map top top2 g ⟶ closed_in top ({x. x ∈ topspace top ∧ f x = g x})	456		0.38	
+spaces	spaces_finite_subset_image	ok		finite V ⟶ V ⊆ image g I ⟶ (∃J. finite J ∧ J ⊆ I ∧ V ⊆ image g J)	449		0.15	
+spaces	compact_in_subset_topspace	ok		compact_in top s ⟶ s ⊆ topspace top	8		0.00	
+spaces	compact_in_subcover	ok		compact_in top s ⟶ (∀u. u ∈ U ⟶ open_in top u) ⟶ s ⊆ ⋃U ⟶ (∃V. finite V ∧ V ⊆ U ∧ s ⊆ ⋃V)	9		0.01	
+spaces	compact_in_intro	ok		s ⊆ topspace top ⟶ (∀W. (∀u. u ∈ W ⟶ open_in top u) ⟶ s ⊆ ⋃W ⟶ (∃V. finite V ∧ V ⊆ W ∧ s ⊆ ⋃V)) ⟶ compact_in top s	12		0.01	
+spaces	compact_in_indexed_cover	ok		compact_in top s ⟶ (∀i. i ∈ I ⟶ open_in top (g i)) ⟶ (∀x. x ∈ s ⟶ (∃i. i ∈ I ∧ x ∈ g i)) ⟶ (∃J. finite J ∧ J ⊆ I ∧ (∀x. x ∈ s ⟶ (∃i. i ∈ J ∧ x ∈ g i)))	354		0.11	
+spaces	compact_in_empty	ok		compact_in top ∅	41		0.01	
+spaces	compact_in_sing	ok		x ∈ topspace top ⟶ compact_in top ({x})	189		0.05	
+spaces	compact_in_union	ok		compact_in top s ⟶ compact_in top t ⟶ compact_in top (s ∪ t)	526		0.16	
+spaces	compact_in_finite	ok		finite s ⟶ s ⊆ topspace top ⟶ compact_in top s	214		0.06	
+spaces	compact_in_closed_subset	ok		compact_in top s ⟶ closed_in top c ⟶ c ⊆ s ⟶ compact_in top c	682		0.40	
+spaces	compact_in_image	ok		continuous_map top top2 f ⟶ compact_in top s ⟶ compact_in top2 (image f s)	444		0.13	
+spaces	spaces_separate_finitely	ok		finite J ⟶ x ∈ topspace top ⟶ (∀u. u ∈ J ⟶ (∃v. open_in top v ∧ x ∈ v ∧ u ∩ v = ∅)) ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀u. u ∈ J ⟶ u ∩ v = ∅))	450		0.21	
+spaces	closed_in_compact	ok		hausdorff_space top ⟶ compact_in top k ⟶ closed_in top k	602		0.24	
+spaces	compact_in_subtopology	ok		compact_in (subtopology top t) s ⟷ compact_in top s ∧ s ⊆ t	936		0.48	
+spaces	compact_in_absolute	ok		compact_in top s ⟷ s ⊆ topspace top ∧ compact_space (subtopology top s)	232		0.08	
+spaces	compact_space_fip	ok		compact_space top ⟷ (∀U. (∀c. c ∈ U ⟶ closed_in top c) ⟶ (∀V. finite V ∧ V ⊆ U ⟶ (∃x. x ∈ topspace top ∧ (∀c. c ∈ V ⟶ x ∈ c))) ⟶ (∃x. x ∈ topspace top ∧ (∀c. c ∈ U ⟶ x ∈ c)))	1094		0.49	
+spaces	spaces_decreasing	ok		(∀k. c (k + 1) ⊆ c k) ⟶ n ≤ m ⟶ c m ⊆ c n	578		0.28	
+spaces	compact_space_nested	ok		compact_space top ⟶ (∀n. closed_in top (c n) ∧ ¬(c n = ∅) ∧ c (n + 1) ⊆ c n) ⟶ (∃x. x ∈ topspace top ∧ (∀n. x ∈ c n))	466		0.17	
+spaces	compact_in_nested	ok		hausdorff_space top ⟶ (∀n. compact_in top (c n) ∧ ¬(c n = ∅) ∧ c (n + 1) ⊆ c n) ⟶ (∃x. ∀n. x ∈ c n)	322		0.08	
+spaces	hausdorff_space_euclideanreal	ok		hausdorff_space euclideanreal	7		0.00	
+spaces	compact_in_euclideanreal_interval	ok		compact_in euclideanreal ({p. u ≤ p ∧ p ≤ v})	4200		2.16	
+spaces	spaces_finite_attains	ok		finite J ⟶ ¬(J = ∅) ⟶ (∃m. m ∈ J ∧ (∀j. j ∈ J ⟶ f j ≤ f m))	342		0.11	
+spaces	compact_in_attains_sup	ok		continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f y ≤ f x))	754		0.24	
+spaces	compact_in_attains_inf	ok		continuous_map top euclideanreal f ⟶ compact_in top s ⟶ ¬(s = ∅) ⟶ (∃x. x ∈ s ∧ (∀y. y ∈ s ⟶ f x ≤ f y))	262		0.06	
+spaces	compact_in_euclideanreal	ok		compact_in euclideanreal s ⟷ real_compact s	730		0.14	
+spaces	spaces_tube	ok		compact_in top2 t ⟶ a9 ∈ topspace top ⟶ (∀w. w ∈ W ⟶ open_in (prod_topology top top2) w) ⟶ {p. pair_fst p = a9 ∧ pair_snd p ∈ t} ⊆ ⋃W ⟶ (∃u. open_in top u ∧ a9 ∈ u ∧ (∃V. finite V ∧ V ⊆ W ∧ {p. pair_fst p ∈ u ∧ pair_snd p ∈ t} ⊆ ⋃V))	1464		1.17	
+spaces	compact_in_prod	ok		compact_in top s ⟶ compact_in top2 t ⟶ compact_in (prod_topology top top2) ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})	1291		0.98	
+spaces	compact_space_homeomorphism	ok		compact_space top ⟶ hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ (∀y. y ∈ topspace top2 ⟶ g y ∈ topspace top) ⟶ (∀x. x ∈ topspace top ⟶ g (f x) = x) ⟶ (∀y. y ∈ topspace top2 ⟶ f (g y) = y) ⟶ homeomorphic_maps top top2 f g	387		0.20	
+spaces	spaces_code_less	ok		i + j < k + l ⟶ (i + j) * (i + j) + j < (k + l) * (k + l) + l	875		0.13	
+spaces	spaces_code_inj	ok		(i + j) * (i + j) + j = (k + l) * (k + l) + l ⟶ i = k ∧ j = l	1173		0.17	
+spaces	spaces_countable_pairs	ok		countable s ⟶ countable t ⟶ countable ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})	459		0.45	
+spaces	spaces_countable_rational	ok		countable ({x. rational x})	713		0.34	
+spaces	spaces_rational_between	ok		a < b ⟶ (∃q. rational q ∧ a < q ∧ q < b)	1089		0.22	
+spaces	second_countable_imp_separable	ok		second_countable top ⟶ separable_space top	832		0.68	
+spaces	second_countable_lindelof	ok		second_countable top ⟶ (∀u. u ∈ W ⟶ open_in top u) ⟶ topspace top ⊆ ⋃W ⟶ (∃H. countable H ∧ H ⊆ W ∧ topspace top ⊆ ⋃H)	1015		0.84	
+spaces	second_countable_subtopology	ok		second_countable top ⟶ second_countable (subtopology top s)	710		0.38	
+spaces	second_countable_open_image	ok		second_countable top ⟶ continuous_map top top2 f ⟶ (∀u. open_in top u ⟶ open_in top2 (image f u)) ⟶ image f (topspace top) = topspace top2 ⟶ second_countable top2	700		0.37	
+spaces	separable_space_image	ok		separable_space top ⟶ continuous_map top top2 f ⟶ image f (topspace top) = topspace top2 ⟶ separable_space top2	548		0.42	
+spaces	separable_space_prod	ok		separable_space top ⟶ separable_space top2 ⟶ separable_space (prod_topology top top2)	787		0.40	
+spaces	second_countable_prod	ok		second_countable top ⟶ second_countable top2 ⟶ second_countable (prod_topology top top2)	913		0.84	
+spaces	second_countable_euclideanreal	ok		second_countable euclideanreal	1498		0.50	
+spaces	compact_in_closed_inter	ok		compact_in top c ⟶ closed_in top s ⟶ compact_in top (c ∩ s)	263		0.28	
+spaces	compact_imp_locally_compact_space	ok		compact_space top ⟶ locally_compact_space top	206		0.10	
+spaces	locally_compact_space_euclideanreal	ok		locally_compact_space euclideanreal	510		0.12	
+spaces	locally_compact_space_closed_subtopology	ok		locally_compact_space top ⟶ closed_in top s ⟶ locally_compact_space (subtopology top s)	520		0.21	

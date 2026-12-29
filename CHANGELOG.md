@@ -8,6 +8,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Basic facts of topological spaces** (library, `spaces`, 113 theorems). Subspaces, closure and
+  interior, continuity (composition, products, pasting, real-valued functions), Hausdorff spaces,
+  compactness (images, products, the finite intersection property, attained bounds, Heine-Borel),
+  second countable and separable spaces, and some facts on local compactness. `spaces` now imports
+  `realanalysis`.
 - **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
