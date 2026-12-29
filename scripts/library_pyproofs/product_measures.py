@@ -22,6 +22,8 @@ register_domain("psetsb")(lambda _c, _e: Domain(TConst("set", TVar("b"))))
 register_domain("pclasses")(lambda _c, _e: Domain(TConst("set", TConst("set", TVar("a")))))
 register_domain("psetseqs")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TVar("a")))))
 register_domain("ppsets")(lambda _c, _e: Domain(TConst("set", TConst("prod", TVar("a"), TVar("b")))))
+register_domain("pfunseqs")(lambda _c, _e: Domain(TFun(NatType, TFun(TVar("a"), RealType))))
+register_domain("pfunseqs2")(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, TFun(TVar("a"), RealType)))))
 register_domain("pfuns")(lambda _c, _e: Domain(TFun(TVar("a"), RealType)))
 register_domain("pairs")(lambda _c, _e: Domain(TConst("prod", TVar("a"), TVar("b"))))
 register_domain("psetseqs2")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TConst("prod", TVar("a"), TVar("b"))))))
@@ -103,6 +105,16 @@ NEW = [
      {"name": "product_tonelli_slices", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ has_product D m E k R r ", "            ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                  almost_everywhere D m (λx. {y. R x y} ∈ E ∧ k ({y. R x y}) = G x))"]}),
     ('product_tonelli_slices',
      {"name": "product_tonelli_back", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "G": "'a ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "            ⟶ has_lebesgue_integral D m G r ", "               ⟶ almost_everywhere D m (λx. {y. R x y} ∈ E ∧ k ({y. R x y}) = G x) ", "                  ⟶ has_product D m E k R r"]}),
+    ('product_tonelli_back',
+     {"name": "product_psum_longer", "ty": "thm", "vars": {"u": "nat ⇒ real", "n": "nat", "j": "nat"}, "prop": "(∀i. 0 ≤ u i) ⟶ psum u n ≤ psum u (n + j)"}),
+    ('product_psum_longer',
+     {"name": "product_step_bounds", "ty": "thm", "vars": {"t": "real", "d": "real", "N": "nat"}, "prop": ["0 ≤ t ", "⟶ 0 < d ", "   ⟶ psum (λi. if of_nat (i + 1) * d ≤ t then d else 0) N ≤ t ∧ ", "      (of_nat N * d ≤ t ", "       ⟶ psum (λi. if of_nat (i + 1) * d ≤ t then d else 0) N = of_nat N * d) ∧ ", "      (¬(of_nat N * d ≤ t) ", "       ⟶ t - d ≤ psum (λi. if of_nat (i + 1) * d ≤ t then d else 0) N)"]}),
+    ('product_step_bounds',
+     {"name": "product_step_refine", "ty": "thm", "vars": {"t": "real", "d": "real", "e": "real", "M": "nat"}, "prop": ["0 < d ", "⟶ e + e = d ", "   ⟶ psum (λi. if of_nat (i + 1) * d ≤ t then d else 0) M ≤ ", "      psum (λj. if of_nat (j + 1) * e ≤ t then e else 0) (M + M)"]}),
+    ('product_step_refine',
+     {"name": "product_dyadic", "ty": "thm", "vars": {"t": "real"}, "prop": ["0 ≤ t ", "⟶ (∀n. 0 ≤ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "        (n * 2 ^ n) ∧ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "        (n * 2 ^ n) ≤ ", "      t ∧ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "        (n * 2 ^ n) ≤ ", "      psum (λi. if of_nat (i + 1) * (1 / 2) ^ Suc n ≤ t then (1 / 2) ^ Suc n else 0) ", "        (Suc n * 2 ^ Suc n)) ∧ ", "   seq_lim ", "     (λn. psum (λi. if of_nat (i + 1) * (1 / 2) ^ n ≤ t then (1 / 2) ^ n else 0) ", "          (n * 2 ^ n)) ", "     t"]}),
+    ('product_dyadic',
+     {"name": "product_tonelli", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "F": "('a, 'b) prod ⇒ real", "r": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ sigma_finite D ", "      ⟶ sigma_finite E ", "         ⟶ (∀z. 0 ≤ F z) ", "            ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r ", "               ⟶ (∃G. has_lebesgue_integral D m G r ∧ ", "                     almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)))"]}),
 ]
 
 
@@ -2507,3 +2519,469 @@ def product_tonelli_back(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k
     rc: r <= c = L.lebesgue_integral_ae_mono(hi, zi, gz)
     eq: c == r = linarith(rc, cr)
     return by(eq, hp)
+
+
+@theorem(theory="product_measures")
+def product_psum_longer(u: Fn[nat, real], n: nat, j: nat):
+    "A sum of nonnegative terms does not decrease when terms are added."
+    nn = given(all(0 <= u(i) for i in nat))
+    show(psum(u, n) <= psum(u, n + j))
+    match j:
+        case 0:
+            e: n + 0 == n = arith
+            r: psum(u, n) <= psum(u, n) = auto
+            return by(e, r)
+        case Suc(k):
+            ih = product_psum_longer(u, n, k)
+            h1: psum(u, n) <= psum(u, n + k) = by(ih, nn)
+            e: n + (k + 1) == Suc(n + k) = arith
+            s: psum(u, Suc(n + k)) == psum(u, n + k) + u(n + k) = L.psum_def_2
+            p: 0 <= u(n + k) = nn
+            r: psum(u, n) <= psum(u, Suc(n + k)) = linarith(h1, s, p)
+            return by(e, r)
+
+
+@theorem(theory="product_measures")
+def product_step_bounds(t: real, d: real, N: nat):
+    "The sum of the steps of height d below t lies between t - d and t."
+    t0, d0 = given(0 <= t, 0 < d)
+    show((psum(lambda i: d if real(i + 1) * d <= t else 0, N) <= t)
+         and (implies(real(N) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, N) == real(N) * d)
+              and implies(~(real(N) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, N))))
+    match N:
+        case 0:
+            z: psum(lambda i: d if real(i + 1) * d <= t else 0, 0) == 0 = L.psum_def_1
+            zr: real(nat(0)) == 0 = L.real_zero_def
+            zm: 0 * d == 0 = L.real_mul_lzero
+            z0: real(nat(0)) * d == 0 = by(zr, zm)
+            a1: psum(lambda i: d if real(i + 1) * d <= t else 0, 0) <= t = linarith(z, t0)
+            a2: implies(real(nat(0)) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, 0) == real(nat(0)) * d) = by(auto, z, z0)
+            le: real(nat(0)) * d <= t = linarith(z0, t0)
+            a3: implies(~(real(nat(0)) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, 0)) = by(auto, le)
+            return L.conjI(a1, L.conjI(a2, a3))
+        case Suc(m):
+            ih = product_step_bounds(t, d, m)
+            h1: psum(lambda i: d if real(i + 1) * d <= t else 0, m) <= t = L.conjD1(ih)
+            h2: implies(real(m) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, m) == real(m) * d) = L.conjD1(L.conjD2(ih))
+            h3: implies(~(real(m) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, m)) = L.conjD2(L.conjD2(ih))
+            s: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == psum(lambda i: d if real(i + 1) * d <= t else 0, m) + (d if real(m + 1) * d <= t else 0) = L.psum_def_2
+            c1: real(m + 1) == real(m) + 1 = arith
+            dist: (real(m) + 1) * d == real(m) * d + 1 * d = L.real_add_rdistrib
+            lid: 1 * d == d = L.real_mul_lid
+            c2: real(m + 1) * d == real(m) * d + d = by(c1, dist, lid)
+            if real(m + 1) * d <= t:
+                u: real(m + 1) * d <= t
+                md: real(m) * d <= t = linarith(u, c2, d0)
+                pm: psum(lambda i: d if real(i + 1) * d <= t else 0, m) == real(m) * d = by(h2, md)
+                tm: (d if real(m + 1) * d <= t else 0) == d = L.if_P1(u)
+                v: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == real(m + 1) * d = linarith(s, pm, tm, c2)
+                a1: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= t = linarith(v, u)
+                a2: implies(real(m + 1) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == real(m + 1) * d) = by(auto, v)
+                a3: implies(~(real(m + 1) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m))) = by(auto, u)
+                goal1: (psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= t) and (implies(real(m + 1) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == real(m + 1) * d) and implies(~(real(m + 1) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)))) = L.conjI(a1, L.conjI(a2, a3))
+                se: Suc(m) == m + 1 = arith
+                return by(se, goal1)
+            else:
+                u: ~(real(m + 1) * d <= t)
+                tm: (d if real(m + 1) * d <= t else 0) == 0 = L.if_not_P1(u)
+                v: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == psum(lambda i: d if real(i + 1) * d <= t else 0, m) = linarith(s, tm)
+                a1: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= t = linarith(v, h1)
+                if real(m) * d <= t:
+                    md: real(m) * d <= t
+                    pm: psum(lambda i: d if real(i + 1) * d <= t else 0, m) == real(m) * d = by(h2, md)
+                    low: t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, m) = linarith(pm, u, c2)
+                else:
+                    md: ~(real(m) * d <= t)
+                    low: t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, m) = by(h3, md)
+                low2: t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, m) = auto
+                lo: t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) = linarith(v, low2)
+                a2: implies(real(m + 1) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == real(m + 1) * d) = by(auto, u)
+                a3: implies(~(real(m + 1) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m))) = by(auto, lo)
+                goal2: (psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= t) and (implies(real(m + 1) * d <= t, psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == real(m + 1) * d) and implies(~(real(m + 1) * d <= t), t - d <= psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)))) = L.conjI(a1, L.conjI(a2, a3))
+                se: Suc(m) == m + 1 = arith
+                return by(se, goal2)
+
+
+@theorem(theory="product_measures")
+def product_step_refine(t: real, d: real, e: real, M: nat):
+    "Halving the step height does not lower the sum of the steps below t."
+    d0, ed = given(0 < d, e + e == d)
+    show(psum(lambda i: d if real(i + 1) * d <= t else 0, M) <= psum(lambda j: e if real(j + 1) * e <= t else 0, M + M))
+    match M:
+        case 0:
+            z: psum(lambda i: d if real(i + 1) * d <= t else 0, 0) == 0 = L.psum_def_1
+            z2: psum(lambda j: e if real(j + 1) * e <= t else 0, 0) == 0 = L.psum_def_1
+            a0: 0 + 0 == 0 = arith
+            r: psum(lambda i: d if real(i + 1) * d <= t else 0, 0) <= psum(lambda j: e if real(j + 1) * e <= t else 0, 0) = linarith(z, z2)
+            return by(a0, r)
+        case Suc(m):
+            ih = product_step_refine(t, d, e, m)
+            h1: psum(lambda i: d if real(i + 1) * d <= t else 0, m) <= psum(lambda j: e if real(j + 1) * e <= t else 0, m + m) = by(ih, d0, ed)
+            a2: Suc(m) + Suc(m) == Suc(Suc(m + m)) = arith
+            s: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) == psum(lambda i: d if real(i + 1) * d <= t else 0, m) + (d if real(m + 1) * d <= t else 0) = L.psum_def_2
+            s1: psum(lambda j: e if real(j + 1) * e <= t else 0, Suc(m + m)) == psum(lambda j: e if real(j + 1) * e <= t else 0, m + m) + (e if real((m + m) + 1) * e <= t else 0) = L.psum_def_2
+            s2: psum(lambda j: e if real(j + 1) * e <= t else 0, Suc(Suc(m + m))) == psum(lambda j: e if real(j + 1) * e <= t else 0, Suc(m + m)) + (e if real(Suc(m + m) + 1) * e <= t else 0) = L.psum_def_2
+            c1: real(m + 1) == real(m) + 1 = arith
+            c2: real((m + m) + 1) == real(m) + real(m) + 1 = arith
+            c3: real(Suc(m + m) + 1) == real(m) + real(m) + 2 = arith
+            e0: 0 < e = linarith(ed, d0)
+            dist: (real(m) + 1) * d == real(m) * d + 1 * d = L.real_add_rdistrib
+            lid: 1 * d == d = L.real_mul_lid
+            f1: real(m + 1) * d == real(m) * d + d = by(c1, dist, lid)
+            le1: 1 * e == e = L.real_mul_lid
+            two: (real(m) + real(m)) * e == real(m) * e + real(m) * e = L.real_add_rdistrib
+            d2: (real(m) + real(m) + 1) * e == (real(m) + real(m)) * e + 1 * e = L.real_add_rdistrib
+            f2: real((m + m) + 1) * e == real(m) * e + real(m) * e + e = by(c2, d2, two, le1)
+            c3b: real(Suc(m + m) + 1) == (real(m) + real(m) + 1) + 1 = linarith(c3)
+            d3: (real(m) + real(m) + 1 + 1) * e == (real(m) + real(m) + 1) * e + 1 * e = L.real_add_rdistrib
+            f3: real(Suc(m + m) + 1) * e == real(m) * e + real(m) * e + e + e = by(c3b, d3, d2, two, le1)
+            lm: real(m) * (e + e) == real(m) * e + real(m) * e = L.real_add_ldistrib
+            f4: real(m) * e + real(m) * e == real(m) * d = by(ed, lm)
+            if real(m + 1) * d <= t:
+                u: real(m + 1) * d <= t
+                u2: real((m + m) + 1) * e <= t = linarith(u, f1, f2, f4, ed, e0)
+                u3: real(Suc(m + m) + 1) * e <= t = linarith(u, f1, f3, f4, ed)
+                t0: (d if real(m + 1) * d <= t else 0) == d = L.if_P1(u)
+                t2: (e if real((m + m) + 1) * e <= t else 0) == e = L.if_P1(u2)
+                t3: (e if real(Suc(m + m) + 1) * e <= t else 0) == e = L.if_P1(u3)
+                r: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= psum(lambda j: e if real(j + 1) * e <= t else 0, Suc(Suc(m + m))) = linarith(h1, s, s1, s2, t0, t2, t3, ed)
+            else:
+                u: ~(real(m + 1) * d <= t)
+                t0: (d if real(m + 1) * d <= t else 0) == 0 = L.if_not_P1(u)
+                if real((m + m) + 1) * e <= t:
+                    u2: real((m + m) + 1) * e <= t
+                    t2a: (e if real((m + m) + 1) * e <= t else 0) == e = L.if_P1(u2)
+                    n2: 0 <= (e if real((m + m) + 1) * e <= t else 0) = linarith(t2a, e0)
+                else:
+                    u2: ~(real((m + m) + 1) * e <= t)
+                    t2b: (e if real((m + m) + 1) * e <= t else 0) == 0 = L.if_not_P1(u2)
+                    n2: 0 <= (e if real((m + m) + 1) * e <= t else 0) = linarith(t2b)
+                if real(Suc(m + m) + 1) * e <= t:
+                    u3: real(Suc(m + m) + 1) * e <= t
+                    t3a: (e if real(Suc(m + m) + 1) * e <= t else 0) == e = L.if_P1(u3)
+                    n3: 0 <= (e if real(Suc(m + m) + 1) * e <= t else 0) = linarith(t3a, e0)
+                else:
+                    u3: ~(real(Suc(m + m) + 1) * e <= t)
+                    t3b: (e if real(Suc(m + m) + 1) * e <= t else 0) == 0 = L.if_not_P1(u3)
+                    n3: 0 <= (e if real(Suc(m + m) + 1) * e <= t else 0) = linarith(t3b)
+                n2b: 0 <= (e if real((m + m) + 1) * e <= t else 0) = auto
+                n3b: 0 <= (e if real(Suc(m + m) + 1) * e <= t else 0) = auto
+                r: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= psum(lambda j: e if real(j + 1) * e <= t else 0, Suc(Suc(m + m))) = linarith(h1, s, s1, s2, t0, n2b, n3b)
+            r2: psum(lambda i: d if real(i + 1) * d <= t else 0, Suc(m)) <= psum(lambda j: e if real(j + 1) * e <= t else 0, Suc(Suc(m + m))) = auto
+            se: Suc(m) == m + 1 = arith
+            return by(se, a2, r2)
+
+
+@theorem(theory="product_measures")
+def product_dyadic(t: real):
+    "A nonnegative number is the increasing limit of sums of dyadic steps."
+    t0 = given(0 <= t)
+    show(all((0 <= psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n)))
+             and (psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n)) <= t)
+             and (psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n))
+                  <= psum(lambda i: power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0, Suc(n) * power(2, Suc(n)))) for n in nat)
+         and seq_lim(lambda n: psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n)), t))
+
+    def V(n: nat):
+        return psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n))
+
+    for n in nat:
+        g = L.cond_geo(n)
+        d0: 0 < power(real(1) / 2, n) = L.conjD1(g)
+        one: power(2, n) * power(real(1) / 2, n) == 1 = L.conjD1(L.conjD2(g))
+        half: power(real(1) / 2, Suc(n)) == power(real(1) / 2, n) / 2 = L.conjD1(L.conjD2(L.conjD2(g)))
+        sb = L.product_step_bounds(t0, d0, N=n * power(2, n))
+        upper: V(n) <= t = L.conjD1(sb)
+        for i in nat:
+            if real(i + 1) * power(real(1) / 2, n) <= t:
+                c: real(i + 1) * power(real(1) / 2, n) <= t
+                e1: (power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0) == power(real(1) / 2, n) = L.if_P1(c)
+                p1: 0 <= (power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0) = linarith(e1, d0)
+            else:
+                c: ~(real(i + 1) * power(real(1) / 2, n) <= t)
+                e2: (power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0) == 0 = L.if_not_P1(c)
+                p1: 0 <= (power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0) = linarith(e2)
+            nn: 0 <= (power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0) = auto
+        low: 0 <= V(n) = L.psum_nonneg(nn)
+        for i in nat:
+            ds: 0 < power(real(1) / 2, Suc(n)) = L.conjD1(L.cond_geo(Suc(n)))
+            if real(i + 1) * power(real(1) / 2, Suc(n)) <= t:
+                c: real(i + 1) * power(real(1) / 2, Suc(n)) <= t
+                e1: (power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0) == power(real(1) / 2, Suc(n)) = L.if_P1(c)
+                p2: 0 <= (power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0) = linarith(e1, ds)
+            else:
+                c: ~(real(i + 1) * power(real(1) / 2, Suc(n)) <= t)
+                e2: (power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0) == 0 = L.if_not_P1(c)
+                p2: 0 <= (power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0) = linarith(e2)
+            nn2: 0 <= (power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0) = auto
+        sum2: power(real(1) / 2, Suc(n)) + power(real(1) / 2, Suc(n)) == power(real(1) / 2, n) = linarith(half)
+        ref = L.product_step_refine(d0, sum2, t=t, M=n * power(2, n))
+        ps: power(2, n + 1) == 2 * power(2, n) = L.nat_power_add1
+        sn: Suc(n) == n + 1 = arith
+        l1: Suc(n) * power(2, Suc(n)) == (n + 1) * (2 * power(2, n)) = by(sn, ps)
+        l2: (n + 1) * (2 * power(2, n)) == (n * power(2, n) + n * power(2, n)) + (power(2, n) + power(2, n)) = ring
+        len0: Suc(n) * power(2, Suc(n)) == (n * power(2, n) + n * power(2, n)) + (power(2, n) + power(2, n)) = by(l1, l2)
+        lg = L.product_psum_longer(nn2, n=n * power(2, n) + n * power(2, n), j=power(2, n) + power(2, n))
+        lg2: psum(lambda i: power(real(1) / 2, Suc(n)) if real(i + 1) * power(real(1) / 2, Suc(n)) <= t else 0, n * power(2, n) + n * power(2, n)) <= V(Suc(n)) = by(len0, lg)
+        mono: V(n) <= V(Suc(n)) = linarith(ref, lg2)
+        all3: (0 <= V(n)) and (V(n) <= t) and (V(n) <= V(Suc(n))) = L.conjI(low, L.conjI(upper, mono))
+
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            cl: seq_lim(lambda n: power(real(1) / 2, n), real(0)) = L.cond_geo_limit
+            gl = L.seq_lim_near(cl, ep)
+            N1, hN1 = choose(gl)
+            ar: any(t <= real(q) for q in nat) = L.real_arch_simple
+            N0, hN0 = choose(ar)
+            for n in nat:
+                if N0 + N1 <= n:
+                    ge: N0 + N1 <= n
+                    g = L.cond_geo(n)
+                    d0: 0 < power(real(1) / 2, n) = L.conjD1(g)
+                    one: power(2, n) * power(real(1) / 2, n) == 1 = L.conjD1(L.conjD2(g))
+                    n1: N1 <= n = arith
+                    small: abs(power(real(1) / 2, n) - 0) < e = by(hN1, n1)
+                    ab: (abs(power(real(1) / 2, n) - 0) < e) == ((-e < power(real(1) / 2, n) - 0) and (power(real(1) / 2, n) - 0 < e)) = L.real_abs_lt
+                    sm: (-e < power(real(1) / 2, n) - 0) and (power(real(1) / 2, n) - 0 < e) = by(ab, small)
+                    sm2 = L.conjD2(sm)
+                    small2: power(real(1) / 2, n) < e = linarith(sm2)
+                    nb: real(N0) <= real(n) = arith
+                    tn: t <= real(n) = linarith(hN0, nb)
+                    c1: real(n * power(2, n)) == real(n) * real(power(2, n)) = L.real_of_nat_mul
+                    n2: nat(2) == nat(1) + nat(1) = arith
+                    ra: real(nat(1)) + real(nat(1)) == real(nat(1) + nat(1)) = L.real_of_nat_add
+                    r1: real(nat(1)) == 1 = arith
+                    t1: real(nat(2)) == real(nat(1) + nat(1)) = by(n2)
+                    t2: real(nat(1) + nat(1)) == real(nat(1)) + real(nat(1)) = by(ra)
+                    t3: real(nat(1)) + real(nat(1)) == 1 + 1 = by(r1)
+                    t4: real(1) + 1 == 2 = arith
+                    two: real(nat(2)) == 2 = by(t1, t2, t3, t4)
+                    h2: power(real(nat(2)), n) == real(power(nat(2), n)) = L.real_of_nat_pow
+                    c2: power(2, n) == real(power(2, n)) = by(two, h2)
+                    a1: real(n * power(2, n)) * power(real(1) / 2, n) == (real(n) * real(power(2, n))) * power(real(1) / 2, n) = by(c1)
+                    a2: (real(n) * real(power(2, n))) * power(real(1) / 2, n) == real(n) * (real(power(2, n)) * power(real(1) / 2, n)) = ring
+                    a3: real(n) * (real(power(2, n)) * power(real(1) / 2, n)) == real(n) * (power(2, n) * power(real(1) / 2, n)) = by(c2)
+                    a4: real(n) * (power(2, n) * power(real(1) / 2, n)) == real(n) * 1 = by(one)
+                    a5: real(n) * 1 == real(n) = ring
+                    c4: real(n * power(2, n)) * power(real(1) / 2, n) == real(n) = by(a1, a2, a3, a4, a5)
+                    sb = L.product_step_bounds(t0, d0, N=n * power(2, n))
+                    up: V(n) <= t = L.conjD1(sb)
+                    eqc: implies(real(n * power(2, n)) * power(real(1) / 2, n) <= t, V(n) == real(n * power(2, n)) * power(real(1) / 2, n)) = L.conjD1(L.conjD2(sb))
+                    lowc: implies(~(real(n * power(2, n)) * power(real(1) / 2, n) <= t), t - power(real(1) / 2, n) <= V(n)) = L.conjD2(L.conjD2(sb))
+                    if real(n * power(2, n)) * power(real(1) / 2, n) <= t:
+                        c5: real(n * power(2, n)) * power(real(1) / 2, n) <= t
+                        ev: V(n) == real(n * power(2, n)) * power(real(1) / 2, n) = by(eqc, c5)
+                        lo1: t - power(real(1) / 2, n) <= V(n) = linarith(ev, c4, tn, d0)
+                    else:
+                        c5: ~(real(n * power(2, n)) * power(real(1) / 2, n) <= t)
+                        lo1: t - power(real(1) / 2, n) <= V(n) = by(lowc, c5)
+                    lo2: t - power(real(1) / 2, n) <= V(n) = auto
+                    k1: -e < V(n) - t = linarith(lo2, small2)
+                    k2: V(n) - t < e = linarith(up, ep)
+                    ab2: (abs(V(n) - t) < e) == ((-e < V(n) - t) and (V(n) - t < e)) = L.real_abs_lt
+                    k3: (-e < V(n) - t) and (V(n) - t < e) = L.conjI(k1, k2)
+                    close: abs(V(n) - t) < e = by(ab2, k3)
+            ex: any(all(implies(q <= n, abs(V(n) - t) < e) for n in nat) for q in nat) = by(close, witness=N0 + N1)
+        eimp: implies(0 < e, any(all(implies(q <= n, abs(V(n) - t) < e) for n in nat) for q in nat)) = auto
+    lim: seq_lim(lambda n: V(n), t) = by(L.seq_lim_def, eimp)
+    return L.conjI(all3, lim)
+
+
+@theorem(theory="product_measures")
+def product_tonelli(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", F: "('a, 'b) prod ⇒ real", r: real):
+    "Tonelli's theorem: the integral of a nonnegative integrable function on the product is the integral of its integrals over the slices (Tao, Theorem 1.7.15)."
+    h, g, sd, se, F0, hF = given(is_measure(D, m), is_measure(E, k), sigma_finite(D), sigma_finite(E),
+                                 all(0 <= F(z) for z in pairs),
+                                 has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), F, r))
+    show(any(has_lebesgue_integral(D, m, G, r) and almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), G(x))) for G in pfuns))
+    hpm = L.is_measure_product(h, g)
+
+    def d(n: nat):
+        return power(real(1) / 2, n)
+
+    def K(n: nat):
+        return n * power(2, n)
+
+    def S(n: nat, i: nat):
+        return {z for z in pairs if real(i + 1) * power(real(1) / 2, n) <= F(z)}
+
+    def mu(n: nat, i: nat):
+        return prod_measure(D, m, E, k, {z for z in pairs if real(i + 1) * power(real(1) / 2, n) <= F(z)})
+
+    def V(n: nat, t: real):
+        return psum(lambda i: power(real(1) / 2, n) if real(i + 1) * power(real(1) / 2, n) <= t else 0, n * power(2, n))
+
+    for n in nat:
+        for i in nat:
+            dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+            ip: 0 < real(i + 1) = arith
+            cpos: 0 < real(i + 1) * d(n) = L.real_lt_mul(ip, dpos)
+            ai = L.lebesgue_integral_abs(hF)
+            s, hs = choose(ai)
+            as1: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: abs(F(z)), s) = L.conjD1(hs)
+            mk = L.markov_inequality(as1, cpos, X=F, c=real(i + 1) * d(n), s=s)
+            for z in pairs:
+                z0: 0 <= F(z) = F0
+                av: abs(F(z)) == F(z) = by(L.real_abs_pos_eq, z0)
+                pe0: (real(i + 1) * d(n) <= abs(F(z))) == (real(i + 1) * d(n) <= F(z)) = by(av)
+            pe: Pred["('a, 'b) prod"](lambda z: real(i + 1) * d(n) <= abs(F(z))) == Pred["('a, 'b) prod"](lambda z: real(i + 1) * d(n) <= F(z)) = L.extension(pe0)
+            seq: {z for z in pairs if real(i + 1) * d(n) <= abs(F(z))} == S(n, i) = by(pe)
+            mk1 = L.conjD1(mk)
+            sm: S(n, i) in prod_sets(D, m, E, k) = by(seq, mk1)
+            hp: has_product(D, m, E, k, lambda x, y: Pair(x, y) in S(n, i), mu(n, i)) = L.prod_measure_has(sm)
+            ts = L.product_tonelli_slices(h, g, sd, se, hp)
+            W, hW = choose(ts)
+            ex: any(has_lebesgue_integral(D, m, G, mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == G(x))) for G in pfuns) = by(hW, witness=lambda x: W(x))
+    for n in nat:
+        for i in nat:
+            ex2: any(has_lebesgue_integral(D, m, G, mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == G(x))) for G in pfuns) = ex
+        sk: any(all(has_lebesgue_integral(D, m, W(i), mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == W(i)(x))) for i in nat) for W in pfunseqs) = by(L.skolem_thm, ex2)
+    sk2: any(all(all(has_lebesgue_integral(D, m, W(n)(i), mu(n, i)) and almost_everywhere(D, m, lambda x: ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == W(n)(i)(x))) for i in nat) for n in nat) for W in pfunseqs2) = by(L.skolem_thm, sk)
+    GG, hG = choose(sk2)
+
+    def gs(n: nat, x: a):
+        return psum(lambda i: power(real(1) / 2, n) * GG(n)(i)(x), n * power(2, n))
+
+    def P(n: nat):
+        return psum(lambda i: power(real(1) / 2, n) * prod_measure(D, m, E, k, {z for z in pairs if real(i + 1) * power(real(1) / 2, n) <= F(z)}), n * power(2, n))
+
+    for n in nat:
+        for z in pairs:
+            z0: 0 <= F(z) = F0
+            al = L.conjD1(L.product_dyadic(z0))
+            q: (0 <= V(n, F(z))) and (V(n, F(z)) <= F(z)) and (V(n, F(z)) <= V(Suc(n), F(z))) = al
+            q0: 0 <= V(n, F(z)) = L.conjD1(q)
+            q1: V(n, F(z)) <= F(z) = L.conjD1(L.conjD2(q))
+            q2: V(n, F(z)) <= V(Suc(n), F(z)) = L.conjD2(L.conjD2(q))
+    for n in nat:
+        dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+        d0: 0 <= d(n) = linarith(dpos)
+        for i in nat:
+            dp: 0 < d(n) = L.conjD1(L.cond_geo(n))
+            ip: 0 < real(i + 1) = arith
+            cpos: 0 < real(i + 1) * d(n) = L.real_lt_mul(ip, dp)
+            ai = L.lebesgue_integral_abs(hF)
+            s, hs = choose(ai)
+            as1: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: abs(F(z)), s) = L.conjD1(hs)
+            mk = L.markov_inequality(as1, cpos, X=F, c=real(i + 1) * d(n), s=s)
+            for z in pairs:
+                z0: 0 <= F(z) = F0
+                av: abs(F(z)) == F(z) = by(L.real_abs_pos_eq, z0)
+                pe0: (real(i + 1) * d(n) <= abs(F(z))) == (real(i + 1) * d(n) <= F(z)) = by(av)
+            pe: Pred["('a, 'b) prod"](lambda z: real(i + 1) * d(n) <= abs(F(z))) == Pred["('a, 'b) prod"](lambda z: real(i + 1) * d(n) <= F(z)) = L.extension(pe0)
+            for z in pairs:
+                c3: (z in S(n, i)) == (real(i + 1) * d(n) <= F(z)) = L.member_collect
+                ite: (d(n) if z in S(n, i) else 0) == (d(n) if real(i + 1) * d(n) <= F(z) else 0) = by(c3)
+            seq: {z for z in pairs if real(i + 1) * d(n) <= abs(F(z))} == S(n, i) = by(pe)
+            mk1 = L.conjD1(mk)
+            sm: S(n, i) in prod_sets(D, m, E, k) = by(seq, mk1)
+            ind = L.lebesgue_integral_indicator(hpm, sm, d0)
+            fe: Fn["('a, 'b) prod", real](lambda z: d(n) if z in S(n, i) else 0) == Fn["('a, 'b) prod", real](lambda z: d(n) if real(i + 1) * d(n) <= F(z) else 0) = L.extension(ite)
+            xi: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: d(n) if real(i + 1) * d(n) <= F(z) else 0, d(n) * mu(n, i)) = by(fe, ind)
+        xp: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: V(n, F(z)), P(n)) = L.ae_psum_integral(hpm, xi, k=K(n))
+    for n in nat:
+        for z in pairs:
+            qz: V(n, F(z)) <= F(z) = q1
+        xn: has_lebesgue_integral(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S), lambda z: V(n, F(z)), P(n)) = xp
+        le: P(n) <= r = L.lebesgue_integral_mono(xn, hF, qz)
+    for n in nat:
+        for z in pairs:
+            z0: 0 <= F(z) = F0
+            v0: 0 <= V(n, F(z)) = q0
+            v1: V(n, F(z)) <= F(z) = q1
+            av: abs(V(n, F(z))) == V(n, F(z)) = by(L.real_abs_pos_eq, v0)
+            ab: abs(V(n, F(z))) <= F(z) = linarith(av, v1)
+    for z in pairs:
+        z0: 0 <= F(z) = F0
+        lm: seq_lim(lambda n: V(n, F(z)), F(z)) = L.conjD2(L.product_dyadic(z0))
+    dc = L.lebesgue_integral_dominated_convergence(xp, hF, ab, lm)
+    y, hy = choose(dc)
+    yr: y == r = L.lebesgue_integral_unique(L.conjD1(hy), hF)
+    sq = L.conjD2(hy)
+    Plim: seq_lim(lambda n: P(n), r) = by(yr, sq)
+
+    # the slices
+    def good(n: nat, i: nat, x: a):
+        return ({y for y in b if Pair(x, y) in S(n, i)} in E) and (k({y for y in b if Pair(x, y) in S(n, i)}) == GG(n)(i)(x))
+
+    for n in nat:
+        for i in nat:
+            gi: almost_everywhere(D, m, lambda x: good(n, i, x)) = L.conjD2(hG)
+        gn: almost_everywhere(D, m, lambda x: all(good(n, i, x) for i in nat)) = L.ae_countable(h, gi)
+    gall: almost_everywhere(D, m, lambda x: all(all(good(n, i, x) for i in nat) for n in nat)) = L.ae_countable(h, gn)
+    for n in nat:
+        for i in nat:
+            gh: has_lebesgue_integral(D, m, GG(n)(i), mu(n, i)) = L.conjD1(hG)
+            yi: has_lebesgue_integral(D, m, lambda x: d(n) * GG(n)(i)(x), d(n) * mu(n, i)) = L.lebesgue_integral_scale(gh, c=d(n))
+        gp: has_lebesgue_integral(D, m, lambda x: gs(n, x), P(n)) = L.ae_psum_integral(h, yi, k=K(n))
+    for x in a:
+        if all(all(good(n, i, x) for i in nat) for n in nat):
+            hx: all(all(good(n, i, x) for i in nat) for n in nat)
+            for n in nat:
+                dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+                d0: 0 <= d(n) = linarith(dpos)
+                for i in nat:
+                    gd: good(n, i, x) = hx
+                    sl: {y for y in b if Pair(x, y) in S(n, i)} in E = L.conjD1(gd)
+                    kk: k({y for y in b if Pair(x, y) in S(n, i)}) == GG(n)(i)(x) = L.conjD2(gd)
+                    ind = L.lebesgue_integral_indicator(g, sl, d0)
+                    for y in b:
+                        c1: (y in {y for y in b if Pair(x, y) in S(n, i)}) == (Pair(x, y) in S(n, i)) = L.member_collect
+                        c2: (Pair(x, y) in S(n, i)) == (real(i + 1) * d(n) <= F(Pair(x, y))) = L.member_collect
+                        ite: (d(n) if y in {y for y in b if Pair(x, y) in S(n, i)} else 0) == (d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0) = by(c1, c2)
+                    fe: Fn[b, real](lambda y: d(n) if y in {y for y in b if Pair(x, y) in S(n, i)} else 0) == Fn[b, real](lambda y: d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0) = L.extension(ite)
+                    xs: has_lebesgue_integral(E, k, lambda y: d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0, d(n) * GG(n)(i)(x)) = by(fe, kk, ind)
+                xq: has_lebesgue_integral(E, k, lambda y: V(n, F(Pair(x, y))), gs(n, x)) = L.ae_psum_integral(g, xs, k=K(n))
+            for n in nat:
+                for y in b:
+                    qm: V(n, F(Pair(x, y))) <= V(Suc(n), F(Pair(x, y))) = q2
+                i1: has_lebesgue_integral(E, k, lambda y: V(n, F(Pair(x, y))), gs(n, x)) = xq
+                i2: has_lebesgue_integral(E, k, lambda y: V(Suc(n), F(Pair(x, y))), gs(Suc(n), x)) = xq
+                inc: gs(n, x) <= gs(Suc(n), x) = L.lebesgue_integral_mono(i1, i2, qm)
+        imp: implies(all(all(good(n, i, x) for i in nat) for n in nat), all(gs(n, x) <= gs(Suc(n), x) for n in nat)) = auto
+    incae: almost_everywhere(D, m, lambda x: all(gs(n, x) <= gs(Suc(n), x) for n in nat)) = L.ae_mono(gall, imp)
+    for n in nat:
+        for x in a:
+            im2: implies(all(gs(q, x) <= gs(Suc(q), x) for q in nat), gs(n, x) <= gs(Suc(n), x)) = auto
+        inn: almost_everywhere(D, m, lambda x: gs(n, x) <= gs(Suc(n), x)) = L.ae_mono(incae, im2)
+    bl = L.lebesgue_integral_beppo_levi(h, gp, inn, le)
+    Z, hZ = choose(bl)
+    z, hz = choose(hZ)
+    zi = L.conjD1(hz)
+    lae: almost_everywhere(D, m, lambda x: seq_lim(lambda n: gs(n, x), Z(x))) = L.conjD1(L.conjD2(hz))
+    Pz: seq_lim(lambda n: P(n), z) = L.conjD2(L.conjD2(hz))
+    zr: z == r = L.seq_lim_unique(Pz, Plim)
+    zi2: has_lebesgue_integral(D, m, Z, r) = by(zr, zi)
+    both = L.ae_and(h, gall, lae)
+    for x in a:
+        if all(all(good(n, i, x) for i in nat) for n in nat) and seq_lim(lambda n: gs(n, x), Z(x)):
+            qq: all(all(good(n, i, x) for i in nat) for n in nat) and seq_lim(lambda n: gs(n, x), Z(x))
+            hx = L.conjD1(qq)
+            hl: seq_lim(lambda n: gs(n, x), Z(x)) = L.conjD2(qq)
+            for n in nat:
+                dpos: 0 < d(n) = L.conjD1(L.cond_geo(n))
+                d0: 0 <= d(n) = linarith(dpos)
+                for i in nat:
+                    gd: good(n, i, x) = by(hx)
+                    sl: {y for y in b if Pair(x, y) in S(n, i)} in E = L.conjD1(gd)
+                    kk: k({y for y in b if Pair(x, y) in S(n, i)}) == GG(n)(i)(x) = L.conjD2(gd)
+                    ind = L.lebesgue_integral_indicator(g, sl, d0)
+                    for y in b:
+                        c1: (y in {y for y in b if Pair(x, y) in S(n, i)}) == (Pair(x, y) in S(n, i)) = L.member_collect
+                        c2: (Pair(x, y) in S(n, i)) == (real(i + 1) * d(n) <= F(Pair(x, y))) = L.member_collect
+                        ite: (d(n) if y in {y for y in b if Pair(x, y) in S(n, i)} else 0) == (d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0) = by(c1, c2)
+                    fe: Fn[b, real](lambda y: d(n) if y in {y for y in b if Pair(x, y) in S(n, i)} else 0) == Fn[b, real](lambda y: d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0) = L.extension(ite)
+                    xs: has_lebesgue_integral(E, k, lambda y: d(n) if real(i + 1) * d(n) <= F(Pair(x, y)) else 0, d(n) * GG(n)(i)(x)) = by(fe, kk, ind)
+                xq: has_lebesgue_integral(E, k, lambda y: V(n, F(Pair(x, y))), gs(n, x)) = L.ae_psum_integral(g, xs, k=K(n))
+            for n in nat:
+                for y in b:
+                    py: V(n, F(Pair(x, y))) <= V(Suc(n), F(Pair(x, y))) = q2
+                    nn: 0 <= V(n, F(Pair(x, y))) = q0
+            for y in b:
+                yl: seq_lim(lambda n: V(n, F(Pair(x, y))), F(Pair(x, y))) = lm
+            res: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), Z(x)) = L.lebesgue_integral_monotone_pos(xq, nn, py, yl, hl)
+        imr: implies(all(all(good(n, i, x) for i in nat) for n in nat) and seq_lim(lambda n: gs(n, x), Z(x)), has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), Z(x))) = auto
+    fin: almost_everywhere(D, m, lambda x: has_lebesgue_integral(E, k, lambda y: F(Pair(x, y)), Z(x))) = L.ae_mono(both, imr)
+    res2 = L.conjI(zi2, fin)
+    return by(res2, witness=lambda x: Z(x))
