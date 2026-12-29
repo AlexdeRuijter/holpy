@@ -2,6 +2,8 @@
 
 """Output theory to JSON file."""
 
+from pathlib import Path
+
 from holpy.kernel.term import get_vars
 from holpy.kernel import proof
 from holpy.logic import basic
@@ -46,11 +48,13 @@ class JSONTheory():
         }
         self.content.append(data)
 
-    def export_json(self):
+    def export_json(self, folder=None):
+        """Write the theory to `folder`, or else to the user's theories."""
         data = {
             "name": self.name,
             "imports": self.imports,
             "description": self.description,
             "content": self.content
         }
-        write_theory(basic.user_file(self.name), data)
+        path = Path(folder) / (self.name + ".json") if folder else basic.user_file(self.name)
+        write_theory(path, data)
