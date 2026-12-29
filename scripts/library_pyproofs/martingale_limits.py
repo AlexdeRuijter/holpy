@@ -669,3 +669,392 @@ def mlim_past_indep(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A:
             r2: implies(all(implies(S in mlim_cylinders(Y, n), S in C) for S in msets), A in C) = auto
         gen: implies(sigma_algebra(C), implies(all(implies(S in mlim_cylinders(Y, n), S in C) for S in msets), A in C)) = auto
     return L.mlim_indep_class(hp, em, g0, gi, gk, gen)
+
+
+# ---------------------------------------------------------------- the random walk
+
+@theorem(theory='martingale_limits')
+def mlim_rv_psum(F: Set[Set[a]], X: Fn[nat, a, real], n: nat):
+    "A sum of finitely many variables is a variable."
+    s, rx = given(sigma_algebra(F), all(implies(i < n, random_var(F, X(i))) for i in nat))
+    show(random_var(F, lambda w: psum(lambda i: X(i, w), n)))
+    match n:
+        case 0:
+            r0: random_var(F, lambda w: real(0)) = L.rv_const(s)
+            for w in a:
+                z: real(0) == psum(lambda i: X(i, w), 0) = by(L.psum_def_1)
+            r: random_var(F, lambda w: psum(lambda i: X(i, w), 0)) = L.rv_same(r0, z)
+        case Suc(k):
+            for i in nat:
+                if i < k:
+                    o: i < k
+                    o2: i < Suc(k) = linarith(o)
+                    ri: random_var(F, X(i)) = by(rx, o2)
+                below: implies(i < k, random_var(F, X(i))) = auto
+            ih: random_var(F, lambda w: psum(lambda i: X(i, w), k)) = mlim_rv_psum(F, X, k)
+            lk: k < Suc(k) = linarith
+            rk: random_var(F, X(k)) = by(rx, lk)
+            r1: random_var(F, lambda w: psum(lambda i: X(i, w), k) + X(k, w)) = L.rv_add(s, ih, rk)
+            for w in a:
+                z: psum(lambda i: X(i, w), k) + X(k, w) == psum(lambda i: X(i, w), Suc(k)) = by(L.psum_def_2)
+            r: random_var(F, lambda w: psum(lambda i: X(i, w), Suc(k))) = L.rv_same(r1, z)
+
+
+@theorem(theory='martingale_limits')
+def mlim_term(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[a, real], mu: real, c: real):
+    "A centred and scaled variable has mean zero."
+    h = given(has_expect(M, P, Y, mu))
+    show(has_expect(M, P, lambda w: c * (Y(w) - mu), real(0)))
+    sp = L.expect_space(h)
+    k: has_expect(M, P, lambda w: mu, mu) = L.expect_const(sp)
+    d: has_expect(M, P, lambda w: Y(w) - mu, mu - mu) = L.expect_sub(h, k)
+    sc: has_expect(M, P, lambda w: c * (Y(w) - mu), c * (mu - mu)) = L.expect_scale(d)
+    z: c * (mu - mu) == 0 = by(ring)
+    for w in a:
+        e: c * (Y(w) - mu) == c * (Y(w) - mu) = L.eq_refl
+    return L.expect_same(sc, e, z)
+
+
+@theorem(theory='martingale_limits')
+def mlim_term_event(Y: Fn[a, real], mu: real, c: real, d: real):
+    "The centred and scaled variable generates only events of the variable."
+    show(event_of(Y, {w for w in a if c * (Y(w) - mu) <= d}))
+    for C in mclasses:
+        if sigma_algebra(C):
+            s: sigma_algebra(C)
+            if random_var(C, Y):
+                r: random_var(C, Y)
+                k: random_var(C, lambda w: mu) = L.rv_const(s)
+                df: random_var(C, lambda w: Y(w) - mu) = L.rv_sub(s, r, k)
+                sc: random_var(C, lambda w: c * (Y(w) - mu)) = L.rv_scale(s, df)
+                m: {w for w in a if c * (Y(w) - mu) <= d} in C = L.rv_le(sc)
+            c1: implies(random_var(C, Y), {w for w in a if c * (Y(w) - mu) <= d} in C) = auto
+        c2: implies(sigma_algebra(C), implies(random_var(C, Y), {w for w in a if c * (Y(w) - mu) <= d} in C)) = auto
+    df2 = L.event_of_def(Y, {w for w in a if c * (Y(w) - mu) <= d})
+    return by(df2, c2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_increment(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: real, c: real, n: nat):
+    "A new centred variable has conditional expectation zero given the past."
+    x, h = given(indep(M, P, Y), has_expect(M, P, Y(n), mu))
+    show(has_cond_expect(M, M, P, mlim_past(Y, n), lambda w: c * (Y(n, w) - mu), lambda w: real(0)))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg = L.prob_space_sigma(hp)
+    t: has_expect(M, P, lambda w: c * (Y(n, w) - mu), real(0)) = L.mlim_term(h)
+    s: sigma_algebra(mlim_past(Y, n)) = L.mlim_past_sigma
+    for A in msets:
+        if A in mlim_past(Y, n):
+            ha: A in mlim_past(Y, n)
+            am: A in M = L.mlim_past_in(sg, ry, ha)
+        sub: implies(A in mlim_past(Y, n), A in M) = auto
+    for A in msets:
+        for d in real:
+            if A in mlim_past(Y, n):
+                ha: A in mlim_past(Y, n)
+                ev: event_of(Y(n), {w for w in a if c * (Y(n, w) - mu) <= d}) = L.mlim_term_event
+                k: A in M and P({w for w in a if w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}}) == P(A) * P({w for w in a if c * (Y(n, w) - mu) <= d}) = L.mlim_past_indep(x, ha, ev)
+                k2: P({w for w in a if w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}}) == P(A) * P({w for w in a if c * (Y(n, w) - mu) <= d}) = L.conjD2(k)
+                for w in a:
+                    m1: (w in A & {w for w in a if c * (Y(n, w) - mu) <= d}) == (w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}) = L.member_inter_iff
+                    m2: (w in {w for w in a if w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}}) == (w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}) = L.member_collect
+                    m: (w in {w for w in a if w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}}) == (w in A & {w for w in a if c * (Y(n, w) - mu) <= d}) = by(m1, m2)
+                ps: P({w for w in a if w in A and w in {w for w in a if c * (Y(n, w) - mu) <= d}}) == P(A & {w for w in a if c * (Y(n, w) - mu) <= d}) = L.prob_same(m)
+                q: P(A & {w for w in a if c * (Y(n, w) - mu) <= d}) == P(A) * P({w for w in a if c * (Y(n, w) - mu) <= d}) = by(ps, k2)
+            ind: implies(A in mlim_past(Y, n), P(A & {w for w in a if c * (Y(n, w) - mu) <= d}) == P(A) * P({w for w in a if c * (Y(n, w) - mu) <= d})) = auto
+    return L.cond_expect_indep(t, s, sub, ind)
+
+
+@theorem(theory='martingale_limits')
+def mlim_walk_martingale(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: real, c: Fn[nat, real]):
+    "Sums of independent centred variables, with any weights, are a martingale for their past."
+    x, h = given(indep(M, P, Y), all(has_expect(M, P, Y(i), mu) for i in nat))
+    show(martingale(M, P, mlim_past(Y), lambda n, w: psum(lambda i: c(i) * (Y(i, w) - mu), n)))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+    sg = L.prob_space_sigma(hp)
+    f: filtration(M, mlim_past(Y)) = L.mlim_filtration(sg, ry)
+    for n in nat:
+        s: sigma_algebra(mlim_past(Y, n)) = L.mlim_past_sigma
+        for i in nat:
+            if i < n:
+                l: i < n
+                r1: random_var(mlim_past(Y, n), Y(i)) = L.mlim_past_rv(l)
+                k: random_var(mlim_past(Y, n), lambda w: mu) = L.rv_const(s)
+                df: random_var(mlim_past(Y, n), lambda w: Y(i, w) - mu) = L.rv_sub(s, r1, k)
+                sc: random_var(mlim_past(Y, n), lambda w: c(i) * (Y(i, w) - mu)) = L.rv_scale(s, df)
+            terms: implies(i < n, random_var(mlim_past(Y, n), lambda w: c(i) * (Y(i, w) - mu))) = auto
+        rv: random_var(mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) = L.mlim_rv_psum(s, terms)
+    for n in nat:
+        for i in nat:
+            hi: has_expect(M, P, Y(i), mu) = h
+            ti: has_expect(M, P, lambda w: c(i) * (Y(i, w) - mu), real(0)) = L.mlim_term(hi)
+        ep: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), psum(lambda i: real(0), n)) = L.expect_psum(hp, ti)
+        for i in nat:
+            z0: real(0) == real(0) = L.eq_refl
+        zz: psum(lambda i: real(0), n) == 0 = L.psum_zero(z0)
+        for w in a:
+            e: psum(lambda i: c(i) * (Y(i, w) - mu), n) == psum(lambda i: c(i) * (Y(i, w) - mu), n) = L.eq_refl
+        ex0: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), 0) = L.expect_same(ep, e, zz)
+        ex: any(has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), r) for r in real) = by(ex0, witness=0)
+    for n in nat:
+        s: sigma_algebra(mlim_past(Y, n)) = L.mlim_past_sigma
+        for A in msets:
+            if A in mlim_past(Y, n):
+                ha: A in mlim_past(Y, n)
+                am: A in M = L.mlim_past_in(sg, ry, ha)
+            sub: implies(A in mlim_past(Y, n), A in M) = auto
+        e0: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), 0) = ex0
+        io: has_integral_on(M, M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), 0) and (P(Set[a].univ) == 1) = by(auto, L.has_expect_integral_on(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), 0), e0)
+        r0: random_var(mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) = rv
+        cs: has_cond_expect(M, M, P, mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) = L.cond_expect_self(s, sub, L.conjD1(io), r0)
+        hn: has_expect(M, P, Y(n), mu) = h
+        inc: has_cond_expect(M, M, P, mlim_past(Y, n), lambda w: c(n) * (Y(n, w) - mu), lambda w: real(0)) = L.mlim_increment(x, hn)
+        sm: has_cond_expect(M, M, P, mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n) + c(n) * (Y(n, w) - mu), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n) + 0) = L.cond_expect_add(cs, inc)
+        for w in a:
+            e1: psum(lambda i: c(i) * (Y(i, w) - mu), n) + c(n) * (Y(n, w) - mu) == psum(lambda i: c(i) * (Y(i, w) - mu), Suc(n)) = by(L.psum_def_2)
+            e2: psum(lambda i: c(i) * (Y(i, w) - mu), n) + 0 == psum(lambda i: c(i) * (Y(i, w) - mu), n) = by(ring)
+        ce: has_cond_expect(M, M, P, mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), Suc(n)), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) = L.cond_expect_same(sm, e1, e2)
+    cond: filtration(M, mlim_past(Y)) and all(random_var(mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) for n in nat) and all(any(has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, mlim_past(Y, n), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), Suc(n)), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n)) for n in nat) = by(auto, f, rv, ex, ce)
+    eq = L.martingale_cond_expect(M, P, mlim_past(Y), lambda n, w: psum(lambda i: c(i) * (Y(i, w) - mu), n))
+    return by(auto, eq, cond)
+
+
+@theorem(theory='martingale_limits')
+def mlim_walk_square(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: real, c: Fn[nat, real], v: Fn[nat, real], n: nat):
+    "The second moment of a weighted sum of independent centred variables."
+    x, h, hv = given(indep(M, P, Y), all(has_expect(M, P, Y(i), mu) for i in nat),
+        all(has_expect(M, P, lambda w: (Y(i, w) - mu) * (Y(i, w) - mu), v(i)) for i in nat))
+    show(has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n) * psum(lambda i: c(i) * (Y(i, w) - mu), n), psum(lambda i: c(i) * c(i) * v(i), n)))
+    match n:
+        case 0:
+            px0 = L.mlim_indep_parts(x)
+            hp0: prob_space(M, P) = L.conjD1(px0)
+            zero: has_expect(M, P, lambda w: real(0), real(0)) = L.expect_const(hp0)
+            for w in a:
+                z1: psum(lambda i: c(i) * (Y(i, w) - mu), 0) == 0 = L.psum_def_1
+                z2: psum(lambda i: c(i) * (Y(i, w) - mu), 0) * psum(lambda i: c(i) * (Y(i, w) - mu), 0) == 0 * 0 == 0 = by((z1, z1), ring)
+                zz: real(0) == psum(lambda i: c(i) * (Y(i, w) - mu), 0) * psum(lambda i: c(i) * (Y(i, w) - mu), 0) = by(z2)
+            v0: psum(lambda i: c(i) * c(i) * v(i), 0) == 0 = L.psum_def_1
+            vv: real(0) == psum(lambda i: c(i) * c(i) * v(i), 0) = by(v0)
+            r: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), 0) * psum(lambda i: c(i) * (Y(i, w) - mu), 0), psum(lambda i: c(i) * c(i) * v(i), 0)) = L.expect_same(zero, zz, vv)
+        case Suc(k):
+            px = L.mlim_indep_parts(x)
+            hp: prob_space(M, P) = L.conjD1(px)
+            ry: all(random_var(M, Y(i)) for i in nat) = L.conjD2(px)
+            sg = L.prob_space_sigma(hp)
+            ih: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * psum(lambda i: c(i) * (Y(i, w) - mu), k), psum(lambda i: c(i) * c(i) * v(i), k)) = mlim_walk_square(M, P, Y, mu, c, v, k)
+            s: sigma_algebra(mlim_past(Y, k)) = L.mlim_past_sigma
+            for i in nat:
+                if i < k:
+                    l: i < k
+                    r1: random_var(mlim_past(Y, k), Y(i)) = L.mlim_past_rv(l)
+                    kc: random_var(mlim_past(Y, k), lambda w: mu) = L.rv_const(s)
+                    df: random_var(mlim_past(Y, k), lambda w: Y(i, w) - mu) = L.rv_sub(s, r1, kc)
+                    sc: random_var(mlim_past(Y, k), lambda w: c(i) * (Y(i, w) - mu)) = L.rv_scale(s, df)
+                terms: implies(i < k, random_var(mlim_past(Y, k), lambda w: c(i) * (Y(i, w) - mu))) = auto
+            rv: random_var(mlim_past(Y, k), lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k)) = L.mlim_rv_psum(s, terms)
+            hk: has_expect(M, P, Y(k), mu) = h
+            inc: has_cond_expect(M, M, P, mlim_past(Y, k), lambda w: c(k) * (Y(k, w) - mu), lambda w: real(0)) = L.mlim_increment(x, hk)
+            hvk: has_expect(M, P, lambda w: (Y(k, w) - mu) * (Y(k, w) - mu), v(k)) = hv
+            sq0: has_expect(M, P, lambda w: (c(k) * c(k)) * ((Y(k, w) - mu) * (Y(k, w) - mu)), (c(k) * c(k)) * v(k)) = L.expect_scale(hvk)
+            for w in a:
+                es: (c(k) * c(k)) * ((Y(k, w) - mu) * (Y(k, w) - mu)) == (c(k) * (Y(k, w) - mu)) * (c(k) * (Y(k, w) - mu)) = by(ring)
+            same: (c(k) * c(k)) * v(k) == c(k) * c(k) * v(k) = by(ring)
+            sq: has_expect(M, P, lambda w: (c(k) * (Y(k, w) - mu)) * (c(k) * (Y(k, w) - mu)), c(k) * c(k) * v(k)) = L.expect_same(sq0, es, same)
+            orth: any(has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu)), q) and has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * 0, q) and has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu) - 0), 0) for q in real) = L.cexp_orthogonal(hp, inc, sq, rv, ih)
+            q, hq = choose(orth)
+            q1: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu)), q) = L.conjD1(hq)
+            q2: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * 0, q) = L.conjD1(L.conjD2(hq))
+            zero: has_expect(M, P, lambda w: real(0), real(0)) = L.expect_const(hp)
+            for w in a:
+                z0: real(0) == psum(lambda i: c(i) * (Y(i, w) - mu), k) * 0 = by(ring)
+            zr: real(0) == 0 = L.eq_refl
+            z3: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * 0, 0) = L.expect_same(zero, z0, zr)
+            qz: q == 0 = L.expect_unique(q2, z3)
+            cross: has_expect(M, P, lambda w: 2 * (psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu))), 2 * q) = L.expect_scale(q1)
+            tot: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), k) * psum(lambda i: c(i) * (Y(i, w) - mu), k) + 2 * (psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu))) + (c(k) * (Y(k, w) - mu)) * (c(k) * (Y(k, w) - mu)), psum(lambda i: c(i) * c(i) * v(i), k) + 2 * q + c(k) * c(k) * v(k)) = L.expect_add(L.expect_add(ih, cross), sq)
+            for w in a:
+                st0: psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) == psum(lambda i: c(i) * (Y(i, w) - mu), k) + c(k) * (Y(k, w) - mu) = L.psum_def_2
+                st: psum(lambda i: c(i) * (Y(i, w) - mu), k) + c(k) * (Y(k, w) - mu) == psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) = by(st0)
+                e1: psum(lambda i: c(i) * (Y(i, w) - mu), k) * psum(lambda i: c(i) * (Y(i, w) - mu), k) + 2 * (psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu))) + (c(k) * (Y(k, w) - mu)) * (c(k) * (Y(k, w) - mu)) == (psum(lambda i: c(i) * (Y(i, w) - mu), k) + (c(k) * (Y(k, w) - mu))) * (psum(lambda i: c(i) * (Y(i, w) - mu), k) + (c(k) * (Y(k, w) - mu))) = by(ring)
+                e2: (psum(lambda i: c(i) * (Y(i, w) - mu), k) + (c(k) * (Y(k, w) - mu))) * (psum(lambda i: c(i) * (Y(i, w) - mu), k) + (c(k) * (Y(k, w) - mu))) == psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) * psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) = by(auto, st)
+                ew: psum(lambda i: c(i) * (Y(i, w) - mu), k) * psum(lambda i: c(i) * (Y(i, w) - mu), k) + 2 * (psum(lambda i: c(i) * (Y(i, w) - mu), k) * (c(k) * (Y(k, w) - mu))) + (c(k) * (Y(k, w) - mu)) * (c(k) * (Y(k, w) - mu)) == psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) * psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) = by(e1, e2)
+            vs: psum(lambda i: c(i) * c(i) * v(i), Suc(k)) == psum(lambda i: c(i) * c(i) * v(i), k) + c(k) * c(k) * v(k) = L.psum_def_2
+            val: psum(lambda i: c(i) * c(i) * v(i), k) + 2 * q + c(k) * c(k) * v(k) == psum(lambda i: c(i) * c(i) * v(i), Suc(k)) = linarith(vs, qz)
+            r: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)) * psum(lambda i: c(i) * (Y(i, w) - mu), Suc(k)), psum(lambda i: c(i) * c(i) * v(i), Suc(k))) = L.expect_same(tot, ew, val)
+
+
+# ---------------------------------------------------------------- Kronecker
+
+@theorem(theory='martingale_limits')
+def mlim_abel(x: Fn[nat, real], b: Fn[nat, real], S: Fn[nat, real], n: nat):
+    "Summation by parts."
+    hb, hs = given(all(0 < b(k) for k in nat), all(S(k) == psum(lambda i: x(i) / b(i), k) for k in nat))
+    show(psum(x, n) == b(n) * S(n) - psum(lambda k: (b(Suc(k)) - b(k)) * S(Suc(k)), n))
+    match n:
+        case 0:
+            s0: S(0) == psum(lambda i: x(i) / b(i), 0) = hs
+            s1: psum(lambda i: x(i) / b(i), 0) == 0 = L.psum_def_1
+            a1: psum(x, 0) == 0 = L.psum_def_1
+            a2: psum(lambda k: (b(Suc(k)) - b(k)) * S(Suc(k)), 0) == 0 = L.psum_def_1
+            s2: S(0) == 0 = linarith(s0, s1)
+            m: b(0) * S(0) == b(0) * 0 == 0 = by(s2, ring)
+            r: psum(x, 0) == b(0) * S(0) - psum(lambda k: (b(Suc(k)) - b(k)) * S(Suc(k)), 0) = linarith(a1, a2, m)
+        case Suc(k):
+            ih: psum(x, k) == b(k) * S(k) - psum(lambda i: (b(Suc(i)) - b(i)) * S(Suc(i)), k) = mlim_abel(x, b, S, k)
+            p1: psum(x, Suc(k)) == psum(x, k) + x(k) = L.psum_def_2
+            p2: psum(lambda i: (b(Suc(i)) - b(i)) * S(Suc(i)), Suc(k)) == psum(lambda i: (b(Suc(i)) - b(i)) * S(Suc(i)), k) + (b(Suc(k)) - b(k)) * S(Suc(k)) = L.psum_def_2
+            s1: S(Suc(k)) == psum(lambda i: x(i) / b(i), Suc(k)) = hs
+            s2: psum(lambda i: x(i) / b(i), Suc(k)) == psum(lambda i: x(i) / b(i), k) + x(k) / b(k) = L.psum_def_2
+            s3: S(k) == psum(lambda i: x(i) / b(i), k) = hs
+            s4: S(Suc(k)) == S(k) + x(k) / b(k) = linarith(s1, s2, s3)
+            bk: 0 < b(k) = hb
+            nz: ~(b(k) == 0) = linarith(bk)
+            d: b(k) * (x(k) / b(k)) == x(k) = by(L.real_div_lmul, nz)
+            e1: b(k) * S(Suc(k)) == b(k) * (S(k) + x(k) / b(k)) == b(k) * S(k) + b(k) * (x(k) / b(k)) = by(s4, ring)
+            e2: b(Suc(k)) * S(Suc(k)) - (b(Suc(k)) - b(k)) * S(Suc(k)) == b(k) * S(Suc(k)) = by(ring)
+            r: psum(x, Suc(k)) == b(Suc(k)) * S(Suc(k)) - psum(lambda i: (b(Suc(i)) - b(i)) * S(Suc(i)), Suc(k)) = linarith(ih, p1, p2, d, e1, e2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_tail_bound(b: Fn[nat, real], y: Fn[nat, real], e: real, N: nat, m: nat):
+    "A sum of small terms with nonnegative weights is at most e times the sum of the weights."
+    hb, hy = given(all(b(k) <= b(Suc(k)) for k in nat), all(implies(N <= k, abs(y(k)) <= e) for k in nat))
+    show(abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + m) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) <= e * (b(N + m) - b(N)))
+    match m:
+        case 0:
+            z: N + 0 == N = by(ring)
+            pz: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + 0) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N) = by(z)
+            bz: b(N + 0) == b(N) = by(z)
+            a1: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + 0) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N) == 0 = linarith(pz)
+            a2: e * (b(N + 0) - b(N)) == e * (b(N) - b(N)) == 0 = by((bz, bz), ring)
+            a3: abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + 0) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) == abs(real(0)) == 0 = by(a1, L.real_abs_0)
+            r: abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + 0) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) <= e * (b(N + 0) - b(N)) = linarith(a2, a3)
+        case Suc(j):
+            ih: abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) <= e * (b(N + j) - b(N)) = mlim_tail_bound(b, y, e, N, j)
+            z: N + Suc(j) == Suc(N + j) = linarith
+            p: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), Suc(N + j)) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) + (b(Suc(N + j)) - b(N + j)) * y(N + j) = L.psum_def_2
+            le: N <= N + j = linarith
+            small: abs(y(N + j)) <= e = by(hy, le)
+            up0: b(N + j) <= b(N + j + 1) = hb
+            z1: N + j + 1 == Suc(N + j) = linarith
+            up: b(N + j) <= b(Suc(N + j)) = by(z1, up0)
+            w0: 0 <= b(Suc(N + j)) - b(N + j) = linarith(up)
+            am0: abs((b(Suc(N + j)) - b(N + j)) * y(N + j)) == abs(b(Suc(N + j)) - b(N + j)) * abs(y(N + j)) = L.real_abs_mul
+            am1: abs(b(Suc(N + j)) - b(N + j)) == b(Suc(N + j)) - b(N + j) = arith(w0)
+            am: abs((b(Suc(N + j)) - b(N + j)) * y(N + j)) == (b(Suc(N + j)) - b(N + j)) * abs(y(N + j)) = by(am0, am1)
+            bnd: (b(Suc(N + j)) - b(N + j)) * abs(y(N + j)) <= (b(Suc(N + j)) - b(N + j)) * e = L.real_le_lmul(w0, small)
+            tri: abs((psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) + (b(Suc(N + j)) - b(N + j)) * y(N + j)) <= abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) + abs((b(Suc(N + j)) - b(N + j)) * y(N + j)) = arith
+            pz: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + Suc(j)) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), Suc(N + j)) = by(z)
+            bz: b(N + Suc(j)) == b(Suc(N + j)) = by(z)
+            eq: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + Suc(j)) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N) == (psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) + (b(Suc(N + j)) - b(N + j)) * y(N + j) = linarith(pz, p)
+            val0: e * (b(Suc(N + j)) - b(N)) == e * (b(N + j) - b(N)) + (b(Suc(N + j)) - b(N + j)) * e = by(ring)
+            val: e * (b(N + Suc(j)) - b(N)) == e * (b(N + j) - b(N)) + (b(Suc(N + j)) - b(N + j)) * e = by(bz, val0)
+            abseq: abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + Suc(j)) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) == abs((psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) + (b(Suc(N + j)) - b(N + j)) * y(N + j)) == abs((psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + j) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) + (b(Suc(N + j)) - b(N + j)) * y(N + j)) = by(eq, L.eq_refl)
+            r: abs(psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N + Suc(j)) - psum(lambda k: (b(Suc(k)) - b(k)) * y(k), N)) <= e * (b(N + Suc(j)) - b(N)) = linarith(abseq, tri, am, bnd, ih, val)
+
+
+@theorem(theory='martingale_limits')
+def mlim_weights_sum(b: Fn[nat, real], s: real, y: Fn[nat, real], n: nat):
+    show(psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), n) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), n) - (b(n) - b(0)) * s)
+    match n:
+        case 0:
+            a1: psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), 0) == 0 = L.psum_def_1
+            a2: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), 0) == 0 = L.psum_def_1
+            a3: (b(0) - b(0)) * s == 0 = by(ring)
+            r: psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), 0) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), 0) - (b(0) - b(0)) * s = linarith(a1, a2, a3)
+        case Suc(j):
+            ih: psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), j) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), j) - (b(j) - b(0)) * s = mlim_weights_sum(b, s, y, j)
+            p1: psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), Suc(j)) == psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), j) + (b(Suc(j)) - b(j)) * (y(j) - s) = L.psum_def_2
+            p2: psum(lambda k: (b(Suc(k)) - b(k)) * y(k), Suc(j)) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), j) + (b(Suc(j)) - b(j)) * y(j) = L.psum_def_2
+            alg: (b(Suc(j)) - b(j)) * (y(j) - s) + (b(Suc(j)) - b(0)) * s == (b(Suc(j)) - b(j)) * y(j) + (b(j) - b(0)) * s = by(ring)
+            r: psum(lambda k: (b(Suc(k)) - b(k)) * (y(k) - s), Suc(j)) == psum(lambda k: (b(Suc(k)) - b(k)) * y(k), Suc(j)) - (b(Suc(j)) - b(0)) * s = linarith(ih, p1, p2, alg)
+
+
+@theorem(theory='martingale_limits')
+def mlim_kronecker(x: Fn[nat, real], b: Fn[nat, real], s: real):
+    "Redig, Lemma 8.1: Kronecker."
+    hb, hm, hi, hl = given(all(0 < b(n) for n in nat), all(b(n) <= b(Suc(n)) for n in nat),
+        all(any(all(implies(N <= n, c <= b(n)) for n in nat) for N in nat) for c in real),
+        seq_lim(lambda n: psum(lambda k: x(k) / b(k), n), s))
+    show(seq_lim(lambda n: psum(x, n) / b(n), 0))
+
+    def S(n: nat):
+        return psum(lambda k: x(k) / b(k), n)
+
+    def T(n: nat):
+        return psum(lambda k: (b(Suc(k)) - b(k)) * S(Suc(k)), n)
+
+    def U(n: nat):
+        return psum(lambda k: (b(Suc(k)) - b(k)) * (S(Suc(k)) - s), n)
+
+    for k in nat:
+        sk: S(k) == psum(lambda i: x(i) / b(i), k) = by(ring)
+    for e in real:
+        if 0 < e:
+            pe: 0 < e
+            q: 0 < e / 4 = linarith(pe)
+            lim: all(any(all(implies(N <= n, abs(S(n) - s) < d) for n in nat) for N in nat) for d in real if 0 < d) = by(L.seq_lim_def, hl)
+            ex: any(all(implies(N <= n, abs(S(n) - s) < e / 4) for n in nat) for N in nat) = by(lim, q)
+            N, hN = choose(ex)
+            for k in nat:
+                if N <= k:
+                    o: N <= k
+                    o2: N <= Suc(k) = linarith(o)
+                    lt: abs(S(Suc(k)) - s) < e / 4 = by(hN, o2)
+                    r: abs(S(Suc(k)) - s) <= e / 4 = linarith(lt)
+                tail: implies(N <= k, abs(S(Suc(k)) - s) <= e / 4) = auto
+            c0 = abs(U(N)) + abs(b(0) * s)
+            exM: any(all(implies(M <= n, 4 * c0 / e + 1 <= b(n)) for n in nat) for M in nat) = hi
+            M, hM = choose(exM)
+            for n in nat:
+                if max(N, M) <= n:
+                    mx: max(N, M) <= n
+                    on: N <= n = linarith(mx)
+                    om: M <= n = linarith(mx)
+                    bn: 0 < b(n) = hb
+                    big: 4 * c0 / e + 1 <= b(n) = by(hM, om)
+                    nm: N + (n - N) == n = linarith(on)
+                    tb: abs(U(N + (n - N)) - U(N)) <= e / 4 * (b(N + (n - N)) - b(N)) = L.mlim_tail_bound(b, lambda k: S(Suc(k)) - s, e / 4, N, n - N, hm, tail)
+                    tb2: abs(U(n) - U(N)) <= e / 4 * (b(n) - b(N)) = by(nm, tb)
+                    bN: 0 < b(N) = hb
+                    w1: e / 4 * (b(n) - b(N)) == e / 4 * b(n) - e / 4 * b(N) = by(ring)
+                    q0: 0 <= e / 4 = linarith(q)
+                    bN0: 0 <= b(N) = linarith(bN)
+                    w2: 0 <= e / 4 * b(N) = L.real_le_mul(q0, bN0)
+                    nn: abs(U(n)) <= abs(U(N)) + e / 4 * b(n) = linarith(tb2, w1, w2)
+                    ab: psum(x, n) == b(n) * S(n) - T(n) = L.mlim_abel(x, b, S, n, hb, sk)
+                    ws: U(n) == T(n) - (b(n) - b(0)) * s = L.mlim_weights_sum(b, s, lambda k: S(Suc(k)), n)
+                    r1: b(n) * (S(n) - s) == b(n) * S(n) - b(n) * s = by(ring)
+                    r2: (b(n) - b(0)) * s == b(n) * s - b(0) * s = by(ring)
+                    id1: psum(x, n) == b(n) * (S(n) - s) - U(n) + b(0) * s = linarith(ab, ws, r1, r2)
+                    close: abs(S(n) - s) < e / 4 = by(hN, on)
+                    c4: 4 * c0 / e < b(n) = linarith(big)
+                    c5a: (4 * c0 / e < b(n)) == (4 * c0 < b(n) * e) = L.real_lt_ldiv_eq(pe)
+                    c5b: 4 * c0 < b(n) * e = by(c5a, c4)
+                    c5c: b(n) * e == e * b(n) = by(ring)
+                    c5: 4 * c0 < e * b(n) = linarith(c5b, c5c)
+                    bn0: 0 <= b(n) = linarith(bn)
+                    cl: abs(S(n) - s) <= e / 4 = linarith(close)
+                    m0: abs(b(n) * (S(n) - s)) == abs(b(n)) * abs(S(n) - s) = L.real_abs_mul
+                    ab1: abs(b(n)) == b(n) = arith(bn0)
+                    m1: abs(b(n) * (S(n) - s)) == b(n) * abs(S(n) - s) = by(m0, ab1)
+                    m2: b(n) * abs(S(n) - s) <= b(n) * (e / 4) = L.real_le_lmul(bn0, cl)
+                    w3: b(n) * (e / 4) == e / 4 * b(n) = by(ring)
+                    a1: abs(psum(x, n)) <= abs(b(n) * (S(n) - s)) + abs(U(n)) + abs(b(0) * s) = by(id1, arith)
+                    w4: e * b(n) == 4 * (e / 4 * b(n)) = by(ring)
+                    a2: abs(psum(x, n)) < e * b(n) = linarith(a1, m1, m2, w3, nn, c5, w4, bn)
+                    a30: abs(psum(x, n) / b(n)) == abs(psum(x, n)) / abs(b(n)) = L.real_abs_div
+                    a3: abs(psum(x, n) / b(n)) == abs(psum(x, n)) / b(n) = by(a30, ab1)
+                    a4a: (abs(psum(x, n)) / b(n) < e) == (abs(psum(x, n)) < e * b(n)) = L.real_lt_ldiv_eq(bn)
+                    a4: abs(psum(x, n)) / b(n) < e = by(a4a, a2)
+                    fin: abs(psum(x, n) / b(n) - 0) < e = by(a3, a4, arith)
+                res: implies(max(N, M) <= n, abs(psum(x, n) / b(n) - 0) < e) = auto
+            ex2: any(all(implies(L1 <= n, abs(psum(x, n) / b(n) - 0) < e) for n in nat) for L1 in nat) = by(res, witness=max(N, M))
+        all_e: implies(0 < e, any(all(implies(L1 <= n, abs(psum(x, n) / b(n) - 0) < e) for n in nat) for L1 in nat)) = auto
+    d = L.seq_lim_def(lambda n: psum(x, n) / b(n), 0)
+    return by(d, all_e)
