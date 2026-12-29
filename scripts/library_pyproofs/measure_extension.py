@@ -851,3 +851,229 @@ def extend_walk_surj(s: nat, j: nat):
     show(any((pair_fst(extend_walk(n)) == s - j) & (pair_snd(extend_walk(n)) == j) for n in nat))
     st = extend_walk_start(s=s)
     return extend_walk_row(st, le)
+
+
+@theorem(theory='measure_extension')
+def extend_psum_point(c: real, q: nat, n: nat):
+    show(psum(lambda j: c if j == q else real(0), n) == (c if q < n else real(0)))
+    match n:
+        case 0:
+            p: psum(lambda j: c if j == q else real(0), 0) == 0 = L.psum_def_1
+            nl: ~(q < 0) = linarith
+            v: (c if q < 0 else real(0)) == 0 = L.if_not_P1(nl)
+            return linarith(p, v)
+        case Suc(k):
+            ih = extend_psum_point(c, q, k)
+            p: psum(lambda j: c if j == q else real(0), Suc(k)) == psum(lambda j: c if j == q else real(0), k) + (c if k == q else real(0)) = L.psum_def_2
+            sk: Suc(k) == k + 1 = linarith
+            if k == q:
+                e: k == q
+                v1: (c if k == q else real(0)) == c = L.if_P1(e)
+                nl: ~(q < k) = linarith(e)
+                v2: (c if q < k else real(0)) == 0 = L.if_not_P1(nl)
+                l: q < Suc(k) = linarith(e)
+                v3: (c if q < Suc(k) else real(0)) == c = L.if_P1(l)
+                r1: psum(lambda j: c if j == q else real(0), Suc(k)) == (c if q < Suc(k) else real(0)) = linarith(p, ih, v1, v2, v3)
+            else:
+                e: ~(k == q)
+                v1: (c if k == q else real(0)) == 0 = L.if_not_P1(e)
+                if q < k:
+                    l: q < k
+                    v2: (c if q < k else real(0)) == c = L.if_P1(l)
+                    l2: q < Suc(k) = linarith(l)
+                    v3: (c if q < Suc(k) else real(0)) == c = L.if_P1(l2)
+                    r2: psum(lambda j: c if j == q else real(0), Suc(k)) == (c if q < Suc(k) else real(0)) = linarith(p, ih, v1, v2, v3)
+                else:
+                    l: ~(q < k)
+                    v2: (c if q < k else real(0)) == 0 = L.if_not_P1(l)
+                    l2: ~(q < Suc(k)) = linarith(l, e)
+                    v3: (c if q < Suc(k) else real(0)) == 0 = L.if_not_P1(l2)
+                    r2: psum(lambda j: c if j == q else real(0), Suc(k)) == (c if q < Suc(k) else real(0)) = linarith(p, ih, v1, v2, v3)
+                r1: psum(lambda j: c if j == q else real(0), Suc(k)) == (c if q < Suc(k) else real(0)) = r2
+            f: psum(lambda j: c if j == q else real(0), Suc(k)) == (c if q < Suc(k) else real(0)) = r1
+            return by(sk, f)
+
+
+@theorem(theory='measure_extension')
+def extend_index_bound(f: Fn[nat, nat], g: Fn[nat, nat], n: nat):
+    show(any(all(implies(k < n, (f(k) < M) & (g(k) < M)) for k in nat) for M in nat))
+    match n:
+        case 0:
+            for k in nat:
+                if k < 0:
+                    l: k < 0
+                    b: False = linarith(l)
+                    r0: (f(k) < 0) & (g(k) < 0) = auto
+            return by(r0, witness=0)
+        case Suc(j):
+            ih = extend_index_bound(f, g, j)
+            M, hM = choose(ih)
+
+            for k in nat:
+                if k < Suc(j):
+                    l: k < Suc(j)
+                    if k < j:
+                        l2: k < j
+                        p: (f(k) < M) & (g(k) < M) = by(hM, l2)
+                        p1: f(k) < M + f(j) + g(j) + 1 = linarith(L.conjD1(p))
+                        p2: g(k) < M + f(j) + g(j) + 1 = linarith(L.conjD2(p))
+                        both1: (f(k) < M + f(j) + g(j) + 1) & (g(k) < M + f(j) + g(j) + 1) = L.conjI(p1, p2)
+                    else:
+                        l2: ~(k < j)
+                        e: k == j = linarith(l, l2)
+                        e1: f(k) == f(j) == f(j) = by(e, L.eq_refl)
+                        e2: g(k) == g(j) == g(j) = by(e, L.eq_refl)
+                        p1: f(k) < M + f(j) + g(j) + 1 = linarith(e1)
+                        p2: g(k) < M + f(j) + g(j) + 1 = linarith(e2)
+                        both1: (f(k) < M + f(j) + g(j) + 1) & (g(k) < M + f(j) + g(j) + 1) = L.conjI(p1, p2)
+                    both: (f(k) < M + f(j) + g(j) + 1) & (g(k) < M + f(j) + g(j) + 1) = both1
+            sk: Suc(j) == j + 1 = linarith
+            r: any(all(implies(k < Suc(j), (f(k) < M) & (g(k) < M)) for k in nat) for M in nat) = by(both, witness=M + f(j) + g(j) + 1)
+            return by(sk, r)
+
+
+@theorem(theory='measure_extension')
+def extend_double_step(f: Fn[nat, nat], g: Fn[nat, nat], v: Fn[nat, Fn[nat, real]], N: nat, M: nat):
+    "The first N terms of a double sequence along an injective walk add up to the sum over a square of the terms visited."
+    inj = given(all(implies((f(m) == f(n)) & (g(m) == g(n)), m == n) for m in nat for n in nat))
+    show(implies(all(implies(k < N, (f(k) < M) & (g(k) < M)) for k in nat), psum(lambda n: v(f(n))(g(n)), N) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M)))
+    match N:
+        case 0:
+            if all(implies(k < 0, (f(k) < M) & (g(k) < M)) for k in nat):
+                bnd: all(implies(k < 0, (f(k) < M) & (g(k) < M)) for k in nat)
+                p: psum(lambda n: v(f(n))(g(n)), 0) == 0 = L.psum_def_1
+                for i in nat:
+                    for j in nat:
+                        if any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat):
+                            n, hn = choose(any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat))
+                            b: False = linarith(L.conjD1(hn))
+                        no: ~any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat) = by(auto, b)
+                        z: (v(i)(j) if any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == 0 = L.if_not_P1(no)
+                    in0: psum(lambda j: v(i)(j) if any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) == 0 = L.psum_zero(z)
+                o: psum(lambda i: psum(lambda j: v(i)(j) if any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) == 0 = L.psum_zero(in0)
+                res0: psum(lambda n: v(f(n))(g(n)), 0) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < 0) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) = linarith(p, o)
+            return auto
+        case Suc(t):
+            if all(implies(k < Suc(t), (f(k) < M) & (g(k) < M)) for k in nat):
+                bnd: all(implies(k < Suc(t), (f(k) < M) & (g(k) < M)) for k in nat)
+                for k in nat:
+                    if k < t:
+                        l: k < t
+                        l2: k < Suc(t) = linarith(l)
+                        bb: (f(k) < M) & (g(k) < M) = by(bnd, l2)
+                ih0 = extend_double_step(f, g, v, t, M)
+                bt: all(implies(k < t, (f(k) < M) & (g(k) < M)) for k in nat) = by(auto, bb)
+                ih: psum(lambda n: v(f(n))(g(n)), t) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) = by(ih0, bt)
+                tt: t < Suc(t) = linarith
+                last: (f(t) < M) & (g(t) < M) = by(bnd, tt)
+                lf = L.conjD1(last)
+                lg = L.conjD2(last)
+                p: psum(lambda n: v(f(n))(g(n)), Suc(t)) == psum(lambda n: v(f(n))(g(n)), t) + v(f(t))(g(t)) = L.psum_def_2
+                for i in nat:
+                    for j in nat:
+                        ex: any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) == (any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) | ((f(t) == i) & (g(t) == j))) = by(auto, L.measure_ex_below_step(Q=lambda n: (f(n) == i) & (g(n) == j), n=t))
+                        if (i == f(t)) & (j == g(t)):
+                            q: (i == f(t)) & (j == g(t))
+                            qi: i == f(t) = L.conjD1(q)
+                            qj: j == g(t) = L.conjD2(q)
+                            y1: (f(t) == i) & (g(t) == j) = by(auto, qi, qj)
+                            yes: any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) = by(auto, ex, y1)
+                            if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat):
+                                n, hn = choose(any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat))
+                                a1: n < t = L.conjD1(hn)
+                                a2: f(n) == f(t) = by(auto, L.conjD1(L.conjD2(hn)), qi)
+                                a3: g(n) == g(t) = by(auto, L.conjD2(L.conjD2(hn)), qj)
+                                eq: n == t = by(inj, a2, a3)
+                                bad: False = linarith(a1, eq)
+                            no: ~any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) = by(auto, bad)
+                            w1: (v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == v(i)(j) = L.if_P1(yes)
+                            w2: (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == 0 = L.if_not_P1(no)
+                            w3: ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) == (v(f(t))(g(t)) if j == g(t) else real(0)) = L.if_P1(qi)
+                            w4: (v(f(t))(g(t)) if j == g(t) else real(0)) == v(f(t))(g(t)) = L.if_P1(qj)
+                            w5: v(i)(j) == v(f(t))(g(t)) = by(qi, qj)
+                            sp: (v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) + ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) = linarith(w1, w2, w3, w4, w5)
+                        else:
+                            q: ~((i == f(t)) & (j == g(t)))
+                            ny: ~((f(t) == i) & (g(t) == j)) = by(auto, q)
+                            same: any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) == any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) = by(auto, ex, ny)
+                            if i == f(t):
+                                qi: i == f(t)
+                                nj: ~(j == g(t)) = by(auto, q, qi)
+                                z1: (v(f(t))(g(t)) if j == g(t) else real(0)) == 0 = L.if_not_P1(nj)
+                                z2: ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) == (v(f(t))(g(t)) if j == g(t) else real(0)) = L.if_P1(qi)
+                                zz: ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) == 0 = linarith(z1, z2)
+                            else:
+                                qi: ~(i == f(t))
+                                zz: ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) == 0 = L.if_not_P1(qi)
+                            s1: (v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) = by(same, L.eq_refl)
+                            sp: (v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) + ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) = linarith(s1, zz)
+                for i in nat:
+                    c1: psum(lambda j: v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) == psum(lambda j: (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) + ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)), M) = L.psum_cong(sp)
+                    c2: psum(lambda j: (v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) + ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)), M) == psum(lambda j: v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) + psum(lambda j: (v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0), M) = L.psum_add
+                    pt: psum(lambda j: v(f(t))(g(t)) if j == g(t) else real(0), M) == (v(f(t))(g(t)) if g(t) < M else real(0)) = extend_psum_point
+                    pt2: (v(f(t))(g(t)) if g(t) < M else real(0)) == v(f(t))(g(t)) = L.if_P1(lg)
+                    if i == f(t):
+                        e: i == f(t)
+                        for j in nat:
+                            u1: ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) == (v(f(t))(g(t)) if j == g(t) else real(0)) = L.if_P1(e)
+                        u2: psum(lambda j: (v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0), M) == psum(lambda j: v(f(t))(g(t)) if j == g(t) else real(0), M) = L.psum_cong(u1)
+                        u3: (v(f(t))(g(t)) if i == f(t) else real(0)) == v(f(t))(g(t)) = L.if_P1(e)
+                        r1: psum(lambda j: (v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0), M) == (v(f(t))(g(t)) if i == f(t) else real(0)) = linarith(u2, u3, pt, pt2)
+                    else:
+                        e: ~(i == f(t))
+                        for j in nat:
+                            u1: ((v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0)) == 0 = L.if_not_P1(e)
+                        u2: psum(lambda j: (v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0), M) == 0 = L.psum_zero(u1)
+                        u3: (v(f(t))(g(t)) if i == f(t) else real(0)) == 0 = L.if_not_P1(e)
+                        r1: psum(lambda j: (v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0), M) == (v(f(t))(g(t)) if i == f(t) else real(0)) = linarith(u2, u3)
+                    r2: psum(lambda j: (v(f(t))(g(t)) if j == g(t) else real(0)) if i == f(t) else real(0), M) == (v(f(t))(g(t)) if i == f(t) else real(0)) = r1
+                    row: psum(lambda j: v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) == psum(lambda j: v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) + (v(f(t))(g(t)) if i == f(t) else real(0)) = linarith(c1, c2, r2)
+                d1: psum(lambda i: psum(lambda j: v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) + (v(f(t))(g(t)) if i == f(t) else real(0)), M) = L.psum_cong(row)
+                d2: psum(lambda i: psum(lambda j: v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) + (v(f(t))(g(t)) if i == f(t) else real(0)), M) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < t) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) + psum(lambda i: v(f(t))(g(t)) if i == f(t) else real(0), M) = L.psum_add
+                d3: psum(lambda i: v(f(t))(g(t)) if i == f(t) else real(0), M) == (v(f(t))(g(t)) if f(t) < M else real(0)) = extend_psum_point
+                d4: (v(f(t))(g(t)) if f(t) < M else real(0)) == v(f(t))(g(t)) = L.if_P1(lf)
+                res: psum(lambda n: v(f(n))(g(n)), Suc(t)) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) = linarith(p, ih, d1, d2, d3, d4)
+            f0: implies(all(implies(k < Suc(t), (f(k) < M) & (g(k) < M)) for k in nat), psum(lambda n: v(f(n))(g(n)), Suc(t)) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < Suc(t)) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M)) = auto
+            sk: Suc(t) == t + 1 = linarith
+            return by(sk, f0)
+
+
+@theorem(theory='measure_extension')
+def extend_double_le(v: Fn[nat, Fn[nat, real]], r: Fn[nat, real], B: real, N: nat):
+    "A sum along the walk through the pairs is at most a bound on the sums of the row bounds."
+    pos, rows, tot = given(all(0 <= v(i)(j) for i in nat for j in nat), all(psum(lambda j: v(i)(j), k) <= r(i) for i in nat for k in nat), all(psum(lambda i: r(i), k) <= B for k in nat))
+    show(psum(lambda n: v(pair_fst(extend_walk(n)))(pair_snd(extend_walk(n))), N) <= B)
+
+    def f(n: nat):
+        return pair_fst(extend_walk(n))
+
+    def g(n: nat):
+        return pair_snd(extend_walk(n))
+
+    for m in nat:
+        for n in nat:
+            if (f(m) == f(n)) & (g(m) == g(n)):
+                x: (f(m) == f(n)) & (g(m) == g(n))
+                e: m == n = extend_walk_inj(L.conjD1(x), L.conjD2(x))
+    bd = extend_index_bound(n=N, f=lambda n: f(n), g=lambda n: g(n))
+    M, hM = choose(bd)
+    st0 = extend_double_step(e, v=v, f=lambda n: f(n), g=lambda n: g(n), N=N, M=M)
+    st: psum(lambda n: v(f(n))(g(n)), N) == psum(lambda i: psum(lambda j: v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) = by(st0, hM)
+    for i in nat:
+        for j in nat:
+            if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat):
+                y: any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat)
+                w1: (v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == v(i)(j) = L.if_P1(y)
+                le1: (v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) <= v(i)(j) = linarith(w1)
+            else:
+                y: ~any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat)
+                w0: (v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) == 0 = L.if_not_P1(y)
+                p0: 0 <= v(i)(j) = pos
+                le1: (v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) <= v(i)(j) = linarith(w0, p0)
+            term: (v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0)) <= v(i)(j) = le1
+        m1: psum(lambda j: v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) <= psum(lambda j: v(i)(j), M) = L.psum_mono(term)
+        m2: psum(lambda j: v(i)(j), M) <= r(i) = rows
+        m3: psum(lambda j: v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M) <= r(i) = linarith(m1, m2)
+    o1: psum(lambda i: psum(lambda j: v(i)(j) if any((n < N) & ((f(n) == i) & (g(n) == j)) for n in nat) else real(0), M), M) <= psum(lambda i: r(i), M) = L.psum_mono(m3)
+    o2: psum(lambda i: r(i), M) <= B = tot
+    return linarith(st, o1, o2)
