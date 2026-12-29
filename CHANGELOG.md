@@ -20,7 +20,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   independent variable. `martingale` and `submartingale` of `probability` are characterised by it,
   and the conditional expectations of an integrable variable along a filtration form a martingale.
   An example shows that the indicator of `{1}` has no conditional expectation for counting on the
-  naturals and a family with two atoms, one of them infinite. Existence is not proved yet.
+  naturals and a family with two atoms, one of them infinite.
+- **Conditional expectations exist** (library, theory `measures`, all proved in pyproof, no new
+  import). For a probability and a smaller σ-algebra every integrable variable has a conditional
+  expectation (`cond_expect_exists`), by projection in L². With it: the conditional expectations of
+  an integrable variable along a filtration form a martingale (`cond_expect_martingale_exists`),
+  and a submartingale is a martingale plus a predictable increasing process
+  (`doob_decomposition`), in one way up to a set of probability zero
+  (`doob_decomposition_unique`).
 - **Measure and integral theorems** (library, theory `measures`, 120 theorems, all proved in
   pyproof). The integral is unique, linear and monotone, agrees with `has_expect` for total mass 1
   and, on the real line, with the absolutely convergent gauge integral. Monotone and dominated

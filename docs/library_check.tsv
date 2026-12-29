@@ -4848,3 +4848,25 @@ measures	cond_none_compl	ok		A ∈ {A1. ∀w. ¬(w = 0) ⟶ w ∈ A1 ⟷ 1 ∈ A
 measures	cond_none_union	ok		(∀n. S n ∈ {A. ∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) ⟶ {w. ∃n. w ∈ S n} ∈ {A. ∀w. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}	359		0.17	
 measures	cond_none_infinite	ok		finite E ⟶ (∀w. ¬(w = 0) ⟶ w ∈ E) ⟶ false	128		0.04	
 measures	cond_expect_none	ok		measure_on univ ({A::nat set. finite A}) (λA. of_nat (card A)) ∧ sigma_algebra ({A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) ∧ has_integral_on univ ({A. finite A}) (λA. of_nat (card A)) (λw::nat. if w ∈ {1} then 1 else 0) 1 ∧ ¬(∃Y. has_cond_expect univ ({A. finite A}) (λA. of_nat (card A)) ({A. ∀w::nat. ¬(w = 0) ⟶ w ∈ A ⟷ 1 ∈ A}) (λw. if w ∈ {1} then 1 else 0) Y)	3250		1.52	
+measures	cond_seq_abs	ok		seq_lim (psum (λn. abs (u (Suc n) - u n))) b ⟶ (∃l. seq_lim u l)	1299		0.32	
+measures	cond_geo	ok		0 < (1 / 2) ^ n ∧ 2 ^ n * (1 / 2) ^ n = 1 ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2 ∧ (1 / 2) ^ n ≤ 1 ∧ psum (λk. 2 * (1 / 2) ^ k) n = 4 - 4 * (1 / 2) ^ n	1972		0.41	
+measures	cond_geo_limit	ok		seq_lim (λn. (1 / 2) ^ n) 0	987		0.19	
+measures	cond_young	ok		0 < c ⟶ c * h = 1 ⟶ abs t ≤ c * (t * t + h * h) / 2	2064		0.41	
+measures	cond_sub_prob	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ prob_space F P	252		0.32	
+measures	cond_sub_expect	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var F X ⟶ has_expect F P X r ⟷ has_expect M P X r	384		0.18	
+measures	cond_ae_value	ok		has_expect M P Z q ⟶ random_var M Y ⟶ {w. seq_lim (λn. U n w) (Z w)} ∈ M ⟶ {w. seq_lim (λn. U n w) (Y w)} ∈ M ⟶ P ({w. seq_lim (λn. U n w) (Z w)}) = 1 ⟶ P ({w. seq_lim (λn. U n w) (Y w)}) = 1 ⟶ has_expect M P Y q	781		0.80	
+measures	cond_expect_of_expect	ok		has_expect M P X p ⟶ has_expect M P Y q ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var F Y ⟶ (∀A. ∀r. A ∈ F ⟶ has_expect M P (λw. if w ∈ A then X w else 0) r ⟶ has_expect M P (λw. if w ∈ A then Y w else 0) r) ⟶ has_cond_expect M M P F X Y	274		0.28	
+measures	cond_seq_sq	ok		seq_lim u l ⟶ seq_lim (λn. (c - u n) * (c - u n)) ((c - l) * (c - l))	3539		0.91	
+measures	cond_sq_bound	ok		abs x ≤ K ⟶ abs z ≤ K ⟶ -(4 * K * K) ≤ (x - z) * (x - z) ∧ (x - z) * (x - z) ≤ 4 * K * K	1281		0.20	
+measures	cond_sq_expect	ok		prob_space M P ⟶ random_var M X ⟶ random_var M Z ⟶ (∀w. abs (X w) ≤ K) ⟶ (∀w. abs (Z w) ≤ K) ⟶ (∃s. has_expect M P (λw. (X w - Z w) * (X w - Z w)) s)	132		0.05	
+measures	cond_unit	ok		c * h = 1 ⟶ 7 * (c * h * h) / 4 = 7 * h / 4	421		0.09	
+measures	cond_l2_min	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var M X ⟶ (∀w. abs (X w) ≤ K) ⟶ (∃Y. random_var F Y ∧ (∀w. abs (Y w) ≤ K) ∧ (∃d. has_expect M P (λw. (X w - Y w) * (X w - Y w)) d ∧ (∀Z. ∀t. random_var F Z ⟶ (∀w. abs (Z w) ≤ K) ⟶ has_expect M P (λw. (X w - Z w) * (X w - Z w)) t ⟶ d ≤ t)))	10078		6.12	
+measures	cond_clip	ok		-K ≤ x ⟶ x ≤ K ⟶ (-K ≤ max (-K) (min z K) ∧ max (-K) (min z K) ≤ K) ∧ (x - max (-K) (min z K)) * (x - max (-K) (min z K)) ≤ (x - z) * (x - z)	3299		0.68	
+measures	cond_expect_bounded	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var M X ⟶ (∀w. abs (X w) ≤ K) ⟶ (∃Y. has_cond_expect M M P F X Y)	4172		2.26	
+measures	cond_event_lim	ok		sigma_algebra F ⟶ (∀n. random_var F (U n)) ⟶ random_var F Z ⟶ {w. seq_lim (λn. U n w) (Z w)} ∈ F	726		0.25	
+measures	cond_expect_nonneg_exists	ok		has_expect M P X r ⟶ (∀w. 0 ≤ X w) ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∃Y. has_cond_expect M M P F X Y)	5117		3.00	
+measures	cond_expect_exists	ok		has_expect M P X r ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ (∃Y. has_cond_expect M M P F X Y)	1062		0.31	
+measures	cond_expect_ae_change	ok		prob_space M P ⟶ has_cond_expect M M P F U V ⟶ random_var F W ⟶ N ∈ M ⟶ P N = 0 ⟶ (∀w. ¬(w ∈ N) ⟶ V w = W w) ⟶ has_cond_expect M M P F U W	994		0.50	
+measures	cond_expect_martingale_exists	ok		has_expect M P Z z ⟶ filtration M F ⟶ (∃Y. martingale M P F Y ∧ (∀n. has_cond_expect M M P (F n) Z (Y n)))	96		0.04	
+measures	doob_decomposition	ok		submartingale M P F X ⟶ (∃Mg. ∃A. martingale M P F Mg ∧ (∀n. ∀w. X n w = Mg n w + A n w) ∧ (∀w. A 0 w = 0) ∧ (∀n. random_var (F n) (A (Suc n))) ∧ (∀n. ∀w. A n w ≤ A (Suc n) w))	3298		1.34	
+measures	doob_decomposition_unique	ok		martingale M P F Mg ⟶ martingale M P F Mh ⟶ (∀n. ∀w. X n w = Mg n w + A n w) ⟶ (∀n. ∀w. X n w = Mh n w + B n w) ⟶ (∀w. A 0 w = 0) ⟶ (∀w. B 0 w = 0) ⟶ (∀n. random_var (F n) (A (Suc n))) ⟶ (∀n. random_var (F n) (B (Suc n))) ⟶ (∃N. N ∈ M ∧ P N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ (∀n. A n w = B n w)))	1486		0.90	
