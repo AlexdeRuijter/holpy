@@ -44,7 +44,7 @@ def l2_mem_intro(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], r: real):
     rv, hr = given(random_var(measurable_sets(D), X), has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r))
     show(X in iset(l2_space(D, m)))
     ex: any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(hr, witness=r)
-    return by(l2_mem(D, m, X), L.conjI(rv, ex))
+    return by(l2_mem(D=D, m=m, X=X), L.conjI(rv, ex))
 
 
 @theorem(theory='l2_spaces')
@@ -52,8 +52,8 @@ def l2_product_integrable(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], 
     "The product of two functions of L2 is integrable, since 2 |x y| <= x^2 + y^2."
     hx, hy = given(X in iset(l2_space(D, m)), Y in iset(l2_space(D, m)))
     show(any(has_lebesgue_integral(D, m, lambda w: X(w) * Y(w), r) for r in real) and has_lebesgue_integral(D, m, lambda w: X(w) * Y(w), inner(l2_space(D, m), X, Y)))
-    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D, m, X), hx)
-    py: random_var(measurable_sets(D), Y) and any(has_lebesgue_integral(D, m, lambda w: Y(w) * Y(w), r) for r in real) = by(l2_mem(D, m, Y), hy)
+    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D=D, m=m, X=X), hx)
+    py: random_var(measurable_sets(D), Y) and any(has_lebesgue_integral(D, m, lambda w: Y(w) * Y(w), r) for r in real) = by(l2_mem(D=D, m=m, X=Y), hy)
     p, hp = choose(L.conjD2(px))
     q, hq = choose(L.conjD2(py))
     g = L.lint_measure(hp)
@@ -72,7 +72,7 @@ def l2_product_integrable(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], 
     ex = L.lebesgue_integral_dominated(t, rv, lo, hi)
     r, hr = choose(ex)
     eq: lebesgue_integral(D, m, lambda w: X(w) * Y(w)) == r = L.lebesgue_integral_eq(hr)
-    ii: inner(l2_space(D, m), X, Y) == r = by(l2_inner(D, m, X, Y), eq)
+    ii: inner(l2_space(D, m), X, Y) == r = by(l2_inner(D=D, m=m, X=X, Y=Y), eq)
     at: has_lebesgue_integral(D, m, lambda w: X(w) * Y(w), inner(l2_space(D, m), X, Y)) = by(ii, hr)
     return L.conjI(ex, at)
 
@@ -83,15 +83,15 @@ def l2_inner_value(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a
     h = given(has_lebesgue_integral(D, m, lambda w: X(w) * Y(w), r))
     show(inner(l2_space(D, m), X, Y) == r)
     eq: lebesgue_integral(D, m, lambda w: X(w) * Y(w)) == r = L.lebesgue_integral_eq(h)
-    return by(l2_inner(D, m, X, Y), eq)
+    return by(l2_inner(D=D, m=m, X=X, Y=Y), eq)
 
 
 @theorem(theory='l2_spaces')
 def l2_add_in(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a, real]):
     hx, hy = given(X in iset(l2_space(D, m)), Y in iset(l2_space(D, m)))
     show(X + Y in iset(l2_space(D, m)))
-    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D, m, X), hx)
-    py: random_var(measurable_sets(D), Y) and any(has_lebesgue_integral(D, m, lambda w: Y(w) * Y(w), r) for r in real) = by(l2_mem(D, m, Y), hy)
+    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D=D, m=m, X=X), hx)
+    py: random_var(measurable_sets(D), Y) and any(has_lebesgue_integral(D, m, lambda w: Y(w) * Y(w), r) for r in real) = by(l2_mem(D=D, m=m, X=Y), hy)
     p, hp = choose(L.conjD2(px))
     q, hq = choose(L.conjD2(py))
     xy = L.conjD2(l2_product_integrable(hx, hy))
@@ -114,7 +114,7 @@ def l2_add_in(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a, rea
 def l2_scale_in(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], c: real):
     hx = given(X in iset(l2_space(D, m)))
     show(scale(c, X) in iset(l2_space(D, m)))
-    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D, m, X), hx)
+    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D=D, m=m, X=X), hx)
     p, hp = choose(L.conjD2(px))
     g = L.lint_measure(hp)
     sg = L.sigma_algebra_measurable_sets(g)
@@ -159,11 +159,11 @@ def is_ispace_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
         for Y in l2funs:
             if X in iset(H):
                 if Y in iset(H):
-                    cl = l2_add_in(D, m, X, Y)
+                    cl = l2_add_in(D=D, m=m, X=X, Y=Y)
             addc: implies(X in iset(H), implies(Y in iset(H), X + Y in iset(H))) = auto(cl)
         for c in real:
             if X in iset(H):
-                sc = l2_scale_in(D, m, X, c)
+                sc = l2_scale_in(D=D, m=m, X=X, c=c)
             scl: implies(X in iset(H), scale(c, X) in iset(H)) = auto(sc)
     addcs: all(implies(X in iset(H), implies(Y in iset(H), X + Y in iset(H))) for X in l2funs for Y in l2funs) = auto(addc)
     scls: all(implies(X in iset(H), scale(c, X) in iset(H)) for c in real for X in l2funs) = auto(scl)
@@ -177,8 +177,8 @@ def is_ispace_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
                     for w in a:
                         ce: X(w) * Y(w) == Y(w) * X(w) = ring
                     fe: Fn[a, real](lambda w: X(w) * Y(w)) == Fn[a, real](lambda w: Y(w) * X(w)) = L.extension(ce)
-                    i1: inner(H, X, Y) == lebesgue_integral(D, m, lambda w: X(w) * Y(w)) = l2_inner(D, m, X, Y)
-                    i2: inner(H, Y, X) == lebesgue_integral(D, m, lambda w: Y(w) * X(w)) = l2_inner(D, m, Y, X)
+                    i1: inner(H, X, Y) == lebesgue_integral(D, m, lambda w: X(w) * Y(w)) = l2_inner(D=D, m=m, X=X, Y=Y)
+                    i2: inner(H, Y, X) == lebesgue_integral(D, m, lambda w: Y(w) * X(w)) = l2_inner(D=D, m=m, X=Y, Y=X)
                     c: inner(H, X, Y) == inner(H, Y, X) = by(i1, i2, fe)
                     for Z in l2funs:
                         if Z in iset(H):
@@ -230,8 +230,8 @@ def l2_diff_square(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a
     "The difference of two functions of L2 is measurable and its square is integrable."
     hx, hy = given(X in iset(l2_space(D, m)), Y in iset(l2_space(D, m)))
     show(random_var(measurable_sets(D), lambda w: X(w) - Y(w)) and has_lebesgue_integral(D, m, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), inner(l2_space(D, m), X - Y, X - Y)))
-    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D, m, X), hx)
-    py: random_var(measurable_sets(D), Y) and any(has_lebesgue_integral(D, m, lambda w: Y(w) * Y(w), r) for r in real) = by(l2_mem(D, m, Y), hy)
+    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D=D, m=m, X=X), hx)
+    py: random_var(measurable_sets(D), Y) and any(has_lebesgue_integral(D, m, lambda w: Y(w) * Y(w), r) for r in real) = by(l2_mem(D=D, m=m, X=Y), hy)
     p, hp = choose(L.conjD2(px))
     g = L.lint_measure(hp)
     sg = L.sigma_algebra_measurable_sets(g)
@@ -311,7 +311,7 @@ def l2_cauchy_in_measure(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a �
                                     for w in a:
                                         c1: (w in {w for w in a if e * e <= abs((X(p, w) - X(q, w)) * (X(p, w) - X(q, w)))}) == (e * e <= abs((X(p, w) - X(q, w)) * (X(p, w) - X(q, w)))) = L.member_collect
                                         c2: (w in {w for w in a if e <= abs(X(p, w) - X(q, w))}) == (e <= abs(X(p, w) - X(q, w))) = L.member_collect
-                                        c3: (e * e <= abs((X(p, w) - X(q, w)) * (X(p, w) - X(q, w)))) == (e <= abs(X(p, w) - X(q, w))) = l2_square_level(e, X(p, w) - X(q, w))
+                                        c3: (e * e <= abs((X(p, w) - X(q, w)) * (X(p, w) - X(q, w)))) == (e <= abs(X(p, w) - X(q, w))) = l2_square_level(e=e, t=X(p, w) - X(q, w))
                                         c4: (w in {w for w in a if e * e <= abs((X(p, w) - X(q, w)) * (X(p, w) - X(q, w)))}) == (w in {w for w in a if e <= abs(X(p, w) - X(q, w))}) = by(c1, c2, c3)
                                     seq: {w for w in a if e * e <= abs((X(p, w) - X(q, w)) * (X(p, w) - X(q, w)))} == {w for w in a if e <= abs(X(p, w) - X(q, w))} = L.member_ext(c4)
                                     mk1 = L.conjD1(mk)
@@ -346,7 +346,7 @@ def l2_cauchy_limit(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ rea
     sg = L.sigma_algebra_measurable_sets(h)
     for n in nat:
         hn: X(n) in iset(l2_space(D, m)) = mem
-        pn: random_var(measurable_sets(D), X(n)) and any(has_lebesgue_integral(D, m, lambda w: X(n, w) * X(n, w), r) for r in real) = by(l2_mem(D, m, X(n)), hn)
+        pn: random_var(measurable_sets(D), X(n)) and any(has_lebesgue_integral(D, m, lambda w: X(n, w) * X(n, w), r) for r in real) = by(l2_mem(D=D, m=m, X=X(n)), hn)
         rvn: random_var(measurable_sets(D), X(n)) = L.conjD1(pn)
     rvs: all(random_var(measurable_sets(D), X(n)) for n in nat) = auto(rvn)
     cim = l2_cauchy_in_measure(h, mem, cau)
@@ -777,7 +777,7 @@ def l2_sub_mem(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a, re
     "A function of L2 that is measurable for the smaller algebra is in L2 of the smaller measure."
     h, sg, sub, mem, rv = given(is_measure(D, m), sigma_algebra(F), all(implies(A in F, A in measurable_sets(D)) for A in l2sets), X in iset(l2_space(D, m)), random_var(F, X))
     show(X in iset(l2_space(F & D, m)))
-    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D, m, X), mem)
+    px: random_var(measurable_sets(D), X) and any(has_lebesgue_integral(D, m, lambda w: X(w) * X(w), r) for r in real) = by(l2_mem(D=D, m=m, X=X), mem)
     p, hp = choose(L.conjD2(px))
     rv2: random_var(F, lambda w: X(w) * X(w)) = L.rv_square(sg, rv)
     q = l2_sub_measure(h, sg, sub)
@@ -811,7 +811,7 @@ def l2_sub_levels(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], Z: Fn[a,
     E = F & D
     q = l2_sub_measure(h, sg, sub)
     g: is_measure(F & D, m) = L.conjD1(L.conjD2(q))
-    pz: random_var(measurable_sets(F & D), Z) and any(has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), r) for r in real) = by(l2_mem(F & D, m, Z), mem)
+    pz: random_var(measurable_sets(F & D), Z) and any(has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), r) for r in real) = by(l2_mem(D=F & D, m=m, X=Z), mem)
     p, hp = choose(L.conjD2(pz))
     rvZ: random_var(measurable_sets(F & D), Z) = L.conjD1(pz)
     sgE = L.sigma_algebra_measurable_sets(g)
@@ -841,7 +841,7 @@ def l2_sub_levels(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], Z: Fn[a,
                 m5: (w in {w for w in a if Z(w) <= -c} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == ((w in {w for w in a if Z(w) <= -c}) and (w in {w for w in a if c * c <= abs(Z(w) * Z(w))})) = L.member_inter_iff
                 lv: (c * c <= abs(Z(w) * Z(w))) == (c <= abs(Z(w))) = l2_square_level(cp, t=Z(w))
                 ad1: abs(Z(w)) == (Z(w) if 0 <= Z(w) else -Z(w)) = L.real_abs_def
-                zu: Z(w) <= abs(Z(w)) = l2_le_abs(Z(w))
+                zu: Z(w) <= abs(Z(w)) = l2_le_abs(x=Z(w))
                 if c <= Z(w):
                     k: c <= Z(w)
                     k1: c <= abs(Z(w)) = linarith(k, zu)
@@ -850,7 +850,7 @@ def l2_sub_levels(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], Z: Fn[a,
                     k: ~(c <= Z(w))
                     s2: (w in {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if c <= Z(w)}) = by(auto, m1, m4, k)
                 su: (w in {w for w in a if c <= Z(w)} & {w for w in a if c * c <= abs(Z(w) * Z(w))}) == (w in {w for w in a if c <= Z(w)}) = by(blast, s1, s2)
-                nl: -Z(w) <= abs(Z(w)) = l2_neg_le_abs(Z(w))
+                nl: -Z(w) <= abs(Z(w)) = l2_neg_le_abs(x=Z(w))
                 if Z(w) <= -c:
                     k: Z(w) <= -c
                     k1: c <= abs(Z(w)) = linarith(k, nl)
@@ -943,7 +943,7 @@ def l2_measurable_complete(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]])
                 zE: Z in iset(l2_space(F & D, m)) = L.conjD1(hZ)
                 conv = L.conjD1(L.conjD2(hZ))
                 zF: random_var(F, Z) = l2_sub_levels(h, sg, sub, zE)
-                pz: random_var(measurable_sets(F & D), Z) and any(has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), r) for r in real) = by(l2_mem(F & D, m, Z), zE)
+                pz: random_var(measurable_sets(F & D), Z) and any(has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), r) for r in real) = by(l2_mem(D=F & D, m=m, X=Z), zE)
                 p, hp = choose(L.conjD2(pz))
                 zs: random_var(F, lambda w: Z(w) * Z(w)) = L.rv_square(sg, zF)
                 ez: has_lebesgue_integral(D, m, lambda w: Z(w) * Z(w), p) == has_lebesgue_integral(F & D, m, lambda w: Z(w) * Z(w), p) = l2_sub_integral(h, sg, sub, zs)
@@ -1060,7 +1060,7 @@ def l2_measurable_subspace(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]])
             if X in C:
                 xc2: X in C
                 xp2: (X in iset(l2_space(D, m))) and random_var(F, X) = by(mx, xc2)
-                s2: scale(c, X) in iset(l2_space(D, m)) = l2_scale_in(D, m, X, c)
+                s2: scale(c, X) in iset(l2_space(D, m)) = l2_scale_in(D=D, m=m, X=X, c=c)
                 r3: random_var(F, lambda w: c * X(w)) = L.rv_scale(sg, L.conjD2(xp2))
                 for w in a:
                     at: scale(c, X)(w) == c * X(w) = L.vec_scale_at
@@ -1383,11 +1383,11 @@ def l2_first_integral(x: "nat ⇒ real", n: nat):
         return x(k) * x(k)
 
     for k in nat:
-        si: has_lebesgue_integral(D, m, X(k), p(k)) = l2_single_integral(x, k)
+        si: has_lebesgue_integral(D, m, X(k), p(k)) = l2_single_integral(x=x, k=k)
     sis: all(has_lebesgue_integral(D, m, X(k), p(k)) for k in nat) = auto(si)
     s = L.ae_psum_integral(g, sis, k=n)
     for w in nat:
-        e: psum(lambda k: X(k, w), n) == (x(w) * x(w) if w < n else 0) = l2_psum_single(x, n, w)
+        e: psum(lambda k: X(k, w), n) == (x(w) * x(w) if w < n else 0) = l2_psum_single(x=x, n=n, w=w)
     q: psum(p, n) == psum(lambda k: x(k) * x(k), n) = auto
     return L.lint_same(s, e, q)
 
@@ -1416,14 +1416,14 @@ def l2_sequences_mem(x: "nat ⇒ real"):
         return x(w) * x(w)
 
     for n in nat:
-        fi: has_lebesgue_integral(D, m, X(n), p(n)) = l2_first_integral(x, n)
+        fi: has_lebesgue_integral(D, m, X(n), p(n)) = l2_first_integral(x=x, n=n)
     fis: all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat) = auto(fi)
 
     for c0 in real:
         r1: {w for w in nat if x(w) <= c0} in measurable_sets(D) = meas
     rvx: random_var(measurable_sets(D), x) = by(L.random_var_def, r1)
 
-    mem: (x in iset(l2_space(D, m))) == (random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real)) = l2_mem(D, m, x)
+    mem: (x in iset(l2_space(D, m))) == (random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real)) = l2_mem(D=D, m=m, X=x)
     if x in iset(l2_space(D, m)):
         hx: x in iset(l2_space(D, m))
         px: random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real) = by(mem, hx)
@@ -1442,7 +1442,7 @@ def l2_sequences_mem(x: "nat ⇒ real"):
                     l2: X(n, w) <= Y(w) = linarith(e0, sq)
                 le: X(n, w) <= Y(w) = by(blast, l1, l2)
             les: all(X(n, w) <= Y(w) for w in nat) = auto(le)
-            fin: has_lebesgue_integral(D, m, X(n), p(n)) = l2_first_integral(x, n)
+            fin: has_lebesgue_integral(D, m, X(n), p(n)) = l2_first_integral(x=x, n=n)
             pr: p(n) <= r = L.lebesgue_integral_mono(fin, hry, les)
         bd: all(p(n) <= r for n in nat) = auto(pr)
         fw: any(all(p(n) <= b for n in nat) for b in real) = by(bd, witness=r)
@@ -1509,3 +1509,77 @@ def l2_sequences_mem(x: "nat ⇒ real"):
         bw: x in iset(l2_space(D, m)) = by(mem, L.conjI(rvx, exr))
     bwd: implies(any(all(p(n) <= b for n in nat) for b in real), x in iset(l2_space(D, m))) = auto(bw)
     return by(blast, fwd, bwd)
+
+
+NEW = [
+    ('l2_space',
+     {'name': 'l2_mem', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real"}, 'prop': 'X ∈ iset (l2_space D m) ⟷ random_var (measurable_sets D) X ∧ (∃r. has_lebesgue_integral D m (λw. X w * X w) r)'}),
+    ('l2_mem',
+     {'name': 'l2_inner', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real"}, 'prop': 'inner (l2_space D m) X Y = lebesgue_integral D m (λw. X w * Y w)'}),
+    ('l2_inner',
+     {'name': 'l2_mem_intro', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'r': 'real'}, 'prop': 'random_var (measurable_sets D) X ⟶ has_lebesgue_integral D m (λw. X w * X w) r ⟶ X ∈ iset (l2_space D m)'}),
+    ('l2_mem_intro',
+     {'name': 'l2_product_integrable', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real"}, 'prop': 'X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ (∃r. has_lebesgue_integral D m (λw. X w * Y w) r) ∧ has_lebesgue_integral D m (λw. X w * Y w) (inner (l2_space D m) X Y)'}),
+    ('l2_product_integrable',
+     {'name': 'l2_inner_value', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real", 'r': 'real'}, 'prop': 'has_lebesgue_integral D m (λw. X w * Y w) r ⟶ inner (l2_space D m) X Y = r'}),
+    ('l2_inner_value',
+     {'name': 'l2_add_in', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real"}, 'prop': 'X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ X + Y ∈ iset (l2_space D m)'}),
+    ('l2_add_in',
+     {'name': 'l2_scale_in', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'c': 'real'}, 'prop': 'X ∈ iset (l2_space D m) ⟶ scale c X ∈ iset (l2_space D m)'}),
+    ('l2_scale_in',
+     {'name': 'is_ispace_l2_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_ispace (l2_space D m)'}),
+    ('is_ispace_l2_space',
+     {'name': 'l2_diff_square', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real"}, 'prop': 'X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ random_var (measurable_sets D) (λw. X w - Y w) ∧ has_lebesgue_integral D m (λw. (X w - Y w) * (X w - Y w)) (inner (l2_space D m) (X - Y) (X - Y))'}),
+    ('l2_diff_square',
+     {'name': 'l2_square_level', 'ty': 'thm', 'vars': {'e': 'real', 't': 'real'}, 'prop': '0 < e ⟶ e * e ≤ abs (t * t) ⟷ e ≤ abs t'}),
+    ('l2_square_level',
+     {'name': 'l2_cauchy_in_measure', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real"}, 'prop': 'is_measure D m ⟶ (∀n. X n ∈ iset (l2_space D m)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ (∃d. has_lebesgue_integral D m (λw. (X i w - X j w) * (X i w - X j w)) d ∧ d < ep))) ⟶ (∀e. 0 < e ⟶ (∀d. 0 < d ⟶ (∃N. ∀p. ∀q. N ≤ p ⟶ N ≤ q ⟶ {w. e ≤ abs (X p w - X q w)} ∈ D ∧ m ({w. e ≤ abs (X p w - X q w)}) ≤ d)))'}),
+    ('l2_cauchy_in_measure',
+     {'name': 'l2_cauchy_limit', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real"}, 'prop': 'is_measure D m ⟶ (∀n. X n ∈ iset (l2_space D m)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ (∃d. has_lebesgue_integral D m (λw. (X i w - X j w) * (X i w - X j w)) d ∧ d < ep))) ⟶ (∃Z. Z ∈ iset (l2_space D m) ∧ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ (∃d. has_lebesgue_integral D m (λw. (X n w - Z w) * (X n w - Z w)) d ∧ d ≤ ep))) ∧ (∃r. (∀k. r k < r (Suc k)) ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w))))'}),
+    ('l2_cauchy_limit',
+     {'name': 'l2_cauchy_integrals', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'u': "nat ⇒ 'a ⇒ real"}, 'prop': 'is_measure D m ⟶ ncauchy (inner_nspace (l2_space D m)) u ⟶ (∀n. u n ∈ iset (l2_space D m)) ∧ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ (∃d. has_lebesgue_integral D m (λw. (u i w - u j w) * (u i w - u j w)) d ∧ d < ep)))'}),
+    ('l2_cauchy_integrals',
+     {'name': 'l2_nlimit_integrals', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'u': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': 'is_measure D m ⟶ (∀n. u n ∈ iset (l2_space D m)) ⟶ Z ∈ iset (l2_space D m) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ (∃d. has_lebesgue_integral D m (λw. (u n w - Z w) * (u n w - Z w)) d ∧ d ≤ ep))) ⟶ nlimit (inner_nspace (l2_space D m)) u Z sequentially'}),
+    ('l2_nlimit_integrals',
+     {'name': 'is_hilbert_l2_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_hilbert (l2_space D m)'}),
+    ('is_hilbert_l2_space',
+     {'name': 'l2_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x'}),
+    ('l2_le_abs',
+     {'name': 'l2_quotient_le', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': '0 < x ⟶ 1 ≤ x * y ⟶ 1 / x ≤ y'}),
+    ('l2_quotient_le',
+     {'name': 'l2_rv_from_levels', 'ty': 'thm', 'vars': {'F': "'a set set", 'Z': "'a ⇒ real"}, 'prop': 'sigma_algebra F ⟶ (∀c. 0 < c ⟶ {w. c ≤ Z w} ∈ F ∧ {w. Z w ≤ -c} ∈ F) ⟶ random_var F Z'}),
+    ('l2_rv_from_levels',
+     {'name': 'l2_sub_measure', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ measure_on F (F ∩ D) m ∧ is_measure (F ∩ D) m ∧ (∀A. A ∈ F ⟶ A ∈ measurable_sets (F ∩ D))'}),
+    ('l2_sub_measure',
+     {'name': 'l2_sub_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 'r': 'real'}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ random_var F X ⟶ has_lebesgue_integral D m X r ⟷ has_lebesgue_integral (F ∩ D) m X r'}),
+    ('l2_sub_integral',
+     {'name': 'l2_sub_mem', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ X ∈ iset (l2_space D m) ⟶ random_var F X ⟶ X ∈ iset (l2_space (F ∩ D) m)'}),
+    ('l2_sub_mem',
+     {'name': 'l2_neg_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': '-x ≤ abs x'}),
+    ('l2_neg_le_abs',
+     {'name': 'l2_sub_levels', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'Z': "'a ⇒ real"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ Z ∈ iset (l2_space (F ∩ D) m) ⟶ random_var F Z'}),
+    ('l2_sub_levels',
+     {'name': 'l2_measurable_complete', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ ncomplete_in (inner_nspace (l2_space D m)) ({X. X ∈ iset (l2_space D m) ∧ random_var F X})'}),
+    ('l2_measurable_complete',
+     {'name': 'l2_indicator_in', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "'a set"}, 'prop': 'is_measure D m ⟶ A ∈ D ⟶ (λw. if w ∈ A then 1 else 0) ∈ iset (l2_space D m)'}),
+    ('l2_indicator_in',
+     {'name': 'l2_integrable_finite', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real"}, 'prop': 'is_measure D m ⟶ univ ∈ D ⟶ X ∈ iset (l2_space D m) ⟶ (∃r. has_lebesgue_integral D m X r)'}),
+    ('l2_integrable_finite',
+     {'name': 'l2_measurable_subspace', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀X. ∀Y. X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z} ⟶ Y ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z} ⟶ X + Y ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z}) ∧ (∀c. ∀X. X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z} ⟶ scale c X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z}) ∧ (∃X. X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z})'}),
+    ('l2_measurable_subspace',
+     {'name': 'l2_projection', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real"}, 'prop': 'is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ X ∈ iset (l2_space D m) ⟶ (∃Y. Y ∈ iset (l2_space D m) ∧ random_var F Y ∧ (∀Z. Z ∈ iset (l2_space D m) ⟶ random_var F Z ⟶ inner (l2_space D m) (X - Y) Z = 0))'}),
+    ('l2_projection',
+     {'name': 'l2_cond_expect', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'F': "'a set set", 'X': "'a ⇒ real", 's': 'real'}, 'prop': 'prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var M X ⟶ has_expect M P (λw. X w * X w) s ⟶ (∃Y. has_cond_expect M M P F X Y ∧ random_var F Y ∧ Y ∈ iset (l2_space M P) ∧ (∀Z. Z ∈ iset (l2_space M P) ⟶ random_var F Z ⟶ inner (l2_space M P) (X - Y) Z = 0))'}),
+    ('l2_cond_expect',
+     {'name': 'is_measure_counting', 'ty': 'thm', 'vars': {}, 'prop': 'is_measure ({A::nat set. finite A}) (λA. of_nat (card A)) ∧ (∀A::nat set. A ∈ measurable_sets ({A1. finite A1}))'}),
+    ('is_measure_counting',
+     {'name': 'is_hilbert_l2_sequences', 'ty': 'thm', 'vars': {}, 'prop': 'is_hilbert (l2_space ({A::nat set. finite A}) (λA. of_nat (card A)))'}),
+    ('is_hilbert_l2_sequences',
+     {'name': 'l2_single_integral', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real', 'k': 'nat'}, 'prop': 'has_lebesgue_integral ({A. finite A}) (λA. of_nat (card A)) (λw. if w = k then x k * x k else 0) (x k * x k)'}),
+    ('l2_single_integral',
+     {'name': 'l2_psum_single', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real', 'n': 'nat', 'w': 'nat'}, 'prop': 'psum (λk. if w = k then x k * x k else 0) n = (if w < n then x w * x w else 0)'}),
+    ('l2_psum_single',
+     {'name': 'l2_first_integral', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real', 'n': 'nat'}, 'prop': 'has_lebesgue_integral ({A. finite A}) (λA. of_nat (card A)) (λw. if w < n then x w * x w else 0) (psum (λk. x k * x k) n)'}),
+    ('l2_first_integral',
+     {'name': 'l2_sequences_mem', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real'}, 'prop': 'x ∈ iset (l2_space ({A. finite A}) (λA. of_nat (card A))) ⟷ (∃b. ∀n. psum (λk. x k * x k) n ≤ b)'}),
+]
