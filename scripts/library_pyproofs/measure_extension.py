@@ -563,7 +563,7 @@ def extend_lim_increasing(v: Fn[nat, real], b: real):
 
 
 @theorem(theory='measure_extension')
-def caratheodory(H: Set[Set[a]], u: "'a set ⇒ real"):
+def caratheodory_measure(H: Set[Set[a]], u: "'a set ⇒ real"):
     "Caratheodory: the measurable sets of an outer measure form a sigma algebra, the outer measure is a measure on those of finite outer measure, and sets of outer measure zero are measurable. Tao, Theorem 1.7.3."
     h = given(is_outer_measure(H, u))
     show(sigma_algebra(caratheodory_sets(H, u)) & measure_on(caratheodory_sets(H, u), H & caratheodory_sets(H, u), u) & all(implies((A in H) & (u(A) == 0), A in caratheodory_sets(H, u)) for A in sets))
@@ -3043,7 +3043,7 @@ def premeasure_extension(R: Set[Set[a]], p: "'a set ⇒ real"):
     h = given(is_premeasure(R, p))
     show(all(implies(A in R, (A in extension_sets(R, p)) & (outer_value(R, p, A) == p(A))) for A in sets) & (is_measure(extension_sets(R, p), outer_value(R, p)) & all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), A in M) for M in setfams), A in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for A in sets)))
     om = is_outer_measure_outer_value(h)
-    ct = caratheodory(om)
+    ct = caratheodory_measure(om)
     sm = L.conjD1(ct)
     sg = L.conjD1(sm)
     mo = L.conjD2(sm)
@@ -3544,7 +3544,7 @@ def premeasure_extension_unique(R: Set[Set[a]], p: "'a set ⇒ real", E: Set[Set
     q3: all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), C in M) for M in setfams), C in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for C in sets) = L.conjD2(L.conjD2(px))
     qa = q3(A)
     car: A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(qa, gen)
-    ct = caratheodory(is_outer_measure_outer_value(h))
+    ct = caratheodory_measure(is_outer_measure_outer_value(h))
     mo = L.conjD2(L.conjD1(ct))
     ed: extension_sets(R, p) == outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = L.extension_sets_def
     mp = L.measure_on_parts(mo)
@@ -5119,11 +5119,11 @@ NEW = [
       'ty': 'thm',
       'vars': {'v': 'nat ⇒ real', 'b': 'real'},
       'prop': '(∀n. v n ≤ v (Suc n)) ⟶ (∀n. v n ≤ b) ⟶ (∀c. (∀n. v n ≤ c) ⟶ b ≤ c) ⟶ seq_lim v b'}),
-    ('extend_lim_increasing', {'name': 'caratheodory',
+    ('extend_lim_increasing', {'name': 'caratheodory_measure',
       'ty': 'thm',
       'vars': {'H': "'a set set", 'u': "'a set ⇒ real"},
       'prop': 'is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)'}),
-    ('caratheodory', {'name': 'extend_walk_step',
+    ('caratheodory_measure', {'name': 'extend_walk_step',
       'ty': 'thm',
       'vars': {'n': 'nat'},
       'prop': 'pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) ∧ pair_snd (extend_walk (Suc n)) = pair_snd (extend_walk n) + 1 ∨ pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) + 1 ∧ pair_snd (extend_walk (Suc n)) = 0'}),

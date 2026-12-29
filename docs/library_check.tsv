@@ -4780,7 +4780,6 @@ hilbert_spaces	hilbert_vec_iset	ok		iset (vec_ispace J) = vecs J	19		0.01
 hilbert_spaces	hilbert_vec_inner	ok		inner (vec_ispace J) = vec_dot J	19		0.00	
 hilbert_spaces	is_ispace_vec_ispace	ok		finite J ⟶ is_ispace (vec_ispace J)	132		0.08	
 hilbert_spaces	inner_nspace_vec_ispace	ok		inner_nspace (vec_ispace J) = vec_space J	55		0.01	
-hilbert_spaces	is_banach_vec_space	ok		finite J ⟶ is_banach (vec_space J)	506		0.19	
 hilbert_spaces	is_hilbert_vec_ispace	ok		finite J ⟶ is_hilbert (vec_ispace J)	24		0.01	
 hilbert_spaces	is_hilbert_subspace	ok		is_ispace H ⟶ S ⊆ iset H ⟶ (∃z. z ∈ S) ⟶ (∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ ncomplete_in (inner_nspace H) S ⟶ is_hilbert (Pair S (inner H))	429		0.28	
 hilbert_spaces	hilbert_psum_in	ok		is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ vec_psum u n ∈ iset H	32		0.01	
@@ -5022,7 +5021,7 @@ measure_extension	extend_car_countable	ok		is_outer_measure H u ⟶ (∀k. S k �
 measure_extension	extend_car_complete	ok		is_outer_measure H u ⟶ A ∈ H ⟶ u A = 0 ⟶ A ∈ caratheodory_sets H u	207		0.06	
 measure_extension	extend_car_sigma	ok		is_outer_measure H u ⟶ sigma_algebra (caratheodory_sets H u)	159		0.05	
 measure_extension	extend_lim_increasing	ok		(∀n. v n ≤ v (Suc n)) ⟶ (∀n. v n ≤ b) ⟶ (∀c. (∀n. v n ≤ c) ⟶ b ≤ c) ⟶ seq_lim v b	746		0.44	
-measure_extension	caratheodory	ok		is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)	1171		0.56	
+measure_extension	caratheodory_measure	ok		is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)	1171		0.56	
 measure_extension	extend_walk_step	ok		pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) ∧ pair_snd (extend_walk (Suc n)) = pair_snd (extend_walk n) + 1 ∨ pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) + 1 ∧ pair_snd (extend_walk (Suc n)) = 0	1031		0.17	
 measure_extension	extend_walk_less	ok		pair_fst (extend_walk n) + pair_snd (extend_walk n) < pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∨ pair_fst (extend_walk n) + pair_snd (extend_walk n) = pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∧ pair_snd (extend_walk n) < pair_snd (extend_walk (Suc (n + k)))	2200		0.99	
 measure_extension	extend_walk_apart	ok		i < j ⟶ pair_fst (extend_walk i) = pair_fst (extend_walk j) ⟶ pair_snd (extend_walk i) = pair_snd (extend_walk j) ⟶ false	1171		0.23	
