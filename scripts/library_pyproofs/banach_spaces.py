@@ -4839,6 +4839,217 @@ def open_mapping(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
     return by(jj, witness=2 * M)
 
 
+@theorem(theory="banach_spaces")
+def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b"):
+    """The closed graph theorem: a linear map between definite Banach spaces whose graph is closed is bounded."""
+    bv, bw, dv, dw, tm, ta, ts, cl = given(
+        is_banach(V), is_banach(W), is_definite(V), is_definite(W),
+        all(implies(x in nset(V), T(x) in nset(W)) for x in va),
+        all(implies(x in nset(V), implies(y in nset(V), T(x + y) == T(x) + T(y))) for x in va for y in va),
+        all(implies(x in nset(V), T(scale(s, x)) == scale(s, T(x))) for s in real for x in va),
+        all(implies(all(u(n) in nset(V) for n in nat), implies(x in nset(V), implies(y in nset(W),
+            implies(nlimit(V, u, x, sequentially), implies(nlimit(W, lambda n: T(u(n)), y, sequentially), T(x) == y)))))
+            for u in seqs for x in va for y in vb))
+    show(bounded_linear(V, W, T))
+    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
+    sv: is_nspace(V) = L.conjD1(pv)
+    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
+    sw: is_nspace(W) = L.conjD1(pw)
+    cv: all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = L.conjD2(pv)
+    cw: all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = L.conjD2(pw)
+    vv: is_vset(nset(V)) = L.ns_vset(sv)
+    vw: is_vset(nset(W)) = L.ns_vset(sw)
+    N = Fn[a, real](lambda x: nnorm(V, x) + nnorm(W, T(x)))
+    es: nset(Pair(nset(V), N)) == nset(V) = by((L.nset_def, L.pair_fst_def_1))
+    en: nnorm(Pair(nset(V), N)) == N = by((L.nnorm_def, L.pair_snd_def_1))
+    for x in va:
+        nx: N(x) == nnorm(V, x) + nnorm(W, T(x)) = auto
+        ux: nnorm(Pair(nset(V), N), x) == nnorm(V, x) + nnorm(W, T(x)) = by(en, nx)
+    for x in va:
+        if x in nset(V):
+            xm: x in nset(V)
+            tx: T(x) in nset(W) = by(tm, xm)
+            a0: 0 <= nnorm(V, x) = L.ns_nonneg(sv, xm)
+            b0: 0 <= nnorm(W, T(x)) = L.ns_nonneg(sw, tx)
+            n1: N(x) == nnorm(V, x) + nnorm(W, T(x)) = auto
+            p0: 0 <= N(x) = by(linarith, a0, b0, n1)
+            for y in va:
+                if y in nset(V):
+                    ym: y in nset(V)
+                    ty: T(y) in nset(W) = by(tm, ym)
+                    xym: x + y in nset(V) = L.ns_add(sv, xm, ym)
+                    ad: T(x + y) == T(x) + T(y) = by(ta, xm, ym)
+                    t1: nnorm(V, x + y) <= nnorm(V, x) + nnorm(V, y) = L.ns_triangle(sv, xm, ym)
+                    t2: nnorm(W, T(x) + T(y)) <= nnorm(W, T(x)) + nnorm(W, T(y)) = L.ns_triangle(sw, tx, ty)
+                    e2: nnorm(W, T(x + y)) == nnorm(W, T(x) + T(y)) = by(ad)
+                    n2: N(y) == nnorm(V, y) + nnorm(W, T(y)) = auto
+                    n3: N(x + y) == nnorm(V, x + y) + nnorm(W, T(x + y)) = auto
+                    tr: N(x + y) <= N(x) + N(y) = by(linarith, t1, t2, e2, n1, n2, n3)
+            for s in real:
+                sxm: scale(s, x) in nset(V) = L.ns_scale(sv, xm)
+                sc1: nnorm(V, scale(s, x)) == abs(s) * nnorm(V, x) = L.ns_scale_norm(sv, xm)
+                sc2: nnorm(W, scale(s, T(x))) == abs(s) * nnorm(W, T(x)) = L.ns_scale_norm(sw, tx)
+                te: T(scale(s, x)) == scale(s, T(x)) = by(ts, xm)
+                e3: nnorm(W, T(scale(s, x))) == nnorm(W, scale(s, T(x))) = by(te)
+                n4: N(scale(s, x)) == nnorm(V, scale(s, x)) + nnorm(W, T(scale(s, x))) = auto
+                d1: abs(s) * N(x) == abs(s) * (nnorm(V, x) + nnorm(W, T(x))) = by(n1)
+                d2: abs(s) * (nnorm(V, x) + nnorm(W, T(x))) == abs(s) * nnorm(V, x) + abs(s) * nnorm(W, T(x)) = ring
+                sn: N(scale(s, x)) == abs(s) * N(x) = by(linarith, n4, sc1, e3, sc2, d1, d2)
+    c1: all(implies(x in nset(V), 0 <= N(x)) for x in va) = auto(p0)
+    c2: all(implies(x in nset(V), implies(y in nset(V), N(x + y) <= N(x) + N(y))) for x in va for y in va) = auto(tr)
+    c3: all(implies(x in nset(V), N(scale(s, x)) == abs(s) * N(x)) for s in real for x in va) = auto(sn)
+    nm: is_norm(nset(V), N) = L.nm_intro(c1, c2, c3)
+    vs2: is_vset(nset(Pair(nset(V), N))) = by(es, vv)
+    nm2: is_norm(nset(Pair(nset(V), N)), nnorm(Pair(nset(V), N))) = by(es, en, nm)
+    su: is_nspace(Pair(nset(V), N)) = L.ns_intro(vs2, nm2)
+    for x in va:
+        if x in nset(V):
+            for y in va:
+                if y in nset(V):
+                    xm: x in nset(V)
+                    ym: y in nset(V)
+                    tx: T(x) in nset(W) = by(tm, xm)
+                    ty: T(y) in nset(W) = by(tm, ym)
+                    my: scale(-1, y) in nset(V) = L.ns_scale(sv, ym)
+                    d0: x - y == x + scale(-1, y) = L.vs_minus(vv)
+                    a1: T(x + scale(-1, y)) == T(x) + T(scale(-1, y)) = by(ta, xm, my)
+                    a2: T(scale(-1, y)) == scale(-1, T(y)) = by(ts, ym)
+                    d3: T(x) - T(y) == T(x) + scale(-1, T(y)) = L.vs_minus(vw)
+                    a3: T(x - y) == T(x + scale(-1, y)) = by(d0)
+                    a4: T(x - y) == T(x) + scale(-1, T(y)) = by(a3, a1, a2)
+                    td: T(x - y) == T(x) - T(y) = by(a4, d3)
+    tdiff: all(implies(x in nset(V), implies(y in nset(V), T(x - y) == T(x) - T(y))) for x in va for y in va) = auto(td)
+    for u in seqs:
+        if ncauchy(Pair(nset(V), N), u):
+            cu: ncauchy(Pair(nset(V), N), u)
+            q = banach_ncauchy_parts(cu)
+            um0: all(u(n) in nset(Pair(nset(V), N)) for n in nat) = L.conjD1(q)
+            for n in nat:
+                a: u(n) in nset(Pair(nset(V), N)) = um0
+                uv: u(n) in nset(V) = by(es, a)
+                tu: T(u(n)) in nset(W) = by(tm, uv)
+            um: all(u(n) in nset(V) for n in nat) = auto(uv)
+            tum: all(T(u(n)) in nset(W) for n in nat) = auto(tu)
+            cc: all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(Pair(nset(V), N), u(i) - u(j)) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = L.conjD2(q)
+            for e in real:
+                if 0 < e:
+                    ex: any(all(all(implies(M <= i, implies(M <= j, nnorm(Pair(nset(V), N), u(i) - u(j)) < e)) for j in nat) for i in nat) for M in nat) = by(cc)
+                    M, hM = choose(ex)
+                    for i in nat:
+                        for j in nat:
+                            if M <= i:
+                                if M <= j:
+                                    li: M <= i
+                                    lj: M <= j
+                                    h1: nnorm(Pair(nset(V), N), u(i) - u(j)) < e = by(hM, li, lj)
+                                    ui: u(i) in nset(V) = um
+                                    uj: u(j) in nset(V) = um
+                                    dm: u(i) - u(j) in nset(V) = L.ns_sub(sv, ui, uj)
+                                    tdm: T(u(i) - u(j)) in nset(W) = by(tm, dm)
+                                    spl: nnorm(Pair(nset(V), N), u(i) - u(j)) == nnorm(V, u(i) - u(j)) + nnorm(W, T(u(i) - u(j))) = by(ux)
+                                    g1: 0 <= nnorm(V, u(i) - u(j)) = L.ns_nonneg(sv, dm)
+                                    g2: 0 <= nnorm(W, T(u(i) - u(j))) = L.ns_nonneg(sw, tdm)
+                                    te: T(u(i) - u(j)) == T(u(i)) - T(u(j)) = by(tdiff, ui, uj)
+                                    e4: nnorm(W, T(u(i)) - T(u(j))) == nnorm(W, T(u(i) - u(j))) = by(te)
+                                    r1: nnorm(V, u(i) - u(j)) < e = by(linarith, h1, spl, g2)
+                                    r2: nnorm(W, T(u(i)) - T(u(j))) < e = by(linarith, h1, spl, g1, e4)
+                    k1: all(all(implies(M <= i, implies(M <= j, nnorm(V, u(i) - u(j)) < e)) for j in nat) for i in nat) = auto(r1)
+                    k2: all(all(implies(M <= i, implies(M <= j, nnorm(W, T(u(i)) - T(u(j))) < e)) for j in nat) for i in nat) = auto(r2)
+                    m1: any(all(all(implies(M <= i, implies(M <= j, nnorm(V, u(i) - u(j)) < e)) for j in nat) for i in nat) for M in nat) = by(k1, witness=M)
+                    m2: any(all(all(implies(M <= i, implies(M <= j, nnorm(W, T(u(i)) - T(u(j))) < e)) for j in nat) for i in nat) for M in nat) = by(k2, witness=M)
+            v2: all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(V, u(i) - u(j)) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = auto(m1)
+            w2: all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(W, T(u(i)) - T(u(j))) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = auto(m2)
+            jv: all(u(n) in nset(V) for n in nat) and all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(V, u(i) - u(j)) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = L.conjI(um, v2)
+            jw: all(T(u(n)) in nset(W) for n in nat) and all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(W, T(u(i)) - T(u(j))) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = L.conjI(tum, w2)
+            cuv: ncauchy(V, u) = by(L.ncauchy_def, jv)
+            cuw: ncauchy(W, lambda n: T(u(n))) = by(L.ncauchy_def, jw)
+            ev: any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va) = by(cv, cuv)
+            ew: any(m in nset(W) and nlimit(W, lambda n: T(u(n)), m, sequentially) for m in vb) = by(cw, cuw)
+            l, hl = choose(ev)
+            m, hm = choose(ew)
+            lm: l in nset(V) = L.conjD1(hl)
+            nl: nlimit(V, u, l, sequentially) = L.conjD2(hl)
+            mm: m in nset(W) = L.conjD1(hm)
+            nm_: nlimit(W, lambda n: T(u(n)), m, sequentially) = L.conjD2(hm)
+            tl: T(l) == m = by(cl, um, lm, mm, nl, nm_)
+            a0: tendsto_real(lambda n: nnorm(V, u(n) - l), 0, sequentially) = banach_nlimit_norm_null(nl)
+            b0: tendsto_real(lambda n: nnorm(W, T(u(n)) - m), 0, sequentially) = banach_nlimit_norm_null(nm_)
+            s0: tendsto_real(lambda n: nnorm(V, u(n) - l) + nnorm(W, T(u(n)) - m), 0 + 0, sequentially) = L.reallim_add(a0, b0)
+            z: real(0) + 0 == 0 = ring
+            s1: tendsto_real(lambda n: nnorm(V, u(n) - l) + nnorm(W, T(u(n)) - m), 0, sequentially) = by(z, s0)
+            lu: l in nset(Pair(nset(V), N)) = by(es, lm)
+            for n in nat:
+                p: u(n) in nset(V) = um
+                pu: u(n) in nset(Pair(nset(V), N)) = um0
+                dm: u(n) - l in nset(V) = L.ns_sub(sv, p, lm)
+                spl: nnorm(Pair(nset(V), N), u(n) - l) == nnorm(V, u(n) - l) + nnorm(W, T(u(n) - l)) = by(ux)
+                te: T(u(n) - l) == T(u(n)) - T(l) = by(tdiff, p, lm)
+                te2: T(u(n) - l) == T(u(n)) - m = by(te, tl)
+                e5: nnorm(W, T(u(n) - l)) == nnorm(W, T(u(n)) - m) = by(te2)
+                le: nnorm(Pair(nset(V), N), u(n) - l) <= nnorm(V, u(n) - l) + nnorm(W, T(u(n)) - m) = by(linarith, spl, e5)
+            sm: all(u(n) in nset(Pair(nset(V), N)) for n in nat) = auto(pu)
+            le_: all(nnorm(Pair(nset(V), N), u(n) - l) <= nnorm(V, u(n) - l) + nnorm(W, T(u(n)) - m) for n in nat) = auto(le)
+            nu: nlimit(Pair(nset(V), N), u, l, sequentially) = banach_nlimit_squeeze(su, sm, lu, le_, s1)
+            j: l in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, l, sequentially) = L.conjI(lu, nu)
+            r: any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va) = by(j, witness=l)
+    cpw: all(implies(ncauchy(Pair(nset(V), N), u), any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va)) for u in seqs) = auto(r)
+    fin: is_nspace(Pair(nset(V), N)) and all(implies(ncauchy(Pair(nset(V), N), u), any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va)) for u in seqs) = L.conjI(su, cpw)
+    bu: is_banach(Pair(nset(V), N)) = by(L.is_banach_def, fin)
+    I = Fn[a, a](lambda x: x)
+    for x in va:
+        ix: I(x) == x = auto
+    for x in va:
+        if x in nset(Pair(nset(V), N)):
+            xu: x in nset(Pair(nset(V), N))
+            xm: x in nset(V) = by(es, xu)
+            ie: I(x) == x = auto
+            im: I(x) in nset(V) = by(ie, xm)
+            tx: T(x) in nset(W) = by(tm, xm)
+            b0: 0 <= nnorm(W, T(x)) = L.ns_nonneg(sw, tx)
+            sp: nnorm(Pair(nset(V), N), x) == nnorm(V, x) + nnorm(W, T(x)) = by(ux)
+            i2: nnorm(V, I(x)) == nnorm(V, x) = by(ie)
+            bd: nnorm(V, I(x)) <= 1 * nnorm(Pair(nset(V), N), x) = by(linarith, i2, sp, b0)
+            for y in va:
+                if y in nset(Pair(nset(V), N)):
+                    ad: I(x + y) == I(x) + I(y) = auto
+            for s in real:
+                sc: I(scale(s, x)) == scale(s, I(x)) = auto
+    h1: all(implies(x in nset(Pair(nset(V), N)), I(x) in nset(V)) for x in va) = auto(im)
+    h2: all(implies(x in nset(Pair(nset(V), N)), implies(y in nset(Pair(nset(V), N)), I(x + y) == I(x) + I(y))) for x in va for y in va) = auto(ad)
+    h3: all(implies(x in nset(Pair(nset(V), N)), I(scale(s, x)) == scale(s, I(x))) for s in real for x in va) = auto(sc)
+    h4: all(implies(x in nset(Pair(nset(V), N)), nnorm(V, I(x)) <= 1 * nnorm(Pair(nset(V), N), x)) for x in va) = auto(bd)
+    one: real(0) <= 1 = linarith
+    bi: bounded_linear(Pair(nset(V), N), V, I) = L.bl_intro(h1, h2, h3, one, h4)
+    for y in va:
+        if y in nset(V):
+            ym: y in nset(V)
+            yu: y in nset(Pair(nset(V), N)) = by(es, ym)
+            iy: I(y) == y = auto
+            jj: y in nset(Pair(nset(V), N)) and I(y) == y = L.conjI(yu, iy)
+            g: any(x in nset(Pair(nset(V), N)) and I(x) == y for x in va) = by(jj, witness=y)
+    onto: all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y for x in va)) for y in va) = auto(g)
+    om0 = open_mapping(V=Pair(nset(V), N), W=V, T=I)
+    om: any(0 <= K and all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y and nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) for x in va)) for y in va) for K in real) = by(om0, bu, bv, dv, bi, onto)
+    K, hK = choose(om)
+    K0: 0 <= K = L.conjD1(hK)
+    Ks: all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y and nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) for x in va)) for y in va) = L.conjD2(hK)
+    for y in va:
+        if y in nset(V):
+            ym: y in nset(V)
+            ex2: any(x in nset(Pair(nset(V), N)) and I(x) == y and nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) for x in va) = by(Ks, ym)
+            x, hx = choose(ex2)
+            e1: I(x) == y = L.conjD1(L.conjD2(hx))
+            e2: nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) = L.conjD2(L.conjD2(hx))
+            ixx: I(x) == x = auto
+            xy: x == y = by(e1, ixx)
+            e3: nnorm(Pair(nset(V), N), y) <= K * nnorm(V, y) = by(e2, xy)
+            sp: nnorm(Pair(nset(V), N), y) == nnorm(V, y) + nnorm(W, T(y)) = ux
+            n0: 0 <= nnorm(V, y) = L.ns_nonneg(sv, ym)
+            fb: nnorm(W, T(y)) <= K * nnorm(V, y) = by(linarith, e3, sp, n0)
+    tb: all(implies(y in nset(V), nnorm(W, T(y)) <= K * nnorm(V, y)) for y in va) = auto(fb)
+    return L.bl_intro(tm, ta, ts, K0, tb)
+
+
 NEW = [
     ('ntopology', {'name': 'banach_norm_diff', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)']}),
     ('banach_norm_diff', {'name': 'banach_nlimit_squeeze', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'g': "'t ⇒ real", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net']}),
@@ -4943,4 +5154,5 @@ NEW = [
     ('banach_half_small', {'name': 'banach_sub_back', 'ty': 'thm', 'vars': {'S': "'a set", 'y': "'a", 'p': "'a"}, 'prop': 'is_vset S ⟶ y - (y - p) = p'}),
     ('banach_sub_back', {'name': 'banach_telescope', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'x': "nat ⇒ 'a", 'r': "nat ⇒ 'b", 'y': "'b", 'n': 'nat'}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ bounded_linear V W T ', '      ⟶ (∀i. x i ∈ nset V) ', '         ⟶ r 0 = y ⟶ (∀m. r (m + 1) = r m - T (x m)) ⟶ T (vec_psum x n) = y - r n']}),
     ('banach_telescope', {'name': 'open_mapping', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃K. 0 ≤ K ∧ ', '                  (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y ∧ nnorm V x ≤ K * nnorm W y)))']}),
+    ('open_mapping', {'name': 'closed_graph', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite V ', '      ⟶ is_definite W ', '         ⟶ (∀x. x ∈ nset V ⟶ T x ∈ nset W) ', '            ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ T (x + y) = T x + T y) ', '               ⟶ (∀s. ∀x. x ∈ nset V ⟶ T (scale s x) = scale s (T x)) ', '                  ⟶ (∀u. ∀x. ∀y. (∀n. u n ∈ nset V) ', '                            ⟶ x ∈ nset V ', '                               ⟶ y ∈ nset W ', '                                  ⟶ nlimit V u x sequentially ⟶ nlimit W (λn. T (u n)) y sequentially ⟶ T x = y) ', '                     ⟶ bounded_linear V W T']}),
 ]
