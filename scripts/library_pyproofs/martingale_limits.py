@@ -2448,3 +2448,376 @@ def mlim_reverse_window(X: Fn[nat, a, real], c: real, m: nat, n: nat, w: a):
             r2: any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat) = by(cj2, witness=n - m)
         r: any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat) = by(auto, r1, r2)
     return auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_window_prob(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], c: real, m: nat, n: nat):
+    "The window event is no more likely than the event for the path read backwards."
+    hp, rv, mn = given(prob_space(M, P), all(random_var(M, X(k)) for k in nat), m <= n)
+    show(({w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)} in M) and
+        (P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= P({w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)})))
+    sg = L.prob_space_sigma(hp)
+
+    W = {w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}
+    V = {w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)}
+
+    def Q(j: nat, w: a):
+        return j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w))
+
+    for j in nat:
+        r1: random_var(M, X(max(m, n - j))) = rv
+        r2: random_var(M, X(n)) = rv
+        rd: random_var(M, lambda w: abs(X(max(m, n - j), w) - X(n, w))) = L.rv_abs(sg, L.rv_sub(sg, r1, r2))
+        e1: {w for w in a if j <= n - m} in M = L.event_const(sg, c=j <= n - m)
+        e2: {w for w in a if c <= abs(X(max(m, n - j), w) - X(n, w))} in M = L.rv_ge(sg, rd, c=c)
+        q: {w for w in a if Q(j, w)} in M = L.event_and(sg, e1, e2)
+    vm: {w for w in a if any(Q(j, w) for j in nat)} in M = L.event_ex(sg, q)
+    wm: W in M = L.mlim_event_window(sg, rv, c=2 * c, m=m, n=n)
+    for w in a:
+        i1: (w in W) == any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat) = L.member_collect
+        i2: (w in V) == any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat) = L.member_collect
+        if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat):
+            hA: any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)
+            hB: any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat) = L.mlim_reverse_window(mn, hA, X=X, c=c, m=m, n=n, w=w)
+        rw: implies(any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat),
+            any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)) = auto
+        sb: implies(w in W, w in V) = by(auto, i1, i2, rw)
+    le_: P(W) <= P(V) = L.prob_mono(hp, wm, vm, sb)
+    return L.conjI(vm, le_)
+
+
+@theorem(theory='martingale_limits')
+def mlim_square_means(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], z: real, p: real):
+    "For a square integrable variable the second moments of the reversed sequence decrease to a limit."
+    hz, x2, sg, sub, hd, hc = given(has_expect(M, P, Z, z), has_expect(M, P, lambda w: Z(w) * Z(w), p), all(sigma_algebra(G(k)) for k in nat),
+        all(all(implies(B in G(k), B in M) for B in msets) for k in nat),
+        all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat))
+    show(any(all(has_expect(M, P, lambda w: X(n, w) * X(n, w), e(n)) for n in nat)
+        and all(all(implies(m <= n, has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), e(m) - e(n))) for m in nat) for n in nat)
+        and any(seq_lim(e, l) and all(l <= e(n) for n in nat) for l in real)
+        for e in mcoeffs))
+    hp: prob_space(M, P) = L.expect_space(hz)
+    for n in nat:
+        cn0: has_cond_expect(M, M, P, G(n), Z, X(n)) = hc
+        si = L.cexp_square_int(hp, cn0, x2)
+        s1: any(has_expect(M, P, lambda w: X(n, w) * X(n, w), q) and (q <= p) for q in real) = si
+        q, hq = choose(s1)
+        s2: any(has_expect(M, P, lambda w: X(n, w) * X(n, w), r) for r in real) = by(L.conjD1(hq), witness=q)
+    sk: any(all(has_expect(M, P, lambda w: X(n, w) * X(n, w), e(n)) for n in nat) for e in mcoeffs) = by(L.skolem_thm, s2)
+    e, he = choose(sk)
+    for n in nat:
+        for m in nat:
+            if m <= n:
+                mn: m <= n
+                cm_: has_cond_expect(M, M, P, G(m), Z, X(m)) = hc
+                cn: has_cond_expect(M, M, P, G(n), Z, X(n)) = hc
+                for B in msets:
+                    if B in G(n):
+                        y: B in G(n)
+                        r: B in G(m) = L.mlim_down(hd, mn, y, G=G, A=B, m=m, n=n)
+                    down: implies(B in G(n), B in G(m)) = auto
+                t: has_cond_expect(M, M, P, G(n), X(m), X(n)) = L.mlim_tower_down(hz, cm_, cn, down)
+                sn: sigma_algebra(G(n)) = sg
+                rz: random_var(G(n), lambda w: real(0)) = L.rv_const(sn, c=real(0))
+                c0: has_expect(M, P, lambda w: real(0), real(0)) = L.expect_const(hp)
+                for w in a:
+                    z1: real(0) == real(0) * real(0) = by(ring)
+                z2e: real(0) == real(0) = L.eq_refl
+                z2: has_expect(M, P, lambda w: real(0) * real(0), real(0)) = L.expect_same(c0, z1, z2e)
+                em: has_expect(M, P, lambda w: X(m, w) * X(m, w), e(m)) = he
+                en: has_expect(M, P, lambda w: X(n, w) * X(n, w), e(n)) = he
+                py = L.cexp_pythagoras(hp, t, em, rz, z2)
+                u, hu = choose(py)
+                v, hv = choose(hu)
+                h1: has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), u) = L.conjD1(hv)
+                h2: has_expect(M, P, lambda w: (X(n, w) - 0) * (X(n, w) - 0), v) = L.conjD1(L.conjD2(hv))
+                h3: has_expect(M, P, lambda w: (X(m, w) - 0) * (X(m, w) - 0), u + v) = L.conjD2(L.conjD2(hv))
+                for w in a:
+                    k1: (X(n, w) - 0) * (X(n, w) - 0) == X(n, w) * X(n, w) = by(ring)
+                    k2: (X(m, w) - 0) * (X(m, w) - 0) == X(m, w) * X(m, w) = by(ring)
+                ev: v == v = L.eq_refl
+                euv: u + v == u + v = L.eq_refl
+                h2b: has_expect(M, P, lambda w: X(n, w) * X(n, w), v) = L.expect_same(h2, k1, ev)
+                h3b: has_expect(M, P, lambda w: X(m, w) * X(m, w), u + v) = L.expect_same(h3, k2, euv)
+                q1: v == e(n) = L.expect_unique(h2b, en)
+                q2: u + v == e(m) = L.expect_unique(h3b, em)
+                q3: u == e(m) - e(n) = linarith(q1, q2)
+                res: has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), e(m) - e(n)) = by(q3, h1)
+                for w in a:
+                    sq: 0 <= (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)) = L.real_le_square
+                u0: 0 <= e(m) - e(n) = L.expect_nonneg(res, sq)
+                both: has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), e(m) - e(n)) and (0 <= e(m) - e(n)) = L.conjI(res, u0)
+            pr: implies(m <= n, has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), e(m) - e(n))) = auto
+            pu: implies(m <= n, 0 <= e(m) - e(n)) = by(auto, both)
+    for n in nat:
+        en2: has_expect(M, P, lambda w: X(n, w) * X(n, w), e(n)) = he
+        for w in a:
+            sq2: 0 <= X(n, w) * X(n, w) = L.real_le_square
+        n0: 0 <= e(n) = L.expect_nonneg(en2, sq2)
+        kk: n <= Suc(n) = arith
+        st: 0 <= e(n) - e(Suc(n)) = by(pu, kk)
+        mono: -e(n) <= -e(Suc(n)) = linarith(st)
+        top: -e(n) <= real(0) = linarith(n0)
+    li = L.seq_lim_increasing(mono, top)
+    l0, hl0 = choose(li)
+    lim0: seq_lim(lambda n: -e(n), l0) = L.conjD1(hl0)
+    lim1: seq_lim(lambda n: -1 * (-e(n)), -1 * l0) = L.seq_lim_scale(lim0, c=-1)
+    for n in nat:
+        ee: -1 * (-e(n)) == e(n) = by(ring)
+    lim2: seq_lim(e, -1 * l0) = L.seq_lim_same(lim1, ee)
+    for n in nat:
+        ub: -e(n) <= l0 = L.cexp_inc_le(mono, lim0, u=lambda k: -e(k), n=n, l=l0)
+        lb: -1 * l0 <= e(n) = linarith(ub)
+    lc: seq_lim(e, -1 * l0) and all(-1 * l0 <= e(n) for n in nat) = L.conjI(lim2, lb)
+    le_: any(seq_lim(e, l) and all(l <= e(n) for n in nat) for l in real) = by(lc, witness=-1 * l0)
+    fin: all(has_expect(M, P, lambda w: X(n, w) * X(n, w), e(n)) for n in nat) and all(all(implies(m <= n, has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), e(m) - e(n))) for m in nat) for n in nat) and any(seq_lim(e, l) and all(l <= e(n) for n in nat) for l in real) = by(auto, he, pr, le_)
+    return by(fin, witness=e)
+
+
+@theorem(theory='martingale_limits')
+def mlim_window_square(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], z: real, e: Fn[nat, real], c: real, m: nat, n: nat):
+    "The maximal inequality for a square integrable reversed martingale."
+    hz, sg, sub, hd, hc, he, c0, mn, hsq = given(has_expect(M, P, Z, z), all(sigma_algebra(G(k)) for k in nat),
+        all(all(implies(B in G(k), B in M) for B in msets) for k in nat),
+        all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat),
+        all(has_expect(M, P, lambda w: X(k, w) * X(k, w), e(k)) for k in nat),
+        0 <= c, m <= n, has_expect(M, P, lambda w: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)), e(m) - e(n)))
+    show(c * c * P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= e(m) - e(n))
+    hp: prob_space(M, P) = L.expect_space(hz)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+    mart = L.mlim_reverse_martingale(hz, s, sg, sub, hd, hc, mn, G=G, X=X, m=m, n=n)
+
+    def I(j: nat):
+        return max(m, n - j)
+
+    def V(j: nat, w: a):
+        return X(I(j), w) - X(n, w)
+
+    for k in nat:
+        cn0: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+        cp = L.cond_expect_parts(cn0)
+        rk: random_var(G(k), X(k)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+        am: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(cp))
+        rvk: random_var(M, X(k)) = L.mlim_rv_up_sigma(rk, am)
+    for j in nat:
+        ri: random_var(M, X(I(j))) = rvk
+        rn: random_var(M, X(n)) = rvk
+        ei: has_expect(M, P, lambda w: X(I(j), w) * X(I(j), w), e(I(j))) = he
+        en: has_expect(M, P, lambda w: X(n, w) * X(n, w), e(n)) = he
+        ds: any(has_expect(M, P, lambda w: (X(I(j), w) - X(n, w)) * (X(I(j), w) - X(n, w)), q) for q in real) = L.cexp_diff_square(ri, rn, ei, en)
+        sq_: any(has_expect(M, P, lambda w: V(j, w) * V(j, w), q) for q in real) = ds
+    mm: n - (n - m) == m = arith
+    m0: m <= m = linarith
+    im: max(m, n - (n - m)) == m = L.mlim_max_at(m0, mm)
+    for w in a:
+        v1: V(n - m, w) == X(m, w) - X(n, w) = by(im)
+        v2: (X(m, w) - X(n, w)) * (X(m, w) - X(n, w)) == V(n - m, w) * V(n - m, w) = by(v1)
+    eq0: e(m) - e(n) == e(m) - e(n) = L.eq_refl
+    hr: has_expect(M, P, lambda w: V(n - m, w) * V(n - m, w), e(m) - e(n)) = L.expect_same(hsq, v2, eq0)
+    mx: c * c * P({w for w in a if any(k <= n - m and c <= abs(V(k, w)) for k in nat)}) <= e(m) - e(n) = L.ml2_maximal_square(mart, sq_, c0, hr, c=c, n=n - m)
+    for k in nat:
+        rvk2: random_var(M, X(k)) = rvk
+    wp = L.mlim_window_prob(hp, rvk2, mn, c=c, m=m, n=n)
+    le_: P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= P({w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)}) = L.conjD2(wp)
+    cc: 0 <= c * c = L.real_le_square
+    sc: c * c * P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= c * c * P({w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)}) = L.real_le_lmul(cc, le_)
+    return linarith(sc, mx)
+
+
+@theorem(theory='martingale_limits')
+def mlim_window_abs(M: Set[Set[a]], P: Fn[Set[a], real], G: Fn[nat, Set[Set[a]]], Z: Fn[a, real], X: Fn[nat, a, real], z: real, q: real, c: real, m: nat, n: nat):
+    "The maximal inequality for an integrable reversed martingale."
+    hz, sg, sub, hd, hc, c0, mn, hq = given(has_expect(M, P, Z, z), all(sigma_algebra(G(k)) for k in nat),
+        all(all(implies(B in G(k), B in M) for B in msets) for k in nat),
+        all(all(implies(B in G(Suc(k)), B in G(k)) for B in msets) for k in nat),
+        all(has_cond_expect(M, M, P, G(k), Z, X(k)) for k in nat),
+        0 <= c, m <= n, has_expect(M, P, lambda w: abs(X(m, w) - X(n, w)), q))
+    show(c * P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= q)
+    hp: prob_space(M, P) = L.expect_space(hz)
+    s: sigma_algebra(M) = L.prob_space_sigma(hp)
+    mart = L.mlim_reverse_martingale(hz, s, sg, sub, hd, hc, mn, G=G, X=X, m=m, n=n)
+
+    def I(j: nat):
+        return max(m, n - j)
+
+    def V(j: nat, w: a):
+        return X(I(j), w) - X(n, w)
+
+    for k in nat:
+        cn0: has_cond_expect(M, M, P, G(k), Z, X(k)) = hc
+        cp = L.cond_expect_parts(cn0)
+        rk: random_var(G(k), X(k)) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.conjD2(cp)))))
+        am: all(implies(B in G(k), B in M) for B in msets) = L.conjD1(L.conjD2(cp))
+        rvk: random_var(M, X(k)) = L.mlim_rv_up_sigma(rk, am)
+    mm: n - (n - m) == m = arith
+    m0: m <= m = linarith
+    im: max(m, n - (n - m)) == m = L.mlim_max_at(m0, mm)
+    for w in a:
+        v1: V(n - m, w) == X(m, w) - X(n, w) = by(im)
+        v2: abs(X(m, w) - X(n, w)) == abs(V(n - m, w)) = by(v1)
+        for k in nat:
+            pos: 0 <= abs(V(k, w)) = L.real_abs_pos
+    eq0: q == q = L.eq_refl
+    hr: has_expect(M, P, lambda w: abs(V(n - m, w)), q) = L.expect_same(hq, v2, eq0)
+    sm = L.martingale_abs(mart)
+    mx: c * P({w for w in a if any(k <= n - m and c <= abs(V(k, w)) for k in nat)}) <= q = L.doob_maximal(sm, pos, c0, hr, c=c, n=n - m)
+    for k in nat:
+        rvk2: random_var(M, X(k)) = rvk
+    wp = L.mlim_window_prob(hp, rvk2, mn, c=c, m=m, n=n)
+    le_: P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= P({w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)}) = L.conjD2(wp)
+    sc: c * P({w for w in a if any(m <= k and k <= n and 2 * c <= abs(X(k, w) - X(m, w)) for k in nat)}) <= c * P({w for w in a if any(j <= n - m and c <= abs(X(max(m, n - j), w) - X(n, w)) for j in nat)}) = L.real_le_lmul(c0, le_)
+    return linarith(sc, mx)
+
+
+@theorem(theory='martingale_limits')
+def mlim_abs_of_nonpos(x: real):
+    h = given(x <= 0)
+    show(abs(x) == -x)
+    a1: abs(x) == (x if 0 <= x else -x) = L.real_abs_def
+    if 0 <= x:
+        p: 0 <= x
+        z: x == 0 = linarith(p, h)
+        e: abs(x) == x = by(a1, L.if_P(p))
+        r1: abs(x) == -x = linarith(e, z)
+    else:
+        n: ~(0 <= x)
+        r2: abs(x) == -x = by(a1, L.if_not_P(n))
+    return by(auto, r1, r2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_abs_of_nonneg(x: real):
+    h = given(0 <= x)
+    show(abs(x) == x)
+    a1: abs(x) == (x if 0 <= x else -x) = L.real_abs_def
+    return by(a1, L.if_P(h))
+
+
+@theorem(theory='martingale_limits')
+def mlim_abs_same(x: real, y: real):
+    h = given(x == y)
+    show(abs(x) == abs(y))
+    return by(h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_abs_square(x: real):
+    show(abs(x) * abs(x) == x * x)
+    a1: abs(x) == (x if 0 <= x else -x) = L.real_abs_def
+    if 0 <= x:
+        p: 0 <= x
+        e: abs(x) == x = by(a1, L.if_P(p))
+        r1: abs(x) * abs(x) == x * x = by(e)
+    else:
+        n: ~(0 <= x)
+        e2: abs(x) == -x = by(a1, L.if_not_P(n))
+        k: (-x) * (-x) == x * x = by(ring)
+        r2: abs(x) * abs(x) == x * x = by(e2, k)
+    return by(auto, r1, r2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_sub_mul(x: real, y: real, s: real):
+    show((x - y) * s == x * s - y * s)
+    return by(ring)
+
+
+@theorem(theory='martingale_limits')
+def mlim_cancel_le(x: real, y: real, s: real):
+    sp, h = given(0 < s, x * s <= y * s)
+    show(x <= y)
+    if ~(x <= y):
+        n: ~(x <= y)
+        lt: y < x = linarith(n)
+        m: (x - y) * s <= 0 = linarith(h, L.mlim_sub_mul(x=x, y=y, s=s))
+        dp: 0 < x - y = linarith(lt)
+        pos: 0 < (x - y) * s = L.real_lt_mul(dp, sp)
+        f: False = linarith(m, pos)
+    return auto
+
+
+@theorem(theory='martingale_limits')
+def mlim_clip(x: real, c: real):
+    "Cutting at level c leaves a bounded value, and the rest is no larger than x."
+    cp = given(0 <= c)
+    show((abs(max(-c, min(x, c))) <= c) and (abs(x - max(-c, min(x, c))) <= abs(x)) and implies(abs(x) <= c, x - max(-c, min(x, c)) == 0))
+    mn: min(x, c) == (x if x <= c else c) = L.real_min_def
+    mx: max(-c, min(x, c)) == (min(x, c) if -c <= min(x, c) else -c) = L.real_max_def
+    y0 = max(-c, min(x, c))
+    le1: x <= abs(x) = L.mlim_le_abs
+    le2: -x <= abs(x) = L.mlim_neg_le_abs
+    if x <= c:
+        h1: x <= c
+        m1: min(x, c) == x = by(mn, L.if_P(h1))
+        if -c <= x:
+            h2: -c <= x
+            h2b: -c <= min(x, c) = linarith(m1, h2)
+            y1e: max(-c, min(x, c)) == min(x, c) = by(mx, L.if_P(h2b))
+            y1: max(-c, min(x, c)) == x = linarith(y1e, m1)
+            a1x: -c <= max(-c, min(x, c)) = linarith(y1, h2)
+            a1y: max(-c, min(x, c)) <= c = linarith(y1, h1)
+            a1: -c <= max(-c, min(x, c)) and max(-c, min(x, c)) <= c = L.conjI(a1x, a1y)
+            b1: x - max(-c, min(x, c)) == 0 = linarith(y1)
+            b1a: abs(x - max(-c, min(x, c))) == 0 = by(b1, L.real_abs_zero)
+            b1p: 0 <= abs(x) = L.real_abs_pos
+            b1c: abs(x - max(-c, min(x, c))) <= abs(x) = linarith(b1a, b1p)
+        else:
+            h3: ~(-c <= x)
+            h3b: ~(-c <= min(x, c)) = linarith(m1, h3)
+            y2: max(-c, min(x, c)) == -c = by(mx, L.if_not_P(h3b))
+            a2x: -c <= max(-c, min(x, c)) = linarith(y2)
+            a2y: max(-c, min(x, c)) <= c = linarith(y2, cp)
+            a2: -c <= max(-c, min(x, c)) and max(-c, min(x, c)) <= c = L.conjI(a2x, a2y)
+            eq: x - max(-c, min(x, c)) == x + c = linarith(y2)
+            xn: x + c <= 0 = linarith(h3)
+            av: abs(x + c) == -(x + c) = L.mlim_abs_of_nonpos(xn)
+            as2: abs(x - max(-c, min(x, c))) == abs(x + c) = L.mlim_abs_same(eq)
+            b2c: abs(x - max(-c, min(x, c))) <= abs(x) = linarith(av, le2, cp, as2)
+    else:
+        h4: ~(x <= c)
+        m2: min(x, c) == c = by(mn, L.if_not_P(h4))
+        h5: -c <= min(x, c) = linarith(m2, cp)
+        y3e: max(-c, min(x, c)) == min(x, c) = by(mx, L.if_P(h5))
+        y3: max(-c, min(x, c)) == c = linarith(y3e, m2)
+        a3x: -c <= max(-c, min(x, c)) = linarith(y3, cp)
+        a3y: max(-c, min(x, c)) <= c = linarith(y3)
+        a3: -c <= max(-c, min(x, c)) and max(-c, min(x, c)) <= c = L.conjI(a3x, a3y)
+        eq3: x - max(-c, min(x, c)) == x - c = linarith(y3)
+        xp: 0 <= x - c = linarith(h4)
+        av3: abs(x - c) == x - c = L.mlim_abs_of_nonneg(xp)
+        as3: abs(x - max(-c, min(x, c))) == abs(x - c) = L.mlim_abs_same(eq3)
+        b3c: abs(x - max(-c, min(x, c))) <= abs(x) = linarith(av3, le1, cp, as3)
+    bnds: -c <= max(-c, min(x, c)) and max(-c, min(x, c)) <= c = by(auto, a1, a2, a3)
+    B: abs(x - max(-c, min(x, c))) <= abs(x) = by(auto, b1c, b2c, b3c)
+    A: abs(max(-c, min(x, c))) <= c = by(L.real_abs_bounds, bnds)
+    if abs(x) <= c:
+        small: abs(x) <= c
+        u1: x <= c = linarith(le1, small)
+        u2: -c <= x = linarith(le2, small)
+        m4: min(x, c) == x = by(mn, L.if_P(u1))
+        u3: -c <= min(x, c) = linarith(m4, u2)
+        y4e: max(-c, min(x, c)) == min(x, c) = by(mx, L.if_P(u3))
+        y4: max(-c, min(x, c)) == x = linarith(y4e, m4)
+        z4: x - max(-c, min(x, c)) == 0 = linarith(y4)
+    C: implies(abs(x) <= c, x - max(-c, min(x, c)) == 0) = auto
+    return L.conjI(A, L.conjI(B, C))
+
+
+@theorem(theory='martingale_limits')
+def mlim_abs_le_square(x: real, s: real):
+    "The absolute value is at most half of x^2/s + s."
+    sp = given(0 < s)
+    show(abs(x) <= (x * x / s + s) / 2)
+    sq: 0 <= (abs(x) - s) * (abs(x) - s) = L.real_le_square
+    e1: abs(x) * abs(x) == x * x = L.mlim_abs_square
+    e2: (abs(x) - s) * (abs(x) - s) == abs(x) * abs(x) - 2 * abs(x) * s + s * s = by(ring)
+    q: 2 * abs(x) * s <= x * x + s * s = linarith(sq, e2, e1)
+    sn: s != 0 = linarith(sp)
+    d1: x * x / s * s == x * x = L.real_div_rmul(sn)
+    d2: (x * x / s + s) * s == x * x / s * s + s * s = by(ring)
+    d3: (x * x / s + s) * s == x * x + s * s = linarith(d2, d1)
+    d4: (2 * abs(x)) * s <= (x * x / s + s) * s = linarith(q, d3)
+    d5: 2 * abs(x) <= x * x / s + s = L.mlim_cancel_le(sp, d4)
+    return linarith(d5)
