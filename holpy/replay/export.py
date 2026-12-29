@@ -27,10 +27,13 @@ from typing import Any, Callable, Iterable, Sequence, TextIO
 import holpy
 from holpy.kernel import theory
 from holpy.kernel.proof import Proof
-from holpy.kernel.term import Implies, Inst, SVar, Term, Var
+from holpy.kernel.proofterm import ProofTerm
+from holpy.kernel.term import Const, Forall, Implies, Inst, Lambda, SVar, Term, Var
 from holpy.kernel.thm import Thm, primitive_deriv
-from holpy.kernel.type import STVar, TVar, Type
+from holpy.kernel.type import BoolType, STVar, TConst, TFun, TVar, TyInst, Type
 from holpy.logic import basic, context
+from holpy.logic.conv import beta_norm_conv
+from holpy.logic.logic import apply_theorem
 from holpy.server import items, server
 
 #: how the rules with a term argument are called in the file, where the name differs
@@ -55,16 +58,26 @@ class Step:
 
 
 @dataclass
+class Definition:
+    """A definition to write before its rules: the word for it, and what stands after it, each a
+    term, a type or a name."""
+    word: str
+    args: list[Any]
+
+
+@dataclass
 class Entry:
     """A theorem to write: a proof, or a statement that is given (``steps`` is empty)."""
     name: str
     prop: Term
     kind: str = ""
     steps: list[Step] = field(default_factory=list)
-    #: the theorems of the library that the proof uses
+    #: the theorems that have to be written before it
     cites: set[str] = field(default_factory=set)
     #: oracle steps: ``(name, kind, statement)``, given just before the proof
     oracles: list[tuple[str, str, Term]] = field(default_factory=list)
+    #: for a rule of a definition, that definition
+    definition: Definition | None = None
 
 
 class _Recorder:
@@ -210,6 +223,11 @@ def record(item: items.Theorem) -> Entry:
     th, n = _Recorder(entry).replay(prf)
     if n is None or not th.can_prove(Thm(entry.prop)):
         raise ExportError(f"{item.name}: the proof proves {th}, not the stated {entry.prop}")
+    return _finished(entry, n)
+
+
+def _finished(entry: Entry, n: int) -> Entry:
+    """``entry`` with step ``n`` as its last."""
     del entry.steps[n + 1:]  # step n can be an early one that was made again at the end
     return _trimmed(entry)
 
@@ -232,19 +250,62 @@ def _trimmed(entry: Entry) -> Entry:
 def given_entries(item: items.Item, theory_name: str) -> list[Entry]:
     """The statements that ``item`` adds without a proof, each with the reason as its kind."""
     from holpy.pyproof.imports import import_of
+    kind = "axiom"
     if item.ty == "thm":
         source = import_of(theory_name, item.name)
         kind = "import:" + source["source"] if source else "unproved"
+    return [Entry(ext.name, ext.th.prop, kind) for ext in item.get_extension() if ext.is_theorem()]
+
+
+def definition_entries(item: items.Item) -> list[Entry]:
+    """The rules of a definition. For a type definition, first the proof that the type has a value,
+    in the form that the checker asks for."""
+    out: list[Entry] = []
+    if item.ty == "def":
+        definition = Definition("define", [item.prop])
+    elif item.ty == "def.ind":
+        definition = Definition("define", [rule["prop"] for rule in item.rules])
+    elif item.ty == "def.pred":
+        definition = Definition("inductive", [rule["prop"] for rule in item.rules])
+    elif item.ty == "type.ind":
+        T = TConst(item.name, *(TVar(arg) for arg in item.args))
+        definition = Definition("datatype", [T, *(Const(c["name"], c["type"])
+                                                  for c in item.constrs)])
     else:
-        kind = "axiom" if item.ty == "thm.ax" else "definition"
-    out = []
+        T = TConst(item.name, *(TVar(arg) for arg in item.args))
+        out.append(_inhabited(item))
+        definition = Definition("typedef", [Const(item.abs_name, TFun(item.rep_type, T)),
+                                            Const(item.rep_name, TFun(T, item.rep_type)),
+                                            item.pred, out[0].name])
     for ext in item.get_extension():
         if ext.is_theorem():
-            entry = Entry(ext.name, ext.th.prop, kind)
-            if item.ty == "type.def":  # no step of a proof, but the type stands on it
-                entry.cites.add(item.witness)
+            entry = Entry(ext.name, ext.th.prop, definition=definition)
+            if item.ty == "type.def":
+                entry.cites.add(out[0].name)
+            elif ext.name.endswith("_neq"):
+                entry.cites.add("negI")
+            elif ext.name.endswith("_inject"):
+                entry.cites.add("conjI")
             out.append(entry)
     return out
+
+
+def _inhabited(item: items.TypeDef) -> Entry:
+    """``(!x. P x --> C) --> C``, from the theorem ``?x. P x`` that the definition names."""
+    x, C = Var("x", item.rep_type), Var("C", BoolType)
+    P = item.pred(x).beta_norm()
+    exists = ProofTerm.theorem(item.witness)
+    tvars = exists.prop.get_stvars()
+    if tvars:
+        exists = exists.subst_type(TyInst({T.name: TVar(T.name) for T in tvars}))
+    prop = Implies(Forall(x, Implies(P, C)), C)
+    # P x is a redex in the instance of exE when P is an abstraction
+    pt = apply_theorem("exE", exists, inst=Inst(P=Lambda(x, P), C=C)).on_prop(beta_norm_conv())
+    entry = Entry(item.name + "/inhabited", prop)
+    th, n = _Recorder(entry).replay(pt.export())
+    if n is None or th != Thm(prop):
+        raise ExportError(f"{item.name}: no proof that the type has a value, but of {th}")
+    return _finished(entry, n)
 
 
 class Writer:
@@ -255,6 +316,7 @@ class Writer:
         self.types: dict[Any, int] = {}
         self.terms: dict[Any, int] = {}
         self.declared: set[str] = set()
+        self.definition: Definition | None = None  # the last one written
         self._forget()
 
     def _forget(self) -> None:
@@ -285,7 +347,8 @@ class Writer:
         if name not in BUILT_IN and "const " + name not in self.declared:
             self.declared.add("const " + name)
             general = self.type(theory.thy.get_term_sig(name))
-            self.out.write(f"const {self.name(name)} {general}\n")
+            word = "overload" if theory.thy.is_overload_const(name) else "const"
+            self.out.write(f"{word} {self.name(name)} {general}\n")
 
     def type(self, T: Type) -> int:
         """The number of a type."""
@@ -336,7 +399,16 @@ class Writer:
                                                    if entry.kind else [])]:
             t = self.term(prop)
             self.out.write(f"given {self.name(kind)} {self.name(name)} {t}\n")
-        if not entry.kind:
+        definition = entry.definition
+        if definition:
+            if definition is not self.definition:
+                self.definition = definition
+                words = [str(self.term(a) if isinstance(a, Term) else self.type(a)
+                             if isinstance(a, Type) else self.name(a)) for a in definition.args]
+                self.out.write(" ".join([definition.word, *words]) + "\n")
+            t = self.term(entry.prop)
+            self.out.write(f"rule {self.name(entry.name)} {t}\n")
+        elif not entry.kind:
             for step in entry.steps:
                 if step.rule == "theorem":
                     words = [self.name(step.args[0])]
@@ -365,6 +437,8 @@ def _snapshots(theory_name: str) -> list[tuple[items.Item, theory.Theory]]:
 def _entries(item: items.Item, theory_name: str) -> list[Entry]:
     if item.ty == "thm" and item.proof:
         return [record(item)]
+    if item.ty in ("def", "def.ind", "def.pred", "type.ind", "type.def"):
+        return definition_entries(item)
     return given_entries(item, theory_name)
 
 
@@ -391,7 +465,7 @@ def export_theory(theory_name: str, out: TextIO) -> None:
 
 def export_theorems(keys: Sequence[str], out: TextIO) -> int:
     """Write the theorems ``keys`` (``theory.name``) with everything they rest on, and nothing
-    else. The number of theorems written."""
+    else. The number of statements written."""
     wanted: dict[str, set[str]] = {}
     for key in keys:
         thy, name = key.split(".", 1)
@@ -407,10 +481,12 @@ def export_theorems(keys: Sequence[str], out: TextIO) -> int:
             if needed.isdisjoint(names):
                 continue
             theory.thy = before
-            entries = [e for e in _entries(item, thy) if e.name in needed]
+            entries = _entries(item, thy)
             theory.thy = copy.copy(before)
             theory.thy.unchecked_extend(item.get_extension())
             for entry in reversed(entries):
+                if entry.name not in needed:
+                    continue
                 needed.discard(entry.name)
                 needed |= entry.cites
                 chosen.append((theory.thy, entry))

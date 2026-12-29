@@ -55,8 +55,8 @@
       ], "ty": "thm", "vars": {"x": "real"}},
     {"attributes": ["hint_backward"], "name": "neg_exp_series", "num_gaps": 0, "proof": [
         {"args": "k, nat", "id": "0", "prevs": [], "rule": "variable", "th": "⊢ _VAR k"},
-        {"args": "-x = -1 * x", "id": "1", "prevs": [], "rule": "real_norm", "th": "⊢ -x = -1 * x"},
-        {"args": "1 * real_inverse (of_nat (fact k)) * (-1 ^ k * x ^ k) = -1 ^ k * real_inverse (of_nat (fact k)) * x ^ k", "id": "2", "prevs": [], "rule": "real_norm", "th": "⊢ 1 * real_inverse (of_nat (fact k)) * (-1 ^ k * x ^ k) = -1 ^ k * real_inverse (of_nat (fact k)) * x ^ k"},
+        {"args": "-x = -1 * x", "id": "1", "prevs": [], "rule": "real_ring", "th": "⊢ -x = -1 * x"},
+        {"args": "1 * real_inverse (of_nat (fact k)) * (-1 ^ k * x ^ k) = -1 ^ k * real_inverse (of_nat (fact k)) * x ^ k", "id": "2", "prevs": [], "rule": "real_ring", "th": "⊢ 1 * real_inverse (of_nat (fact k)) * (-1 ^ k * x ^ k) = -1 ^ k * real_inverse (of_nat (fact k)) * x ^ k"},
         {"args": "real_divide_def, 1 / of_nat (fact k) * (-1 ^ k * x ^ k) = -1 ^ k / of_nat (fact k) * x ^ k", "id": "3", "prevs": ["2"], "rule": "rewrite_goal", "th": "⊢ 1 / of_nat (fact k) * (-1 ^ k * x ^ k) = -1 ^ k / of_nat (fact k) * x ^ k"},
         {"args": "real_pow_mul, 1 / of_nat (fact k) * (-1 * x) ^ k = -1 ^ k / of_nat (fact k) * x ^ k", "id": "4", "prevs": ["3"], "rule": "rewrite_goal", "th": "⊢ 1 / of_nat (fact k) * (-1 * x) ^ k = -1 ^ k / of_nat (fact k) * x ^ k"},
         {"args": "1 / of_nat (fact k) * -x ^ k = -1 ^ k / of_nat (fact k) * x ^ k", "id": "5", "prevs": ["1", "4"], "rule": "rewrite_goal_with_prev", "th": "⊢ 1 / of_nat (fact k) * -x ^ k = -1 ^ k / of_nat (fact k) * x ^ k"},
@@ -385,7 +385,7 @@
       ], "prop": ["0 ≤ x ", "⟶ x ≤ 1 ⟶ odd n ⟶ sum ({0..n}) (λk. -1 ^ k / of_nat (fact k) * x ^ k) ≤ exp (-x)"], "ty": "thm", "vars": {"n": "nat", "x": "real"}},
     {"attributes": ["hint_backward"], "name": "exp_reduce", "num_gaps": 0, "proof": [
         {"args": "0 < k", "id": "0", "prevs": [], "rule": "assume", "th": "0 < k ⊢ 0 < k"},
-        {"args": "of_nat k * (x * real_inverse (of_nat k)) = x * (of_nat k * real_inverse (of_nat k))", "id": "1", "prevs": [], "rule": "real_norm", "th": "⊢ of_nat k * (x * real_inverse (of_nat k)) = x * (of_nat k * real_inverse (of_nat k))"},
+        {"args": "of_nat k * (x * real_inverse (of_nat k)) = x * (of_nat k * real_inverse (of_nat k))", "id": "1", "prevs": [], "rule": "real_ring", "th": "⊢ of_nat k * (x * real_inverse (of_nat k)) = x * (of_nat k * real_inverse (of_nat k))"},
         {"args": "real_divide_def, of_nat k * (x / of_nat k) = x * (of_nat k / of_nat k)", "id": "2", "prevs": ["1"], "rule": "rewrite_goal", "th": "0 < k ⊢ of_nat k * (x / of_nat k) = x * (of_nat k / of_nat k)"},
         {"args": "k = 0", "id": "3", "prevs": [], "rule": "assume", "th": "k = 0 ⊢ k = 0"},
         {"args": "false", "id": "4", "prevs": ["0", "3"], "rule": "nat_linarith", "th": "0 < k, k = 0 ⊢ false"},

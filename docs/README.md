@@ -4,6 +4,7 @@ Tutorials and long-form documentation for holpy.
 
 - [What you trust](trust.md): the trusted base, and how to see what a theorem rests on.
 - [Checking a theorem without holpy](replay.md): the separate checker, and one theorem as a folder of its own.
+- [Measurements](measurements.md): how checking grows, what a changed definition costs, which wrong statements are noticed.
 - [Z3 in holpy](z3.md): how holpy calls Z3, why proof generation is not global, supported versions.
 
 ## Checking the library
