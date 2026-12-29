@@ -5072,7 +5072,6 @@ convergence_theorems	sigma_finite_increasing	ok		is_measure D m ⟶ sigma_finite
 convergence_theorems	sigma_finite_disjoint	ok		is_measure D m ⟶ sigma_finite D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ∧ (∀w. ∃n. w ∈ S n))	976		0.46	
 convergence_theorems	sigma_finite_measurable_union	ok		is_measure D m ⟶ sigma_finite D ⟶ A ∈ measurable_sets D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀w. w ∈ A ⟷ (∃n. w ∈ S n)))	210		0.06	
 measure_extension	extend_outer_empty	ok		is_outer_measure H u ⟶ ∅ ∈ H ∧ u ∅ = 0	18		0.03	
-measure_extension	extend_outer_empty	ok		is_outer_measure H u ⟶ ∅ ∈ H ∧ u ∅ = 0	18		0.02	
 measure_extension	extend_outer_nonneg	ok		is_outer_measure H u ⟶ A ∈ H ⟶ 0 ≤ u A	15		0.02	
 measure_extension	extend_outer_sub	ok		is_outer_measure H u ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ B ∈ H ⟶ A ∈ H ∧ u A ≤ u B	26		0.03	
 measure_extension	extend_outer_count	ok		is_outer_measure H u ⟶ (∀n. S n ∈ H) ⟶ (∀k. psum (λn. u (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ H ∧ u C ≤ b	169		0.08	
