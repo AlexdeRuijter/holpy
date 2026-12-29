@@ -16,8 +16,10 @@ register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET))))
 register_domain('realsets')(lambda _c, _e: Domain(TConst('set', RealType)))
 register_domain('realsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', RealType))))
+register_domain('realfuns')(lambda _c, _e: Domain(TFun(RealType, RealType)))
 register_domain('realseqs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 register_domain('natpreds')(lambda _c, _e: Domain(TFun(NatType, BoolType)))
+register_domain('realsetfams')(lambda _c, _e: Domain(TConst('set', TConst('set', RealType))))
 register_domain('setfams')(lambda _c, _e: Domain(TConst('set', SET)))
 
 
@@ -5028,6 +5030,1230 @@ def is_measure_within(D: Set[Set[a]], m: "'a set ⇒ real", S: Set[a]):
     p5: all(implies(all(T(n) in cut_sets(D, S) for n in nat), implies(all(implies((w in T(i)) & (w in T(j)), i == j) for i in nat for j in nat for w in a), implies(any(all(psum(lambda n: measure_within(m, S)(T(n)), k) <= b for k in nat) for b in real), ({w for w in a if any(w in T(n) for n in nat)} in cut_sets(D, S)) & seq_lim(psum(lambda n: measure_within(m, S)(T(n))), measure_within(m, S)({w for w in a if any(w in T(n) for n in nat)}))))) for T in setseqs) = auto(y4)
     return by(L.is_measure_def, L.conjI(p1, L.conjI(p2, L.conjI(p3, L.conjI(p4, p5)))))
 
+@theorem(theory='measure_extension')
+def extend_length_function():
+    show(stieltjes_function(Fn[real, real](lambda u: u)))
+    mono: all(implies(u <= v, u <= v) for u in real for v in real) = auto
+    for x in real:
+        for e in real:
+            if real(0) < e:
+                he: real(0) < e
+                for y in real:
+                    if x < y:
+                        a1: x < y
+                        if y < x + e:
+                            a2: y < x + e
+                            r: y < x + e = a2
+                rc: all(implies(x < y, implies(y < x + e, y < x + e)) for y in real) = auto
+                both = L.conjI(he, rc)
+                ex: any((real(0) < d) & all(implies(x < y, implies(y < x + d, y < x + e)) for y in real) for d in real) = by(both, witness=e)
+            im: implies(real(0) < e, any((real(0) < d) & all(implies(x < y, implies(y < x + d, y < x + e)) for y in real) for d in real)) = auto
+    all2: all(implies(real(0) < e, any((real(0) < d) & all(implies(x < y, implies(y < x + d, y < x + e)) for y in real) for d in real)) for x in real for e in real) = im
+    d: stieltjes_function(Fn[real, real](lambda u: u)) == (all(implies(u <= v, u <= v) for u in real for v in real) & all(implies(real(0) < e, any((real(0) < d) & all(implies(x < y, implies(y < x + d, y < x + e)) for y in real) for d in real)) for x in real for e in real)) = L.stieltjes_function_def
+    cj = L.conjI(mono, all2)
+    return by(d, cj)
+
+
+@theorem(theory='measure_extension')
+def extend_half_real(x: real, y: real):
+    "A half-open interval has its length as real measure."
+    le = given(x <= y)
+    show(({t for t in real if (x < t) & (t <= y)} in real_measurable_sets) & (real_measure({t for t in real if (x < t) & (t <= y)}) == y - x))
+    for t in real:
+        m1: (t in {t for t in real if (x < t) & (t <= y)}) == ((x < t) & (t <= y)) = L.member_collect
+        m2: (t in real_closed_interval(x, y)) == ((x <= t) & (t <= y)) = L.in_real_closed_interval
+        md: (t in diff(real_closed_interval(x, y), insert(x, Set[real]()))) == ((t in real_closed_interval(x, y)) & ~(t in insert(x, Set[real]()))) = L.member_diff
+        ms: (t in insert(x, Set[real]())) == ((t == x) | (t in Set[real]())) = L.member_insert
+        em: ~(t in Set[real]()) = L.member_empty
+        if (x < t) & (t <= y):
+            k: (x < t) & (t <= y)
+            k1: (x <= t) & (t <= y) = linarith(L.conjD1(k), L.conjD2(k))
+            k2: ~(t == x) = linarith(L.conjD1(k))
+            k3: ((x <= t) & (t <= y)) & ~(t == x) = L.conjI(k1, k2)
+        if ((x <= t) & (t <= y)) & ~(t == x):
+            j: ((x <= t) & (t <= y)) & ~(t == x)
+            j1: x < t = linarith(L.conjD1(L.conjD1(j)), L.conjD2(j))
+            j2: (x < t) & (t <= y) = L.conjI(j1, L.conjD2(L.conjD1(j)))
+        ee: (t in {t for t in real if (x < t) & (t <= y)}) == (t in diff(real_closed_interval(x, y), insert(x, Set[real]()))) = by(auto, m1, m2, md, ms, em, k3, j2)
+    eq: {t for t in real if (x < t) & (t <= y)} == diff(real_closed_interval(x, y), insert(x, Set[real]())) = L.member_ext(ee)
+    hc: has_real_measure(real_closed_interval(x, y), max(y - x, 0)) = L.has_real_measure_real_interval1
+    ng: real_negligible(insert(x, Set[real]())) = L.real_negligible_sing
+    hd0 = L.has_real_measure_diff_real_negligible(hc, ng)
+    mx: max(y - x, 0) == y - x = linarith(le)
+    hd1: has_real_measure(diff(real_closed_interval(x, y), insert(x, Set[real]())), y - x) = by(mx, hd0)
+    hd: has_real_measure({t for t in real if (x < t) & (t <= y)}, y - x) = by(eq, hd1)
+    rm: real_measure({t for t in real if (x < t) & (t <= y)}) == y - x = L.real_measure_unique(hd)
+    mb: real_measurable({t for t in real if (x < t) & (t <= y)}) == any(has_real_measure({t for t in real if (x < t) & (t <= y)}, m) for m in real) = L.real_measurable_def
+    exm: any(has_real_measure({t for t in real if (x < t) & (t <= y)}, m) for m in real) = by(hd, witness=y - x)
+    rb: real_measurable({t for t in real if (x < t) & (t <= y)}) = by(auto, mb, exm)
+    mi: ({t for t in real if (x < t) & (t <= y)} in real_measurable_sets) == real_measurable({t for t in real if (x < t) & (t <= y)}) = L.measure_real_in
+    ri: {t for t in real if (x < t) & (t <= y)} in real_measurable_sets = by(auto, mi, rb)
+    return L.conjI(ri, rm)
+
+
+@theorem(theory='measure_extension')
+def extend_hull(R: Set[Set[a]], p: "'a set ⇒ real", A: Set[a]):
+    "Every set of the extension lies in a set of the generated sigma algebra with the same value."
+    h, hA = given(is_premeasure(R, p), A in extension_sets(R, p))
+    show(any(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), G in M) for M in setfams) & ((G in extension_sets(R, p)) & (all(implies(w in A, w in G) for w in a) & (outer_value(R, p, G) == outer_value(R, p, A)))) for G in sets))
+    px = premeasure_extension(h)
+    mx: is_measure(extension_sets(R, p), outer_value(R, p)) = L.conjD1(L.conjD2(px))
+    q3: all(implies(all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), C in M) for M in setfams), C in caratheodory_sets(outer_sets(R, p), outer_value(R, p))) for C in sets) = L.conjD2(L.conjD2(px))
+    ed: extension_sets(R, p) == outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = L.extension_sets_def
+    mi: (A in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p))) == ((A in outer_sets(R, p)) & (A in caratheodory_sets(outer_sets(R, p), outer_value(R, p)))) = L.member_inter_iff
+    ho: A in outer_sets(R, p) = by(auto, hA, mi, ed)
+    half: 0 < real(1) / 2 = linarith
+    for m in nat:
+        ip: 0 < power(real(1) / 2, m) = L.real_pow_lt(half)
+        ap = extend_outer_approx(h, ho, ip)
+    q: all(any(all(V(n) in R for n in nat) & (all(implies(w in A, any(w in V(n) for n in nat)) for w in a) & all(psum(lambda n: p(V(n)), k) <= outer_value(R, p, A) + power(real(1) / 2, m) for k in nat)) for V in setseqs) for m in nat) = ap
+    sk: any(all(all(S(m)(n) in R for n in nat) & (all(implies(w in A, any(w in S(m)(n) for n in nat)) for w in a) & all(psum(lambda n: p(S(m)(n)), k) <= outer_value(R, p, A) + power(real(1) / 2, m) for k in nat)) for m in nat) for S in setsqs) = by(L.skolem_thm, q)
+    S, hS = choose(sk)
+
+    def U(m: nat):
+        return {w for w in a if any(w in S(m)(n) for n in nat)}
+
+    def D(m: nat):
+        return diff(U(0), U(m))
+
+    for m in nat:
+        a0 = hS(m)
+        sr: all(S(m)(n) in R for n in nat) = L.conjD1(a0)
+        cv: all(implies(w in A, any(w in S(m)(n) for n in nat)) for w in a) = L.conjD1(L.conjD2(a0))
+        bd: all(psum(lambda n: p(S(m)(n)), k) <= outer_value(R, p, A) + power(real(1) / 2, m) for k in nat) = L.conjD2(L.conjD2(a0))
+        for w in a:
+            mc: (w in U(m)) == any(w in S(m)(n) for n in nat) = L.member_collect
+            if w in A:
+                wa: w in A
+                c1 = cv(w)
+                ex: any(w in S(m)(n) for n in nat) = by(c1, wa)
+                r: w in U(m) = by(auto, mc, ex)
+            au: implies(w in A, w in U(m)) = auto
+    for w in a:
+        for m in nat:
+            md: (w in D(m)) == ((w in U(0)) & ~(w in U(m))) = L.member_diff
+        me: (w in {w for w in a if any(w in D(m) for m in nat)}) == any(w in D(m) for m in nat) = L.member_collect
+        mg: (w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) == ((w in U(0)) & ~(w in {w for w in a if any(w in D(m) for m in nat)})) = L.member_diff
+        if w in A:
+            wa: w in A
+            k0 = au(0, w)
+            u0: w in U(0) = by(k0, wa)
+            if w in {w for w in a if any(w in D(m) for m in nat)}:
+                we: w in {w for w in a if any(w in D(m) for m in nat)}
+                e1: any(w in D(m) for m in nat) = by(auto, me, we)
+                m, hm = choose(e1)
+                k1 = au(m, w)
+                um: w in U(m) = by(k1, wa)
+                k2 = md(m)
+                bad: False = by(auto, k2, hm, um)
+            ne: ~(w in {w for w in a if any(w in D(m) for m in nat)}) = by(auto, bad)
+            g1: w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) = by(auto, mg, u0, ne)
+        sub: implies(w in A, w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) = auto
+    for M in setfams:
+        if sigma_algebra(M) & all(implies(B in R, B in M) for B in sets):
+            hm: sigma_algebra(M) & all(implies(B in R, B in M) for B in sets)
+            sg: sigma_algebra(M) = L.conjD1(hm)
+            rm: all(implies(B in R, B in M) for B in sets) = L.conjD2(hm)
+            sd = L.sigma_algebra_def(sg)
+            un = L.conjD2(L.conjD2(sd))
+            for m in nat:
+                sr2: all(S(m)(n) in R for n in nat) = L.conjD1(hS(m))
+                for n in nat:
+                    a1: S(m)(n) in R = sr2
+                    a2 = rm(S(m)(n))
+                    sm: S(m)(n) in M = by(a2, a1)
+                sms: all(S(m)(n) in M for n in nat) = sm
+                k1 = un(S(m))
+                um: U(m) in M = by(k1, sms)
+            for m in nat:
+                dm: D(m) in M = L.measure_sigma_diff(sg, um, um)
+            dms: all(D(m) in M for m in nat) = dm
+            k2 = un(lambda m: D(m))
+            em: {w for w in a if any(w in D(m) for m in nat)} in M = by(k2, dms)
+            u0m: U(0) in M = um
+            gm: diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in M = L.measure_sigma_diff(sg, u0m, em)
+        gen0: implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in M) = auto
+    gen: all(implies(sigma_algebra(M) & all(implies(B in R, B in M) for B in sets), diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in M) for M in setfams) = gen0
+    qg = q3(diff(U(0), {w for w in a if any(w in D(m) for m in nat)}))
+    gc: diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in caratheodory_sets(outer_sets(R, p), outer_value(R, p)) = by(qg, gen)
+    for w in a:
+        mg2: (w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) == ((w in U(0)) & ~(w in {w for w in a if any(w in D(m) for m in nat)})) = L.member_diff
+        mu: (w in U(0)) == any(w in S(0)(n) for n in nat) = L.member_collect
+        if w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)}):
+            wg: w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)})
+            u00: w in U(0) = by(auto, mg2, wg)
+            ex0: any(w in S(0)(n) for n in nat) = by(auto, mu, u00)
+        g0c: implies(w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)}), any(w in S(0)(n) for n in nat)) = auto
+    for m in nat:
+        a0 = hS(m)
+        sr3: all(S(m)(n) in R for n in nat) = L.conjD1(a0)
+        bd3: all(psum(lambda n: p(S(m)(n)), k) <= outer_value(R, p, A) + power(real(1) / 2, m) for k in nat) = L.conjD2(L.conjD2(a0))
+        for w in a:
+            mg3: (w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) == ((w in U(0)) & ~(w in {w for w in a if any(w in D(m) for m in nat)})) = L.member_diff
+            me3: (w in {w for w in a if any(w in D(m) for m in nat)}) == any(w in D(k) for k in nat) = L.member_collect
+            md3: (w in D(m)) == ((w in U(0)) & ~(w in U(m))) = L.member_diff
+            mum: (w in U(m)) == any(w in S(m)(n) for n in nat) = L.member_collect
+            if w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)}):
+                wg3: w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)})
+                u03: w in U(0) = by(auto, mg3, wg3)
+                if ~(w in U(m)):
+                    nu: ~(w in U(m))
+                    dd: w in D(m) = by(auto, md3, u03, nu)
+                    ex5: any(w in D(k) for k in nat) = by(dd, witness=m)
+                    bad5: False = by(auto, me3, mg3, wg3, ex5)
+                um3: w in U(m) = by(auto, bad5)
+                ex6: any(w in S(m)(n) for n in nat) = by(auto, mum, um3)
+            gmc: implies(w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)}), any(w in S(m)(n) for n in nat)) = auto
+        cvm: all(implies(w in diff(U(0), {w for w in a if any(w in D(m) for m in nat)}), any(w in S(m)(n) for n in nat)) for w in a) = gmc
+        cl = extend_cover_le(h, sr3, cvm, bd3)
+        go: diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in outer_sets(R, p) = L.conjD1(cl)
+        gv: outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) <= outer_value(R, p, A) + power(real(1) / 2, m) = L.conjD2(cl)
+    gout: diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in outer_sets(R, p) = go(0)
+    mig: (diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in outer_sets(R, p) & caratheodory_sets(outer_sets(R, p), outer_value(R, p))) == ((diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in outer_sets(R, p)) & (diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in caratheodory_sets(outer_sets(R, p), outer_value(R, p)))) = L.member_inter_iff
+    gx: diff(U(0), {w for w in a if any(w in D(m) for m in nat)}) in extension_sets(R, p) = by(auto, gout, gc, mig, ed)
+    mono: outer_value(R, p, A) <= outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) = L.measure_mono(mx, hA, gx, sub)
+    if ~(outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) <= outer_value(R, p, A)):
+        no: ~(outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) <= outer_value(R, p, A))
+        ep: 0 < outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) - outer_value(R, p, A) = linarith(no)
+        lt1: real(1) / 2 < 1 = linarith
+        ar = L.real_arch_pow_inv(ep, lt1)
+        m, hm = choose(ar)
+        g1: outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) <= outer_value(R, p, A) + power(real(1) / 2, m) = gv(m)
+        bad9: False = linarith(g1, hm)
+    le9: outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) <= outer_value(R, p, A) = by(auto, bad9)
+    ev: outer_value(R, p, diff(U(0), {w for w in a if any(w in D(m) for m in nat)})) == outer_value(R, p, A) = linarith(le9, mono)
+    c1 = L.conjI(gen, L.conjI(gx, L.conjI(sub, ev)))
+    return by(c1, witness=diff(U(0), {w for w in a if any(w in D(m) for m in nat)}))
+
+@theorem(theory='measure_extension')
+def extend_length_agrees(B: Set[real]):
+    "The real measure agrees with the length on the half-open intervals."
+    h = given(B in half_open_sets)
+    show((B in real_measurable_sets) & (real_measure(B) == stieltjes_value(Fn[real, real](lambda u: u))(B)))
+    x1 = extend_half_elim(h)
+    x, y1 = choose(x1)
+    y, z1 = choose(y1)
+    xy: x <= y = L.conjD1(z1)
+    eb: B == {t for t in real if (x < t) & (t <= y)} = L.conjD2(z1)
+    hr = extend_half_real(xy)
+    r1: {t for t in real if (x < t) & (t <= y)} in real_measurable_sets = L.conjD1(hr)
+    r2: real_measure({t for t in real if (x < t) & (t <= y)}) == y - x = L.conjD2(hr)
+    sv: stieltjes_value(Fn[real, real](lambda u: u))({t for t in real if (x < t) & (t <= y)}) == y - x = extend_stieltjes_value(xy)
+    a1: B in real_measurable_sets = by(eb, r1)
+    a2: real_measure({t for t in real if (x < t) & (t <= y)}) == stieltjes_value(Fn[real, real](lambda u: u))({t for t in real if (x < t) & (t <= y)}) = linarith(r2, sv)
+    a3: real_measure(B) == stieltjes_value(Fn[real, real](lambda u: u))(B) = by(eb, a2)
+    return L.conjI(a1, a3)
+
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_length_generated(A: Set[real]):
+    "For F x = x the extension and the real measure have the same Borel sets, with the same values."
+    gen = given(all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), A in M) for M in realsetfams))
+    show(((A in real_measurable_sets) == (A in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u))))) & implies(A in real_measurable_sets, real_measure(A) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(A)))
+    pm = stieltjes_premeasure(extend_length_function())
+    for B in realsets:
+        if B in half_open_sets:
+            hB: B in half_open_sets
+            ag = extend_length_agrees(hB)
+        ag0: implies(B in half_open_sets, (B in real_measurable_sets) & (real_measure(B) == stieltjes_value(Fn[real, real](lambda u: u))(B))) = auto
+    ag1: all(implies(B in half_open_sets, (B in real_measurable_sets) & (real_measure(B) == stieltjes_value(Fn[real, real](lambda u: u))(B))) for B in realsets) = ag0
+
+    def Vn(n: nat):
+        return {t for t in real if (-of_nat(n) < t) & (t <= of_nat(n))}
+
+    for n in nat:
+        vm = extend_half_any(-of_nat(n), of_nat(n))
+    vr: all(Vn(n) in half_open_sets for n in nat) = vm
+    for w in real:
+        a9: any(abs(w) + 1 <= of_nat(n) for n in nat) = L.real_arch_simple
+        n, hn = choose(a9)
+        mc: (w in Vn(n)) == ((-of_nat(n) < w) & (w <= of_nat(n))) = L.member_collect
+        in1: (-of_nat(n) < w) & (w <= of_nat(n)) = linarith(hn)
+        wv: w in Vn(n) = by(auto, mc, in1)
+        ex: any(w in Vn(k) for k in nat) = by(wv, witness=n)
+    cov: all(any(w in Vn(n) for n in nat) for w in real) = ex
+    both = L.conjI(vr, cov)
+    sf: any(all(V(n) in half_open_sets for n in nat) & all(any(w in V(n) for n in nat) for w in real) for V in realsetseqs) = by(both, witness=Vn)
+    im: is_measure(real_measurable_sets, real_measure) = L.is_measure_real_measure
+    u = premeasure_extension_unique(pm, im, ag1, sf, gen)
+    return u
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_length(A: Set[real]):
+    "For F x = x every set of the extension has that real measure. The other direction, that every set of finite real measure is one of the extension, needs a cover of null sets by intervals, which the imported gauge integral does not give. Tao, Theorem 1.7.9."
+    hA = given(A in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u))))
+    show((A in real_measurable_sets) & (real_measure(A) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(A)))
+    pm = stieltjes_premeasure(extend_length_function())
+    px = premeasure_extension(pm)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u))), outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))) = L.conjD1(L.conjD2(px))
+    hu = extend_hull(pm, hA)
+    G, hG = choose(hu)
+    ggen: all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), G in M) for M in realsetfams) = L.conjD1(hG)
+    gx: G in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u))) = L.conjD1(L.conjD2(hG))
+    ag: all(implies(w in A, w in G) for w in real) = L.conjD1(L.conjD2(L.conjD2(hG)))
+    gv: outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(G) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(A) = L.conjD2(L.conjD2(L.conjD2(hG)))
+    nx: diff(G, A) in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u))) = L.measure_diff(mx, gx, hA)
+    for w in real:
+        md: (w in diff(G, A)) == ((w in G) & ~(w in A)) = L.member_diff
+        if w in A:
+            wa: w in A
+            k0 = ag(w)
+            wg: w in G = by(k0, wa)
+        d1: ~((w in A) & (w in diff(G, A))) = by(auto, md)
+        d2: (w in G) == ((w in A) | (w in diff(G, A))) = by(auto, md, wg)
+    ad = L.measure_two(mx, hA, nx, d1, d2)
+    sum0: outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(G) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(A) + outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(diff(G, A)) = L.conjD2(ad)
+    nz: outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(diff(G, A)) == 0 = linarith(sum0, gv)
+    hv = extend_hull(pm, nx)
+    K, hK = choose(hv)
+    kgen: all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), K in M) for M in realsetfams) = L.conjD1(hK)
+    kx: K in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u))) = L.conjD1(L.conjD2(hK))
+    nk: all(implies(w in diff(G, A), w in K) for w in real) = L.conjD1(L.conjD2(L.conjD2(hK)))
+    kv: outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(K) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(diff(G, A)) = L.conjD2(L.conjD2(L.conjD2(hK)))
+    ug = lebesgue_stieltjes_length_generated(ggen)
+    uk = lebesgue_stieltjes_length_generated(kgen)
+    eg: (G in real_measurable_sets) == (G in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))) = L.conjD1(ug)
+    gr: G in real_measurable_sets = by(auto, eg, gx)
+    gi = L.conjD2(ug)
+    gm: real_measure(G) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(G) = by(gi, gr)
+    ek: (K in real_measurable_sets) == (K in extension_sets(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))) = L.conjD1(uk)
+    kr: K in real_measurable_sets = by(auto, ek, kx)
+    ki = L.conjD2(uk)
+    km: real_measure(K) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(K) = by(ki, kr)
+    mk: (K in real_measurable_sets) == real_measurable(K) = L.measure_real_in
+    mg: (G in real_measurable_sets) == real_measurable(G) = L.measure_real_in
+    krm: real_measurable(K) = by(auto, mk, kr)
+    grm: real_measurable(G) = by(auto, mg, gr)
+    khm = L.measure_real_value(krm)
+    ghm: has_real_measure(G, real_measure(G)) = L.measure_real_value(grm)
+    k0z: real_measure(K) == 0 = linarith(km, kv, nz)
+    khz: has_real_measure(K, 0) = by(k0z, khm)
+    nq: has_real_measure(K, 0) == real_negligible(K) = L.real_negligible_measure_0
+    kneg: real_negligible(K) = by(auto, nq, khz)
+    ks: diff(G, A) <= K = L.subsetI(nk)
+    rs = L.real_negligible_subset(kneg, ks)
+    nneg: real_negligible(diff(G, A)) = rs
+    hdd = L.has_real_measure_diff_real_negligible(ghm, nneg)
+    for w in real:
+        md2: (w in diff(G, A)) == ((w in G) & ~(w in A)) = L.member_diff
+        md3: (w in diff(G, diff(G, A))) == ((w in G) & ~(w in diff(G, A))) = L.member_diff
+        if w in A:
+            wa2: w in A
+            k4 = ag(w)
+            wg2: w in G = by(k4, wa2)
+        ee: (w in diff(G, diff(G, A))) == (w in A) = by(auto, md2, md3, wg2)
+    eqa: diff(G, diff(G, A)) == A = L.member_ext(ee)
+    ahm: has_real_measure(A, real_measure(G)) = by(eqa, hdd)
+    am: real_measure(A) == real_measure(G) = L.real_measure_unique(ahm)
+    mb: real_measurable(A) == any(has_real_measure(A, m) for m in real) = L.real_measurable_def
+    exm: any(has_real_measure(A, m) for m in real) = by(ahm, witness=real_measure(G))
+    arm: real_measurable(A) = by(auto, mb, exm)
+    ma: (A in real_measurable_sets) == real_measurable(A) = L.measure_real_in
+    ain: A in real_measurable_sets = by(auto, ma, arm)
+    val: real_measure(A) == outer_value(half_open_sets, stieltjes_value(Fn[real, real](lambda u: u)))(A) = linarith(am, gm, gv)
+    return L.conjI(ain, val)
+
+@theorem(theory='measure_extension')
+def extend_point_cover(t: real, x: real, n: nat):
+    show(implies((x - 1 < t) & (t <= x - power(real(1) / 2, n)), any((x - power(real(1) / 2, k) < t) & (t <= x - power(real(1) / 2, k + 1)) for k in nat)))
+    match n:
+        case 0:
+            if (x - 1 < t) & (t <= x - power(real(1) / 2, 0)):
+                h: (x - 1 < t) & (t <= x - power(real(1) / 2, 0))
+                p0: power(real(1) / 2, 0) == 1 = ring
+                bad: False = linarith(L.conjD1(h), L.conjD2(h), p0)
+                r: any((x - power(real(1) / 2, k) < t) & (t <= x - power(real(1) / 2, k + 1)) for k in nat) = by(auto, bad)
+        case Suc(j):
+            ih = extend_point_cover(t=t, x=x, n=j)
+            sk: Suc(j) == j + 1 = linarith
+            if (x - 1 < t) & (t <= x - power(real(1) / 2, Suc(j))):
+                h: (x - 1 < t) & (t <= x - power(real(1) / 2, Suc(j)))
+                if t <= x - power(real(1) / 2, j):
+                    le: t <= x - power(real(1) / 2, j)
+                    both = L.conjI(L.conjD1(h), le)
+                    r1: any((x - power(real(1) / 2, k) < t) & (t <= x - power(real(1) / 2, k + 1)) for k in nat) = by(ih, both)
+                else:
+                    nle: ~(t <= x - power(real(1) / 2, j))
+                    lt: x - power(real(1) / 2, j) < t = linarith(nle)
+                    pe: power(real(1) / 2, Suc(j)) == power(real(1) / 2, j + 1) == power(real(1) / 2, j + 1) = by(sk, L.eq_refl)
+                    up: t <= x - power(real(1) / 2, j + 1) = linarith(L.conjD2(h), pe)
+                    q = L.conjI(lt, up)
+                    r2: any((x - power(real(1) / 2, k) < t) & (t <= x - power(real(1) / 2, k + 1)) for k in nat) = by(q, witness=j)
+
+
+@theorem(theory='measure_extension')
+def extend_tele(v: Fn[nat, real], n: nat):
+    show(psum(lambda k: v(k + 1) - v(k), n) == v(n) - v(0))
+    match n:
+        case 0:
+            z: psum(lambda k: v(k + 1) - v(k), 0) == 0 = L.psum_def_1
+            r: psum(lambda k: v(k + 1) - v(k), 0) == v(0) - v(0) = linarith(z)
+        case Suc(j):
+            ih = extend_tele(v=v, n=j)
+            sk: Suc(j) == j + 1 = linarith
+            s: psum(lambda k: v(k + 1) - v(k), Suc(j)) == psum(lambda k: v(k + 1) - v(k), j) + (v(j + 1) - v(j)) = L.psum_def_2
+            e: v(Suc(j)) == v(j + 1) == v(j + 1) = by(sk, L.eq_refl)
+            s2: psum(lambda k: v(k + 1) - v(k), j + 1) == psum(lambda k: v(k + 1) - v(k), Suc(j)) == psum(lambda k: v(k + 1) - v(k), Suc(j)) = by(sk, L.eq_refl)
+            r: psum(lambda k: v(k + 1) - v(k), j + 1) == v(j + 1) - v(0) = linarith(ih, s, s2)
+
+
+@theorem(theory='measure_extension')
+def extend_stieltjes_point(F: Fn[real, real], x: real):
+    "A point has the jump of F there: F x minus the limit of F from the left. Tao, Theorem 1.7.9."
+    h = given(stieltjes_function(F))
+    show((insert(x, Set[real]()) in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) == F(x) - sup({v for v in real if any((t < x) & (v == F(t)) for t in real)})))
+    mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(extend_stieltjes_parts(h))
+    pm = stieltjes_premeasure(h)
+    om = is_outer_measure_outer_value(pm)
+    lm = lebesgue_stieltjes_measure(h)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(lm)
+    hv: all(implies(c <= d, ({t for t in real if (c < t) & (t <= d)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c < t) & (t <= d)}) == F(d) - F(c))) for c in real for d in real) = L.conjD2(lm)
+    ed: extension_sets(half_open_sets, stieltjes_value(F)) == outer_sets(half_open_sets, stieltjes_value(F)) & caratheodory_sets(outer_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.extension_sets_def
+    half: 0 < real(1) / 2 = linarith
+    for n in nat:
+        pp: 0 < power(real(1) / 2, n) = L.real_pow_lt(half)
+        p1: power(real(1) / 2, n + 1) == power(real(1) / 2, n) * power(real(1) / 2, 1) = L.real_pow_add
+        p2: power(real(1) / 2, 1) == real(1) / 2 = L.real_pow_1
+        p3: power(real(1) / 2, n + 1) == power(real(1) / 2, n) * (real(1) / 2) = by(p2, p1)
+    p0: power(real(1) / 2, 0) == 1 = ring
+
+    def S(n: nat):
+        return {t for t in real if (x - power(real(1) / 2, n) < t) & (t <= x - power(real(1) / 2, n + 1))}
+
+    def B(n: nat):
+        return {t for t in real if (x - 1 < t) & (t <= x - power(real(1) / 2, n))}
+
+    for n in nat:
+        sh = extend_half_any(x - power(real(1) / 2, n), x - power(real(1) / 2, n + 1))
+        bh = extend_half_any(x - 1, x - power(real(1) / 2, n))
+    sr: all(S(n) in half_open_sets for n in nat) = sh
+    br: all(B(n) in half_open_sets for n in nat) = bh
+    for n in nat:
+        sb: S(n) in half_open_sets = sr
+        bb: B(n) in half_open_sets = br
+        cs = extend_outer_cuts(pm, bb)
+    bc: all(B(n) in caratheodory_sets(outer_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) for n in nat) = cs
+    for w in real:
+        cU: (w in {w for w in real if any(w in B(n) for n in nat)}) == any(w in B(n) for n in nat) = L.member_collect
+    bcu: {w for w in real if any(w in B(n) for n in nat)} in caratheodory_sets(outer_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = extend_car_countable(om, bc, cU)
+    for t in real:
+        cB: (t in {w for w in real if any(w in B(n) for n in nat)}) == any(t in B(n) for n in nat) = L.member_collect
+        cQ: (t in {w for w in real if (x - 1 < w) & (w < x)}) == ((x - 1 < t) & (t < x)) = L.member_collect
+        for n in nat:
+            mb: (t in B(n)) == ((x - 1 < t) & (t <= x - power(real(1) / 2, n))) = L.member_collect
+        if any(t in B(n) for n in nat):
+            e1: any(t in B(n) for n in nat)
+            n, hn = choose(e1)
+            mm = mb(n)
+            k1: (x - 1 < t) & (t <= x - power(real(1) / 2, n)) = by(auto, mm, hn)
+            k2: 0 < power(real(1) / 2, n) = pp
+            k3: (x - 1 < t) & (t < x) = linarith(L.conjD1(k1), L.conjD2(k1), k2)
+        if (x - 1 < t) & (t < x):
+            e2: (x - 1 < t) & (t < x)
+            dp: 0 < x - t = linarith(L.conjD2(e2))
+            hl1: real(1) / 2 < 1 = linarith
+            ar = L.real_arch_pow_inv(dp, hl1)
+            m, hm = choose(ar)
+            k4: (x - 1 < t) & (t <= x - power(real(1) / 2, m)) = linarith(L.conjD1(e2), hm)
+            mm2 = mb(m)
+            k5: t in B(m) = by(auto, mm2, k4)
+            e3: any(t in B(n) for n in nat) = by(k5, witness=m)
+        ee: (t in {w for w in real if any(w in B(n) for n in nat)}) == (t in {w for w in real if (x - 1 < w) & (w < x)}) = by(auto, cB, cQ, k3, e3)
+    eu: {w for w in real if any(w in B(n) for n in nat)} == {w for w in real if (x - 1 < w) & (w < x)} = L.member_ext(ee)
+    qc: {w for w in real if (x - 1 < w) & (w < x)} in caratheodory_sets(outer_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = by(eu, bcu)
+    for v in real:
+        mv: (v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}) == any((t < x) & (v == F(t)) for t in real) = L.member_collect
+        if v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}:
+            vin: v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}
+            e4: any((t < x) & (v == F(t)) for t in real) = by(auto, mv, vin)
+            t, ht = choose(e4)
+            tx: t <= x = linarith(L.conjD1(ht))
+            m3 = mono(t, x)
+            ft: F(t) <= F(x) = by(m3, tx)
+            res: v <= F(x) = linarith(L.conjD2(ht), ft)
+        bl: implies(v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}, v <= F(x)) = auto
+    for t in real:
+        mv2: (F(t) in {v for v in real if any((s < x) & (v == F(s)) for s in real)}) == any((s < x) & (F(t) == F(s)) for s in real) = L.member_collect
+        if t < x:
+            tl: t < x
+            rf: F(t) == F(t) = auto
+            c1 = L.conjI(tl, rf)
+            e5: any((s < x) & (F(t) == F(s)) for s in real) = by(c1, witness=t)
+            im1: F(t) in {v for v in real if any((s < x) & (v == F(s)) for s in real)} = by(auto, mv2, e5)
+        mm3: implies(t < x, F(t) in {v for v in real if any((s < x) & (v == F(s)) for s in real)}) = auto
+    x1: x - 1 < x = linarith
+    in1 = mm3(x - 1)
+    ex1: F(x - 1) in {v for v in real if any((t < x) & (v == F(t)) for t in real)} = by(in1, x1)
+    if {v for v in real if any((t < x) & (v == F(t)) for t in real)} == Set[real]():
+        es: {v for v in real if any((t < x) & (v == F(t)) for t in real)} == Set[real]()
+        x5: F(x - 1) in Set[real]() = by(es, ex1)
+        em: ~(F(x - 1) in Set[real]()) = L.member_empty
+        bad2: False = by(auto, x5, em)
+    ne2: ~({v for v in real if any((t < x) & (v == F(t)) for t in real)} == Set[real]()) = by(auto, bad2)
+    for n in nat:
+        p7: 0 < power(real(1) / 2, n) = pp
+        lt: x - power(real(1) / 2, n) < x = linarith(p7)
+        k6 = mm3(x - power(real(1) / 2, n))
+        fin: F(x - power(real(1) / 2, n)) in {v for v in real if any((t < x) & (v == F(t)) for t in real)} = by(k6, lt)
+        rr: F(x - power(real(1) / 2, n)) <= F(x - power(real(1) / 2, n)) = auto
+        up: F(x - power(real(1) / 2, n)) <= sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) = L.real_le_sup(fin, rr, bl)
+    for n in nat:
+        p8: 0 < power(real(1) / 2, n) = pp
+        p9: power(real(1) / 2, n + 1) == power(real(1) / 2, n) * (real(1) / 2) = p3
+        le1: x - power(real(1) / 2, n) <= x - power(real(1) / 2, n + 1) = linarith(p9, p8)
+        sv: stieltjes_value(F, S(n)) == F(x - power(real(1) / 2, n + 1)) - F(x - power(real(1) / 2, n)) = extend_stieltjes_value(le1)
+    for n in nat:
+        for i in nat:
+            if i < n:
+                il: i < n
+                q: stieltjes_value(F, S(i)) == F(x - power(real(1) / 2, i + 1)) - F(x - power(real(1) / 2, i)) = sv
+        pc: psum(lambda i: stieltjes_value(F, S(i)), n) == psum(lambda i: F(x - power(real(1) / 2, i + 1)) - F(x - power(real(1) / 2, i)), n) = L.psum_cong(q)
+        tl: psum(lambda i: F(x - power(real(1) / 2, i + 1)) - F(x - power(real(1) / 2, i)), n) == F(x - power(real(1) / 2, n)) - F(x - power(real(1) / 2, 0)) = extend_tele(v=lambda i: F(x - power(real(1) / 2, i)), n=n)
+        f0: F(x - power(real(1) / 2, 0)) == F(x - 1) == F(x - 1) = by(p0, L.eq_refl)
+        u1: F(x - power(real(1) / 2, n)) <= sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) = up
+        bd: psum(lambda i: stieltjes_value(F, S(i)), n) <= sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) - F(x - 1) = linarith(pc, tl, f0, u1)
+    bds: all(psum(lambda i: stieltjes_value(F, S(i)), n) <= sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) - F(x - 1) for n in nat) = bd
+    for t in real:
+        cQ2: (t in {w for w in real if (x - 1 < w) & (w < x)}) == ((x - 1 < t) & (t < x)) = L.member_collect
+        for n in nat:
+            ms: (t in S(n)) == ((x - power(real(1) / 2, n) < t) & (t <= x - power(real(1) / 2, n + 1))) = L.member_collect
+        if t in {w for w in real if (x - 1 < w) & (w < x)}:
+            tq: t in {w for w in real if (x - 1 < w) & (w < x)}
+            e6: (x - 1 < t) & (t < x) = by(auto, cQ2, tq)
+            dp2: 0 < x - t = linarith(L.conjD2(e6))
+            hl2: real(1) / 2 < 1 = linarith
+            ar2 = L.real_arch_pow_inv(dp2, hl2)
+            m, hm = choose(ar2)
+            k7: (x - 1 < t) & (t <= x - power(real(1) / 2, m)) = linarith(L.conjD1(e6), hm)
+            pc1 = extend_point_cover(t=t, x=x, n=m)
+            k8: any((x - power(real(1) / 2, k) < t) & (t <= x - power(real(1) / 2, k + 1)) for k in nat) = by(pc1, k7)
+            k, hk = choose(k8)
+            mk = ms(k)
+            k9: t in S(k) = by(auto, mk, hk)
+            k10: any(t in S(n) for n in nat) = by(k9, witness=k)
+        cv0: implies(t in {w for w in real if (x - 1 < w) & (w < x)}, any(t in S(n) for n in nat)) = auto
+    cv: all(implies(t in {w for w in real if (x - 1 < w) & (w < x)}, any(t in S(n) for n in nat)) for t in real) = cv0
+    cl = extend_cover_le(pm, sr, cv, bds)
+    qo: {w for w in real if (x - 1 < w) & (w < x)} in outer_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(cl)
+    qv: outer_value(half_open_sets, stieltjes_value(F))({w for w in real if (x - 1 < w) & (w < x)}) <= sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) - F(x - 1) = L.conjD2(cl)
+    miq: ({w for w in real if (x - 1 < w) & (w < x)} in outer_sets(half_open_sets, stieltjes_value(F)) & caratheodory_sets(outer_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F)))) == (({w for w in real if (x - 1 < w) & (w < x)} in outer_sets(half_open_sets, stieltjes_value(F))) & ({w for w in real if (x - 1 < w) & (w < x)} in caratheodory_sets(outer_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))))) = L.member_inter_iff
+    qx: {w for w in real if (x - 1 < w) & (w < x)} in extension_sets(half_open_sets, stieltjes_value(F)) = by(auto, qo, qc, miq, ed)
+    xx1: x - 1 <= x = linarith
+    w0 = hv(x - 1, x)
+    w1: ({t for t in real if (x - 1 < t) & (t <= x)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x - 1 < t) & (t <= x)}) == F(x) - F(x - 1)) = by(w0, xx1)
+    wx: {t for t in real if (x - 1 < t) & (t <= x)} in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(w1)
+    wv: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x - 1 < t) & (t <= x)}) == F(x) - F(x - 1) = L.conjD2(w1)
+    for t in real:
+        mW: (t in {t for t in real if (x - 1 < t) & (t <= x)}) == ((x - 1 < t) & (t <= x)) = L.member_collect
+        mQ: (t in {w for w in real if (x - 1 < w) & (w < x)}) == ((x - 1 < t) & (t < x)) = L.member_collect
+        mI: (t in insert(x, Set[real]())) == ((t == x) | (t in Set[real]())) = L.member_insert
+        em: ~(t in Set[real]()) = L.member_empty
+        md: (t in diff({t for t in real if (x - 1 < t) & (t <= x)}, {w for w in real if (x - 1 < w) & (w < x)})) == ((t in {t for t in real if (x - 1 < t) & (t <= x)}) & ~(t in {w for w in real if (x - 1 < w) & (w < x)})) = L.member_diff
+        if (x - 1 < t) & (t <= x):
+            a1: (x - 1 < t) & (t <= x)
+            if ~(t < x):
+                nt: ~(t < x)
+                te: t == x = linarith(nt, L.conjD2(a1))
+            t9: (t < x) | (t == x) = by(auto, te)
+        if t == x:
+            tq2: t == x
+            a2: (x - 1 < t) & ((t <= x) & ~(t < x)) = linarith(tq2)
+        ee1: (t in insert(x, Set[real]())) == (t in diff({t for t in real if (x - 1 < t) & (t <= x)}, {w for w in real if (x - 1 < w) & (w < x)})) = by(auto, mW, mQ, mI, em, md, t9, a2)
+        d1: ~((t in {w for w in real if (x - 1 < w) & (w < x)}) & (t in insert(x, Set[real]()))) = by(auto, mQ, mI, em)
+        d2: (t in {t for t in real if (x - 1 < t) & (t <= x)}) == ((t in {w for w in real if (x - 1 < w) & (w < x)}) | (t in insert(x, Set[real]()))) = by(auto, mW, mQ, mI, em, t9, a2)
+        sub1: implies(t in insert(x, Set[real]()), t <= x) = by(auto, mI, em)
+    ie: insert(x, Set[real]()) == diff({t for t in real if (x - 1 < t) & (t <= x)}, {w for w in real if (x - 1 < w) & (w < x)}) = L.member_ext(ee1)
+    pin: diff({t for t in real if (x - 1 < t) & (t <= x)}, {w for w in real if (x - 1 < w) & (w < x)}) in extension_sets(half_open_sets, stieltjes_value(F)) = L.measure_diff(mx, wx, qx)
+    px: insert(x, Set[real]()) in extension_sets(half_open_sets, stieltjes_value(F)) = by(ie, pin)
+    tw = L.measure_two(mx, qx, px, d1, d2)
+    tv: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x - 1 < t) & (t <= x)}) == outer_value(half_open_sets, stieltjes_value(F))({w for w in real if (x - 1 < w) & (w < x)}) + outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) = L.conjD2(tw)
+    low: F(x) - sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) <= outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) = linarith(tv, wv, qv)
+    for y in real:
+        if y < x:
+            yl: y < x
+            yle: y <= x = linarith(yl)
+            y0 = hv(y, x)
+            y1: ({t for t in real if (y < t) & (t <= x)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (y < t) & (t <= x)}) == F(x) - F(y)) = by(y0, yle)
+            for s in real:
+                mI3: (s in insert(x, Set[real]())) == ((s == x) | (s in Set[real]())) = L.member_insert
+                em3: ~(s in Set[real]()) = L.member_empty
+                mY: (s in {t for t in real if (y < t) & (t <= x)}) == ((y < s) & (s <= x)) = L.member_collect
+                if s in insert(x, Set[real]()):
+                    si: s in insert(x, Set[real]())
+                    se: s == x = by(auto, mI3, em3, si)
+                    sy: (y < s) & (s <= x) = linarith(se, yl)
+                    sm: s in {t for t in real if (y < t) & (t <= x)} = by(auto, mY, sy)
+                sub2: implies(s in insert(x, Set[real]()), s in {t for t in real if (y < t) & (t <= x)}) = auto
+            subs: all(implies(s in insert(x, Set[real]()), s in {t for t in real if (y < t) & (t <= x)}) for s in real) = sub2
+            mo = L.measure_mono(mx, px, L.conjD1(y1), subs)
+            r9: F(y) <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) = linarith(mo, L.conjD2(y1))
+        ub9: implies(y < x, F(y) <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]()))) = auto
+    for v in real:
+        mv5: (v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}) == any((t < x) & (v == F(t)) for t in real) = L.member_collect
+        if v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}:
+            vin5: v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}
+            e7: any((t < x) & (v == F(t)) for t in real) = by(auto, mv5, vin5)
+            t, ht = choose(e7)
+            u9 = ub9(t)
+            ft9: F(t) <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) = by(u9, L.conjD1(ht))
+            res9: v <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) = linarith(L.conjD2(ht), ft9)
+        bl9: implies(v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}, v <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]()))) = auto
+    ub10: all(implies(v in {v for v in real if any((t < x) & (v == F(t)) for t in real)}, v <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]()))) for v in real) = bl9
+    lsl: sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) <= F(x) - outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) = L.real_sup_le(ne2, ub10)
+    val: outer_value(half_open_sets, stieltjes_value(F))(insert(x, Set[real]())) == F(x) - sup({v for v in real if any((t < x) & (v == F(t)) for t in real)}) = linarith(low, lsl)
+    return L.conjI(px, val)
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_closed_interval(F: Fn[real, real], a: real, b: real):
+    "The closed interval [a, b] has measure F b minus the left limit of F at a. Tao, Theorem 1.7.9."
+    h = given(stieltjes_function(F))
+    hab = given(a <= b)
+    show(({t for t in real if (a <= t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t <= b)}) == F(b) - sup({v for v in real if any((t < a) & (v == F(t)) for t in real)})))
+
+    lm = lebesgue_stieltjes_measure(h)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(lm)
+    hv: all(implies(c <= d, ({t for t in real if (c < t) & (t <= d)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c < t) & (t <= d)}) == F(d) - F(c))) for c in real for d in real) = L.conjD2(lm)
+    w0 = hv(a, b)
+    w1: ({t for t in real if (a < t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a)) = by(w0, hab)
+    wx: {t for t in real if (a < t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(w1)
+    pa = extend_stieltjes_point(h, x=a)
+    px: insert(a, Set[real]()) in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(pa)
+    pv: outer_value(half_open_sets, stieltjes_value(F))(insert(a, Set[real]())) == F(a) - sup({v for v in real if any((t < a) & (v == F(t)) for t in real)}) = L.conjD2(pa)
+    for t in real:
+        mC: (t in {t for t in real if (a <= t) & (t <= b)}) == ((a <= t) & (t <= b)) = L.member_collect
+        mW: (t in {t for t in real if (a < t) & (t <= b)}) == ((a < t) & (t <= b)) = L.member_collect
+        mI: (t in insert(a, Set[real]())) == ((t == a) | (t in Set[real]())) = L.member_insert
+        em: ~(t in Set[real]()) = L.member_empty
+        if t == a:
+            ta: t == a
+            k1: (a <= t) & ((t <= b) & ~(a < t)) = linarith(ta, hab)
+        if (a <= t) & (t <= b):
+            c1: (a <= t) & (t <= b)
+            if ~(a < t):
+                na: ~(a < t)
+                te: t == a = linarith(na, L.conjD1(c1))
+            k2: (t == a) | (a < t) = by(auto, te)
+        if (a < t) & (t <= b):
+            c2: (a < t) & (t <= b)
+            k3: (a <= t) & (t <= b) = linarith(L.conjD1(c2), L.conjD2(c2))
+        d1: ~((t in insert(a, Set[real]())) & (t in {t for t in real if (a < t) & (t <= b)})) = by(auto, mI, em, mW, k1)
+        d2: (t in {t for t in real if (a <= t) & (t <= b)}) == ((t in insert(a, Set[real]())) | (t in {t for t in real if (a < t) & (t <= b)})) = by(auto, mC, mW, mI, em, k1, k2, k3)
+    tw = L.measure_two(mx, px, wx, d1, d2)
+    cx: {t for t in real if (a <= t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(tw)
+    cv: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t <= b)}) == outer_value(half_open_sets, stieltjes_value(F))(insert(a, Set[real]())) + outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t <= b)}) = L.conjD2(tw)
+    val: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t <= b)}) == F(b) - sup({v for v in real if any((t < a) & (v == F(t)) for t in real)}) = linarith(cv, pv, L.conjD2(w1))
+    return L.conjI(cx, val)
+
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_open_interval(F: Fn[real, real], a: real, b: real):
+    "The open interval (a, b) has measure the left limit of F at b minus F a. Tao, Theorem 1.7.9."
+    h = given(stieltjes_function(F))
+    hab = given(a < b)
+    show(({t for t in real if (a < t) & (t < b)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t < b)}) == sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) - F(a)))
+
+    lm = lebesgue_stieltjes_measure(h)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(lm)
+    hv: all(implies(c <= d, ({t for t in real if (c < t) & (t <= d)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c < t) & (t <= d)}) == F(d) - F(c))) for c in real for d in real) = L.conjD2(lm)
+    le: a <= b = linarith(hab)
+    w0 = hv(a, b)
+    w1: ({t for t in real if (a < t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a)) = by(w0, le)
+    wx: {t for t in real if (a < t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(w1)
+    pb = extend_stieltjes_point(h, x=b)
+    px: insert(b, Set[real]()) in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(pb)
+    pv: outer_value(half_open_sets, stieltjes_value(F))(insert(b, Set[real]())) == F(b) - sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) = L.conjD2(pb)
+    ox0: diff({t for t in real if (a < t) & (t <= b)}, insert(b, Set[real]())) in extension_sets(half_open_sets, stieltjes_value(F)) = L.measure_diff(mx, wx, px)
+    for t in real:
+        mO: (t in {t for t in real if (a < t) & (t < b)}) == ((a < t) & (t < b)) = L.member_collect
+        mW: (t in {t for t in real if (a < t) & (t <= b)}) == ((a < t) & (t <= b)) = L.member_collect
+        mI: (t in insert(b, Set[real]())) == ((t == b) | (t in Set[real]())) = L.member_insert
+        em: ~(t in Set[real]()) = L.member_empty
+        md: (t in diff({t for t in real if (a < t) & (t <= b)}, insert(b, Set[real]()))) == ((t in {t for t in real if (a < t) & (t <= b)}) & ~(t in insert(b, Set[real]()))) = L.member_diff
+        if t == b:
+            tb: t == b
+            k1: (a < t) & ((t <= b) & ~(t < b)) = linarith(tb, hab)
+        if (a < t) & (t <= b):
+            c2: (a < t) & (t <= b)
+            if ~(t < b):
+                nb: ~(t < b)
+                te: t == b = linarith(nb, L.conjD2(c2))
+            k2: (t == b) | (t < b) = by(auto, te)
+        if (a < t) & (t < b):
+            c3: (a < t) & (t < b)
+            k3: (a < t) & ((t <= b) & ~(t == b)) = linarith(L.conjD1(c3), L.conjD2(c3))
+        ee: (t in diff({t for t in real if (a < t) & (t <= b)}, insert(b, Set[real]()))) == (t in {t for t in real if (a < t) & (t < b)}) = by(auto, mO, mW, mI, em, md, k1, k2, k3)
+        d1: ~((t in {t for t in real if (a < t) & (t < b)}) & (t in insert(b, Set[real]()))) = by(auto, mO, mI, em, k1)
+        d2: (t in {t for t in real if (a < t) & (t <= b)}) == ((t in {t for t in real if (a < t) & (t < b)}) | (t in insert(b, Set[real]()))) = by(auto, mO, mW, mI, em, k1, k2, k3)
+    eo: diff({t for t in real if (a < t) & (t <= b)}, insert(b, Set[real]())) == {t for t in real if (a < t) & (t < b)} = L.member_ext(ee)
+    ox: {t for t in real if (a < t) & (t < b)} in extension_sets(half_open_sets, stieltjes_value(F)) = by(eo, ox0)
+    tw = L.measure_two(mx, ox, px, d1, d2)
+    cv: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t <= b)}) == outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t < b)}) + outer_value(half_open_sets, stieltjes_value(F))(insert(b, Set[real]())) = L.conjD2(tw)
+    val: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a < t) & (t < b)}) == sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) - F(a) = linarith(cv, pv, L.conjD2(w1))
+    return L.conjI(ox, val)
+
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_closed_open_interval(F: Fn[real, real], a: real, b: real):
+    "The interval [a, b) has measure the left limit of F at b minus the left limit at a. Tao, Theorem 1.7.9."
+    h = given(stieltjes_function(F))
+    hab = given(a <= b)
+    show(({t for t in real if (a <= t) & (t < b)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t < b)}) == sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) - sup({v for v in real if any((t < a) & (v == F(t)) for t in real)})))
+
+    lm = lebesgue_stieltjes_measure(h)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(lm)
+    ci = lebesgue_stieltjes_closed_interval(h, hab)
+    wx: {t for t in real if (a <= t) & (t <= b)} in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(ci)
+    pb = extend_stieltjes_point(h, x=b)
+    px: insert(b, Set[real]()) in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(pb)
+    pv: outer_value(half_open_sets, stieltjes_value(F))(insert(b, Set[real]())) == F(b) - sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) = L.conjD2(pb)
+    ox0: diff({t for t in real if (a <= t) & (t <= b)}, insert(b, Set[real]())) in extension_sets(half_open_sets, stieltjes_value(F)) = L.measure_diff(mx, wx, px)
+    for t in real:
+        mO: (t in {t for t in real if (a <= t) & (t < b)}) == ((a <= t) & (t < b)) = L.member_collect
+        mW: (t in {t for t in real if (a <= t) & (t <= b)}) == ((a <= t) & (t <= b)) = L.member_collect
+        mI: (t in insert(b, Set[real]())) == ((t == b) | (t in Set[real]())) = L.member_insert
+        em: ~(t in Set[real]()) = L.member_empty
+        md: (t in diff({t for t in real if (a <= t) & (t <= b)}, insert(b, Set[real]()))) == ((t in {t for t in real if (a <= t) & (t <= b)}) & ~(t in insert(b, Set[real]()))) = L.member_diff
+        if t == b:
+            tb: t == b
+            k1: (a <= t) & ((t <= b) & ~(t < b)) = linarith(tb, hab)
+        if (a <= t) & (t <= b):
+            c2: (a <= t) & (t <= b)
+            if ~(t < b):
+                nb: ~(t < b)
+                te: t == b = linarith(nb, L.conjD2(c2))
+            k2: (t == b) | (t < b) = by(auto, te)
+        if (a <= t) & (t < b):
+            c3: (a <= t) & (t < b)
+            k3: (a <= t) & ((t <= b) & ~(t == b)) = linarith(L.conjD1(c3), L.conjD2(c3))
+        ee: (t in diff({t for t in real if (a <= t) & (t <= b)}, insert(b, Set[real]()))) == (t in {t for t in real if (a <= t) & (t < b)}) = by(auto, mO, mW, mI, em, md, k1, k2, k3)
+        d1: ~((t in {t for t in real if (a <= t) & (t < b)}) & (t in insert(b, Set[real]()))) = by(auto, mO, mI, em, k1)
+        d2: (t in {t for t in real if (a <= t) & (t <= b)}) == ((t in {t for t in real if (a <= t) & (t < b)}) | (t in insert(b, Set[real]()))) = by(auto, mO, mW, mI, em, k1, k2, k3)
+    eo: diff({t for t in real if (a <= t) & (t <= b)}, insert(b, Set[real]())) == {t for t in real if (a <= t) & (t < b)} = L.member_ext(ee)
+    ox: {t for t in real if (a <= t) & (t < b)} in extension_sets(half_open_sets, stieltjes_value(F)) = by(eo, ox0)
+    tw = L.measure_two(mx, ox, px, d1, d2)
+    cv: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t <= b)}) == outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t < b)}) + outer_value(half_open_sets, stieltjes_value(F))(insert(b, Set[real]())) = L.conjD2(tw)
+    val: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (a <= t) & (t < b)}) == sup({v for v in real if any((t < b) & (v == F(t)) for t in real)}) - sup({v for v in real if any((t < a) & (v == F(t)) for t in real)}) = linarith(cv, pv, L.conjD2(ci))
+    return L.conjI(ox, val)
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_borel(F: Fn[real, real], A: Set[real]):
+    "Every Borel set is measurable for the Lebesgue-Stieltjes measure. Tao, Exercise 1.7.10."
+    h = given(stieltjes_function(F))
+    hA = given(A in borel_reals)
+    show(A in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))))
+    lm = lebesgue_stieltjes_measure(h)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(lm)
+    hv: all(implies(c <= d, ({t for t in real if (c < t) & (t <= d)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c < t) & (t <= d)}) == F(d) - F(c))) for c in real for d in real) = L.conjD2(lm)
+    sa = L.sigma_algebra_measurable_sets(mx)
+    se: sigma_algebra(measurable_sets(extension_sets(half_open_sets, stieltjes_value(F)))) = sa
+    md: measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) == {E for E in realsets if all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), E & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets)} = L.measurable_sets_def
+    sd = L.sigma_algebra_def(se)
+    cu: all(implies(all(S(n) in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for n in nat), {x for x in real if any(x in S(n) for n in nat)} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F)))) for S in realsetseqs) = L.conjD2(L.conjD2(sd))
+    for c in real:
+        def T(n: nat):
+            return {t for t in real if (c - of_nat(n) < t) & (t <= c)}
+
+        for n in nat:
+            nn: 0 <= of_nat(n) = linarith
+            le: c - of_nat(n) <= c = linarith(nn)
+            v0 = hv(c - of_nat(n), c)
+            v1: ({t for t in real if (c - of_nat(n) < t) & (t <= c)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (c - of_nat(n) < t) & (t <= c)}) == F(c) - F(c - of_nat(n))) = by(v0, le)
+            tm: T(n) in extension_sets(half_open_sets, stieltjes_value(F)) = L.conjD1(v1)
+            for B in realsets:
+                if B in extension_sets(half_open_sets, stieltjes_value(F)):
+                    bm: B in extension_sets(half_open_sets, stieltjes_value(F))
+                    ib = L.measure_inter(mx, tm, bm)
+                    cut: T(n) & B in extension_sets(half_open_sets, stieltjes_value(F)) = ib
+                c0: implies(B in extension_sets(half_open_sets, stieltjes_value(F)), T(n) & B in extension_sets(half_open_sets, stieltjes_value(F))) = auto
+            cA: all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), T(n) & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets) = c0
+            mc: (T(n) in {E for E in realsets if all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), E & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets)}) == all(implies(B in extension_sets(half_open_sets, stieltjes_value(F)), T(n) & B in extension_sets(half_open_sets, stieltjes_value(F))) for B in realsets) = L.member_collect
+            tc: T(n) in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) = by(auto, md, mc, cA)
+        tcs: all(T(n) in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for n in nat) = tc
+        ut0 = cu(T)
+        ut: {x for x in real if any(x in T(n) for n in nat)} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) = by(ut0, tcs)
+        for x in real:
+            cU: (x in {x for x in real if any(x in T(n) for n in nat)}) == any(x in T(n) for n in nat) = L.member_collect
+            cH: (x in {w for w in real if w <= c}) == (x <= c) = L.member_collect
+            for n in nat:
+                mt: (x in T(n)) == ((c - of_nat(n) < x) & (x <= c)) = L.member_collect
+            if any(x in T(n) for n in nat):
+                e1: any(x in T(n) for n in nat)
+                n, hn = choose(e1)
+                m1 = mt(n)
+                k1: (c - of_nat(n) < x) & (x <= c) = by(auto, m1, hn)
+                k2: x <= c = L.conjD2(k1)
+            if x <= c:
+                xc: x <= c
+                ar: any(c - x + 1 <= of_nat(n) for n in nat) = L.real_arch_simple
+                n, hn2 = choose(ar)
+                k3: (c - of_nat(n) < x) & (x <= c) = linarith(hn2, xc)
+                m2 = mt(n)
+                k4: x in T(n) = by(auto, m2, k3)
+                e2: any(x in T(n) for n in nat) = by(k4, witness=n)
+            ee: (x in {x for x in real if any(x in T(n) for n in nat)}) == (x in {w for w in real if w <= c}) = by(auto, cU, cH, k2, e2)
+        eu: {x for x in real if any(x in T(n) for n in nat)} == {w for w in real if w <= c} = L.member_ext(ee)
+        hl: {w for w in real if w <= c} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) = by(eu, ut)
+    hls: all({w for w in real if w <= c} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for c in real) = hl
+    rd: random_var(measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))), lambda x: x) == all({w for w in real if w <= c} in measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))) for c in real) = L.random_var_def
+    rv: random_var(measurable_sets(extension_sets(half_open_sets, stieltjes_value(F))), lambda x: x) = by(auto, rd, hls)
+    bl = L.borel_least(se, rv, hA)
+    return bl
+
+@theorem(theory='measure_extension')
+def extend_point_cover_right(t: real, x: real, n: nat):
+    show(implies((x + power(real(1) / 2, n) < t) & (t <= x + 1), any((x + power(real(1) / 2, k + 1) < t) & (t <= x + power(real(1) / 2, k)) for k in nat)))
+    match n:
+        case 0:
+            if (x + power(real(1) / 2, 0) < t) & (t <= x + 1):
+                h: (x + power(real(1) / 2, 0) < t) & (t <= x + 1)
+                p0: power(real(1) / 2, 0) == 1 = ring
+                bad: False = linarith(L.conjD1(h), L.conjD2(h), p0)
+                r: any((x + power(real(1) / 2, k + 1) < t) & (t <= x + power(real(1) / 2, k)) for k in nat) = by(auto, bad)
+        case Suc(j):
+            ih = extend_point_cover_right(t=t, x=x, n=j)
+            sk: Suc(j) == j + 1 = linarith
+            if (x + power(real(1) / 2, Suc(j)) < t) & (t <= x + 1):
+                h: (x + power(real(1) / 2, Suc(j)) < t) & (t <= x + 1)
+                if x + power(real(1) / 2, j) < t:
+                    lt: x + power(real(1) / 2, j) < t
+                    both = L.conjI(lt, L.conjD2(h))
+                    r1: any((x + power(real(1) / 2, k + 1) < t) & (t <= x + power(real(1) / 2, k)) for k in nat) = by(ih, both)
+                else:
+                    nlt: ~(x + power(real(1) / 2, j) < t)
+                    up: t <= x + power(real(1) / 2, j) = linarith(nlt)
+                    pe: power(real(1) / 2, Suc(j)) == power(real(1) / 2, j + 1) == power(real(1) / 2, j + 1) = by(sk, L.eq_refl)
+                    lo: x + power(real(1) / 2, j + 1) < t = linarith(L.conjD1(h), pe)
+                    q = L.conjI(lo, up)
+                    r2: any((x + power(real(1) / 2, k + 1) < t) & (t <= x + power(real(1) / 2, k)) for k in nat) = by(q, witness=j)
+
+
+@theorem(theory='measure_extension')
+def extend_cdf_split(D: Set[Set[real]], k: Fn[Set[real], real], a: real, b: real, c: real):
+    hm = given(is_measure(D, k))
+    hfin = given(all(implies(a <= b, {t for t in real if (a < t) & (t <= b)} in D) for a in real for b in real))
+    hab = given(a <= b)
+    hbc = given(b <= c)
+    show(k({t for t in real if (a < t) & (t <= c)}) == k({t for t in real if (a < t) & (t <= b)}) + k({t for t in real if (b < t) & (t <= c)}))
+    f1 = hfin(a, b)
+    f2 = hfin(b, c)
+    m1: {t for t in real if (a < t) & (t <= b)} in D = by(f1, hab)
+    m2: {t for t in real if (b < t) & (t <= c)} in D = by(f2, hbc)
+    for t in real:
+        c1: (t in {t for t in real if (a < t) & (t <= b)}) == ((a < t) & (t <= b)) = L.member_collect
+        c2: (t in {t for t in real if (b < t) & (t <= c)}) == ((b < t) & (t <= c)) = L.member_collect
+        c3: (t in {t for t in real if (a < t) & (t <= c)}) == ((a < t) & (t <= c)) = L.member_collect
+        if (a < t) & (t <= b):
+            u1: (a < t) & (t <= b)
+            k1: ((a < t) & (t <= c)) & ~(b < t) = linarith(L.conjD1(u1), L.conjD2(u1), hbc)
+        if (b < t) & (t <= c):
+            u2: (b < t) & (t <= c)
+            k2: (a < t) & (t <= c) = linarith(L.conjD1(u2), L.conjD2(u2), hab)
+        if (a < t) & (t <= c):
+            u3: (a < t) & (t <= c)
+            if ~(t <= b):
+                nb: ~(t <= b)
+                bl: b < t = linarith(nb)
+            k3: (t <= b) | (b < t) = by(auto, bl)
+        d1: ~((t in {t for t in real if (a < t) & (t <= b)}) & (t in {t for t in real if (b < t) & (t <= c)})) = by(auto, c1, c2, k1)
+        d2: (t in {t for t in real if (a < t) & (t <= c)}) == ((t in {t for t in real if (a < t) & (t <= b)}) | (t in {t for t in real if (b < t) & (t <= c)})) = by(auto, c1, c2, c3, k1, k2, k3)
+    tw = L.measure_two(hm, m1, m2, d1, d2)
+    return L.conjD2(tw)
+
+
+@theorem(theory='measure_extension')
+def extend_cdf_increment(D: Set[Set[real]], k: Fn[Set[real], real], F: Fn[real, real], a: real, b: real):
+    hm = given(is_measure(D, k))
+    hfin = given(all(implies(a <= b, {t for t in real if (a < t) & (t <= b)} in D) for a in real for b in real))
+    hF = given(all(F(u) == (k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})) for u in real))
+    hab = given(a <= b)
+    show(k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a))
+    fa: F(a) == (k({t for t in real if (0 < t) & (t <= a)}) if 0 <= a else -k({t for t in real if (a < t) & (t <= 0)})) = hF
+    fb: F(b) == (k({t for t in real if (0 < t) & (t <= b)}) if 0 <= b else -k({t for t in real if (b < t) & (t <= 0)})) = hF
+    z: 0 <= 0 = linarith
+    if 0 <= a:
+        ha: 0 <= a
+        hb: 0 <= b = linarith(ha, hab)
+        ea: F(a) == k({t for t in real if (0 < t) & (t <= a)}) = by(fa, ha, L.if_P)
+        eb: F(b) == k({t for t in real if (0 < t) & (t <= b)}) = by(fb, hb, L.if_P)
+        s1 = extend_cdf_split(hm, hfin, ha, hab)
+        r1: k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a) = linarith(s1, ea, eb)
+    else:
+        na: ~(0 <= a)
+        a0: a <= 0 = linarith(na)
+        ea2: F(a) == -k({t for t in real if (a < t) & (t <= 0)}) = by(fa, na, L.if_not_P)
+        if 0 <= b:
+            hb2: 0 <= b
+            eb2: F(b) == k({t for t in real if (0 < t) & (t <= b)}) = by(fb, hb2, L.if_P)
+            s2 = extend_cdf_split(hm, hfin, a0, hb2)
+            r2: k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a) = linarith(s2, ea2, eb2)
+        else:
+            nb: ~(0 <= b)
+            b0: b <= 0 = linarith(nb)
+            eb3: F(b) == -k({t for t in real if (b < t) & (t <= 0)}) = by(fb, nb, L.if_not_P)
+            s3 = extend_cdf_split(hm, hfin, hab, b0)
+            r3: k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a) = linarith(s3, ea2, eb3)
+        r4: k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a) = by(auto, r2, r3)
+    return by(auto, r1, r4)
+
+
+@theorem(theory='measure_extension')
+def extend_cdf_stieltjes(D: Set[Set[real]], k: Fn[Set[real], real], F: Fn[real, real]):
+    hm = given(is_measure(D, k))
+    hfin = given(all(implies(a <= b, {t for t in real if (a < t) & (t <= b)} in D) for a in real for b in real))
+    hF = given(all(F(u) == (k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})) for u in real))
+    show(stieltjes_function(F))
+    for a in real:
+        for b in real:
+            if a <= b:
+                ab: a <= b
+                inc = extend_cdf_increment(hm, hfin, hF, ab)
+                f1 = hfin(a, b)
+                m1: {t for t in real if (a < t) & (t <= b)} in D = by(f1, ab)
+                nn = L.measure_nonneg(hm, m1)
+                le: F(a) <= F(b) = linarith(inc, nn)
+            mono0: implies(a <= b, F(a) <= F(b)) = auto
+    mono: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = mono0
+    for x in real:
+        for e in real:
+            if 0 < e:
+                he: 0 < e
+                half: 0 < (real(1) / 2) = linarith
+                p0: power(real(1) / 2, 0) == 1 = ring
+                for n in nat:
+                    pp: 0 < power(real(1) / 2, n) = L.real_pow_lt(half)
+                    p1: power(real(1) / 2, n + 1) == power(real(1) / 2, n) * power(real(1) / 2, 1) = L.real_pow_add
+                    p2: power(real(1) / 2, 1) == (real(1) / 2) = L.real_pow_1
+                    p3: power(real(1) / 2, n + 1) == power(real(1) / 2, n) * (real(1) / 2) = by(p2, p1)
+                def Sq(n: nat):
+                    return {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))}
+
+                for n in nat:
+                    w0: Sq(n) == Sq(n) = auto
+                    w1: any(Y == Sq(n) for Y in realsets) = by(w0, witness=Sq(n))
+                sk: any(all(Q(n) == Sq(n) for n in nat) for Q in realsetseqs) = by(L.skolem_thm, w1)
+                Q, hQ = choose(sk)
+                for n in nat:
+                    h9: 0 < power(real(1) / 2, n) = pp
+                    h10: power(real(1) / 2, n + 1) == power(real(1) / 2, n) * (real(1) / 2) = p3
+                    le: x + power(real(1) / 2, n + 1) <= x + power(real(1) / 2, n) = linarith(h9, h10)
+                    qe: Q(n) == {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))} = hQ
+                    f2 = hfin(x + power(real(1) / 2, n + 1), x + power(real(1) / 2, n))
+                    md: {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))} in D = by(f2, le)
+                    qm: Q(n) in D = by(qe, md)
+                    inc = extend_cdf_increment(hm, hfin, hF, le)
+                    qv: k(Q(n)) == F(x + power(real(1) / 2, n)) - F(x + power(real(1) / 2, n + 1)) = by(qe, inc)
+                qms: all(Q(n) in D for n in nat) = qm
+                for i in nat:
+                    for j in nat:
+                        for t in real:
+                            if (t in Q(i)) & (t in Q(j)):
+                                both: (t in Q(i)) & (t in Q(j))
+                                for n in nat:
+                                    qe2: Q(n) == {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))} = hQ
+                                    cm: (t in {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))}) == ((x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))) = L.member_collect
+                                    mb: (t in Q(n)) == ((x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))) = by(qe2, cm)
+                                bi: t in Q(i) = L.conjD1(both)
+                                bj: t in Q(j) = L.conjD2(both)
+                                mi = mb(i)
+                                mj = mb(j)
+                                ri: (x + power(real(1) / 2, i + 1) < t) & (t <= x + power(real(1) / 2, i)) = by(auto, mi, bi)
+                                rj: (x + power(real(1) / 2, j + 1) < t) & (t <= x + power(real(1) / 2, j)) = by(auto, mj, bj)
+                                h0: 0 <= (real(1) / 2) = linarith
+                                h1: (real(1) / 2) <= 1 = linarith
+                                if i < j:
+                                    ij: i < j
+                                    s1: i + 1 <= j = linarith(ij)
+                                    an = L.real_pow_mono_inv(h0, h1, s1)
+                                    bad1: False = linarith(an, L.conjD1(ri), L.conjD2(rj))
+                                if j < i:
+                                    ji: j < i
+                                    s2: j + 1 <= i = linarith(ji)
+                                    an2 = L.real_pow_mono_inv(h0, h1, s2)
+                                    bad2: False = linarith(an2, L.conjD1(rj), L.conjD2(ri))
+                                if ~(i < j) & ~(j < i):
+                                    nn2: ~(i < j) & ~(j < i)
+                                    q1: i == j = linarith(L.conjD1(nn2), L.conjD2(nn2))
+                                eq: i == j = by(auto, bad1, bad2, q1)
+                            d0: implies((t in Q(i)) & (t in Q(j)), i == j) = auto
+                disj: all(implies((t in Q(i)) & (t in Q(j)), i == j) for i in nat for j in nat for t in real) = d0
+                for n in nat:
+                    for i in nat:
+                        if i < n:
+                            il: i < n
+                            q3: k(Q(i)) == F(x + power(real(1) / 2, i)) - F(x + power(real(1) / 2, i + 1)) = qv
+                            q4: k(Q(i)) == -F(x + power(real(1) / 2, i + 1)) - -F(x + power(real(1) / 2, i)) = linarith(q3)
+                    pc: psum(lambda i: k(Q(i)), n) == psum(lambda i: -F(x + power(real(1) / 2, i + 1)) - -F(x + power(real(1) / 2, i)), n) = L.psum_cong(q4)
+                    tl: psum(lambda i: -F(x + power(real(1) / 2, i + 1)) - -F(x + power(real(1) / 2, i)), n) == -F(x + power(real(1) / 2, n)) - -F(x + power(real(1) / 2, 0)) = extend_tele(v=lambda i: -F(x + power(real(1) / 2, i)), n=n)
+                    f0: F(x + power(real(1) / 2, 0)) == F(x + 1) == F(x + 1) = by(p0, L.eq_refl)
+                    sv: psum(lambda i: k(Q(i)), n) == F(x + 1) - F(x + power(real(1) / 2, n)) = linarith(pc, tl, f0)
+                    h11: 0 < power(real(1) / 2, n) = pp
+                    xl: x <= x + power(real(1) / 2, n) = linarith(h11)
+                    mm = mono(x, x + power(real(1) / 2, n))
+                    fm: F(x) <= F(x + power(real(1) / 2, n)) = by(mm, xl)
+                    bd: psum(lambda i: k(Q(i)), n) <= F(x + 1) - F(x) = linarith(sv, fm)
+                bds: all(psum(lambda i: k(Q(i)), n) <= F(x + 1) - F(x) for n in nat) = bd
+                mc = L.measure_count(hm, qms, disj, bds)
+                lim0 = L.conjD2(mc)
+                for t in real:
+                    cU: (t in {w for w in real if any(w in Q(n) for n in nat)}) == any(t in Q(n) for n in nat) = L.member_collect
+                    cX: (t in {t for t in real if (x < t) & (t <= x + 1)}) == ((x < t) & (t <= x + 1)) = L.member_collect
+                    for n in nat:
+                        qe3: Q(n) == {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))} = hQ
+                        cm3: (t in {t for t in real if (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))}) == ((x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))) = L.member_collect
+                        mb3: (t in Q(n)) == ((x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n))) = by(qe3, cm3)
+                    if any(t in Q(n) for n in nat):
+                        e1: any(t in Q(n) for n in nat)
+                        n, hn = choose(e1)
+                        m3 = mb3(n)
+                        r5: (x + power(real(1) / 2, n + 1) < t) & (t <= x + power(real(1) / 2, n)) = by(auto, m3, hn)
+                        a1: 0 < power(real(1) / 2, n + 1) = pp
+                        h0b: 0 <= (real(1) / 2) = linarith
+                        h1b: (real(1) / 2) <= 1 = linarith
+                        z0: 0 <= n = linarith
+                        a2 = L.real_pow_mono_inv(h0b, h1b, z0)
+                        k5: (x < t) & (t <= x + 1) = linarith(L.conjD1(r5), L.conjD2(r5), a1, a2, p0)
+                    if (x < t) & (t <= x + 1):
+                        e2: (x < t) & (t <= x + 1)
+                        dp: 0 < t - x = linarith(L.conjD1(e2))
+                        hl1: (real(1) / 2) < 1 = linarith
+                        ar = L.real_arch_pow_inv(dp, hl1)
+                        m, hm2 = choose(ar)
+                        lt: x + power(real(1) / 2, m) < t = linarith(hm2)
+                        both2 = L.conjI(lt, L.conjD2(e2))
+                        pc1 = extend_point_cover_right(t=t, x=x, n=m)
+                        k8: any((x + power(real(1) / 2, j + 1) < t) & (t <= x + power(real(1) / 2, j)) for j in nat) = by(pc1, both2)
+                        j, hj = choose(k8)
+                        mj2 = mb3(j)
+                        k9: t in Q(j) = by(auto, mj2, hj)
+                        e3: any(t in Q(n) for n in nat) = by(k9, witness=j)
+                    ee: (t in {w for w in real if any(w in Q(n) for n in nat)}) == (t in {t for t in real if (x < t) & (t <= x + 1)}) = by(auto, cU, cX, k5, e3)
+                eu: {w for w in real if any(w in Q(n) for n in nat)} == {t for t in real if (x < t) & (t <= x + 1)} = L.member_ext(ee)
+                x1: x <= x + 1 = linarith
+                tot = extend_cdf_increment(hm, hfin, hF, x1)
+                uv: k({w for w in real if any(w in Q(n) for n in nat)}) == F(x + 1) - F(x) = by(eu, tot)
+                lim: seq_lim(psum(lambda i: k(Q(i))), F(x + 1) - F(x)) = by(uv, lim0)
+                sd: seq_lim(psum(lambda i: k(Q(i))), F(x + 1) - F(x)) == all(implies(0 < r, any(all(implies(N <= n, abs(psum(lambda i: k(Q(i)), n) - (F(x + 1) - F(x))) < r) for n in nat) for N in nat)) for r in real) = L.seq_lim_def
+                ev: all(implies(0 < r, any(all(implies(N <= n, abs(psum(lambda i: k(Q(i)), n) - (F(x + 1) - F(x))) < r) for n in nat) for N in nat)) for r in real) = by(auto, sd, lim)
+                ex: any(all(implies(N <= n, abs(psum(lambda i: k(Q(i)), n) - (F(x + 1) - F(x))) < e) for n in nat) for N in nat) = by(ev, he)
+                N, hN = choose(ex)
+                NN: N <= N = linarith
+                an3: abs(psum(lambda i: k(Q(i)), N) - (F(x + 1) - F(x))) < e = by(hN, NN)
+                svN = sv(N)
+                lt3: (abs(psum(lambda i: k(Q(i)), N) - (F(x + 1) - F(x))) < e) == ((-e < psum(lambda i: k(Q(i)), N) - (F(x + 1) - F(x))) & (psum(lambda i: k(Q(i)), N) - (F(x + 1) - F(x)) < e)) = L.real_abs_lt
+                nb3: (-e < psum(lambda i: k(Q(i)), N) - (F(x + 1) - F(x))) & (psum(lambda i: k(Q(i)), N) - (F(x + 1) - F(x)) < e) = by(auto, lt3, an3)
+                close: F(x + power(real(1) / 2, N)) < F(x) + e = linarith(L.conjD1(nb3), svN)
+                dpos: 0 < power(real(1) / 2, N) = pp
+                for y in real:
+                    if (x < y) & (y < x + power(real(1) / 2, N)):
+                        yy: (x < y) & (y < x + power(real(1) / 2, N))
+                        yl: y <= x + power(real(1) / 2, N) = linarith(L.conjD2(yy))
+                        my = mono(y, x + power(real(1) / 2, N))
+                        fy: F(y) <= F(x + power(real(1) / 2, N)) = by(my, yl)
+                        res: F(y) < F(x) + e = linarith(fy, close)
+                    yi: implies(x < y, implies(y < x + power(real(1) / 2, N), F(y) < F(x) + e)) = by(auto, res)
+                yall: all(implies(x < y, implies(y < x + power(real(1) / 2, N), F(y) < F(x) + e)) for y in real) = yi
+                both3 = L.conjI(dpos, yall)
+                dex: any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real) = by(both3, witness=power(real(1) / 2, N))
+            rc0: implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) = auto
+    rc: all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real) = rc0
+    sf: stieltjes_function(F) == (all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real)) = L.stieltjes_function_def
+    both4 = L.conjI(mono, rc)
+    fin: stieltjes_function(F) = by(auto, sf, both4)
+    return fin
+
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_converse(D: Set[Set[real]], k: Fn[Set[real], real]):
+    "A measure on the reals that is finite on bounded intervals is the Lebesgue-Stieltjes measure of an increasing right continuous function: they agree on the half open intervals and on every Borel set. Tao, Theorem 1.7.9."
+    hm = given(is_measure(D, k))
+    hfin = given(all(implies(a <= b, {t for t in real if (a < t) & (t <= b)} in D) for a in real for b in real))
+    show(any(stieltjes_function(F) & (all(implies(a <= b, k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a)) for a in real for b in real) & all(implies(all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), A in M) for M in realsetfams), ((A in D) == (A in extension_sets(half_open_sets, stieltjes_value(F)))) & implies(A in D, k(A) == outer_value(half_open_sets, stieltjes_value(F))(A))) for A in realsets)) for F in realfuns))
+    for u in real:
+        v0: (k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})) == (k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})) = auto
+        v1: any(z == (k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})) for z in real) = by(v0, witness=(k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})))
+    sk: any(all(F(u) == (k({t for t in real if (0 < t) & (t <= u)}) if 0 <= u else -k({t for t in real if (u < t) & (t <= 0)})) for u in real) for F in realfuns) = by(L.skolem_thm, v1)
+    F, hF = choose(sk)
+    h = extend_cdf_stieltjes(hm, hfin, hF)
+    for a in real:
+        for b in real:
+            if a <= b:
+                ab: a <= b
+                inc0 = extend_cdf_increment(hm, hfin, hF, ab)
+            inc1: implies(a <= b, k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a)) = auto
+    incs: all(implies(a <= b, k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a)) for a in real for b in real) = inc1
+    pm = stieltjes_premeasure(h)
+    for B in realsets:
+        if B in half_open_sets:
+            hB: B in half_open_sets
+            el = extend_half_elim(hB)
+            a, ha = choose(el)
+            b, hb = choose(ha)
+            ab2: a <= b = L.conjD1(hb)
+            be: B == {t for t in real if (a < t) & (t <= b)} = L.conjD2(hb)
+            f3 = hfin(a, b)
+            m3: {t for t in real if (a < t) & (t <= b)} in D = by(f3, ab2)
+            sv3: stieltjes_value(F, {t for t in real if (a < t) & (t <= b)}) == F(b) - F(a) = extend_stieltjes_value(ab2)
+            i3 = incs(a, b)
+            kv: k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a) = by(i3, ab2)
+            r6: k({t for t in real if (a < t) & (t <= b)}) == stieltjes_value(F, {t for t in real if (a < t) & (t <= b)}) = linarith(sv3, kv)
+            c6 = L.conjI(m3, r6)
+            ag9: (B in D) & (k(B) == stieltjes_value(F)(B)) = by(be, c6)
+        ag0: implies(B in half_open_sets, (B in D) & (k(B) == stieltjes_value(F)(B))) = auto
+    ag1: all(implies(B in half_open_sets, (B in D) & (k(B) == stieltjes_value(F)(B))) for B in realsets) = ag0
+
+    def Vn(n: nat):
+        return {t for t in real if (-of_nat(n) < t) & (t <= of_nat(n))}
+
+    for n in nat:
+        vm = extend_half_any(-of_nat(n), of_nat(n))
+    vr: all(Vn(n) in half_open_sets for n in nat) = vm
+    for w in real:
+        a9: any(abs(w) + 1 <= of_nat(n) for n in nat) = L.real_arch_simple
+        n, hn = choose(a9)
+        mc9: (w in Vn(n)) == ((-of_nat(n) < w) & (w <= of_nat(n))) = L.member_collect
+        in1: (-of_nat(n) < w) & (w <= of_nat(n)) = linarith(hn)
+        wv: w in Vn(n) = by(auto, mc9, in1)
+        ex9: any(w in Vn(j) for j in nat) = by(wv, witness=n)
+    cov: all(any(w in Vn(n) for n in nat) for w in real) = ex9
+    both5 = L.conjI(vr, cov)
+    sf9: any(all(V(n) in half_open_sets for n in nat) & all(any(w in V(n) for n in nat) for w in real) for V in realsetseqs) = by(both5, witness=Vn)
+    for A in realsets:
+        if all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), A in M) for M in realsetfams):
+            gen: all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), A in M) for M in realsetfams)
+            u9 = premeasure_extension_unique(pm, hm, ag1, sf9, gen)
+        g0: implies(all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), A in M) for M in realsetfams), ((A in D) == (A in extension_sets(half_open_sets, stieltjes_value(F)))) & implies(A in D, k(A) == outer_value(half_open_sets, stieltjes_value(F))(A))) = auto
+    gens: all(implies(all(implies(sigma_algebra(M) & all(implies(B in half_open_sets, B in M) for B in realsets), A in M) for M in realsetfams), ((A in D) == (A in extension_sets(half_open_sets, stieltjes_value(F)))) & implies(A in D, k(A) == outer_value(half_open_sets, stieltjes_value(F))(A))) for A in realsets) = g0
+    all9 = L.conjI(h, L.conjI(incs, gens))
+    return by(all9, witness=F)
+
+@theorem(theory='measure_extension')
+def extend_stieltjes_shift(F: Fn[real, real], G: Fn[real, real], c: real):
+    h = given(stieltjes_function(F))
+    hs = given(all(G(x) == F(x) + c for x in real))
+    show(stieltjes_function(G))
+    sf: stieltjes_function(F) == (all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real)) = L.stieltjes_function_def
+    pa: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) & all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real) = by(auto, sf, h)
+    mo: all(implies(u <= v, F(u) <= F(v)) for u in real for v in real) = L.conjD1(pa)
+    rc: all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real)) for x in real for e in real) = L.conjD2(pa)
+    for u in real:
+        for v in real:
+            if u <= v:
+                uv: u <= v
+                m = mo(u, v)
+                fm: F(u) <= F(v) = by(m, uv)
+                gu: G(u) == F(u) + c = hs
+                gv: G(v) == F(v) + c = hs
+                r: G(u) <= G(v) = linarith(fm, gu, gv)
+            g0: implies(u <= v, G(u) <= G(v)) = auto
+    gmo: all(implies(u <= v, G(u) <= G(v)) for u in real for v in real) = g0
+    for x in real:
+        for e in real:
+            if 0 < e:
+                he: 0 < e
+                q = rc(x, e)
+                ex: any((0 < d) & all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) for d in real) = by(q, he)
+                d, hd = choose(ex)
+                dp: 0 < d = L.conjD1(hd)
+                al: all(implies(x < y, implies(y < x + d, F(y) < F(x) + e)) for y in real) = L.conjD2(hd)
+                for y in real:
+                    if (x < y) & (y < x + d):
+                        yy: (x < y) & (y < x + d)
+                        z = al(y)
+                        y1: x < y = L.conjD1(yy)
+                        y2: y < x + d = L.conjD2(yy)
+                        fy: F(y) < F(x) + e = by(z, y1, y2)
+                        gy: G(y) == F(y) + c = hs
+                        gx: G(x) == F(x) + c = hs
+                        res: G(y) < G(x) + e = linarith(fy, gy, gx)
+                    yi: implies(x < y, implies(y < x + d, G(y) < G(x) + e)) = by(auto, res)
+                yall: all(implies(x < y, implies(y < x + d, G(y) < G(x) + e)) for y in real) = yi
+                both = L.conjI(dp, yall)
+                dex: any((0 < dd) & all(implies(x < y, implies(y < x + dd, G(y) < G(x) + e)) for y in real) for dd in real) = by(both, witness=d)
+            rc0: implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, G(y) < G(x) + e)) for y in real) for d in real)) = auto
+    grc: all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, G(y) < G(x) + e)) for y in real) for d in real)) for x in real for e in real) = rc0
+    sg: stieltjes_function(G) == (all(implies(u <= v, G(u) <= G(v)) for u in real for v in real) & all(implies(0 < e, any((0 < d) & all(implies(x < y, implies(y < x + d, G(y) < G(x) + e)) for y in real) for d in real)) for x in real for e in real)) = L.stieltjes_function_def
+    both2 = L.conjI(gmo, grc)
+    fin: stieltjes_function(G) = by(auto, sg, both2)
+    return fin
+
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_distribution(D: Set[Set[real]], k: Fn[Set[real], real], G: Fn[real, real]):
+    "The distribution function of a probability on the reals is increasing and right continuous, and its increments are the probabilities of the half open intervals. Tao, Theorem 1.7.9."
+    hm = given(is_measure(D, k))
+    hu = given({w for w in real if true} in D)
+    h1 = given(k({w for w in real if true}) == 1)
+    hl = given(all({t for t in real if t <= c} in D for c in real))
+    hG = given(all(G(c) == k({t for t in real if t <= c}) for c in real))
+    show(stieltjes_function(G) & all(implies(a <= b, k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a)) for a in real for b in real))
+    for a in real:
+        for b in real:
+            if a <= b:
+                ab: a <= b
+                m1: {t for t in real if t <= a} in D = hl
+                m2: {t for t in real if t <= b} in D = hl
+                md = L.measure_diff(hm, m2, m1)
+                for t in real:
+                    c1: (t in {t for t in real if t <= a}) == (t <= a) = L.member_collect
+                    c2: (t in {t for t in real if t <= b}) == (t <= b) = L.member_collect
+                    c3: (t in {t for t in real if (a < t) & (t <= b)}) == ((a < t) & (t <= b)) = L.member_collect
+                    cd: (t in diff({t for t in real if t <= b}, {t for t in real if t <= a})) == ((t in {t for t in real if t <= b}) & ~(t in {t for t in real if t <= a})) = L.member_diff
+                    if t <= a:
+                        u1: t <= a
+                        k1: (t <= b) & ~(a < t) = linarith(u1, ab)
+                    if (a < t) & (t <= b):
+                        u2: (a < t) & (t <= b)
+                        k2: (t <= b) & ~(t <= a) = linarith(L.conjD1(u2), L.conjD2(u2))
+                    if (t <= b) & ~(t <= a):
+                        u3: (t <= b) & ~(t <= a)
+                        k3: (a < t) & (t <= b) = linarith(L.conjD1(u3), L.conjD2(u3))
+                    e1: (t in diff({t for t in real if t <= b}, {t for t in real if t <= a})) == (t in {t for t in real if (a < t) & (t <= b)}) = by(auto, cd, c1, c2, c3, k2, k3)
+                    d1: ~((t in {t for t in real if t <= a}) & (t in {t for t in real if (a < t) & (t <= b)})) = by(auto, c1, c3, k1)
+                    d2: (t in {t for t in real if t <= b}) == ((t in {t for t in real if t <= a}) | (t in {t for t in real if (a < t) & (t <= b)})) = by(auto, c1, c2, c3, k1, k2, k3)
+                eq: diff({t for t in real if t <= b}, {t for t in real if t <= a}) == {t for t in real if (a < t) & (t <= b)} = L.member_ext(e1)
+                mh: {t for t in real if (a < t) & (t <= b)} in D = by(eq, md)
+                tw = L.measure_two(hm, m1, mh, d1, d2)
+                va: k({t for t in real if t <= b}) == k({t for t in real if t <= a}) + k({t for t in real if (a < t) & (t <= b)}) = L.conjD2(tw)
+                ga: G(a) == k({t for t in real if t <= a}) = hG
+                gb: G(b) == k({t for t in real if t <= b}) = hG
+                inc: k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a) = linarith(va, ga, gb)
+                both = L.conjI(mh, inc)
+            g0: implies(a <= b, ({t for t in real if (a < t) & (t <= b)} in D) & (k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a))) = auto
+    all0: all(implies(a <= b, ({t for t in real if (a < t) & (t <= b)} in D) & (k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a))) for a in real for b in real) = g0
+    for a in real:
+        for b in real:
+            if a <= b:
+                ab2: a <= b
+                q = all0(a, b)
+                q2: ({t for t in real if (a < t) & (t <= b)} in D) & (k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a)) = by(q, ab2)
+                q3: {t for t in real if (a < t) & (t <= b)} in D = L.conjD1(q2)
+                q4: k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a) = L.conjD2(q2)
+    hfin: all(implies(a <= b, {t for t in real if (a < t) & (t <= b)} in D) for a in real for b in real) = q3
+    incs: all(implies(a <= b, k({t for t in real if (a < t) & (t <= b)}) == G(b) - G(a)) for a in real for b in real) = q4
+    cv = lebesgue_stieltjes_converse(hm, hfin)
+    F, hF = choose(cv)
+    sfF: stieltjes_function(F) = L.conjD1(hF)
+    incF: all(implies(a <= b, k({t for t in real if (a < t) & (t <= b)}) == F(b) - F(a)) for a in real for b in real) = L.conjD1(L.conjD2(hF))
+    for x in real:
+        if 0 <= x:
+            p1: 0 <= x
+            a1 = incs(0, x)
+            a2 = incF(0, x)
+            b1: k({t for t in real if (0 < t) & (t <= x)}) == G(x) - G(0) = by(a1, p1)
+            b2: k({t for t in real if (0 < t) & (t <= x)}) == F(x) - F(0) = by(a2, p1)
+            r1: G(x) == F(x) + (G(0) - F(0)) = linarith(b1, b2)
+        else:
+            np: ~(0 <= x)
+            p2: x <= 0 = linarith(np)
+            a3 = incs(x, 0)
+            a4 = incF(x, 0)
+            b3: k({t for t in real if (x < t) & (t <= 0)}) == G(0) - G(x) = by(a3, p2)
+            b4: k({t for t in real if (x < t) & (t <= 0)}) == F(0) - F(x) = by(a4, p2)
+            r2: G(x) == F(x) + (G(0) - F(0)) = linarith(b3, b4)
+        sh0: G(x) == F(x) + (G(0) - F(0)) = by(auto, r1, r2)
+    shift: all(G(x) == F(x) + (G(0) - F(0)) for x in real) = sh0
+    pf = extend_stieltjes_shift(sfF, shift)
+    return L.conjI(pf, incs)
+
 
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
@@ -5399,4 +6625,84 @@ NEW = [
       'ty': 'thm',
       'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'S': "'a set"},
       'prop': 'is_measure D m ⟶ is_measure (cut_sets D S) (measure_within m S)'}),
+    ('is_measure_within', {'name': 'extend_length_function',
+      'ty': 'thm',
+      'vars': {},
+      'prop': 'stieltjes_function (λu. u)'}),
+    ('extend_length_function', {'name': 'extend_half_real',
+      'ty': 'thm',
+      'vars': {'x': 'real', 'y': 'real'},
+      'prop': 'x ≤ y ⟶ {t. x < t ∧ t ≤ y} ∈ real_measurable_sets ∧ real_measure ({t. x < t ∧ t ≤ y}) = y - x'}),
+    ('extend_half_real', {'name': 'extend_hull',
+      'ty': 'thm',
+      'vars': {'R': "'a set set", 'p': "'a set ⇒ real", 'A': "'a set"},
+      'prop': 'is_premeasure R p ⟶ A ∈ extension_sets R p ⟶ (∃G. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ G ∈ M) ∧ G ∈ extension_sets R p ∧ (∀w. w ∈ A ⟶ w ∈ G) ∧ outer_value R p G = outer_value R p A)'}),
+    ('extend_hull', {'name': 'extend_length_agrees',
+      'ty': 'thm',
+      'vars': {'B': 'real set'},
+      'prop': 'B ∈ half_open_sets ⟶ B ∈ real_measurable_sets ∧ real_measure B = stieltjes_value (λu. u) B'}),
+    ('extend_length_agrees', {'name': 'lebesgue_stieltjes_length_generated',
+      'ty': 'thm',
+      'vars': {'A': 'real set'},
+      'prop': '(∀M. sigma_algebra M ∧ (∀B. B ∈ half_open_sets ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ real_measurable_sets ⟷ A ∈ extension_sets half_open_sets (stieltjes_value (λu. u))) ∧ (A ∈ real_measurable_sets ⟶ real_measure A = outer_value half_open_sets (stieltjes_value (λu. u)) A)'}),
+    ('lebesgue_stieltjes_length_generated', {'name': 'lebesgue_stieltjes_length',
+      'ty': 'thm',
+      'vars': {'A': 'real set'},
+      'prop': 'A ∈ extension_sets half_open_sets (stieltjes_value (λu. u)) ⟶ A ∈ real_measurable_sets ∧ real_measure A = outer_value half_open_sets (stieltjes_value (λu. u)) A'}),
+    ('lebesgue_stieltjes_length', {'name': 'extend_point_cover',
+      'ty': 'thm',
+      'vars': {'t': 'real', 'x': 'real', 'n': 'nat'},
+      'prop': 'x - 1 < t ∧ t ≤ x - (1 / 2) ^ n ⟶ (∃k::nat. x - (1 / 2) ^ k < t ∧ t ≤ x - (1 / 2) ^ (k + 1))'}),
+    ('extend_point_cover', {'name': 'extend_tele',
+      'ty': 'thm',
+      'vars': {'v': 'nat ⇒ real', 'n': 'nat'},
+      'prop': 'psum (λk. v (k + 1) - v k) n = v n - v 0'}),
+    ('extend_tele', {'name': 'extend_stieltjes_point',
+      'ty': 'thm',
+      'vars': {'F': 'real ⇒ real', 'x': 'real'},
+      'prop': 'stieltjes_function F ⟶ {x} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({x}) = F x - sup ({v. ∃t. t < x ∧ v = F t})'}),
+    ('extend_stieltjes_point', {'name': 'lebesgue_stieltjes_closed_interval',
+      'ty': 'thm',
+      'vars': {'F': 'real ⇒ real', 'a': 'real', 'b': 'real'},
+      'prop': 'stieltjes_function F ⟶ a ≤ b ⟶ {t. a ≤ t ∧ t ≤ b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a ≤ t ∧ t ≤ b}) = F b - sup ({v. ∃t. t < a ∧ v = F t})'}),
+    ('lebesgue_stieltjes_closed_interval', {'name': 'lebesgue_stieltjes_open_interval',
+      'ty': 'thm',
+      'vars': {'F': 'real ⇒ real', 'a': 'real', 'b': 'real'},
+      'prop': 'stieltjes_function F ⟶ a < b ⟶ {t. a < t ∧ t < b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a < t ∧ t < b}) = sup ({v. ∃t. t < b ∧ v = F t}) - F a'}),
+    ('lebesgue_stieltjes_open_interval', {'name': 'lebesgue_stieltjes_closed_open_interval',
+      'ty': 'thm',
+      'vars': {'F': 'real ⇒ real', 'a': 'real', 'b': 'real'},
+      'prop': 'stieltjes_function F ⟶ a ≤ b ⟶ {t. a ≤ t ∧ t < b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a ≤ t ∧ t < b}) = sup ({v. ∃t. t < b ∧ v = F t}) - sup ({v. ∃t. t < a ∧ v = F t})'}),
+    ('lebesgue_stieltjes_closed_open_interval', {'name': 'lebesgue_stieltjes_borel',
+      'ty': 'thm',
+      'vars': {'F': 'real ⇒ real', 'A': 'real set'},
+      'prop': 'stieltjes_function F ⟶ A ∈ borel_reals ⟶ A ∈ measurable_sets (extension_sets half_open_sets (stieltjes_value F))'}),
+    ('lebesgue_stieltjes_borel', {'name': 'extend_point_cover_right',
+      'ty': 'thm',
+      'vars': {'t': 'real', 'x': 'real', 'n': 'nat'},
+      'prop': 'x + (1 / 2) ^ n < t ∧ t ≤ x + 1 ⟶ (∃k::nat. x + (1 / 2) ^ (k + 1) < t ∧ t ≤ x + (1 / 2) ^ k)'}),
+    ('extend_point_cover_right', {'name': 'extend_cdf_split',
+      'ty': 'thm',
+      'vars': {'D': 'real set set', 'k': 'real set ⇒ real', 'a': 'real', 'b': 'real', 'c': 'real'},
+      'prop': 'is_measure D k ⟶ (∀a1. ∀b1. a1 ≤ b1 ⟶ {t. a1 < t ∧ t ≤ b1} ∈ D) ⟶ a ≤ b ⟶ b ≤ c ⟶ k ({t. a < t ∧ t ≤ c}) = k ({t. a < t ∧ t ≤ b}) + k ({t. b < t ∧ t ≤ c})'}),
+    ('extend_cdf_split', {'name': 'extend_cdf_increment',
+      'ty': 'thm',
+      'vars': {'D': 'real set set', 'k': 'real set ⇒ real', 'F': 'real ⇒ real', 'a': 'real', 'b': 'real'},
+      'prop': 'is_measure D k ⟶ (∀a1. ∀b1. a1 ≤ b1 ⟶ {t. a1 < t ∧ t ≤ b1} ∈ D) ⟶ (∀u. F u = (if 0 ≤ u then k ({t. 0 < t ∧ t ≤ u}) else -(k ({t. u < t ∧ t ≤ 0})))) ⟶ a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = F b - F a'}),
+    ('extend_cdf_increment', {'name': 'extend_cdf_stieltjes',
+      'ty': 'thm',
+      'vars': {'D': 'real set set', 'k': 'real set ⇒ real', 'F': 'real ⇒ real'},
+      'prop': 'is_measure D k ⟶ (∀a. ∀b. a ≤ b ⟶ {t. a < t ∧ t ≤ b} ∈ D) ⟶ (∀u. F u = (if 0 ≤ u then k ({t. 0 < t ∧ t ≤ u}) else -(k ({t. u < t ∧ t ≤ 0})))) ⟶ stieltjes_function F'}),
+    ('extend_cdf_stieltjes', {'name': 'lebesgue_stieltjes_converse',
+      'ty': 'thm',
+      'vars': {'D': 'real set set', 'k': 'real set ⇒ real'},
+      'prop': 'is_measure D k ⟶ (∀a. ∀b. a ≤ b ⟶ {t. a < t ∧ t ≤ b} ∈ D) ⟶ (∃F. stieltjes_function F ∧ (∀a. ∀b. a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = F b - F a) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ half_open_sets ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ D ⟷ A ∈ extension_sets half_open_sets (stieltjes_value F)) ∧ (A ∈ D ⟶ k A = outer_value half_open_sets (stieltjes_value F) A)))'}),
+    ('lebesgue_stieltjes_converse', {'name': 'extend_stieltjes_shift',
+      'ty': 'thm',
+      'vars': {'F': 'real ⇒ real', 'G': 'real ⇒ real', 'c': 'real'},
+      'prop': 'stieltjes_function F ⟶ (∀x. G x = F x + c) ⟶ stieltjes_function G'}),
+    ('extend_stieltjes_shift', {'name': 'lebesgue_stieltjes_distribution',
+      'ty': 'thm',
+      'vars': {'D': 'real set set', 'k': 'real set ⇒ real', 'G': 'real ⇒ real'},
+      'prop': 'is_measure D k ⟶ {w. true} ∈ D ⟶ k ({w. true}) = 1 ⟶ (∀c. {t. t ≤ c} ∈ D) ⟶ (∀c. G c = k ({t. t ≤ c})) ⟶ stieltjes_function G ∧ (∀a. ∀b. a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = G b - G a)'}),
 ]

@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TypeVar
 
 from holpy.data.set import setT
-from holpy.kernel.type import NatType, RealType, TConst, TVar
+from holpy.kernel.type import NatType, RealType, TConst, TFun, TVar
 from holpy.pyproof import (
     Domain, L, auto, blast, by, choose, given, implies, induct, register_domain, show, theorem)
 
@@ -39,6 +39,7 @@ NEW: list = []  # filled at the end of the file
 
 @theorem(theory="spaces")
 def open_in_subopen(top: "'a topology", s: Set[a]):
+    """A set is open iff each of its points has an open neighbourhood inside it."""
     show(open_in(top, s) == all(implies(x in s, any(open_in(top, t) and x in t and t <= s for t in subsets)) for x in a))
     if open_in(top, s):
         os: open_in(top, s) = auto
@@ -83,6 +84,7 @@ def open_in_subopen(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_subset(top: "'a topology", s: Set[a]):
+    """A closed set lies in the space."""
     given(h=closed_in(top, s))
     show(s <= topspace(top))
     d = L.closed_in_def(h)
@@ -91,6 +93,7 @@ def closed_in_subset(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_empty(top: "'a topology"):
+    """The empty set is closed."""
     show(closed_in(top, Set[a]()))
     e: diff(topspace(top), Set[a]()) == topspace(top) = by(blast)
     o: open_in(top, topspace(top)) = L.open_in_topspace
@@ -102,6 +105,7 @@ def closed_in_empty(top: "'a topology"):
 
 @theorem(theory="spaces")
 def closed_in_topspace(top: "'a topology"):
+    """The whole space is closed."""
     show(closed_in(top, topspace(top)))
     e: diff(topspace(top), topspace(top)) == Set[a]() = by(blast)
     o: open_in(top, Set[a]()) = L.open_in_empty
@@ -113,6 +117,7 @@ def closed_in_topspace(top: "'a topology"):
 
 @theorem(theory="spaces")
 def closed_in_union(top: "'a topology", s: Set[a], t: Set[a]):
+    """The union of two closed sets is closed."""
     given(hs=closed_in(top, s), ht=closed_in(top, t))
     show(closed_in(top, s | t))
     ds = L.closed_in_def(hs)
@@ -131,6 +136,7 @@ def closed_in_union(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_Inter(top: "'a topology", k: Set[Set[a]]):
+    """The intersection of a nonempty family of closed sets is closed."""
     given(ne=~(k == Set[Set[a]]()), h=all(implies(s in k, closed_in(top, s)) for s in subsets))
     show(closed_in(top, Inter(k)))
     D = {d for d in subsets if any(s in k and d == diff(topspace(top), s) for s in subsets)}
@@ -197,6 +203,7 @@ def closed_in_Inter(top: "'a topology", k: Set[Set[a]]):
 
 @theorem(theory="spaces")
 def closed_in_inter(top: "'a topology", s: Set[a], t: Set[a]):
+    """The intersection of two closed sets is closed."""
     given(hs=closed_in(top, s), ht=closed_in(top, t))
     show(closed_in(top, s & t))
     ds = L.closed_in_def(hs)
@@ -214,6 +221,7 @@ def closed_in_inter(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def open_in_closed_in_eq(top: "'a topology", s: Set[a]):
+    """A set is open iff it lies in the space and its complement is closed."""
     show(open_in(top, s) == (s <= topspace(top) and closed_in(top, diff(topspace(top), s))))
     if open_in(top, s):
         os: open_in(top, s) = auto
@@ -236,6 +244,7 @@ def open_in_closed_in_eq(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def open_in_diff(top: "'a topology", s: Set[a], t: Set[a]):
+    """An open set minus a closed set is open."""
     given(hs=open_in(top, s), ht=closed_in(top, t))
     show(open_in(top, diff(s, t)))
     st: s <= topspace(top) = L.open_in_subset
@@ -248,6 +257,7 @@ def open_in_diff(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_diff(top: "'a topology", s: Set[a], t: Set[a]):
+    """A closed set minus an open set is closed."""
     given(hs=closed_in(top, s), ht=open_in(top, t))
     show(closed_in(top, diff(s, t)))
     tt: t <= topspace(top) = L.open_in_subset
@@ -262,6 +272,7 @@ def closed_in_diff(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_Union(top: "'a topology", k: Set[Set[a]]):
+    """The union of finitely many closed sets is closed."""
     given(fk=finite(k), h=all(implies(s in k, closed_in(top, s)) for s in subsets))
     show(closed_in(top, Union(k)))
     if all(implies(s in Set[Set[a]](), closed_in(top, s)) for s in subsets):
@@ -327,6 +338,7 @@ def closed_in_Union(top: "'a topology", k: Set[Set[a]]):
 
 @theorem(theory="spaces")
 def istopology_subtopology(top: "'a topology", s: Set[a]):
+    """The traces of the open sets on a subset form a topology."""
     show(istopology({u for u in subsets if any(open_in(top, t) and u == t & s for t in subsets)}))
     F = {u for u in subsets if any(open_in(top, t) and u == t & s for t in subsets)}
     for u in subsets:
@@ -410,6 +422,7 @@ def istopology_subtopology(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def open_in_subtopology(top: "'a topology", s: Set[a], u: Set[a]):
+    """The open sets of a subspace are the traces of the open sets."""
     show(open_in(subtopology(top, s), u) == any(open_in(top, t) and u == t & s for t in subsets))
     F = Pred[Set[a]](lambda u: any(open_in(top, t) and u == t & s for t in subsets))
     laws: istopology(collect(F)) = L.istopology_subtopology
@@ -420,6 +433,7 @@ def open_in_subtopology(top: "'a topology", s: Set[a], u: Set[a]):
 
 @theorem(theory="spaces")
 def topspace_subtopology(top: "'a topology", s: Set[a]):
+    """The space of a subspace is the trace of the whole space."""
     show(topspace(subtopology(top, s)) == topspace(top) & s)
     sub = subtopology(top, s)
     ot: open_in(top, topspace(top)) = L.open_in_topspace
@@ -439,6 +453,7 @@ def topspace_subtopology(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_subtopology(top: "'a topology", s: Set[a], u: Set[a]):
+    """The closed sets of a subspace are the traces of the closed sets."""
     show(closed_in(subtopology(top, s), u) == any(closed_in(top, c) and u == c & s for c in subsets))
     sub = subtopology(top, s)
     ts: topspace(sub) == topspace(top) & s = L.topspace_subtopology
@@ -478,6 +493,7 @@ def closed_in_subtopology(top: "'a topology", s: Set[a], u: Set[a]):
 
 @theorem(theory="spaces")
 def open_in_subtopology_inter(top: "'a topology", s: Set[a], t: Set[a]):
+    """The trace of an open set is open in the subspace."""
     given(h=open_in(top, t))
     show(open_in(subtopology(top, s), t & s))
     both: open_in(top, t) and t & s == t & s = auto
@@ -487,6 +503,7 @@ def open_in_subtopology_inter(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def subtopology_subtopology(top: "'a topology", s: Set[a], t: Set[a]):
+    """A subspace of a subspace is the subspace on the intersection."""
     show(subtopology(subtopology(top, s), t) == subtopology(top, s & t))
     inner = subtopology(top, s)
     for u in subsets:
@@ -519,6 +536,7 @@ def subtopology_subtopology(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def subtopology_superset(top: "'a topology", s: Set[a]):
+    """Restricting to a set containing the space changes nothing."""
     given(h=topspace(top) <= s)
     show(subtopology(top, s) == top)
     for u in subsets:
@@ -543,6 +561,7 @@ def subtopology_superset(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def subtopology_topspace(top: "'a topology"):
+    """Restricting to the space itself changes nothing."""
     show(subtopology(top, topspace(top)) == top)
     r: topspace(top) <= topspace(top) = L.subset_refl
     return L.subtopology_superset
@@ -552,6 +571,7 @@ def subtopology_topspace(top: "'a topology"):
 
 @theorem(theory="spaces")
 def in_closure_of(top: "'a topology", s: Set[a], x: a):
+    """A point is in the closure iff every open neighbourhood of it meets the set."""
     show((x in closure_of(top, s)) == (x in topspace(top) and all(implies(open_in(top, t), implies(x in t, any(y in s and y in t for y in points))) for t in subsets)))
     d: closure_of(top, s) == {x for x in points if x in topspace(top) and all(implies(open_in(top, t), implies(x in t, any(y in s and y in t for y in points))) for t in subsets)} = L.closure_of_def
     m: (x in {x for x in points if x in topspace(top) and all(implies(open_in(top, t), implies(x in t, any(y in s and y in t for y in points))) for t in subsets)}) == (x in topspace(top) and all(implies(open_in(top, t), implies(x in t, any(y in s and y in t for y in points))) for t in subsets)) = L.member_collect
@@ -560,6 +580,7 @@ def in_closure_of(top: "'a topology", s: Set[a], x: a):
 
 @theorem(theory="spaces")
 def closure_of_subset_topspace(top: "'a topology", s: Set[a]):
+    """A closure lies in the space."""
     show(closure_of(top, s) <= topspace(top))
     for x in a:
         if x in closure_of(top, s):
@@ -570,6 +591,7 @@ def closure_of_subset_topspace(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def closure_of_subset(top: "'a topology", s: Set[a]):
+    """A set in the space lies in its closure."""
     given(h=s <= topspace(top))
     show(s <= closure_of(top, s))
     for x in a:
@@ -588,6 +610,7 @@ def closure_of_subset(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def closed_in_closure_of(top: "'a topology", s: Set[a]):
+    """A closure is closed."""
     show(closed_in(top, closure_of(top, s)))
     c = closure_of(top, s)
     sub: c <= topspace(top) = L.closure_of_subset_topspace
@@ -627,6 +650,7 @@ def closed_in_closure_of(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def closure_of_minimal(top: "'a topology", s: Set[a], c: Set[a]):
+    """The closure lies in every closed set containing the set."""
     given(hs=s <= c, hc=closed_in(top, c))
     show(closure_of(top, s) <= c)
     dc: c <= topspace(top) and open_in(top, diff(topspace(top), c)) = by(L.closed_in_def, hc)
@@ -652,6 +676,7 @@ def closure_of_minimal(top: "'a topology", s: Set[a], c: Set[a]):
 
 @theorem(theory="spaces")
 def closure_of_mono(top: "'a topology", s: Set[a], t: Set[a]):
+    """Closure is monotone."""
     given(h=s <= t)
     show(closure_of(top, s) <= closure_of(top, t))
     for x in a:
@@ -675,6 +700,7 @@ def closure_of_mono(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def closure_of_eq(top: "'a topology", s: Set[a]):
+    """A set equals its closure iff it is closed."""
     show((closure_of(top, s) == s) == closed_in(top, s))
     if closure_of(top, s) == s:
         e: closure_of(top, s) == s = auto
@@ -692,6 +718,7 @@ def closure_of_eq(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def in_interior_of(top: "'a topology", s: Set[a], x: a):
+    """A point is in the interior iff it has an open neighbourhood inside the set."""
     show((x in interior_of(top, s)) == any(open_in(top, t) and x in t and t <= s for t in subsets))
     d: interior_of(top, s) == {x for x in points if any(open_in(top, t) and x in t and t <= s for t in subsets)} = L.interior_of_def
     m: (x in {x for x in points if any(open_in(top, t) and x in t and t <= s for t in subsets)}) == any(open_in(top, t) and x in t and t <= s for t in subsets) = L.member_collect
@@ -700,6 +727,7 @@ def in_interior_of(top: "'a topology", s: Set[a], x: a):
 
 @theorem(theory="spaces")
 def interior_of_subset(top: "'a topology", s: Set[a]):
+    """The interior lies in the set."""
     show(interior_of(top, s) <= s)
     for x in a:
         if x in interior_of(top, s):
@@ -713,6 +741,7 @@ def interior_of_subset(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def interior_of_maximal(top: "'a topology", s: Set[a], t: Set[a]):
+    """Every open set inside the set lies in the interior."""
     given(hs=t <= s, ht=open_in(top, t))
     show(t <= interior_of(top, s))
     for x in a:
@@ -725,6 +754,7 @@ def interior_of_maximal(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def open_in_interior_of(top: "'a topology", s: Set[a]):
+    """An interior is open."""
     show(open_in(top, interior_of(top, s)))
     i = interior_of(top, s)
     for x in a:
@@ -743,6 +773,7 @@ def open_in_interior_of(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def interior_of_subset_topspace(top: "'a topology", s: Set[a]):
+    """An interior lies in the space."""
     show(interior_of(top, s) <= topspace(top))
     o: open_in(top, interior_of(top, s)) = L.open_in_interior_of
     return by(L.open_in_subset, o)
@@ -750,6 +781,7 @@ def interior_of_subset_topspace(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def interior_of_mono(top: "'a topology", s: Set[a], t: Set[a]):
+    """Interior is monotone."""
     given(h=s <= t)
     show(interior_of(top, s) <= interior_of(top, t))
     o: open_in(top, interior_of(top, s)) = L.open_in_interior_of
@@ -760,6 +792,7 @@ def interior_of_mono(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def interior_of_eq(top: "'a topology", s: Set[a]):
+    """A set equals its interior iff it is open."""
     show((interior_of(top, s) == s) == open_in(top, s))
     if interior_of(top, s) == s:
         e: interior_of(top, s) == s = auto
@@ -808,6 +841,7 @@ def _bpoints(_compiler, _node):
 
 @theorem(theory="spaces")
 def istopology_prod_topology(top: "'a topology", top2: "'b topology"):
+    """The unions of open rectangles form a topology."""
     show(istopology({w for w in pair_sets if all(implies(p in w, any(any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(q) in u, implies(pair_snd(q) in v, q in w)) for q in pair_points) for v in bsubsets) for u in subsets)) for p in pair_points)}))
     F = {w for w in pair_sets if all(implies(p in w, any(any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(q) in u, implies(pair_snd(q) in v, q in w)) for q in pair_points) for v in bsubsets) for u in subsets)) for p in pair_points)}
     for w in pair_sets:
@@ -903,6 +937,7 @@ def istopology_prod_topology(top: "'a topology", top2: "'b topology"):
 
 @theorem(theory="spaces")
 def open_in_prod_topology(top: "'a topology", top2: "'b topology", w: "('a, 'b) prod set"):
+    """A set is open in the product iff each point has an open rectangle around it inside the set."""
     show(open_in(prod_topology(top, top2), w) == all(implies(p in w, any(any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(q) in u, implies(pair_snd(q) in v, q in w)) for q in pair_points) for v in bsubsets) for u in subsets)) for p in pair_points))
     F = Pred["('a, 'b) prod set"](lambda w: all(implies(p in w, any(any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(q) in u, implies(pair_snd(q) in v, q in w)) for q in pair_points) for v in bsubsets) for u in subsets)) for p in pair_points))
     laws: istopology(collect(F)) = L.istopology_prod_topology
@@ -913,6 +948,7 @@ def open_in_prod_topology(top: "'a topology", top2: "'b topology", w: "('a, 'b) 
 
 @theorem(theory="spaces")
 def open_in_prod_rectangle(top: "'a topology", top2: "'b topology", u: Set[a], v: Set[b]):
+    """A product of open sets is open."""
     given(hu=open_in(top, u), hv=open_in(top2, v))
     show(open_in(prod_topology(top, top2), {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in v}))
     R = {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in v}
@@ -937,6 +973,7 @@ def open_in_prod_rectangle(top: "'a topology", top2: "'b topology", u: Set[a], v
 
 @theorem(theory="spaces")
 def topspace_prod_topology(top: "'a topology", top2: "'b topology"):
+    """The space of a product is the product of the spaces."""
     show(topspace(prod_topology(top, top2)) == {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)})
     P = prod_topology(top, top2)
     R = {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)}
@@ -981,6 +1018,7 @@ def _csubsets(_compiler, _node):
 
 @theorem(theory="spaces")
 def continuous_map_in_topspace(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", x: a):
+    """A continuous map sends points of the space to points of the space."""
     given(h=continuous_map(top, top2, f), hx=x in topspace(top))
     show(f(x) in topspace(top2))
     d = L.continuous_map_def(h)
@@ -989,6 +1027,7 @@ def continuous_map_in_topspace(top: "'a topology", top2: "'b topology", f: "'a �
 
 @theorem(theory="spaces")
 def continuous_map_open_preimage(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", u: Set[b]):
+    """The preimage of an open set under a continuous map is open."""
     given(h=continuous_map(top, top2, f), hu=open_in(top2, u))
     show(open_in(top, {x for x in points if x in topspace(top) and f(x) in u}))
     d = L.continuous_map_def(h)
@@ -997,6 +1036,7 @@ def continuous_map_open_preimage(top: "'a topology", top2: "'b topology", f: "'a
 
 @theorem(theory="spaces")
 def continuous_map_intro(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    """A map into the space with open preimages is continuous."""
     given(h1=all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points), h2=all(implies(open_in(top2, u), open_in(top, {x for x in points if x in topspace(top) and f(x) in u})) for u in bsubsets))
     show(continuous_map(top, top2, f))
     both: all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) and all(implies(open_in(top2, u), open_in(top, {x for x in points if x in topspace(top) and f(x) in u})) for u in bsubsets) = auto
@@ -1005,6 +1045,7 @@ def continuous_map_intro(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"
 
 @theorem(theory="spaces")
 def continuous_map_pointwise(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    """A map is continuous iff it is continuous at every point."""
     show(continuous_map(top, top2, f) == all(implies(x in topspace(top), f(x) in topspace(top2) and all(implies(open_in(top2, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in bsubsets)) for x in points))
     if continuous_map(top, top2, f):
         h: continuous_map(top, top2, f) = auto
@@ -1065,6 +1106,7 @@ def continuous_map_pointwise(top: "'a topology", top2: "'b topology", f: "'a ⇒
 
 @theorem(theory="spaces")
 def continuous_map_id(top: "'a topology"):
+    """The identity is continuous."""
     show(continuous_map(top, top, lambda x: x))
     g = Fn[a, a](lambda x: x)
     for x in points:
@@ -1088,6 +1130,7 @@ def continuous_map_id(top: "'a topology"):
 
 @theorem(theory="spaces")
 def continuous_map_const(top: "'a topology", top2: "'b topology", c: b):
+    """A constant map is continuous."""
     given(h=c in topspace(top2))
     show(continuous_map(top, top2, lambda x: c))
     g = Fn[a, b](lambda x: c)
@@ -1113,6 +1156,7 @@ def continuous_map_const(top: "'a topology", top2: "'b topology", c: b):
 
 @theorem(theory="spaces")
 def continuous_map_eq(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'a ⇒ 'b"):
+    """A map agreeing with a continuous map on the space is continuous."""
     given(h=continuous_map(top, top2, f), e=all(implies(x in topspace(top), f(x) == g(x)) for x in points))
     show(continuous_map(top, top2, g))
     for x in points:
@@ -1139,6 +1183,7 @@ def continuous_map_eq(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g
 
 @theorem(theory="spaces")
 def continuous_map_compose(top: "'a topology", top2: "'b topology", top3: "'c topology", f: "'a ⇒ 'b", g: "'b ⇒ 'c"):
+    """A composition of continuous maps is continuous."""
     given(hf=continuous_map(top, top2, f), hg=continuous_map(top2, top3, g))
     show(continuous_map(top, top3, lambda x: g(f(x))))
     h = Fn[a, "'c"](lambda x: g(f(x)))
@@ -1177,6 +1222,7 @@ def continuous_map_compose(top: "'a topology", top2: "'b topology", top3: "'c to
 
 @theorem(theory="spaces")
 def continuous_map_closed_preimage(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    """A map is continuous iff preimages of closed sets are closed."""
     show(continuous_map(top, top2, f) == (all(implies(x in topspace(top), f(x) in topspace(top2)) for x in points) and all(implies(closed_in(top2, c), closed_in(top, {x for x in points if x in topspace(top) and f(x) in c})) for c in bsubsets)))
     if continuous_map(top, top2, f):
         h: continuous_map(top, top2, f) = auto
@@ -1238,6 +1284,7 @@ def continuous_map_closed_preimage(top: "'a topology", top2: "'b topology", f: "
 
 @theorem(theory="spaces")
 def continuous_map_from_subtopology(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", s: Set[a]):
+    """A continuous map stays continuous on a subspace."""
     given(h=continuous_map(top, top2, f))
     show(continuous_map(subtopology(top, s), top2, f))
     S = subtopology(top, s)
@@ -1269,6 +1316,7 @@ def continuous_map_from_subtopology(top: "'a topology", top2: "'b topology", f: 
 
 @theorem(theory="spaces")
 def continuous_map_into_subtopology(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", s: Set[b]):
+    """A continuous map with values in a set is continuous into that subspace."""
     show(continuous_map(top, subtopology(top2, s), f) == (continuous_map(top, top2, f) and all(implies(x in topspace(top), f(x) in s) for x in points)))
     S = subtopology(top2, s)
     ts: topspace(S) == topspace(top2) & s = L.topspace_subtopology
@@ -1339,6 +1387,7 @@ def continuous_map_into_subtopology(top: "'a topology", top2: "'b topology", f: 
 
 @theorem(theory="spaces")
 def continuous_map_limit(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'c ⇒ 'a", l: a, net: "'c net"):
+    """A continuous map preserves limits of nets."""
     given(hf=continuous_map(top, top2, f), hg=limitin(top, g, l, net))
     show(limitin(top2, lambda x: f(g(x)), f(l), net))
     k = Fn["'c", b](lambda x: f(g(x)))
@@ -1370,6 +1419,7 @@ def continuous_map_limit(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"
 
 @theorem(theory="spaces")
 def continuous_map_fst(top: "'a topology", top2: "'b topology"):
+    """The first projection is continuous."""
     show(continuous_map(prod_topology(top, top2), top, lambda p: pair_fst(p)))
     P = prod_topology(top, top2)
     g = Fn["('a, 'b) prod", a](lambda p: pair_fst(p))
@@ -1410,6 +1460,7 @@ def continuous_map_fst(top: "'a topology", top2: "'b topology"):
 
 @theorem(theory="spaces")
 def continuous_map_snd(top: "'a topology", top2: "'b topology"):
+    """The second projection is continuous."""
     show(continuous_map(prod_topology(top, top2), top2, lambda p: pair_snd(p)))
     P = prod_topology(top, top2)
     g = Fn["('a, 'b) prod", b](lambda p: pair_snd(p))
@@ -1448,14 +1499,17 @@ def continuous_map_snd(top: "'a topology", top2: "'b topology"):
 
 @theorem(theory="spaces")
 def continuous_map_pair(top: "'a topology", top2: "'b topology", top3: "'c topology", f: "'a ⇒ 'b", g: "'a ⇒ 'c"):
+    """A map into a product is continuous iff both components are."""
     show(continuous_map(top, prod_topology(top2, top3), lambda x: Pair(f(x), g(x))) == (continuous_map(top, top2, f) and continuous_map(top, top3, g)))
     P = prod_topology(top2, top3)
     k = Fn[a, "('b, 'c) prod"](lambda x: Pair(f(x), g(x)))
     tp: topspace(P) == {p for p in bc_points if pair_fst(p) in topspace(top2) and pair_snd(p) in topspace(top3)} = L.topspace_prod_topology
     for x in points:
         ke: k(x) == Pair(f(x), g(x)) = auto
-        k1: pair_fst(k(x)) == f(x) = by((ke, L.pair_fst_def_1))
-        k2: pair_snd(k(x)) == g(x) = by((ke, L.pair_snd_def_1))
+        k10: pair_fst(Pair(f(x), g(x))) == f(x) = L.pair_fst_def_1
+        k1: pair_fst(k(x)) == f(x) = by(ke, k10)
+        k20: pair_snd(Pair(f(x), g(x))) == g(x) = L.pair_snd_def_1
+        k2: pair_snd(k(x)) == g(x) = by(ke, k20)
         mt: (k(x) in {p for p in bc_points if pair_fst(p) in topspace(top2) and pair_snd(p) in topspace(top3)}) == (pair_fst(k(x)) in topspace(top2) and pair_snd(k(x)) in topspace(top3)) = L.member_collect
         mk: (k(x) in topspace(P)) == (f(x) in topspace(top2) and g(x) in topspace(top3)) = by(tp, mt, k1, k2)
     if continuous_map(top, P, k):
@@ -1601,6 +1655,7 @@ def continuous_map_pair(top: "'a topology", top2: "'b topology", top3: "'c topol
 
 @theorem(theory="spaces")
 def closed_in_closed_subtopology(top: "'a topology", c: Set[a], d: Set[a]):
+    """The closed sets of a closed subspace are the closed sets inside it."""
     given(hc=closed_in(top, c), hd=closed_in(subtopology(top, c), d))
     show(closed_in(top, d))
     ex: any(closed_in(top, e) and d == e & c for e in subsets) = by(L.closed_in_subtopology, hd)
@@ -1613,6 +1668,7 @@ def closed_in_closed_subtopology(top: "'a topology", c: Set[a], d: Set[a]):
 
 @theorem(theory="spaces")
 def continuous_map_pasting_closed(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", c1: Set[a], c2: Set[a]):
+    """Maps continuous on two closed sets covering the space, and agreeing on both, give a continuous map."""
     given(h1=closed_in(top, c1), h2=closed_in(top, c2), cov=topspace(top) <= c1 | c2, f1=continuous_map(subtopology(top, c1), top2, f), f2=continuous_map(subtopology(top, c2), top2, f))
     show(continuous_map(top, top2, f))
     S1 = subtopology(top, c1)
@@ -1722,6 +1778,7 @@ def _bc_sets(_compiler, _node):
 
 @theorem(theory="spaces")
 def continuous_map_euclideanreal(top: "'a topology", f: "'a ⇒ real"):
+    """Continuity of a real function in terms of epsilon and neighbourhoods."""
     show(continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points))
     te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
     cp: continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), f(x) in topspace(euclideanreal) and all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets)) for x in points) = L.continuous_map_pointwise
@@ -1806,6 +1863,7 @@ def _rsubsets(_compiler, _node):
 
 @theorem(theory="spaces")
 def continuous_map_real_at(top: "'a topology", f: "'a ⇒ real"):
+    """A real function is continuous iff it is continuous at every point, in the sense of nets."""
     show(continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points))
     ce: continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = L.continuous_map_euclideanreal
     for x in points:
@@ -1897,6 +1955,7 @@ def continuous_map_real_at(top: "'a topology", f: "'a ⇒ real"):
 
 @theorem(theory="spaces")
 def continuous_map_real_const(top: "'a topology", c: real):
+    """A constant real function is continuous."""
     show(continuous_map(top, euclideanreal, lambda x: c))
     te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
     u1: c in Set[real].univ = L.member_univ
@@ -1906,6 +1965,7 @@ def continuous_map_real_const(top: "'a topology", c: real):
 
 @theorem(theory="spaces")
 def continuous_map_real_add(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    """A sum of continuous real functions is continuous."""
     given(hf=continuous_map(top, euclideanreal, f), hg=continuous_map(top, euclideanreal, g))
     show(continuous_map(top, euclideanreal, lambda x: f(x) + g(x)))
     h = Fn[a, real](lambda x: f(x) + g(x))
@@ -1923,6 +1983,7 @@ def continuous_map_real_add(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ rea
 
 @theorem(theory="spaces")
 def continuous_map_real_mul(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    """A product of continuous real functions is continuous."""
     given(hf=continuous_map(top, euclideanreal, f), hg=continuous_map(top, euclideanreal, g))
     show(continuous_map(top, euclideanreal, lambda x: f(x) * g(x)))
     h = Fn[a, real](lambda x: f(x) * g(x))
@@ -1940,6 +2001,7 @@ def continuous_map_real_mul(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ rea
 
 @theorem(theory="spaces")
 def continuous_map_real_max(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    """The maximum of two continuous real functions is continuous."""
     given(hf=continuous_map(top, euclideanreal, f), hg=continuous_map(top, euclideanreal, g))
     show(continuous_map(top, euclideanreal, lambda x: max(f(x), g(x))))
     h = Fn[a, real](lambda x: max(f(x), g(x)))
@@ -1957,6 +2019,7 @@ def continuous_map_real_max(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ rea
 
 @theorem(theory="spaces")
 def continuous_map_real_line(f: "real ⇒ real"):
+    """On the real line, continuity is the usual continuity of real analysis."""
     show(continuous_map(euclideanreal, euclideanreal, f) == real_continuous_on(f, Set[real].univ))
     te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
     ce: continuous_map(euclideanreal, euclideanreal, f) == all(implies(x in topspace(euclideanreal), all(implies(0 < e, any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets)) for e in real)) for x in real) = L.continuous_map_euclideanreal
@@ -2039,6 +2102,7 @@ def continuous_map_real_line(f: "real ⇒ real"):
 
 @theorem(theory="spaces")
 def hausdorff_space_separate(top: "'a topology", x: a, y: a):
+    """Distinct points of a Hausdorff space have disjoint open neighbourhoods."""
     given(h=hausdorff_space(top), hx=x in topspace(top), hy=y in topspace(top), ne=~(x == y))
     show(any(any(open_in(top, u) and open_in(top, v) and x in u and y in v and u & v == Set[a]() for v in subsets) for u in subsets))
     d: all(all(implies(p in topspace(top), implies(q in topspace(top), implies(~(p == q), any(any(open_in(top, u) and open_in(top, v) and p in u and q in v and u & v == Set[a]() for v in subsets) for u in subsets)))) for q in points) for p in points) = by(L.hausdorff_space_def, h)
@@ -2047,6 +2111,7 @@ def hausdorff_space_separate(top: "'a topology", x: a, y: a):
 
 @theorem(theory="spaces")
 def limitin_hausdorff_unique(top: "'a topology", f: "'b ⇒ 'a", k: a, l: a, net: "'b net"):
+    """Limits in a Hausdorff space are unique."""
     given(h=hausdorff_space(top), nt=~(trivial_limit(net)), hk=limitin(top, f, k, net), hl=limitin(top, f, l, net))
     show(k == l)
     dk: k in topspace(top) and all(implies(open_in(top, u) and k in u, eventually(lambda x: f(x) in u, net)) for u in subsets) = by(L.limitin_def, hk)
@@ -2081,6 +2146,7 @@ def limitin_hausdorff_unique(top: "'a topology", f: "'b ⇒ 'a", k: a, l: a, net
 
 @theorem(theory="spaces")
 def hausdorff_space_mtopology(m: "'a metric"):
+    """A metric space is Hausdorff."""
     show(hausdorff_space(mtopology(m)))
     T = mtopology(m)
     ts: topspace(T) == mspace(m) = L.topspace_mtopology
@@ -2143,6 +2209,7 @@ def hausdorff_space_mtopology(m: "'a metric"):
 
 @theorem(theory="spaces")
 def hausdorff_space_subtopology(top: "'a topology", s: Set[a]):
+    """A subspace of a Hausdorff space is Hausdorff."""
     given(h=hausdorff_space(top))
     show(hausdorff_space(subtopology(top, s)))
     S = subtopology(top, s)
@@ -2184,6 +2251,7 @@ def hausdorff_space_subtopology(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def hausdorff_space_prod(top: "'a topology", top2: "'b topology"):
+    """A product of two Hausdorff spaces is Hausdorff."""
     given(h1=hausdorff_space(top), h2=hausdorff_space(top2))
     show(hausdorff_space(prod_topology(top, top2)))
     P = prod_topology(top, top2)
@@ -2282,6 +2350,7 @@ def hausdorff_space_prod(top: "'a topology", top2: "'b topology"):
 
 @theorem(theory="spaces")
 def closed_in_hausdorff_singleton(top: "'a topology", x: a):
+    """Points of a Hausdorff space are closed."""
     given(h=hausdorff_space(top), hx=x in topspace(top))
     show(closed_in(top, {x}))
     D = diff(topspace(top), {x})
@@ -2334,6 +2403,7 @@ def closed_in_hausdorff_singleton(top: "'a topology", x: a):
 
 @theorem(theory="spaces")
 def closed_in_equalizer(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'a ⇒ 'b"):
+    """Two continuous maps into a Hausdorff space agree on a closed set."""
     given(h=hausdorff_space(top2), hf=continuous_map(top, top2, f), hg=continuous_map(top, top2, g))
     show(closed_in(top, {x for x in points if x in topspace(top) and f(x) == g(x)}))
     E = {x for x in points if x in topspace(top) and f(x) == g(x)}
@@ -2416,6 +2486,7 @@ def _cindex(_compiler, _node):
 
 @theorem(theory="spaces")
 def spaces_finite_subset_image(g: "'b ⇒ 'a", I: Set[b], V: Set[a]):
+    """A finite subset of an image comes from a finite subset of the domain."""
     given(fv=finite(V), h=V <= image(g, I))
     show(any(finite(J) and J <= I and V <= image(g, J) for J in cindex))
     if Set[a]() <= image(g, I):
@@ -2494,6 +2565,7 @@ def spaces_finite_subset_image(g: "'b ⇒ 'a", I: Set[b], V: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_subset_topspace(top: "'a topology", s: Set[a]):
+    """A compact set lies in the space."""
     given(h=compact_in(top, s))
     show(s <= topspace(top))
     d = L.compact_in_def(h)
@@ -2502,6 +2574,7 @@ def compact_in_subset_topspace(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_subcover(top: "'a topology", s: Set[a], U: Set[Set[a]]):
+    """An open cover of a compact set has a finite subcover."""
     given(h=compact_in(top, s), ho=all(implies(u in U, open_in(top, u)) for u in subsets), hc=s <= Union(U))
     show(any(finite(V) and V <= U and s <= Union(V) for V in families))
     d: s <= topspace(top) and all(implies(all(implies(u in W, open_in(top, u)) for u in subsets), implies(s <= Union(W), any(finite(V) and V <= W and s <= Union(V) for V in families))) for W in families) = by(L.compact_in_def, h)
@@ -2511,6 +2584,7 @@ def compact_in_subcover(top: "'a topology", s: Set[a], U: Set[Set[a]]):
 
 @theorem(theory="spaces")
 def compact_in_intro(top: "'a topology", s: Set[a]):
+    """A set in the space all of whose open covers have finite subcovers is compact."""
     given(hs=s <= topspace(top), h=all(implies(all(implies(u in W, open_in(top, u)) for u in subsets), implies(s <= Union(W), any(finite(V) and V <= W and s <= Union(V) for V in families))) for W in families))
     show(compact_in(top, s))
     both: s <= topspace(top) and all(implies(all(implies(u in W, open_in(top, u)) for u in subsets), implies(s <= Union(W), any(finite(V) and V <= W and s <= Union(V) for V in families))) for W in families) = auto
@@ -2519,6 +2593,7 @@ def compact_in_intro(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_indexed_cover(top: "'a topology", s: Set[a], I: Set[b], g: "'b ⇒ 'a set"):
+    """An indexed open cover of a compact set has a finite subcover."""
     given(h=compact_in(top, s), ho=all(implies(i in I, open_in(top, g(i))) for i in bpoints), hc=all(implies(x in s, any(i in I and x in g(i) for i in bpoints)) for x in points))
     show(any(finite(J) and J <= I and all(implies(x in s, any(i in J and x in g(i) for i in bpoints)) for x in points) for J in cindex))
     U = image(g, I)
@@ -2577,6 +2652,7 @@ def compact_in_indexed_cover(top: "'a topology", s: Set[a], I: Set[b], g: "'b �
 
 @theorem(theory="spaces")
 def compact_in_empty(top: "'a topology"):
+    """The empty set is compact."""
     show(compact_in(top, Set[a]()))
     sub: Set[a]() <= topspace(top) = L.subset_empty
     for W in families:
@@ -2593,6 +2669,7 @@ def compact_in_empty(top: "'a topology"):
 
 @theorem(theory="spaces")
 def compact_in_sing(top: "'a topology", x: a):
+    """A point is compact."""
     given(h=x in topspace(top))
     show(compact_in(top, {x}))
     for y in points:
@@ -2641,6 +2718,7 @@ def compact_in_sing(top: "'a topology", x: a):
 
 @theorem(theory="spaces")
 def compact_in_union(top: "'a topology", s: Set[a], t: Set[a]):
+    """The union of two compact sets is compact."""
     given(hs=compact_in(top, s), ht=compact_in(top, t))
     show(compact_in(top, s | t))
     s1: s <= topspace(top) = L.compact_in_subset_topspace
@@ -2730,6 +2808,7 @@ def compact_in_union(top: "'a topology", s: Set[a], t: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_finite(top: "'a topology", s: Set[a]):
+    """A finite set in the space is compact."""
     given(fs=finite(s), h=s <= topspace(top))
     show(compact_in(top, s))
     if Set[a]() <= topspace(top):
@@ -2764,6 +2843,7 @@ def compact_in_finite(top: "'a topology", s: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_closed_subset(top: "'a topology", s: Set[a], c: Set[a]):
+    """A closed subset of a compact set is compact."""
     given(hs=compact_in(top, s), hc=closed_in(top, c), cs=c <= s)
     show(compact_in(top, c))
     sub: c <= topspace(top) = L.closed_in_subset
@@ -2854,6 +2934,7 @@ def compact_in_closed_subset(top: "'a topology", s: Set[a], c: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_image(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", s: Set[a]):
+    """The continuous image of a compact set is compact."""
     given(hf=continuous_map(top, top2, f), hs=compact_in(top, s))
     show(compact_in(top2, image(f, s)))
     s1: s <= topspace(top) = L.compact_in_subset_topspace
@@ -2938,6 +3019,7 @@ def _bfamilies(_compiler, _node):
 
 @theorem(theory="spaces")
 def spaces_separate_finitely(top: "'a topology", x: a, J: Set[Set[a]]):
+    """A point outside a compact set in a Hausdorff space has a neighbourhood disjoint from an open set containing the set."""
     given(fJ=finite(J), hx=x in topspace(top), h=all(implies(u in J, any(open_in(top, v) and x in v and u & v == Set[a]() for v in subsets)) for u in subsets))
     show(any(open_in(top, v) and x in v and all(implies(u in J, u & v == Set[a]()) for u in subsets) for v in subsets))
     if all(implies(u in Set[Set[a]](), any(open_in(top, v) and x in v and u & v == Set[a]() for v in subsets)) for u in subsets):
@@ -2994,6 +3076,7 @@ def spaces_separate_finitely(top: "'a topology", x: a, J: Set[Set[a]]):
 
 @theorem(theory="spaces")
 def closed_in_compact(top: "'a topology", k: Set[a]):
+    """A compact set in a Hausdorff space is closed."""
     given(h=hausdorff_space(top), hk=compact_in(top, k))
     show(closed_in(top, k))
     k1: k <= topspace(top) = L.compact_in_subset_topspace
@@ -3078,6 +3161,7 @@ def closed_in_compact(top: "'a topology", k: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_subtopology(top: "'a topology", t: Set[a], s: Set[a]):
+    """A set is compact in a subspace iff it lies in it and is compact in the whole space."""
     show(compact_in(subtopology(top, t), s) == (compact_in(top, s) and s <= t))
     S = subtopology(top, t)
     ts: topspace(S) == topspace(top) & t = L.topspace_subtopology
@@ -3228,6 +3312,7 @@ def compact_in_subtopology(top: "'a topology", t: Set[a], s: Set[a]):
 
 @theorem(theory="spaces")
 def compact_in_absolute(top: "'a topology", s: Set[a]):
+    """A set is compact iff it lies in the space and is a compact space in its own right."""
     show(compact_in(top, s) == (s <= topspace(top) and compact_space(subtopology(top, s))))
     S = subtopology(top, s)
     ts: topspace(S) == topspace(top) & s = L.topspace_subtopology
@@ -3263,6 +3348,7 @@ def _nsets(_compiler, _node):
 
 @theorem(theory="spaces")
 def compact_space_fip(top: "'a topology"):
+    """A space is compact iff closed sets with the finite intersection property have a common point."""
     show(compact_space(top) == all(implies(all(implies(c in U, closed_in(top, c)) for c in subsets), implies(all(implies(finite(V) and V <= U, any(x in topspace(top) and all(implies(c in V, x in c) for c in subsets) for x in points)) for V in families), any(x in topspace(top) and all(implies(c in U, x in c) for c in subsets) for x in points))) for U in families))
     cs: compact_space(top) == compact_in(top, topspace(top)) = L.compact_space_def
     G = Fn["'a set", "'a set"](lambda c: diff(topspace(top), c))
@@ -3404,6 +3490,7 @@ def compact_space_fip(top: "'a topology"):
 
 @theorem(theory="spaces")
 def spaces_decreasing(c: Fn[nat, Set[a]], n: nat, m: nat):
+    """A decreasing sequence of sets is decreasing between any two indices."""
     given(h=all(c(k + 1) <= c(k) for k in nat), le=n <= m)
     show(c(m) <= c(n))
     z: n + 0 == n = auto
@@ -3422,6 +3509,7 @@ def spaces_decreasing(c: Fn[nat, Set[a]], n: nat, m: nat):
 
 @theorem(theory="spaces")
 def compact_space_nested(top: "'a topology", c: Fn[nat, Set[a]]):
+    """A decreasing sequence of nonempty closed sets in a compact space has a common point."""
     given(h=compact_space(top), hc=all(closed_in(top, c(n)) and ~(c(n) == Set[a]()) and c(n + 1) <= c(n) for n in nat))
     show(any(x in topspace(top) and all(x in c(n) for n in nat) for x in points))
     cl: all(closed_in(top, c(n)) for n in nat) = by(blast, hc)
@@ -3495,6 +3583,7 @@ def compact_space_nested(top: "'a topology", c: Fn[nat, Set[a]]):
 
 @theorem(theory="spaces")
 def compact_in_nested(top: "'a topology", c: Fn[nat, Set[a]]):
+    """A decreasing sequence of nonempty closed sets inside a compact set has a common point."""
     given(h=hausdorff_space(top), hc=all(compact_in(top, c(n)) and ~(c(n) == Set[a]()) and c(n + 1) <= c(n) for n in nat))
     show(any(all(x in c(n) for n in nat) for x in points))
     cp: all(compact_in(top, c(n)) for n in nat) = by(blast, hc)
@@ -3523,6 +3612,7 @@ def compact_in_nested(top: "'a topology", c: Fn[nat, Set[a]]):
 
 @theorem(theory="spaces")
 def hausdorff_space_euclideanreal():
+    """The real line is Hausdorff."""
     show(hausdorff_space(euclideanreal))
     h: hausdorff_space(mtopology(real_euclidean_metric)) = L.hausdorff_space_mtopology
     e: mtopology(real_euclidean_metric) == euclideanreal = L.mtopology_real_euclidean_metric
@@ -3531,6 +3621,7 @@ def hausdorff_space_euclideanreal():
 
 @theorem(theory="spaces")
 def compact_in_euclideanreal_interval(u: real, v: real):
+    """A closed bounded interval is compact."""
     show(compact_in(euclideanreal, {p for p in real if u <= p and p <= v}))
     K = {p for p in real if u <= p and p <= v}
     te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
@@ -3777,6 +3868,7 @@ def _rfamilies(_compiler, _node):
 
 @theorem(theory="spaces")
 def spaces_finite_attains(f: "'a ⇒ real", J: Set[a]):
+    """A real function attains its maximum on a finite nonempty set."""
     given(fj=finite(J), ne=~(J == Set[a]()))
     show(any(m in J and all(implies(j in J, f(j) <= f(m)) for j in points) for m in points))
     A = image(f, J)
@@ -4016,7 +4108,7 @@ def compact_in_euclideanreal(s: Set[real]):
 # Products of compact sets: the tube lemma.
 
 @register_domain("ab_points")
-def ab_points_domain():
+def _ab_points(_compiler, _node):
     return Domain(TConst("prod", TVar("a"), TVar("b")))
 
 
@@ -4430,6 +4522,1085 @@ def compact_space_homeomorphism(top: "'a topology", top2: "'b topology", f: "'a 
     return by(blast, d, hf, cg, gf, fg)
 
 
+# Countability: pairs of countable sets, the rationals.
+
+@register_domain("npairs")
+def _npairs(_compiler, _node):
+    return Domain(TConst("prod", NatType, NatType))
+
+
+@register_domain("afuns")
+def _afuns(_compiler, _node):
+    return Domain(TFun(NatType, TVar("a")))
+
+
+@register_domain("bfuns")
+def _bfuns(_compiler, _node):
+    return Domain(TFun(NatType, TVar("b")))
+
+
+@register_domain("rpairs")
+def _rpairs(_compiler, _node):
+    return Domain(TConst("prod", RealType, RealType))
+
+
+@theorem(theory="spaces")
+def spaces_code_less(i: nat, j: nat, k: nat, l: nat):
+    """The pair code grows with the sum of the pair."""
+    given(h=i + j < k + l)
+    show((i + j) * (i + j) + j < (k + l) * (k + l) + l)
+    s = i + j
+    t = k + l
+    a: s + 1 <= t = by(linarith, h)
+    b: (s + 1) * (s + 1) <= t * t = by(L.le_mult2, a, a)
+    c: (s + 1) * (s + 1) == s * s + 2 * s + 1 = auto
+    d: j <= s = linarith
+    r: s * s + j < t * t + l = by(linarith, b, c, d)
+
+
+@theorem(theory="spaces")
+def spaces_code_inj(i: nat, j: nat, k: nat, l: nat):
+    """(i, j) |-> (i + j)^2 + j is injective on pairs of naturals."""
+    given(h=(i + j) * (i + j) + j == (k + l) * (k + l) + l)
+    show(i == k and j == l)
+    if i + j < k + l:
+        a: (i + j) * (i + j) + j < (k + l) * (k + l) + l = L.spaces_code_less
+        fl: False = by(linarith, a, h)
+    if k + l < i + j:
+        a2: (k + l) * (k + l) + l < (i + j) * (i + j) + j = L.spaces_code_less
+        fl: False = by(linarith, a2, h)
+    n1: ~(i + j < k + l) = auto
+    n2: ~(k + l < i + j) = auto
+    e: i + j == k + l = by(linarith, n1, n2)
+    sq: (i + j) * (i + j) == (k + l) * (k + l) = by(e)
+    je: j == l = by(linarith, h, sq)
+    ie: i == k = by(linarith, e, je)
+    return by(blast, ie, je)
+
+
+@theorem(theory="spaces")
+def spaces_countable_pairs(s: Set[a], t: Set[b]):
+    """Pairs from two countable sets form a countable set."""
+    given(hs=countable(s), ht=countable(t))
+    show(countable({p for p in pair_points if pair_fst(p) in s and pair_snd(p) in t}))
+    R = {p for p in pair_points if pair_fst(p) in s and pair_snd(p) in t}
+    ds: countable(s) == any(all(implies(y in s, any(f(n) == y for n in nat)) for y in points) for f in afuns) = L.countable_def
+    dt: countable(t) == any(all(implies(y in t, any(g(n) == y for n in nat)) for y in bpoints) for g in bfuns) = L.countable_def
+    es: any(all(implies(y in s, any(f(n) == y for n in nat)) for y in points) for f in afuns) = by(blast, ds, hs)
+    et: any(all(implies(y in t, any(g(n) == y for n in nat)) for y in bpoints) for g in bfuns) = by(blast, dt, ht)
+    f, hf = choose(es)
+    g, hg = choose(et)
+    for n in nat:
+        if any((pair_fst(p) + pair_snd(p)) * (pair_fst(p) + pair_snd(p)) + pair_snd(p) == n for p in npairs):
+            e: any((pair_fst(p) + pair_snd(p)) * (pair_fst(p) + pair_snd(p)) + pair_snd(p) == n for p in npairs) = auto
+    sk0: all(implies(any((pair_fst(p) + pair_snd(p)) * (pair_fst(p) + pair_snd(p)) + pair_snd(p) == n for p in npairs), any((pair_fst(p) + pair_snd(p)) * (pair_fst(p) + pair_snd(p)) + pair_snd(p) == n for p in npairs)) for n in nat) = auto
+    sk: any(all(implies(any((pair_fst(p) + pair_snd(p)) * (pair_fst(p) + pair_snd(p)) + pair_snd(p) == n for p in npairs), (pair_fst(h(n)) + pair_snd(h(n))) * (pair_fst(h(n)) + pair_snd(h(n))) + pair_snd(h(n)) == n) for n in nat) for h in Fn[nat, "(nat, nat) prod"]) = by(L.skolem_thm_gen, sk0)
+    h, hh = choose(sk)
+    F = Fn[nat, "('a, 'b) prod"](lambda n: Pair(f(pair_fst(h(n))), g(pair_snd(h(n)))))
+    for q in pair_points:
+        if q in R:
+            mr: (q in R) == (pair_fst(q) in s and pair_snd(q) in t) = L.member_collect
+            qr: q in R = auto
+            both: pair_fst(q) in s and pair_snd(q) in t = by(blast, mr, qr)
+            q1: pair_fst(q) in s = auto
+            q2: pair_snd(q) in t = auto
+            x1: any(f(n) == pair_fst(q) for n in nat) = by(blast, hf, q1)
+            x2: any(g(n) == pair_snd(q) for n in nat) = by(blast, hg, q2)
+            i, hi = choose(x1)
+            j, hj = choose(x2)
+            n = (i + j) * (i + j) + j
+            c1: pair_fst(Pair(i, j)) == i = L.pair_fst_def_1
+            c2: pair_snd(Pair(i, j)) == j = L.pair_snd_def_1
+            c3: (pair_fst(Pair(i, j)) + pair_snd(Pair(i, j))) * (pair_fst(Pair(i, j)) + pair_snd(Pair(i, j))) + pair_snd(Pair(i, j)) == n = by(c1, c2)
+            w: any((pair_fst(p) + pair_snd(p)) * (pair_fst(p) + pair_snd(p)) + pair_snd(p) == n for p in npairs) = by(witness=Pair(i, j))
+            v: (pair_fst(h(n)) + pair_snd(h(n))) * (pair_fst(h(n)) + pair_snd(h(n))) + pair_snd(h(n)) == n = by(blast, hh, w)
+            v2: (pair_fst(h(n)) + pair_snd(h(n))) * (pair_fst(h(n)) + pair_snd(h(n))) + pair_snd(h(n)) == (i + j) * (i + j) + j = auto
+            inj: pair_fst(h(n)) == i and pair_snd(h(n)) == j = by(L.spaces_code_inj, v2)
+            i1: pair_fst(h(n)) == i = auto
+            i2: pair_snd(h(n)) == j = auto
+            Fn0: F(n) == Pair(f(pair_fst(h(n))), g(pair_snd(h(n)))) = auto
+            a1: f(i) == pair_fst(q) = auto
+            a2: g(j) == pair_snd(q) = auto
+            Fn1: F(n) == Pair(pair_fst(q), pair_snd(q)) = by(Fn0, i1, i2, a1, a2)
+            pe: Pair(pair_fst(q), pair_snd(q)) == q = L.pair_eta
+            Fn2: F(n) == q = by(Fn1, pe)
+            r: any(F(m) == q for m in nat) = by(witness=n)
+    al: all(implies(q in R, any(F(m) == q for m in nat)) for q in pair_points) = auto
+    ex: any(all(implies(q in R, any(G(m) == q for m in nat)) for q in pair_points) for G in Fn[nat, "('a, 'b) prod"]) = by(witness=F)
+    dr: countable(R) == any(all(implies(q in R, any(G(m) == q for m in nat)) for q in pair_points) for G in Fn[nat, "('a, 'b) prod"]) = L.countable_def
+    return by(blast, dr, ex)
+
+
+@theorem(theory="spaces")
+def spaces_countable_rational():
+    """The rational numbers are countable."""
+    show(countable({x for x in real if rational(x)}))
+    Q = {x for x in real if rational(x)}
+    cn: countable(Set[nat].univ) = L.countable_subset_nat
+    P = image(Fn[nat, real](lambda n: real(n)), Set[nat].univ)
+    N = image(Fn[nat, real](lambda n: -real(n)), Set[nat].univ)
+    cP: countable(P) = by(L.countable_image, cn)
+    cN: countable(N) = by(L.countable_image, cn)
+    Z = P | N
+    cZ: countable(Z) = by(L.countable_union_imp, cP, cN)
+    for x in real:
+        if integer(x):
+            ic: any(x == real(n) for n in nat) or any(x == -real(n) for n in nat) = by(L.integer_cases, auto)
+            mu: (x in P | N) == (x in P or x in N) = L.member_union_iff
+            if any(x == real(n) for n in nat):
+                e1: any(x == real(n) for n in nat) = auto
+                n, hn = choose(e1)
+                u: n in Set[nat].univ = L.member_univ
+                mi: (x in P) == any(x == real(k) and k in Set[nat].univ for k in nat) = L.in_image
+                w: any(x == real(k) and k in Set[nat].univ for k in nat) = by(blast, hn, u)
+                r1: x in P = by(mi, w)
+            if any(x == -real(n) for n in nat):
+                e2: any(x == -real(n) for n in nat) = auto
+                m, hm = choose(e2)
+                u2: m in Set[nat].univ = L.member_univ
+                mj: (x in N) == any(x == -real(k) and k in Set[nat].univ for k in nat) = L.in_image
+                w2: any(x == -real(k) and k in Set[nat].univ for k in nat) = by(blast, hm, u2)
+                r2: x in N = by(mj, w2)
+            s1: implies(any(x == real(n) for n in nat), x in P) = auto
+            s2: implies(any(x == -real(n) for n in nat), x in N) = auto
+            r: x in Z = by(blast, mu, ic, s1, s2)
+    zin: all(implies(integer(x), x in Z) for x in real) = auto
+    C = {p for p in rpairs if pair_fst(p) in Z and pair_snd(p) in Z}
+    cC: countable(C) = by(L.spaces_countable_pairs, cZ, cZ)
+    d = Fn["(real, real) prod", real](lambda p: pair_fst(p) / pair_snd(p))
+    D = image(d, C)
+    cD: countable(D) = by(L.countable_image, cC)
+    for x in real:
+        if x in Q:
+            mq: (x in Q) == rational(x) = L.member_collect
+            xq: x in Q = auto
+            rx: rational(x) = by(blast, mq, xq)
+            rd: rational(x) == any(any(integer(m) and integer(k) and ~(k == 0) and x == m / k for k in real) for m in real) = L.rational_def
+            ex: any(any(integer(m) and integer(k) and ~(k == 0) and x == m / k for k in real) for m in real) = by(blast, rd, rx)
+            m, hm = choose(ex)
+            hm2: any(integer(m) and integer(k) and ~(k == 0) and x == m / k for k in real) = auto
+            k, hk = choose(hm2)
+            im: integer(m) = auto
+            ik: integer(k) = auto
+            xe: x == m / k = auto
+            mz: m in Z = by(zin, im)
+            kz: k in Z = by(zin, ik)
+            c1: pair_fst(Pair(m, k)) == m = L.pair_fst_def_1
+            c2: pair_snd(Pair(m, k)) == k = L.pair_snd_def_1
+            fz: pair_fst(Pair(m, k)) in Z = by(c1, mz)
+            sz: pair_snd(Pair(m, k)) in Z = by(c2, kz)
+            mc: (Pair(m, k) in C) == (pair_fst(Pair(m, k)) in Z and pair_snd(Pair(m, k)) in Z) = L.member_collect
+            pc: Pair(m, k) in C = by(blast, mc, fz, sz)
+            dv: d(Pair(m, k)) == m / k = by(c1, c2)
+            xd: x == d(Pair(m, k)) = by(xe, dv)
+            md: (x in image(d, C)) == any(x == d(q) and q in C for q in rpairs) = L.in_image
+            w: any(x == d(q) and q in C for q in rpairs) = by(blast, xd, pc)
+            r: x in D = by(md, w)
+    QD: Q <= D = L.subset_def
+    return by(L.countable_subset, cD, QD)
+
+
+@theorem(theory="spaces")
+def spaces_rational_between(a: real, b: real):
+    """There is a rational number between any two real numbers."""
+    given(h=a < b)
+    show(any(rational(q) and a < q and q < b for q in real))
+    e: 0 < b - a = by(linarith, h)
+    ar: (0 < b - a) == any(~(n == 0) and 0 < real_inverse(of_nat(n)) and real_inverse(of_nat(n)) < b - a for n in nat) = L.real_arch_inv
+    ex: any(~(n == 0) and 0 < real_inverse(of_nat(n)) and real_inverse(of_nat(n)) < b - a for n in nat) = by(blast, ar, e)
+    n, hn = choose(ex)
+    nz: ~(n == 0) = auto
+    ip: 0 < real_inverse(of_nat(n)) = auto
+    il: real_inverse(of_nat(n)) < b - a = auto
+    N = real(n)
+    nz2: ~(N == 0) = by(L.real_zero_def, auto, L.real_of_nat_eq)
+    u = real_inverse(N)
+    up: 0 < u = auto
+    ul: u < b - a = auto
+    un: u * N == 1 = by(L.real_mul_linv, nz2)
+    m = floor(a * N + 1)
+    fl: integer(floor(a * N + 1)) and floor(a * N + 1) <= a * N + 1 and a * N + 1 < floor(a * N + 1) + 1 = L.floor
+    fi: integer(m) = auto
+    f1: m <= a * N + 1 = auto
+    f2: a * N + 1 < m + 1 = auto
+    q = m * u
+    i2: integer(N) = L.integer_of_nat
+    qe: q == m / N = by(L.real_divide_def)
+    rd: rational(q) == any(any(integer(m0) and integer(k) and ~(k == 0) and q == m0 / k for k in real) for m0 in real) = L.rational_def
+    p1: integer(m) and integer(N) and ~(N == 0) and q == m / N = by(blast, fi, i2, nz2, qe)
+    w1: any(integer(m) and integer(k) and ~(k == 0) and q == m / k for k in real) = by(witness=N)
+    w: any(any(integer(m0) and integer(k) and ~(k == 0) and q == m0 / k for k in real) for m0 in real) = by(witness=m)
+    rq: rational(q) = by(blast, rd, w)
+    d1: 0 < m - a * N = by(linarith, f2)
+    g1: 0 < u * (m - a * N) = by(L.real_lt_mul, up, d1)
+    e1: u * (m - a * N) == q - a * (u * N) = auto
+    r1: a * 1 == a = by(L.real_mul_rid)
+    one2: a * (u * N) == a = by(un, r1)
+    low: a < q = by(linarith, g1, e1, one2)
+    d2: 0 <= a * N + 1 - m = by(linarith, f1)
+    ule: 0 <= u = by(linarith, up)
+    g2: 0 <= u * (a * N + 1 - m) = by(L.real_le_mul, ule, d2)
+    e2: u * (a * N + 1 - m) == a * (u * N) + u - m * u = auto
+    high: q < b = by(linarith, g2, e2, one2, ul)
+    r0: rational(q) and a < q and q < b = by(blast, rq, low, high)
+    return by(witness=q)
+
+
+# Countability of spaces.
+
+@theorem(theory="spaces")
+def second_countable_imp_separable(top: "'a topology"):
+    """A second countable space is separable."""
+    given(h=second_countable(top))
+    show(separable_space(top))
+    dd: second_countable(top) == any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = L.second_countable_def
+    ex: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = by(blast, dd, h)
+    B, hB = choose(ex)
+    cB: countable(B) = auto
+    Bo: all(implies(v in B, open_in(top, v)) for v in subsets) = auto
+    Bb: all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) = auto
+    N = {v for v in subsets if v in B and any(x in v for x in points)}
+    for v in subsets:
+        if v in N:
+            mn: (v in N) == (v in B and any(x in v for x in points)) = L.member_collect
+            vN: v in N = auto
+            both: v in B and any(x in v for x in points) = by(blast, mn, vN)
+            r: any(x in v for x in points) = auto
+    ne: all(implies(v in N, any(x in v for x in points)) for v in subsets) = auto
+    sk: any(all(implies(v in N, c(v) in v) for v in subsets) for c in Fn["'a set", a]) = by(L.skolem_thm_gen, ne)
+    c, hc = choose(sk)
+    C = image(c, N)
+    for v in subsets:
+        if v in N:
+            mn: (v in N) == (v in B and any(x in v for x in points)) = L.member_collect
+            vN: v in N = auto
+            both: v in B and any(x in v for x in points) = by(blast, mn, vN)
+            r: v in B = auto
+    NB: N <= B = L.subset_def
+    cN: countable(N) = by(L.countable_subset, cB, NB)
+    cC: countable(C) = by(L.countable_image, cN)
+    for y in points:
+        if y in C:
+            mi: (y in image(c, N)) == any(y == c(v) and v in N for v in subsets) = L.in_image
+            yC: y in C = auto
+            e: any(y == c(v) and v in N for v in subsets) = by(blast, mi, yC)
+            v, hv = choose(e)
+            vN: v in N = auto
+            ye: y == c(v) = auto
+            cv: c(v) in v = by(blast, hc, vN)
+            yv: y in v = by(ye, cv)
+            mn: (v in N) == (v in B and any(x in v for x in points)) = L.member_collect
+            both: v in B and any(x in v for x in points) = by(blast, mn, vN)
+            vB: v in B = auto
+            ov: open_in(top, v) = by(blast, Bo, vB)
+            sv: v <= topspace(top) = by(L.open_in_subset, ov)
+            r: y in topspace(top) = by(L.subsetE, sv, yv)
+    CT: C <= topspace(top) = L.subset_def
+    cl: closure_of(top, C) <= topspace(top) = L.closure_of_subset_topspace
+    for x in points:
+        if x in topspace(top):
+            xt: x in topspace(top) = auto
+            for t in subsets:
+                if open_in(top, t):
+                    if x in t:
+                        ot: open_in(top, t) = auto
+                        xT: x in t = auto
+                        bb: all(implies(y in t, any(v in B and y in v and v <= t for v in subsets)) for y in points) = by(blast, Bb, ot)
+                        ev: any(v in B and x in v and v <= t for v in subsets) = by(blast, bb, xT)
+                        v, hv = choose(ev)
+                        vB: v in B = auto
+                        xv: x in v = auto
+                        vt: v <= t = auto
+                        mn: (v in N) == (v in B and any(z in v for z in points)) = L.member_collect
+                        wz: any(z in v for z in points) = by(blast, xv)
+                        vN: v in N = by(blast, mn, vB, wz)
+                        cv: c(v) in v = by(blast, hc, vN)
+                        mi: (c(v) in image(c, N)) == any(c(v) == c(w) and w in N for w in subsets) = L.in_image
+                        wi: any(c(v) == c(w) and w in N for w in subsets) = by(blast, vN)
+                        cC2: c(v) in C = by(mi, wi)
+                        ct: c(v) in t = by(L.subsetE, vt, cv)
+                        r: any(y in C and y in t for y in points) = by(blast, cC2, ct)
+            al: all(implies(open_in(top, t), implies(x in t, any(y in C and y in t for y in points))) for t in subsets) = auto
+            ic: (x in closure_of(top, C)) == (x in topspace(top) and all(implies(open_in(top, t), implies(x in t, any(y in C and y in t for y in points))) for t in subsets)) = L.in_closure_of
+            r: x in closure_of(top, C) = by(blast, ic, xt, al)
+    tc: topspace(top) <= closure_of(top, C) = L.subset_def
+    eq: closure_of(top, C) == topspace(top) = by(L.subset_antisym, cl, tc)
+    sd: separable_space(top) == any(countable(c0) and c0 <= topspace(top) and closure_of(top, c0) == topspace(top) for c0 in subsets) = L.separable_space_def
+    w: any(countable(c0) and c0 <= topspace(top) and closure_of(top, c0) == topspace(top) for c0 in subsets) = by(blast, cC, CT, eq)
+    return by(blast, sd, w)
+
+
+@theorem(theory="spaces")
+def second_countable_lindelof(top: "'a topology", W: Set[Set[a]]):
+    """In a second countable space every open cover has a countable subcover (Lindelöf)."""
+    given(h=second_countable(top), wo=all(implies(u in W, open_in(top, u)) for u in subsets), cv=topspace(top) <= Union(W))
+    show(any(countable(H) and H <= W and topspace(top) <= Union(H) for H in families))
+    dd: second_countable(top) == any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = L.second_countable_def
+    ex: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = by(blast, dd, h)
+    B, hB = choose(ex)
+    cB: countable(B) = auto
+    Bb: all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) = auto
+    N = {v for v in subsets if v in B and any(u in W and v <= u for u in subsets)}
+    for v in subsets:
+        if v in N:
+            mn: (v in N) == (v in B and any(u in W and v <= u for u in subsets)) = L.member_collect
+            vN: v in N = auto
+            both: v in B and any(u in W and v <= u for u in subsets) = by(blast, mn, vN)
+            r: any(u in W and v <= u for u in subsets) = auto
+    ne: all(implies(v in N, any(u in W and v <= u for u in subsets)) for v in subsets) = auto
+    sk: any(all(implies(v in N, k(v) in W and v <= k(v)) for v in subsets) for k in Fn["'a set", "'a set"]) = by(L.skolem_thm_gen, ne)
+    k, hk = choose(sk)
+    H = image(k, N)
+    for v in subsets:
+        if v in N:
+            mn: (v in N) == (v in B and any(u in W and v <= u for u in subsets)) = L.member_collect
+            vN: v in N = auto
+            both: v in B and any(u in W and v <= u for u in subsets) = by(blast, mn, vN)
+            r: v in B = auto
+    NB: N <= B = L.subset_def
+    cN: countable(N) = by(L.countable_subset, cB, NB)
+    cH: countable(H) = by(L.countable_image, cN)
+    for u in subsets:
+        if u in H:
+            mi: (u in image(k, N)) == any(u == k(v) and v in N for v in subsets) = L.in_image
+            uH: u in H = auto
+            e: any(u == k(v) and v in N for v in subsets) = by(blast, mi, uH)
+            v, hv = choose(e)
+            vN: v in N = auto
+            ue: u == k(v) = auto
+            kv: k(v) in W and v <= k(v) = by(blast, hk, vN)
+            kW: k(v) in W = auto
+            r: u in W = by(ue, kW)
+    HW: H <= W = L.subset_def
+    for x in points:
+        if x in topspace(top):
+            xt: x in topspace(top) = auto
+            xU: x in Union(W) = by(L.subsetE, cv, xt)
+            mu: (x in Union(W)) == any(x in u and u in W for u in subsets) = L.member_Union
+            eu: any(x in u and u in W for u in subsets) = by(mu, xU)
+            u, hu = choose(eu)
+            xu: x in u = auto
+            uW: u in W = auto
+            ou: open_in(top, u) = by(blast, wo, uW)
+            bb: all(implies(y in u, any(v in B and y in v and v <= u for v in subsets)) for y in points) = by(blast, Bb, ou)
+            ev: any(v in B and x in v and v <= u for v in subsets) = by(blast, bb, xu)
+            v, hv = choose(ev)
+            vB: v in B = auto
+            xv: x in v = auto
+            vu: v <= u = auto
+            mn: (v in N) == (v in B and any(u0 in W and v <= u0 for u0 in subsets)) = L.member_collect
+            wu: any(u0 in W and v <= u0 for u0 in subsets) = by(blast, uW, vu)
+            vN: v in N = by(blast, mn, vB, wu)
+            kv: k(v) in W and v <= k(v) = by(blast, hk, vN)
+            vk: v <= k(v) = auto
+            xk: x in k(v) = by(L.subsetE, vk, xv)
+            mi: (k(v) in image(k, N)) == any(k(v) == k(w) and w in N for w in subsets) = L.in_image
+            wi: any(k(v) == k(w) and w in N for w in subsets) = by(blast, vN)
+            kH: k(v) in H = by(mi, wi)
+            mu2: (x in Union(H)) == any(x in A and A in H for A in subsets) = L.member_Union
+            w2: any(x in A and A in H for A in subsets) = by(blast, xk, kH)
+            r: x in Union(H) = by(mu2, w2)
+    TH: topspace(top) <= Union(H) = L.subset_def
+    return by(blast, cH, HW, TH)
+
+
+@theorem(theory="spaces")
+def second_countable_subtopology(top: "'a topology", s: Set[a]):
+    """A subspace of a second countable space is second countable."""
+    given(h=second_countable(top))
+    show(second_countable(subtopology(top, s)))
+    S = subtopology(top, s)
+    dd: second_countable(top) == any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = L.second_countable_def
+    ex: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = by(blast, dd, h)
+    B, hB = choose(ex)
+    cB: countable(B) = auto
+    Bo: all(implies(v in B, open_in(top, v)) for v in subsets) = auto
+    Bb: all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) = auto
+    k = Fn["'a set", "'a set"](lambda v: v & s)
+    C = image(k, B)
+    cC: countable(C) = by(L.countable_image, cB)
+    for v in subsets:
+        if v in C:
+            mi: (v in image(k, B)) == any(v == k(w) and w in B for w in subsets) = L.in_image
+            vC: v in C = auto
+            e: any(v == k(w) and w in B for w in subsets) = by(blast, mi, vC)
+            w, hw = choose(e)
+            wB: w in B = auto
+            ve: v == k(w) = auto
+            ke: k(w) == w & s = auto
+            ve2: v == w & s = by(ve, ke)
+            ow: open_in(top, w) = by(blast, Bo, wB)
+            os: open_in(S, v) == any(open_in(top, t) and v == t & s for t in subsets) = L.open_in_subtopology
+            r: open_in(S, v) = by(blast, os, ow, ve2)
+    Co: all(implies(v in C, open_in(S, v)) for v in subsets) = auto
+    for u in subsets:
+        if open_in(S, u):
+            for x in points:
+                if x in u:
+                    ou: open_in(S, u) = auto
+                    xu: x in u = auto
+                    os: open_in(S, u) == any(open_in(top, t) and u == t & s for t in subsets) = L.open_in_subtopology
+                    et: any(open_in(top, t) and u == t & s for t in subsets) = by(blast, os, ou)
+                    t, ht = choose(et)
+                    ot: open_in(top, t) = auto
+                    ue: u == t & s = auto
+                    xts: x in t & s = by(ue, xu)
+                    mi0: (x in t & s) == (x in t and x in s) = L.member_inter_iff
+                    both: x in t and x in s = by(blast, mi0, xts)
+                    xt: x in t = auto
+                    xs: x in s = auto
+                    bb: all(implies(y in t, any(v in B and y in v and v <= t for v in subsets)) for y in points) = by(blast, Bb, ot)
+                    ev: any(v in B and x in v and v <= t for v in subsets) = by(blast, bb, xt)
+                    v, hv = choose(ev)
+                    vB: v in B = auto
+                    xv: x in v = auto
+                    vt: v <= t = auto
+                    kv: k(v) == v & s = auto
+                    mi1: (k(v) in image(k, B)) == any(k(v) == k(w) and w in B for w in subsets) = L.in_image
+                    wi: any(k(v) == k(w) and w in B for w in subsets) = by(blast, vB)
+                    kC: k(v) in C = by(mi1, wi)
+                    mi2: (x in v & s) == (x in v and x in s) = L.member_inter_iff
+                    x2: x in v & s = by(blast, mi2, xv, xs)
+                    x3: x in k(v) = by(kv, x2)
+                    for y in points:
+                        if y in k(v):
+                            yk: y in k(v) = auto
+                            y2: y in v & s = by(kv, yk)
+                            m3: (y in v & s) == (y in v and y in s) = L.member_inter_iff
+                            y3: y in v and y in s = by(blast, m3, y2)
+                            yv: y in v = auto
+                            ys: y in s = auto
+                            yt: y in t = by(L.subsetE, vt, yv)
+                            m4: (y in t & s) == (y in t and y in s) = L.member_inter_iff
+                            y4: y in t & s = by(blast, m4, yt, ys)
+                            r: y in u = by(ue, y4)
+                    ku: k(v) <= u = L.subset_def
+                    p7: k(v) in C and x in k(v) and k(v) <= u = by(blast, kC, x3, ku)
+                    r: any(v0 in C and x in v0 and v0 <= u for v0 in subsets) = by(witness=k(v))
+    Cb: all(all(implies(open_in(S, u), implies(x in u, any(v in C and x in v and v <= u for v in subsets))) for x in points) for u in subsets) = auto
+    ds: second_countable(S) == any(countable(B0) and all(implies(v in B0, open_in(S, v)) for v in subsets) and all(all(implies(open_in(S, u), implies(x in u, any(v in B0 and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B0 in families) = L.second_countable_def
+    w: any(countable(B0) and all(implies(v in B0, open_in(S, v)) for v in subsets) and all(all(implies(open_in(S, u), implies(x in u, any(v in B0 and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B0 in families) = by(blast, cC, Co, Cb)
+    return by(blast, ds, w)
+
+
+@theorem(theory="spaces")
+def second_countable_open_image(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    """The image of a second countable space under a continuous open surjection is second countable."""
+    given(h=second_countable(top), hf=continuous_map(top, top2, f), ho=all(implies(open_in(top, u), open_in(top2, image(f, u))) for u in subsets), hs=image(f, topspace(top)) == topspace(top2))
+    show(second_countable(top2))
+    dd: second_countable(top) == any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = L.second_countable_def
+    ex: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = by(blast, dd, h)
+    B, hB = choose(ex)
+    cB: countable(B) = auto
+    Bo: all(implies(v in B, open_in(top, v)) for v in subsets) = auto
+    Bb: all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) = auto
+    k = Fn["'a set", "'b set"](lambda v: image(f, v))
+    C = image(k, B)
+    cC: countable(C) = by(L.countable_image, cB)
+    for v in bsubsets:
+        if v in C:
+            mi: (v in image(k, B)) == any(v == k(w) and w in B for w in subsets) = L.in_image
+            vC: v in C = auto
+            e: any(v == k(w) and w in B for w in subsets) = by(blast, mi, vC)
+            w, hw = choose(e)
+            wB: w in B = auto
+            ve: v == k(w) = auto
+            ke: k(w) == image(f, w) = auto
+            ve2: v == image(f, w) = by(ve, ke)
+            ow: open_in(top, w) = by(blast, Bo, wB)
+            oi: open_in(top2, image(f, w)) = by(blast, ho, ow)
+            r: open_in(top2, v) = by(ve2, oi)
+    Co: all(implies(v in C, open_in(top2, v)) for v in bsubsets) = auto
+    for u in bsubsets:
+        for y in bpoints:
+            if open_in(top2, u):
+                if y in u:
+                    ou: open_in(top2, u) = auto
+                    yu: y in u = auto
+                    us: u <= topspace(top2) = by(L.open_in_subset, ou)
+                    yt: y in topspace(top2) = by(L.subsetE, us, yu)
+                    yi: y in image(f, topspace(top)) = by(hs, yt)
+                    mi: (y in image(f, topspace(top))) == any(y == f(x) and x in topspace(top) for x in points) = L.in_image
+                    ex2: any(y == f(x) and x in topspace(top) for x in points) = by(blast, mi, yi)
+                    x, hx = choose(ex2)
+                    ye: y == f(x) = auto
+                    xt: x in topspace(top) = auto
+                    P = {z for z in points if z in topspace(top) and f(z) in u}
+                    oP: open_in(top, P) = by(L.continuous_map_open_preimage, hf, ou)
+                    fxu: f(x) in u = by(ye, yu)
+                    mp: (x in P) == (x in topspace(top) and f(x) in u) = L.member_collect
+                    xP: x in P = by(blast, mp, xt, fxu)
+                    bb0: all(implies(open_in(top, P), implies(z in P, any(v in B and z in v and v <= P for v in subsets))) for z in points) = Bb(P)
+                    bb: implies(open_in(top, P), implies(x in P, any(v in B and x in v and v <= P for v in subsets))) = bb0(x)
+                    ev: any(v in B and x in v and v <= P for v in subsets) = by(bb, oP, xP)
+                    v, hv = choose(ev)
+                    vB: v in B = auto
+                    xv: x in v = auto
+                    vP: v <= P = auto
+                    kv: k(v) == image(f, v) = auto
+                    mi1: (k(v) in image(k, B)) == any(k(v) == k(w) and w in B for w in subsets) = L.in_image
+                    wi: any(k(v) == k(w) and w in B for w in subsets) = by(blast, vB)
+                    kC: k(v) in C = by(mi1, wi)
+                    mi2: (y in image(f, v)) == any(y == f(z) and z in v for z in points) = L.in_image
+                    wi2: any(y == f(z) and z in v for z in points) = by(blast, ye, xv)
+                    y2: y in image(f, v) = by(mi2, wi2)
+                    y3: y in k(v) = by(kv, y2)
+                    for b9 in bpoints:
+                        if b9 in k(v):
+                            bk: b9 in k(v) = auto
+                            b2: b9 in image(f, v) = by(kv, bk)
+                            m3: (b9 in image(f, v)) == any(b9 == f(z) and z in v for z in points) = L.in_image
+                            e3: any(b9 == f(z) and z in v for z in points) = by(blast, m3, b2)
+                            z, hz = choose(e3)
+                            be: b9 == f(z) = auto
+                            zv: z in v = auto
+                            zP: z in P = by(L.subsetE, vP, zv)
+                            m4: (z in P) == (z in topspace(top) and f(z) in u) = L.member_collect
+                            fz: z in topspace(top) and f(z) in u = by(blast, m4, zP)
+                            fzu: f(z) in u = auto
+                            r: b9 in u = by(be, fzu)
+                    ku: k(v) <= u = L.subset_def
+                    p7: k(v) in C and y in k(v) and k(v) <= u = by(blast, kC, y3, ku)
+                    r: any(v0 in C and y in v0 and v0 <= u for v0 in bsubsets) = by(witness=k(v))
+    Cb: all(all(implies(open_in(top2, u), implies(y in u, any(v in C and y in v and v <= u for v in bsubsets))) for y in bpoints) for u in bsubsets) = auto
+    ds: second_countable(top2) == any(countable(B0) and all(implies(v in B0, open_in(top2, v)) for v in bsubsets) and all(all(implies(open_in(top2, u), implies(y in u, any(v in B0 and y in v and v <= u for v in bsubsets))) for y in bpoints) for u in bsubsets) for B0 in bfamilies) = L.second_countable_def
+    w: any(countable(B0) and all(implies(v in B0, open_in(top2, v)) for v in bsubsets) and all(all(implies(open_in(top2, u), implies(y in u, any(v in B0 and y in v and v <= u for v in bsubsets))) for y in bpoints) for u in bsubsets) for B0 in bfamilies) = by(blast, cC, Co, Cb)
+    return by(blast, ds, w)
+
+
+@theorem(theory="spaces")
+def separable_space_image(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b"):
+    """The image of a separable space under a continuous surjection is separable."""
+    given(h=separable_space(top), hf=continuous_map(top, top2, f), hs=image(f, topspace(top)) == topspace(top2))
+    show(separable_space(top2))
+    sd: separable_space(top) == any(countable(c) and c <= topspace(top) and closure_of(top, c) == topspace(top) for c in subsets) = L.separable_space_def
+    ex: any(countable(c) and c <= topspace(top) and closure_of(top, c) == topspace(top) for c in subsets) = by(blast, sd, h)
+    c, hc = choose(ex)
+    cc: countable(c) = auto
+    ct: c <= topspace(top) = auto
+    ce: closure_of(top, c) == topspace(top) = auto
+    D = image(f, c)
+    cD: countable(D) = by(L.countable_image, cc)
+    for y in bpoints:
+        if y in D:
+            mi: (y in image(f, c)) == any(y == f(x) and x in c for x in points) = L.in_image
+            yD: y in D = auto
+            e: any(y == f(x) and x in c for x in points) = by(blast, mi, yD)
+            x, hx = choose(e)
+            ye: y == f(x) = auto
+            xc: x in c = auto
+            xt: x in topspace(top) = by(L.subsetE, ct, xc)
+            fx: f(x) in topspace(top2) = by(L.continuous_map_in_topspace, hf, xt)
+            r: y in topspace(top2) = by(ye, fx)
+    DT: D <= topspace(top2) = L.subset_def
+    cl: closure_of(top2, D) <= topspace(top2) = L.closure_of_subset_topspace
+    for y in bpoints:
+        if y in topspace(top2):
+            yt: y in topspace(top2) = auto
+            for t in bsubsets:
+                if open_in(top2, t):
+                    if y in t:
+                        ot: open_in(top2, t) = auto
+                        yT: y in t = auto
+                        yi: y in image(f, topspace(top)) = by(hs, yt)
+                        mi: (y in image(f, topspace(top))) == any(y == f(x) and x in topspace(top) for x in points) = L.in_image
+                        ex2: any(y == f(x) and x in topspace(top) for x in points) = by(blast, mi, yi)
+                        x, hx = choose(ex2)
+                        ye: y == f(x) = auto
+                        xt: x in topspace(top) = auto
+                        P = {z for z in points if z in topspace(top) and f(z) in t}
+                        oP: open_in(top, P) = by(L.continuous_map_open_preimage, hf, ot)
+                        fxt: f(x) in t = by(ye, yT)
+                        mp: (x in P) == (x in topspace(top) and f(x) in t) = L.member_collect
+                        xP: x in P = by(blast, mp, xt, fxt)
+                        xc: x in closure_of(top, c) = by(ce, xt)
+                        ic: (x in closure_of(top, c)) == (x in topspace(top) and all(implies(open_in(top, s), implies(x in s, any(z in c and z in s for z in points))) for s in subsets)) = L.in_closure_of
+                        both: x in topspace(top) and all(implies(open_in(top, s), implies(x in s, any(z in c and z in s for z in points))) for s in subsets) = by(blast, ic, xc)
+                        al0: all(implies(open_in(top, s), implies(x in s, any(z in c and z in s for z in points))) for s in subsets) = auto
+                        bb: implies(open_in(top, P), implies(x in P, any(z in c and z in P for z in points))) = al0(P)
+                        ez: any(z in c and z in P for z in points) = by(bb, oP, xP)
+                        z, hz = choose(ez)
+                        zc: z in c = auto
+                        zP: z in P = auto
+                        m4: (z in P) == (z in topspace(top) and f(z) in t) = L.member_collect
+                        fz: z in topspace(top) and f(z) in t = by(blast, m4, zP)
+                        fzt: f(z) in t = auto
+                        mi2: (f(z) in image(f, c)) == any(f(z) == f(w) and w in c for w in points) = L.in_image
+                        wi2: any(f(z) == f(w) and w in c for w in points) = by(blast, zc)
+                        fD: f(z) in D = by(mi2, wi2)
+                        r: any(w in D and w in t for w in bpoints) = by(blast, fD, fzt)
+            al: all(implies(open_in(top2, t), implies(y in t, any(w in D and w in t for w in bpoints))) for t in bsubsets) = auto
+            ic2: (y in closure_of(top2, D)) == (y in topspace(top2) and all(implies(open_in(top2, t), implies(y in t, any(w in D and w in t for w in bpoints))) for t in bsubsets)) = L.in_closure_of
+            r: y in closure_of(top2, D) = by(blast, ic2, yt, al)
+    tc: topspace(top2) <= closure_of(top2, D) = L.subset_def
+    eq: closure_of(top2, D) == topspace(top2) = by(L.subset_antisym, cl, tc)
+    sd2: separable_space(top2) == any(countable(c0) and c0 <= topspace(top2) and closure_of(top2, c0) == topspace(top2) for c0 in bsubsets) = L.separable_space_def
+    w: any(countable(c0) and c0 <= topspace(top2) and closure_of(top2, c0) == topspace(top2) for c0 in bsubsets) = by(blast, cD, DT, eq)
+    return by(blast, sd2, w)
+
+
+@theorem(theory="spaces")
+def separable_space_prod(top: "'a topology", top2: "'b topology"):
+    """A product of two separable spaces is separable."""
+    given(h=separable_space(top), h2=separable_space(top2))
+    show(separable_space(prod_topology(top, top2)))
+    P = prod_topology(top, top2)
+    sd: separable_space(top) == any(countable(c) and c <= topspace(top) and closure_of(top, c) == topspace(top) for c in subsets) = L.separable_space_def
+    sd2: separable_space(top2) == any(countable(c) and c <= topspace(top2) and closure_of(top2, c) == topspace(top2) for c in bsubsets) = L.separable_space_def
+    ex: any(countable(c) and c <= topspace(top) and closure_of(top, c) == topspace(top) for c in subsets) = by(blast, sd, h)
+    ex2: any(countable(c) and c <= topspace(top2) and closure_of(top2, c) == topspace(top2) for c in bsubsets) = by(blast, sd2, h2)
+    c, hc = choose(ex)
+    d, hd = choose(ex2)
+    cc: countable(c) = auto
+    ct: c <= topspace(top) = auto
+    ce: closure_of(top, c) == topspace(top) = auto
+    dc: countable(d) = auto
+    dt: d <= topspace(top2) = auto
+    de: closure_of(top2, d) == topspace(top2) = auto
+    D = {p for p in pair_points if pair_fst(p) in c and pair_snd(p) in d}
+    cD: countable(D) = by(L.spaces_countable_pairs, cc, dc)
+    tp: topspace(P) == {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = L.topspace_prod_topology
+    for p in pair_points:
+        if p in D:
+            md: (p in D) == (pair_fst(p) in c and pair_snd(p) in d) = L.member_collect
+            pd: p in D = auto
+            both: pair_fst(p) in c and pair_snd(p) in d = by(blast, md, pd)
+            a1: pair_fst(p) in c = auto
+            a2: pair_snd(p) in d = auto
+            b1: pair_fst(p) in topspace(top) = by(L.subsetE, ct, a1)
+            b2: pair_snd(p) in topspace(top2) = by(L.subsetE, dt, a2)
+            mt: (p in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)}) == (pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)) = L.member_collect
+            m1: p in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = by(blast, mt, b1, b2)
+            r: p in topspace(P) = by(tp, m1)
+    DT: D <= topspace(P) = L.subset_def
+    cl: closure_of(P, D) <= topspace(P) = L.closure_of_subset_topspace
+    for p in pair_points:
+        if p in topspace(P):
+            pt: p in topspace(P) = auto
+            m1: p in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = by(tp, pt)
+            mt: (p in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)}) == (pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)) = L.member_collect
+            both: pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2) = by(blast, mt, m1)
+            b1: pair_fst(p) in topspace(top) = auto
+            b2: pair_snd(p) in topspace(top2) = auto
+            for w in pair_sets:
+                if open_in(P, w):
+                    if p in w:
+                        ow: open_in(P, w) = auto
+                        pw: p in w = auto
+                        rect: all(implies(q in w, any(any(open_in(top, u) and open_in(top2, v) and pair_fst(q) in u and pair_snd(q) in v and all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) for v in bsubsets) for u in subsets)) for q in pair_points) = by(L.open_in_prod_topology, ow)
+                        eu: any(any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) for v in bsubsets) for u in subsets) = by(blast, rect, pw)
+                        u, hu = choose(eu)
+                        ev: any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) for v in bsubsets) = auto
+                        v, hv = choose(ev)
+                        ou: open_in(top, u) = auto
+                        ov: open_in(top2, v) = auto
+                        pu: pair_fst(p) in u = auto
+                        pv: pair_snd(p) in v = auto
+                        rc: all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) = auto
+                        x1: pair_fst(p) in closure_of(top, c) = by(ce, b1)
+                        x2: pair_snd(p) in closure_of(top2, d) = by(de, b2)
+                        ic: (pair_fst(p) in closure_of(top, c)) == (pair_fst(p) in topspace(top) and all(implies(open_in(top, s), implies(pair_fst(p) in s, any(z in c and z in s for z in points))) for s in subsets)) = L.in_closure_of
+                        k1: pair_fst(p) in topspace(top) and all(implies(open_in(top, s), implies(pair_fst(p) in s, any(z in c and z in s for z in points))) for s in subsets) = by(blast, ic, x1)
+                        al1: all(implies(open_in(top, s), implies(pair_fst(p) in s, any(z in c and z in s for z in points))) for s in subsets) = auto
+                        ic2: (pair_snd(p) in closure_of(top2, d)) == (pair_snd(p) in topspace(top2) and all(implies(open_in(top2, s), implies(pair_snd(p) in s, any(z in d and z in s for z in bpoints))) for s in bsubsets)) = L.in_closure_of
+                        k2: pair_snd(p) in topspace(top2) and all(implies(open_in(top2, s), implies(pair_snd(p) in s, any(z in d and z in s for z in bpoints))) for s in bsubsets) = by(blast, ic2, x2)
+                        al2: all(implies(open_in(top2, s), implies(pair_snd(p) in s, any(z in d and z in s for z in bpoints))) for s in bsubsets) = auto
+                        ea: any(z in c and z in u for z in points) = by(blast, al1, ou, pu)
+                        eb: any(z in d and z in v for z in bpoints) = by(blast, al2, ov, pv)
+                        a, ha = choose(ea)
+                        b, hb = choose(eb)
+                        q = Pair(a, b)
+                        g1: pair_fst(Pair(a, b)) == a = L.pair_fst_def_1
+                        g2: pair_snd(Pair(a, b)) == b = L.pair_snd_def_1
+                        ac: a in c = auto
+                        au: a in u = auto
+                        bd: b in d = auto
+                        bv: b in v = auto
+                        f1: pair_fst(q) in c = by(g1, ac)
+                        f2: pair_snd(q) in d = by(g2, bd)
+                        f3: pair_fst(q) in u = by(g1, au)
+                        f4: pair_snd(q) in v = by(g2, bv)
+                        md: (q in D) == (pair_fst(q) in c and pair_snd(q) in d) = L.member_collect
+                        qD: q in D = by(blast, md, f1, f2)
+                        qw: q in w = by(blast, rc, f3, f4)
+                        r: any(z in D and z in w for z in pair_points) = by(blast, qD, qw)
+            al: all(implies(open_in(P, w), implies(p in w, any(z in D and z in w for z in pair_points))) for w in pair_sets) = auto
+            icP: (p in closure_of(P, D)) == (p in topspace(P) and all(implies(open_in(P, w), implies(p in w, any(z in D and z in w for z in pair_points))) for w in pair_sets)) = L.in_closure_of
+            r: p in closure_of(P, D) = by(blast, icP, pt, al)
+    tc: topspace(P) <= closure_of(P, D) = L.subset_def
+    eq: closure_of(P, D) == topspace(P) = by(L.subset_antisym, cl, tc)
+    sdP: separable_space(P) == any(countable(c0) and c0 <= topspace(P) and closure_of(P, c0) == topspace(P) for c0 in pair_sets) = L.separable_space_def
+    p7: countable(D) and D <= topspace(P) and closure_of(P, D) == topspace(P) = by(blast, cD, DT, eq)
+    w: any(countable(c0) and c0 <= topspace(P) and closure_of(P, c0) == topspace(P) for c0 in pair_sets) = by(witness=D)
+    return by(blast, sdP, w)
+
+
+@register_domain("setpairs")
+def _setpairs(_compiler, _node):
+    return Domain(TConst("prod", setT(TVar("a")), setT(TVar("b"))))
+
+
+@theorem(theory="spaces")
+def second_countable_prod(top: "'a topology", top2: "'b topology"):
+    """A product of two second countable spaces is second countable."""
+    given(h=second_countable(top), h2=second_countable(top2))
+    show(second_countable(prod_topology(top, top2)))
+    P = prod_topology(top, top2)
+    dd: second_countable(top) == any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = L.second_countable_def
+    ex: any(countable(B) and all(implies(v in B, open_in(top, v)) for v in subsets) and all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) for B in families) = by(blast, dd, h)
+    B, hB = choose(ex)
+    dd2: second_countable(top2) == any(countable(C) and all(implies(v in C, open_in(top2, v)) for v in bsubsets) and all(all(implies(open_in(top2, u), implies(y in u, any(v in C and y in v and v <= u for v in bsubsets))) for y in bpoints) for u in bsubsets) for C in bfamilies) = L.second_countable_def
+    ex2: any(countable(C) and all(implies(v in C, open_in(top2, v)) for v in bsubsets) and all(all(implies(open_in(top2, u), implies(y in u, any(v in C and y in v and v <= u for v in bsubsets))) for y in bpoints) for u in bsubsets) for C in bfamilies) = by(blast, dd2, h2)
+    C, hC = choose(ex2)
+    cB: countable(B) = auto
+    Bo: all(implies(v in B, open_in(top, v)) for v in subsets) = auto
+    Bb: all(all(implies(open_in(top, u), implies(x in u, any(v in B and x in v and v <= u for v in subsets))) for x in points) for u in subsets) = auto
+    cC: countable(C) = auto
+    Co: all(implies(v in C, open_in(top2, v)) for v in bsubsets) = auto
+    Cb: all(all(implies(open_in(top2, u), implies(y in u, any(v in C and y in v and v <= u for v in bsubsets))) for y in bpoints) for u in bsubsets) = auto
+    K = {q for q in setpairs if pair_fst(q) in B and pair_snd(q) in C}
+    cK: countable(K) = by(L.spaces_countable_pairs, cB, cC)
+    r = Fn["('a set, 'b set) prod", "('a, 'b) prod set"](lambda q: {p for p in pair_points if pair_fst(p) in pair_fst(q) and pair_snd(p) in pair_snd(q)})
+    D = image(r, K)
+    cD: countable(D) = by(L.countable_image, cK)
+    for w in pair_sets:
+        if w in D:
+            mi: (w in image(r, K)) == any(w == r(q) and q in K for q in setpairs) = L.in_image
+            wD: w in D = auto
+            e: any(w == r(q) and q in K for q in setpairs) = by(blast, mi, wD)
+            q, hq = choose(e)
+            qK: q in K = auto
+            we: w == r(q) = auto
+            mk: (q in K) == (pair_fst(q) in B and pair_snd(q) in C) = L.member_collect
+            both: pair_fst(q) in B and pair_snd(q) in C = by(blast, mk, qK)
+            q1: pair_fst(q) in B = auto
+            q2: pair_snd(q) in C = auto
+            o1: open_in(top, pair_fst(q)) = by(blast, Bo, q1)
+            o2: open_in(top2, pair_snd(q)) = by(blast, Co, q2)
+            o3: open_in(P, {p for p in pair_points if pair_fst(p) in pair_fst(q) and pair_snd(p) in pair_snd(q)}) = by(L.open_in_prod_rectangle, o1, o2)
+            re: r(q) == {p for p in pair_points if pair_fst(p) in pair_fst(q) and pair_snd(p) in pair_snd(q)} = auto
+            r9: open_in(P, w) = by(we, re, o3)
+    Do: all(implies(w in D, open_in(P, w)) for w in pair_sets) = auto
+    for w in pair_sets:
+        for p in pair_points:
+            if open_in(P, w):
+                if p in w:
+                    ow: open_in(P, w) = auto
+                    pw: p in w = auto
+                    rect: all(implies(q in w, any(any(open_in(top, u) and open_in(top2, v) and pair_fst(q) in u and pair_snd(q) in v and all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) for v in bsubsets) for u in subsets)) for q in pair_points) = by(L.open_in_prod_topology, ow)
+                    eu: any(any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) for v in bsubsets) for u in subsets) = by(blast, rect, pw)
+                    u, hu = choose(eu)
+                    ev: any(open_in(top, u) and open_in(top2, v) and pair_fst(p) in u and pair_snd(p) in v and all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) for v in bsubsets) = auto
+                    v, hv = choose(ev)
+                    ou: open_in(top, u) = auto
+                    ov: open_in(top2, v) = auto
+                    pu: pair_fst(p) in u = auto
+                    pv: pair_snd(p) in v = auto
+                    rc: all(implies(pair_fst(z) in u, implies(pair_snd(z) in v, z in w)) for z in pair_points) = auto
+                    bb0: all(implies(open_in(top, u), implies(x in u, any(v0 in B and x in v0 and v0 <= u for v0 in subsets))) for x in points) = Bb(u)
+                    bb1: implies(open_in(top, u), implies(pair_fst(p) in u, any(v0 in B and pair_fst(p) in v0 and v0 <= u for v0 in subsets))) = bb0(pair_fst(p))
+                    ea: any(v0 in B and pair_fst(p) in v0 and v0 <= u for v0 in subsets) = by(bb1, ou, pu)
+                    a, ha = choose(ea)
+                    cc0: all(implies(open_in(top2, v), implies(y in v, any(v0 in C and y in v0 and v0 <= v for v0 in bsubsets))) for y in bpoints) = Cb(v)
+                    cc1: implies(open_in(top2, v), implies(pair_snd(p) in v, any(v0 in C and pair_snd(p) in v0 and v0 <= v for v0 in bsubsets))) = cc0(pair_snd(p))
+                    eb: any(v0 in C and pair_snd(p) in v0 and v0 <= v for v0 in bsubsets) = by(cc1, ov, pv)
+                    b, hb = choose(eb)
+                    aB: a in B = auto
+                    pa: pair_fst(p) in a = auto
+                    au: a <= u = auto
+                    bC: b in C = auto
+                    pb: pair_snd(p) in b = auto
+                    bv: b <= v = auto
+                    q = Pair(a, b)
+                    g1: pair_fst(Pair(a, b)) == a = L.pair_fst_def_1
+                    g2: pair_snd(Pair(a, b)) == b = L.pair_snd_def_1
+                    f1: pair_fst(q) in B = by(g1, aB)
+                    f2: pair_snd(q) in C = by(g2, bC)
+                    mk: (q in K) == (pair_fst(q) in B and pair_snd(q) in C) = L.member_collect
+                    qK: q in K = by(blast, mk, f1, f2)
+                    mi: (r(q) in image(r, K)) == any(r(q) == r(q0) and q0 in K for q0 in setpairs) = L.in_image
+                    wi: any(r(q) == r(q0) and q0 in K for q0 in setpairs) = by(blast, qK)
+                    rD: r(q) in D = by(mi, wi)
+                    re: r(q) == {z for z in pair_points if pair_fst(z) in pair_fst(q) and pair_snd(z) in pair_snd(q)} = auto
+                    mp: (p in {z for z in pair_points if pair_fst(z) in pair_fst(q) and pair_snd(z) in pair_snd(q)}) == (pair_fst(p) in pair_fst(q) and pair_snd(p) in pair_snd(q)) = L.member_collect
+                    h1: pair_fst(p) in pair_fst(q) = by(g1, pa)
+                    h9: pair_snd(p) in pair_snd(q) = by(g2, pb)
+                    pr0: p in {z for z in pair_points if pair_fst(z) in pair_fst(q) and pair_snd(z) in pair_snd(q)} = by(blast, mp, h1, h9)
+                    pr: p in r(q) = by(re, pr0)
+                    for z in pair_points:
+                        if z in r(q):
+                            zr: z in r(q) = auto
+                            z0: z in {z9 for z9 in pair_points if pair_fst(z9) in pair_fst(q) and pair_snd(z9) in pair_snd(q)} = by(re, zr)
+                            mz: (z in {z9 for z9 in pair_points if pair_fst(z9) in pair_fst(q) and pair_snd(z9) in pair_snd(q)}) == (pair_fst(z) in pair_fst(q) and pair_snd(z) in pair_snd(q)) = L.member_collect
+                            zz: pair_fst(z) in pair_fst(q) and pair_snd(z) in pair_snd(q) = by(blast, mz, z0)
+                            z1: pair_fst(z) in pair_fst(q) = auto
+                            z2: pair_snd(z) in pair_snd(q) = auto
+                            z3: pair_fst(z) in a = by(g1, z1)
+                            z4: pair_snd(z) in b = by(g2, z2)
+                            z5: pair_fst(z) in u = by(L.subsetE, au, z3)
+                            z6: pair_snd(z) in v = by(L.subsetE, bv, z4)
+                            r9: z in w = by(blast, rc, z5, z6)
+                    rw: r(q) <= w = L.subset_def
+                    p7: r(q) in D and p in r(q) and r(q) <= w = by(blast, rD, pr, rw)
+                    g: any(v0 in D and p in v0 and v0 <= w for v0 in pair_sets) = by(witness=r(q))
+    Db: all(all(implies(open_in(P, w), implies(p in w, any(v in D and p in v and v <= w for v in pair_sets))) for p in pair_points) for w in pair_sets) = auto
+    ds: second_countable(P) == any(countable(B0) and all(implies(v in B0, open_in(P, v)) for v in pair_sets) and all(all(implies(open_in(P, u), implies(x in u, any(v in B0 and x in v and v <= u for v in pair_sets))) for x in pair_points) for u in pair_sets) for B0 in pair_families) = L.second_countable_def
+    p9: countable(D) and all(implies(v in D, open_in(P, v)) for v in pair_sets) and all(all(implies(open_in(P, u), implies(x in u, any(v in D and x in v and v <= u for v in pair_sets))) for x in pair_points) for u in pair_sets) = by(blast, cD, Do, Db)
+    w9: any(countable(B0) and all(implies(v in B0, open_in(P, v)) for v in pair_sets) and all(all(implies(open_in(P, u), implies(x in u, any(v in B0 and x in v and v <= u for v in pair_sets))) for x in pair_points) for u in pair_sets) for B0 in pair_families) = by(witness=D)
+    return by(blast, ds, w9)
+
+
+@theorem(theory="spaces")
+def second_countable_euclideanreal():
+    """The real line is second countable: the intervals with rational ends form a basis."""
+    show(second_countable(euclideanreal))
+    Q = {x for x in real if rational(x)}
+    cQ: countable(Q) = L.spaces_countable_rational
+    K = {q for q in rpairs if pair_fst(q) in Q and pair_snd(q) in Q}
+    cK: countable(K) = by(L.spaces_countable_pairs, cQ, cQ)
+    r = Fn["(real, real) prod", "real set"](lambda q: {y for y in real if pair_fst(q) < y and y < pair_snd(q)})
+    D = image(r, K)
+    cD: countable(D) = by(L.countable_image, cK)
+    for w in rsubsets:
+        if w in D:
+            mi: (w in image(r, K)) == any(w == r(q) and q in K for q in rpairs) = L.in_image
+            wD: w in D = auto
+            e: any(w == r(q) and q in K for q in rpairs) = by(blast, mi, wD)
+            q, hq = choose(e)
+            we: w == r(q) = auto
+            o0: real_open(real_open_interval(pair_fst(q), pair_snd(q))) = L.real_open_real_interval
+            ie: real_open_interval(pair_fst(q), pair_snd(q)) == {y for y in real if pair_fst(q) < y and y < pair_snd(q)} = L.real_open_interval_def
+            re: r(q) == {y for y in real if pair_fst(q) < y and y < pair_snd(q)} = auto
+            o1: real_open(w) = by(we, re, ie, o0)
+            r9: open_in(euclideanreal, w) = by(L.open_in_euclideanreal, o1)
+    Do: all(implies(w in D, open_in(euclideanreal, w)) for w in rsubsets) = auto
+    for u in rsubsets:
+        for x in real:
+            if open_in(euclideanreal, u):
+                if x in u:
+                    ou: open_in(euclideanreal, u) = auto
+                    xu: x in u = auto
+                    ro: real_open(u) = by(L.open_in_euclideanreal, ou)
+                    rd: real_open(u) == all(implies(y in u, any(0 < e and all(implies(abs(z - y) < e, z in u) for z in real) for e in real)) for y in real) = L.real_open_def
+                    al: all(implies(y in u, any(0 < e and all(implies(abs(z - y) < e, z in u) for z in real) for e in real)) for y in real) = by(blast, rd, ro)
+                    ee: any(0 < e and all(implies(abs(z - x) < e, z in u) for z in real) for e in real) = by(blast, al, xu)
+                    e, he = choose(ee)
+                    ep: 0 < e = auto
+                    ball: all(implies(abs(z - x) < e, z in u) for z in real) = auto
+                    l1: x - e < x = by(linarith, ep)
+                    l2: x < x + e = by(linarith, ep)
+                    q1: any(rational(a) and x - e < a and a < x for a in real) = by(L.spaces_rational_between, l1)
+                    q2: any(rational(b) and x < b and b < x + e for b in real) = by(L.spaces_rational_between, l2)
+                    a, ha = choose(q1)
+                    b, hb = choose(q2)
+                    ra: rational(a) = auto
+                    rb: rational(b) = auto
+                    a1: x - e < a = auto
+                    a2: a < x = auto
+                    b1: x < b = auto
+                    b2: b < x + e = auto
+                    q = Pair(a, b)
+                    g1: pair_fst(Pair(a, b)) == a = L.pair_fst_def_1
+                    g2: pair_snd(Pair(a, b)) == b = L.pair_snd_def_1
+                    ma: (a in Q) == rational(a) = L.member_collect
+                    mb: (b in Q) == rational(b) = L.member_collect
+                    aQ: a in Q = by(blast, ma, ra)
+                    bQ: b in Q = by(blast, mb, rb)
+                    f1: pair_fst(q) in Q = by(g1, aQ)
+                    f2: pair_snd(q) in Q = by(g2, bQ)
+                    mk: (q in K) == (pair_fst(q) in Q and pair_snd(q) in Q) = L.member_collect
+                    qK: q in K = by(blast, mk, f1, f2)
+                    mi: (r(q) in image(r, K)) == any(r(q) == r(q0) and q0 in K for q0 in rpairs) = L.in_image
+                    wi: any(r(q) == r(q0) and q0 in K for q0 in rpairs) = by(blast, qK)
+                    rD: r(q) in D = by(mi, wi)
+                    re: r(q) == {y for y in real if pair_fst(q) < y and y < pair_snd(q)} = auto
+                    mx: (x in {y for y in real if pair_fst(q) < y and y < pair_snd(q)}) == (pair_fst(q) < x and x < pair_snd(q)) = L.member_collect
+                    h1: pair_fst(q) < x = by(g1, a2)
+                    h9: x < pair_snd(q) = by(g2, b1)
+                    x0: x in {y for y in real if pair_fst(q) < y and y < pair_snd(q)} = by(blast, mx, h1, h9)
+                    xr: x in r(q) = by(re, x0)
+                    for z in real:
+                        if z in r(q):
+                            zr: z in r(q) = auto
+                            z0: z in {y for y in real if pair_fst(q) < y and y < pair_snd(q)} = by(re, zr)
+                            mz: (z in {y for y in real if pair_fst(q) < y and y < pair_snd(q)}) == (pair_fst(q) < z and z < pair_snd(q)) = L.member_collect
+                            zz: pair_fst(q) < z and z < pair_snd(q) = by(blast, mz, z0)
+                            z1: pair_fst(q) < z = auto
+                            z2: z < pair_snd(q) = auto
+                            z3: a < z = by(g1, z1)
+                            z4: z < b = by(g2, z2)
+                            lo: -e < z - x = by(linarith, a1, z3)
+                            hi: z - x < e = by(linarith, b2, z4)
+                            both: -e < z - x and z - x < e = auto
+                            ab: abs(z - x) < e = by(L.real_abs_lt, both)
+                            r9: z in u = by(blast, ball, ab)
+                    ru: r(q) <= u = L.subset_def
+                    p7: r(q) in D and x in r(q) and r(q) <= u = by(blast, rD, xr, ru)
+                    g: any(v0 in D and x in v0 and v0 <= u for v0 in rsubsets) = by(witness=r(q))
+    Db: all(all(implies(open_in(euclideanreal, u), implies(x in u, any(v in D and x in v and v <= u for v in rsubsets))) for x in real) for u in rsubsets) = auto
+    ds: second_countable(euclideanreal) == any(countable(B0) and all(implies(v in B0, open_in(euclideanreal, v)) for v in rsubsets) and all(all(implies(open_in(euclideanreal, u), implies(x in u, any(v in B0 and x in v and v <= u for v in rsubsets))) for x in real) for u in rsubsets) for B0 in rfamilies) = L.second_countable_def
+    p9: countable(D) and all(implies(v in D, open_in(euclideanreal, v)) for v in rsubsets) and all(all(implies(open_in(euclideanreal, u), implies(x in u, any(v in D and x in v and v <= u for v in rsubsets))) for x in real) for u in rsubsets) = by(blast, cD, Do, Db)
+    w9: any(countable(B0) and all(implies(v in B0, open_in(euclideanreal, v)) for v in rsubsets) and all(all(implies(open_in(euclideanreal, u), implies(x in u, any(v in B0 and x in v and v <= u for v in rsubsets))) for x in real) for u in rsubsets) for B0 in rfamilies) = by(witness=D)
+    return by(blast, ds, w9)
+
+
+@theorem(theory="spaces")
+def compact_in_closed_inter(top: "'a topology", c: Set[a], s: Set[a]):
+    """The intersection of a compact set with a closed set is compact."""
+    given(hc=compact_in(top, c), hs=closed_in(top, s))
+    show(compact_in(top, c & s))
+    ct: c <= topspace(top) = L.compact_in_subset_topspace
+    for y in points:
+        if y in c & s:
+            m0: (y in c & s) == (y in c and y in s) = L.member_inter_iff
+            yC: y in c & s = auto
+            yy: y in c and y in s = by(blast, m0, yC)
+            r1: y in c = auto
+    Cc: c & s <= c = L.subset_def
+    od: closed_in(top, s) == (s <= topspace(top) and open_in(top, diff(topspace(top), s))) = L.closed_in_def
+    T = subtopology(top, c)
+    k1: compact_in(T, c) == (compact_in(top, c) and c <= c) = L.compact_in_subtopology
+    su: c <= c = L.subset_refl
+    k2: compact_in(T, c) = by(blast, k1, hc, su)
+    cl: closed_in(T, c & s) == any(closed_in(top, t) and c & s == t & c for t in subsets) = L.closed_in_subtopology
+    ie: c & s == s & c = by(L.inter_comm)
+    w: any(closed_in(top, t) and c & s == t & c for t in subsets) = by(blast, hs, ie)
+    cT: closed_in(T, c & s) = by(blast, cl, w)
+    k3: compact_in(T, c & s) = by(L.compact_in_closed_subset, k2, cT, Cc)
+    k4: compact_in(T, c & s) == (compact_in(top, c & s) and c & s <= c) = L.compact_in_subtopology
+    return by(blast, k4, k3)
+
+
+# Local compactness.
+
+@theorem(theory="spaces")
+def compact_imp_locally_compact_space(top: "'a topology"):
+    """A compact space is locally compact."""
+    given(h=compact_space(top))
+    show(locally_compact_space(top))
+    cd: compact_space(top) == compact_in(top, topspace(top)) = L.compact_space_def
+    k: compact_in(top, topspace(top)) = by(blast, cd, h)
+    o: open_in(top, topspace(top)) = L.open_in_topspace
+    for x in points:
+        if x in topspace(top):
+            xt: x in topspace(top) = auto
+            su: topspace(top) <= topspace(top) = L.subset_refl
+            p: open_in(top, topspace(top)) and compact_in(top, topspace(top)) and x in topspace(top) and topspace(top) <= topspace(top) = by(blast, o, k, xt, su)
+            w: any(compact_in(top, c) and x in topspace(top) and topspace(top) <= c and open_in(top, topspace(top)) for c in subsets) = by(witness=topspace(top))
+            g: any(any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) for u in subsets) = by(blast, p)
+    al: all(implies(x in topspace(top), any(any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) for u in subsets)) for x in points) = auto
+    ld: locally_compact_space(top) == all(implies(x in topspace(top), any(any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) for u in subsets)) for x in points) = L.locally_compact_space_def
+    return by(blast, ld, al)
+
+
+@theorem(theory="spaces")
+def locally_compact_space_euclideanreal():
+    """The real line is locally compact."""
+    show(locally_compact_space(euclideanreal))
+    te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    for x in real:
+        if x in topspace(euclideanreal):
+            U = {y for y in real if x - 1 < y and y < x + 1}
+            C = {y for y in real if x - 1 <= y and y <= x + 1}
+            o0: real_open(real_open_interval(x - 1, x + 1)) = L.real_open_real_interval
+            ie: real_open_interval(x - 1, x + 1) == U = L.real_open_interval_def
+            o1: real_open(U) = by(ie, o0)
+            o2: open_in(euclideanreal, U) = by(L.open_in_euclideanreal, o1)
+            k: compact_in(euclideanreal, C) = L.compact_in_euclideanreal_interval
+            mx: (x in U) == (x - 1 < x and x < x + 1) = L.member_collect
+            a: x - 1 < x = linarith
+            b: x < x + 1 = linarith
+            xU: x in U = by(blast, mx, a, b)
+            for y in real:
+                if y in U:
+                    m1: (y in U) == (x - 1 < y and y < x + 1) = L.member_collect
+                    yu: y in U = auto
+                    bb: x - 1 < y and y < x + 1 = by(blast, m1, yu)
+                    b1: x - 1 < y = auto
+                    b2: y < x + 1 = auto
+                    c1: x - 1 <= y = by(linarith, b1)
+                    c2: y <= x + 1 = by(linarith, b2)
+                    m2: (y in C) == (x - 1 <= y and y <= x + 1) = L.member_collect
+                    r: y in C = by(blast, m2, c1, c2)
+            su: U <= C = L.subset_def
+            p: open_in(euclideanreal, U) and compact_in(euclideanreal, C) and x in U and U <= C = by(blast, o2, k, xU, su)
+            w: any(open_in(euclideanreal, U) and compact_in(euclideanreal, c) and x in U and U <= c for c in rsubsets) = by(witness=C)
+            g: any(any(open_in(euclideanreal, u) and compact_in(euclideanreal, c) and x in u and u <= c for c in rsubsets) for u in rsubsets) = by(witness=U)
+    al: all(implies(x in topspace(euclideanreal), any(any(open_in(euclideanreal, u) and compact_in(euclideanreal, c) and x in u and u <= c for c in rsubsets) for u in rsubsets)) for x in real) = auto
+    ld: locally_compact_space(euclideanreal) == all(implies(x in topspace(euclideanreal), any(any(open_in(euclideanreal, u) and compact_in(euclideanreal, c) and x in u and u <= c for c in rsubsets) for u in rsubsets)) for x in real) = L.locally_compact_space_def
+    return by(blast, ld, al)
+
+
+@theorem(theory="spaces")
+def locally_compact_space_closed_subtopology(top: "'a topology", s: Set[a]):
+    """A closed subspace of a locally compact space is locally compact."""
+    given(h=locally_compact_space(top), hs=closed_in(top, s))
+    show(locally_compact_space(subtopology(top, s)))
+    S = subtopology(top, s)
+    ld: locally_compact_space(top) == all(implies(x in topspace(top), any(any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) for u in subsets)) for x in points) = L.locally_compact_space_def
+    al: all(implies(x in topspace(top), any(any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) for u in subsets)) for x in points) = by(blast, ld, h)
+    ts: topspace(S) == topspace(top) & s = L.topspace_subtopology
+    for x in points:
+        if x in topspace(S):
+            xS: x in topspace(S) = auto
+            x0: x in topspace(top) & s = by(ts, xS)
+            mi: (x in topspace(top) & s) == (x in topspace(top) and x in s) = L.member_inter_iff
+            both: x in topspace(top) and x in s = by(blast, mi, x0)
+            xt: x in topspace(top) = auto
+            xs: x in s = auto
+            eu: any(any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) for u in subsets) = by(blast, al, xt)
+            u, hu = choose(eu)
+            ec: any(open_in(top, u) and compact_in(top, c) and x in u and u <= c for c in subsets) = auto
+            c, hc = choose(ec)
+            ou: open_in(top, u) = auto
+            kc: compact_in(top, c) = auto
+            xu: x in u = auto
+            uc: u <= c = auto
+            U = u & s
+            C = c & s
+            od: open_in(S, U) == any(open_in(top, t) and U == t & s for t in subsets) = L.open_in_subtopology
+            ue: U == u & s = auto
+            wo: any(open_in(top, t) and U == t & s for t in subsets) = by(blast, ou, ue)
+            oU: open_in(S, U) = by(blast, od, wo)
+            ct: c <= topspace(top) = L.compact_in_subset_topspace
+            for y in points:
+                if y in C:
+                    m0: (y in c & s) == (y in c and y in s) = L.member_inter_iff
+                    yC: y in c & s = auto
+                    yy: y in c and y in s = by(blast, m0, yC)
+                    r1: y in c = auto
+            Cc: C <= c = L.subset_def
+            for y in points:
+                if y in C:
+                    m0: (y in c & s) == (y in c and y in s) = L.member_inter_iff
+                    yC: y in c & s = auto
+                    yy: y in c and y in s = by(blast, m0, yC)
+                    r2: y in s = auto
+            Cs: C <= s = L.subset_def
+            k1: compact_in(top, C) = by(L.compact_in_closed_inter, kc, hs)
+            sd: compact_in(S, C) == (compact_in(top, C) and C <= s) = L.compact_in_subtopology
+            kS: compact_in(S, C) = by(blast, sd, k1, Cs)
+            m1: (x in u & s) == (x in u and x in s) = L.member_inter_iff
+            xU: x in U = by(blast, m1, xu, xs)
+            for y in points:
+                if y in U:
+                    yU: y in u & s = auto
+                    m2: (y in u & s) == (y in u and y in s) = L.member_inter_iff
+                    yy: y in u and y in s = by(blast, m2, yU)
+                    y1: y in u = auto
+                    y2: y in s = auto
+                    y3: y in c = by(L.subsetE, uc, y1)
+                    m3: (y in c & s) == (y in c and y in s) = L.member_inter_iff
+                    r: y in C = by(blast, m3, y3, y2)
+            su: U <= C = L.subset_def
+            p: open_in(S, U) and compact_in(S, C) and x in U and U <= C = by(blast, oU, kS, xU, su)
+            w: any(open_in(S, U) and compact_in(S, d) and x in U and U <= d for d in subsets) = by(witness=C)
+            g: any(any(open_in(S, v) and compact_in(S, d) and x in v and v <= d for d in subsets) for v in subsets) = by(witness=U)
+    al2: all(implies(x in topspace(S), any(any(open_in(S, v) and compact_in(S, d) and x in v and v <= d for d in subsets) for v in subsets)) for x in points) = auto
+    ld2: locally_compact_space(S) == all(implies(x in topspace(S), any(any(open_in(S, v) and compact_in(S, d) and x in v and v <= d for d in subsets) for v in subsets)) for x in points) = L.locally_compact_space_def
+    return by(blast, ld2, al2)
+
+
 # Statements of the theorems above (generated).
 NEW += [
     ('prod_topology', {'name': 'open_in_subopen', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))'}),
@@ -4528,4 +5699,21 @@ NEW += [
     ('compact_in_euclideanreal', {'name': 'spaces_tube', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 't': "'b set", 'W': "('a, 'b) prod set set", 'a9': "'a"}, 'prop': 'compact_in top2 t ⟶ a9 ∈ topspace top ⟶ (∀w. w ∈ W ⟶ open_in (prod_topology top top2) w) ⟶ {p. pair_fst p = a9 ∧ pair_snd p ∈ t} ⊆ ⋃W ⟶ (∃u. open_in top u ∧ a9 ∈ u ∧ (∃V. finite V ∧ V ⊆ W ∧ {p. pair_fst p ∈ u ∧ pair_snd p ∈ t} ⊆ ⋃V))'}),
     ('spaces_tube', {'name': 'compact_in_prod', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 's': "'a set", 't': "'b set"}, 'prop': 'compact_in top s ⟶ compact_in top2 t ⟶ compact_in (prod_topology top top2) ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})'}),
     ('compact_in_prod', {'name': 'compact_space_homeomorphism', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'g': "'b ⇒ 'a"}, 'prop': 'compact_space top ⟶ hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ (∀y. y ∈ topspace top2 ⟶ g y ∈ topspace top) ⟶ (∀x. x ∈ topspace top ⟶ g (f x) = x) ⟶ (∀y. y ∈ topspace top2 ⟶ f (g y) = y) ⟶ homeomorphic_maps top top2 f g'}),
+    ('compact_space_homeomorphism', {'name': 'spaces_code_less', 'ty': 'thm', 'vars': {'i': 'nat', 'j': 'nat', 'k': 'nat', 'l': 'nat'}, 'prop': 'i + j < k + l ⟶ (i + j) * (i + j) + j < (k + l) * (k + l) + l'}),
+    ('spaces_code_less', {'name': 'spaces_code_inj', 'ty': 'thm', 'vars': {'i': 'nat', 'j': 'nat', 'k': 'nat', 'l': 'nat'}, 'prop': '(i + j) * (i + j) + j = (k + l) * (k + l) + l ⟶ i = k ∧ j = l'}),
+    ('spaces_code_inj', {'name': 'spaces_countable_pairs', 'ty': 'thm', 'vars': {'s': "'a set", 't': "'b set"}, 'prop': 'countable s ⟶ countable t ⟶ countable ({p. pair_fst p ∈ s ∧ pair_snd p ∈ t})'}),
+    ('spaces_countable_pairs', {'name': 'spaces_countable_rational', 'ty': 'thm', 'vars': {}, 'prop': 'countable ({x. rational x})'}),
+    ('spaces_countable_rational', {'name': 'spaces_rational_between', 'ty': 'thm', 'vars': {'a': 'real', 'b': 'real'}, 'prop': 'a < b ⟶ (∃q. rational q ∧ a < q ∧ q < b)'}),
+    ('spaces_rational_between', {'name': 'second_countable_imp_separable', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'second_countable top ⟶ separable_space top'}),
+    ('second_countable_imp_separable', {'name': 'second_countable_lindelof', 'ty': 'thm', 'vars': {'top': "'a topology", 'W': "'a set set"}, 'prop': 'second_countable top ⟶ (∀u. u ∈ W ⟶ open_in top u) ⟶ topspace top ⊆ ⋃W ⟶ (∃H. countable H ∧ H ⊆ W ∧ topspace top ⊆ ⋃H)'}),
+    ('second_countable_lindelof', {'name': 'second_countable_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'second_countable top ⟶ second_countable (subtopology top s)'}),
+    ('second_countable_subtopology', {'name': 'second_countable_open_image', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b"}, 'prop': 'second_countable top ⟶ continuous_map top top2 f ⟶ (∀u. open_in top u ⟶ open_in top2 (image f u)) ⟶ image f (topspace top) = topspace top2 ⟶ second_countable top2'}),
+    ('second_countable_open_image', {'name': 'separable_space_image', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b"}, 'prop': 'separable_space top ⟶ continuous_map top top2 f ⟶ image f (topspace top) = topspace top2 ⟶ separable_space top2'}),
+    ('separable_space_image', {'name': 'separable_space_prod', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology"}, 'prop': 'separable_space top ⟶ separable_space top2 ⟶ separable_space (prod_topology top top2)'}),
+    ('separable_space_prod', {'name': 'second_countable_prod', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology"}, 'prop': 'second_countable top ⟶ second_countable top2 ⟶ second_countable (prod_topology top top2)'}),
+    ('second_countable_prod', {'name': 'second_countable_euclideanreal', 'ty': 'thm', 'vars': {}, 'prop': 'second_countable euclideanreal'}),
+    ('second_countable_euclideanreal', {'name': 'compact_in_closed_inter', 'ty': 'thm', 'vars': {'top': "'a topology", 'c': "'a set", 's': "'a set"}, 'prop': 'compact_in top c ⟶ closed_in top s ⟶ compact_in top (c ∩ s)'}),
+    ('compact_in_closed_inter', {'name': 'compact_imp_locally_compact_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'compact_space top ⟶ locally_compact_space top'}),
+    ('compact_imp_locally_compact_space', {'name': 'locally_compact_space_euclideanreal', 'ty': 'thm', 'vars': {}, 'prop': 'locally_compact_space euclideanreal'}),
+    ('locally_compact_space_euclideanreal', {'name': 'locally_compact_space_closed_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'locally_compact_space top ⟶ closed_in top s ⟶ locally_compact_space (subtopology top s)'}),
 ]
