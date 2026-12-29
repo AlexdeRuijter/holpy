@@ -16,16 +16,54 @@ from holpy.kernel import theory
 from holpy.kernel.term import And, Const, Eq, Var
 from holpy.kernel.type import BoolType, RealType, TConst, TFun, TVar
 from holpy.logic import basic
-from holpy.pyproof import trust
+from holpy.pyproof import imports, inherited, trust
 from holpy.pyproof.inherited import inherited_of
 from holpy.server import items as server_items
 from holpy.syntax.settings import global_setting
 
 
+KEY = "probability.submartingale_convergence"
+RECORD = {"source": "lean", "name": "MeasureTheory.Submartingale.exists_ae_tendsto_of_bdd",
+          "file": "certificates/lean/HolPy/Probability.lean"}
+
+
+class LibraryTest(unittest.TestCase):
+    """What the library itself records. It may import nothing from Lean."""
+
+    def test_library_certificates_are_current(self):
+        certified = json.loads(lean.CERTIFIED_PATH.read_text("utf-8"))
+        self.assertEqual(build.mathlib_commit(), certified["mathlib"])
+        self.assertEqual(set(build.imported()), set(certified["certified"]))
+        for key, record in build.imported().items():
+            self.assertEqual(("verified", ""), lean.recheck(key, record))
+
+
 class LeanTest(unittest.TestCase):
+    """The route on one example: ``submartingale_convergence`` as if it were still imported from
+    Lean. The library proves it, so its proof, its record and its certificate are set here."""
+
+    @classmethod
+    def import_from_lean(cls):
+        item, = (i for i in cls.items if i.ty == "thm" and i.name == "submartingale_convergence")
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        certificates = Path(folder.name, "lean_certificates.json")
+        commit = build.mathlib_commit()
+        certificates.write_text(json.dumps({"mathlib": commit, "certified": {
+            KEY: lean.certificate_hash(*lean.statement(KEY), RECORD, commit)}}), "utf-8")
+        for patch in (mock.patch.object(item, "proof", None),
+                      mock.patch.object(lean, "CERTIFIED_PATH", certificates),
+                      mock.patch.object(imports, "_cache", imports.library_imports() | {KEY: RECORD}),
+                      # both remember what they read from the library
+                      mock.patch.object(inherited, "_index_cache", {}),
+                      mock.patch.object(trust, "_LEAN", {})):
+            patch.start()
+            cls.addClassCleanup(patch.stop)
+
     @classmethod
     def setUpClass(cls):
         cls.items = lean.library_items("probability")
+        cls.import_from_lean()
         cls.props = {i.name: i.prop for i in cls.items if i.name == "submartingale_convergence"}
         cls.accepted = lean.load_accepted()
         cls.data = json.loads(lean.CONSTANTS_PATH.read_text("utf-8"))
@@ -47,17 +85,14 @@ class LeanTest(unittest.TestCase):
             self.assertIn(key, proofs)
             self.assertLessEqual(set(lean.statement(key)[1]), set(proofs))
 
-    def test_library_certificates_are_current(self):
-        certified = json.loads(lean.CERTIFIED_PATH.read_text("utf-8"))
-        self.assertEqual(build.mathlib_commit(), certified["mathlib"])
-        self.assertEqual(set(build.imported()), set(certified["certified"]))
-        for key, record in build.imported().items():
-            before = theory.thy
-            self.assertEqual(("verified", ""), lean.recheck(key, record))
-            self.assertIs(before, theory.thy)
-            for other in ({"source": "mathlib"}, {"name": "add_comm"}):
-                self.assertEqual("stale", lean.recheck(key, record | other)[0])
-        self.assertEqual("unverified", lean.recheck("real.real_add_comm", record)[0])
+    def test_a_certificate_is_of_one_statement_and_source(self):
+        self.assertIn(KEY, build.imported())
+        before = theory.thy
+        self.assertEqual(("verified", ""), lean.recheck(KEY, RECORD))
+        self.assertIs(before, theory.thy)
+        for other in ({"source": "mathlib"}, {"name": "add_comm"}):
+            self.assertEqual("stale", lean.recheck(KEY, RECORD | other)[0])
+        self.assertEqual("unverified", lean.recheck("real.real_add_comm", RECORD)[0])
 
     def test_a_certificate_goes_stale(self):
         prop, needs, accepted = lean.statement("probability.submartingale_convergence")
@@ -179,11 +214,11 @@ class LeanTest(unittest.TestCase):
                 if item["name"] == "submartingale_convergence":
                     item["prop"] = "b = 0"
             Path(d, "probability.json").write_text(json.dumps(data), "utf-8")
-            self.assertEqual("verified", trust._certificate("probability", "submartingale_convergence", "lean")[0])
+            self.assertEqual("verified", trust.certificate_status("probability", "submartingale_convergence", "lean")[0])
             with mock.patch.dict(basic.theory_cache, clear=True), mock.patch.object(
                     basic, "user_file", lambda n, *a, f=basic.user_file:
                     str(Path(d, "probability.json")) if n == "probability" else f(n, *a)):
-                self.assertEqual("stale", trust._certificate("probability", "submartingale_convergence", "lean")[0])
+                self.assertEqual("stale", trust.certificate_status("probability", "submartingale_convergence", "lean")[0])
         basic.load_theory("probability")
 
     def test_obligations_follow_definitions(self):

@@ -17,6 +17,7 @@ SET = TConst('set', TVar('a'))
 register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('funs')(lambda _c, _e: Domain(TFun(TVar('a'), RealType)))
 register_domain('rfuns')(lambda _c, _e: Domain(TFun(RealType, RealType)))
+register_domain('natfuns')(lambda _c, _e: Domain(TFun(NatType, NatType)))
 register_domain('coeffs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
 register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('processes')(lambda _c, _e: Domain(TFun(NatType, TFun(TVar('a'), RealType))))
@@ -2157,3 +2158,1021 @@ def ml2_maximal_square_mean(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[
     both: has_expect(M, P, lambda w: Y(w) * Y(w), s) and (s <= 4 * r) = by(auto, s4, s3)
     fin: any(has_expect(M, P, lambda w: Y(w) * Y(w), s0) and (s0 <= 4 * r) for s0 in real) = by(both, witness=s)
     return fin
+
+
+@theorem(theory='martingale_l2')
+def ml2_increasing_choice(P: Fn[nat, nat, bool]):
+    "Choose strictly increasing indices, each beyond its own threshold."
+    h = given(all(any(all(implies(N <= n, P(k, n)) for n in nat) for N in nat) for k in nat))
+    show(any(all(r(k) < r(Suc(k)) and P(k, r(k)) for k in nat) for r in natfuns))
+    sk: any(all(all(implies(N(k) <= n, P(k, n)) for n in nat) for k in nat) for N in natfuns) = by(L.skolem_thm, h)
+    N, hN = choose(sk)
+
+    def r(k: nat):
+        return nsum(nat_interval(0, k), lambda i: N(i) + 1)
+
+    r0: r(0) == nsum(nat_interval(0, 0), lambda i: N(i) + 1) = auto
+    s0: nsum(nat_interval(0, 0), lambda i: N(i) + 1) == N(0) + 1 = L.nsum_sing_natseg
+    for k in nat:
+        rs1: r(Suc(k)) == nsum(nat_interval(0, Suc(k)), lambda i: N(i) + 1) = auto
+        z: 0 <= Suc(k) = by(arith)
+        rs2: nsum(nat_interval(0, Suc(k)), lambda i: N(i) + 1) == (nsum(nat_interval(0, k), lambda i: N(i) + 1) + (N(Suc(k)) + 1) if 0 <= Suc(k) else nsum(nat_interval(0, k), lambda i: N(i) + 1)) = L.nsum_Suc_natseg
+        rs3: nsum(nat_interval(0, Suc(k)), lambda i: N(i) + 1) == nsum(nat_interval(0, k), lambda i: N(i) + 1) + (N(Suc(k)) + 1) = by(L.if_P, rs2, z)
+        rk: r(k) == nsum(nat_interval(0, k), lambda i: N(i) + 1) = auto
+        step: r(Suc(k)) == r(k) + (N(Suc(k)) + 1) = by(rs1, rs3, rk)
+    e0: r(0) == N(0) + 1 = by(r0, s0)
+    n0: N(0) <= r(0) = by(arith, e0)
+    for k in nat:
+        s1: r(Suc(k)) == r(k) + (N(Suc(k)) + 1) = step
+        inc: r(k) < r(Suc(k)) = by(arith, s1)
+        ge1: N(Suc(k)) <= r(Suc(k)) = by(arith, s1)
+    for j in nat:
+        ig: N(Suc(j)) <= r(Suc(j)) = ge1
+        stp: implies(N(j) <= r(j), N(Suc(j)) <= r(Suc(j))) = by(auto, ig)
+    for k in nat:
+        ge0: N(k) <= r(k) = L.nat_induct(n0, stp, P=lambda j: N(j) <= r(j), x=k)
+        pk: P(k, r(k)) = by(hN, ge0)
+        ic: r(k) < r(Suc(k)) = inc
+        both: r(k) < r(Suc(k)) and P(k, r(k)) = L.conjI(ic, pk)
+    al: all(r(k) < r(Suc(k)) and P(k, r(k)) for k in nat) = auto(both)
+    return by(al, witness=lambda k: r(k))
+
+
+@theorem(theory='martingale_l2')
+def ml2_l1_in_prob(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], Z: Fn[a, real], c: Fn[nat, real], e: real):
+    "Redig, Proposition 5.1 b for p = 1: convergence in L^1 gives convergence in probability."
+    sp, rv, hc, lim, he = given(prob_space(M, P), all(random_var(M, lambda w: X(n, w) - Z(w)) for n in nat),
+        all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat), seq_lim(c, 0), 0 < e)
+    show(seq_lim(lambda n: P({w for w in a if e <= abs(X(n, w) - Z(w))}), 0))
+    sg = L.prob_space_sigma(sp)
+    ne: ~(e == 0) = arith(he)
+    inv: 0 <= 1 / e = linarith(L.cexp_pos_div(he))
+    vl: seq_lim(lambda n: 1 / e * c(n), 1 / e * 0) = L.seq_lim_scale(lim, c=1 / e)
+    z0: 1 / e * 0 == 0 = ring
+    vl0: seq_lim(lambda n: 1 / e * c(n), 0) = by(vl, z0)
+    for n in nat:
+        rd: random_var(M, lambda w: X(n, w) - Z(w)) = rv
+        ra: random_var(M, lambda w: abs(X(n, w) - Z(w))) = L.rv_abs(sg, rd)
+        ev: {w for w in a if e <= abs(X(n, w) - Z(w))} in M = L.rv_ge(sg, ra)
+        pn: 0 <= P({w for w in a if e <= abs(X(n, w) - Z(w))}) = L.prob_nonneg(sp, ev)
+        for w in a:
+            az: 0 <= abs(X(n, w) - Z(w)) = L.real_abs_pos
+        e0: 0 <= e = linarith(he)
+        h1: has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) = hc
+        mk: e * P({w for w in a if e <= abs(X(n, w) - Z(w))}) <= c(n) = L.markov(h1, az, e0)
+        ie: 1 / e * e == 1 = L.real_div_rmul(ne)
+        m1: 1 / e * (e * P({w for w in a if e <= abs(X(n, w) - Z(w))})) <= 1 / e * c(n) = L.real_le_lmul(inv, mk)
+        r1: 1 / e * (e * P({w for w in a if e <= abs(X(n, w) - Z(w))})) == (1 / e * e) * P({w for w in a if e <= abs(X(n, w) - Z(w))}) = ring
+        r2: (1 / e * e) * P({w for w in a if e <= abs(X(n, w) - Z(w))}) == 1 * P({w for w in a if e <= abs(X(n, w) - Z(w))}) = by(ie)
+        r3: 1 * P({w for w in a if e <= abs(X(n, w) - Z(w))}) == P({w for w in a if e <= abs(X(n, w) - Z(w))}) = ring
+        up: P({w for w in a if e <= abs(X(n, w) - Z(w))}) <= 1 / e * c(n) = linarith(m1, r1, r2, r3)
+        lo: -(1 / e * c(n)) <= P({w for w in a if e <= abs(X(n, w) - Z(w))}) - 0 = linarith(pn, up)
+        hi: P({w for w in a if e <= abs(X(n, w) - Z(w))}) - 0 <= 1 / e * c(n) = linarith(up)
+        dist: abs(P({w for w in a if e <= abs(X(n, w) - Z(w))}) - 0) <= 1 / e * c(n) = by(L.real_abs_bounds, lo, hi)
+    return L.cexp_squeeze(dist, vl0)
+
+
+@theorem(theory='martingale_l2')
+def ml2_l2_l1(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], Z: Fn[a, real], d: Fn[nat, real]):
+    "Convergence in L^2 gives convergence in L^1 for a probability."
+    sp, rv, hd, lim = given(prob_space(M, P), all(random_var(M, lambda w: X(n, w) - Z(w)) for n in nat),
+        all(has_expect(M, P, lambda w: (X(n, w) - Z(w)) * (X(n, w) - Z(w)), d(n)) for n in nat), seq_lim(d, 0))
+    show(any(all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat) and seq_lim(c, 0) for c in coeffs))
+    sg = L.prob_space_sigma(sp)
+    for n in nat:
+        rd: random_var(M, lambda w: X(n, w) - Z(w)) = rv
+        ra: random_var(M, lambda w: abs(X(n, w) - Z(w))) = L.rv_abs(sg, rd)
+        sq: has_expect(M, P, lambda w: (X(n, w) - Z(w)) * (X(n, w) - Z(w)), d(n)) = hd
+        one: has_expect(M, P, lambda w: real(1), real(1)) = L.expect_const(sp, c=real(1))
+        su: has_expect(M, P, lambda w: (X(n, w) - Z(w)) * (X(n, w) - Z(w)) + 1, d(n) + 1) = L.expect_add(sq, one)
+        for w in a:
+            q: abs(X(n, w) - Z(w)) * abs(X(n, w) - Z(w)) == (X(n, w) - Z(w)) * (X(n, w) - Z(w)) = L.ml2_abs_square
+            sqn: 0 <= (abs(X(n, w) - Z(w)) - 1) * (abs(X(n, w) - Z(w)) - 1) = L.real_le_square
+            ex1: (abs(X(n, w) - Z(w)) - 1) * (abs(X(n, w) - Z(w)) - 1) == abs(X(n, w) - Z(w)) * abs(X(n, w) - Z(w)) - 2 * abs(X(n, w) - Z(w)) + 1 = ring
+            az: 0 <= abs(X(n, w) - Z(w)) = L.real_abs_pos
+            hi: abs(X(n, w) - Z(w)) <= (X(n, w) - Z(w)) * (X(n, w) - Z(w)) + 1 = linarith(q, sqn, ex1, az)
+            lo: -((X(n, w) - Z(w)) * (X(n, w) - Z(w)) + 1) <= abs(X(n, w) - Z(w)) = linarith(hi, az)
+        x: any(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), v) for v in real) = L.expect_dominated(ra, su, lo, hi)
+    sk: any(all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat) for c in coeffs) = by(L.skolem_thm, x)
+    c, hc = choose(sk)
+    for n in nat:
+        c1: has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) = hc
+        for w in a:
+            az: 0 <= abs(X(n, w) - Z(w)) = L.real_abs_pos
+        c0: 0 <= c(n) = L.expect_nonneg(c1, az)
+    for e in real:
+        if 0 < e:
+            he: 0 < e
+            ee: 0 < e * e = L.real_lt_mul(he, he)
+            ld: all(implies(0 < t, any(all(implies(N <= n, abs(d(n) - 0) < t) for n in nat) for N in nat)) for t in real) = by(L.seq_lim_def, lim)
+            ex: any(all(implies(N <= n, abs(d(n) - 0) < e * e) for n in nat) for N in nat) = by(ld, ee)
+            N, hN = choose(ex)
+            for n in nat:
+                if N <= n:
+                    nn: N <= n
+                    a1: abs(d(n) - 0) < e * e = by(hN, nn)
+                    b1: -(e * e) < d(n) - 0 and d(n) - 0 < e * e = by(L.real_abs_lt, a1)
+                    dl: d(n) < e * e = linarith(L.conjD2(b1))
+                    ne: ~(e == 0) = arith(he)
+                    iv: 1 / e * e == 1 = L.real_div_rmul(ne)
+                    ivp: 0 <= 1 / e = linarith(L.cexp_pos_div(he))
+                    ivpp: 0 < 1 / e = L.cexp_pos_div(he)
+                    q1: has_expect(M, P, lambda w: (X(n, w) - Z(w)) * (X(n, w) - Z(w)), d(n)) = hd
+                    q2: has_expect(M, P, lambda w: 1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w))), 1 / e * d(n)) = L.expect_scale(q1, c=1 / e)
+                    q3: has_expect(M, P, lambda w: e, e) = L.expect_const(sp, c=e)
+                    q4: has_expect(M, P, lambda w: 1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w))) + e, 1 / e * d(n) + e) = L.expect_add(q2, q3)
+                    half: has_expect(M, P, lambda w: 1 / 2 * (1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w))) + e), 1 / 2 * (1 / e * d(n) + e)) = L.expect_scale(q4, c=1 / 2)
+                    for w in a:
+                        q: abs(X(n, w) - Z(w)) * abs(X(n, w) - Z(w)) == (X(n, w) - Z(w)) * (X(n, w) - Z(w)) = L.ml2_abs_square
+                        sqn: 0 <= (abs(X(n, w) - Z(w)) - e) * (abs(X(n, w) - Z(w)) - e) = L.real_le_square
+                        ex1: (abs(X(n, w) - Z(w)) - e) * (abs(X(n, w) - Z(w)) - e) == abs(X(n, w) - Z(w)) * abs(X(n, w) - Z(w)) - 2 * e * abs(X(n, w) - Z(w)) + e * e = ring
+                        k1: 2 * e * abs(X(n, w) - Z(w)) <= (X(n, w) - Z(w)) * (X(n, w) - Z(w)) + e * e = linarith(sqn, ex1, q)
+                        k2: 1 / e * (2 * e * abs(X(n, w) - Z(w))) <= 1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w)) + e * e) = L.real_le_lmul(ivp, k1)
+                        k3: 1 / e * (2 * e * abs(X(n, w) - Z(w))) == 2 * (1 / e * e) * abs(X(n, w) - Z(w)) = ring
+                        k4: 2 * (1 / e * e) * abs(X(n, w) - Z(w)) == 2 * 1 * abs(X(n, w) - Z(w)) = by(iv)
+                        k5: 2 * 1 * abs(X(n, w) - Z(w)) == 2 * abs(X(n, w) - Z(w)) = ring
+                        k6: 1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w)) + e * e) == 1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w))) + (1 / e * e) * e = ring
+                        k7: (1 / e * e) * e == 1 * e = by(iv)
+                        k8: 1 * e == e = ring
+                        pt: abs(X(n, w) - Z(w)) <= 1 / 2 * (1 / e * ((X(n, w) - Z(w)) * (X(n, w) - Z(w))) + e) = linarith(k2, k3, k4, k5, k6, k7, k8)
+                    c1: has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) = hc
+                    mo: c(n) <= 1 / 2 * (1 / e * d(n) + e) = L.expect_mono(c1, half, pt)
+                    dd: 0 < e * e - d(n) = linarith(dl)
+                    g1: 0 < 1 / e * (e * e - d(n)) = L.real_lt_mul(ivpp, dd)
+                    g2: 1 / e * (e * e - d(n)) == (1 / e * e) * e - 1 / e * d(n) = ring
+                    g3: (1 / e * e) * e == 1 * e = by(iv)
+                    g4: 1 * e == e = ring
+                    cl: c(n) < e = linarith(mo, g1, g2, g3, g4)
+                    cz: 0 <= c(n) = c0
+                    l1: -e < c(n) - 0 = linarith(cz, he)
+                    l2: c(n) - 0 < e = linarith(cl)
+                    fin: abs(c(n) - 0) < e = by(L.real_abs_lt, l1, l2)
+                    f1: implies(N <= n, abs(c(n) - 0) < e) = by(auto, fin)
+                else:
+                    no: ~(N <= n)
+                    f1: implies(N <= n, abs(c(n) - 0) < e) = by(auto, no)
+                st: implies(N <= n, abs(c(n) - 0) < e) = f1
+            al: all(implies(N <= n, abs(c(n) - 0) < e) for n in nat) = st
+            r1: any(all(implies(N0 <= n, abs(c(n) - 0) < e) for n in nat) for N0 in nat) = by(al, witness=N)
+            g5: implies(0 < e, any(all(implies(N0 <= n, abs(c(n) - 0) < e) for n in nat) for N0 in nat)) = by(auto, r1)
+        else:
+            ne0: ~(0 < e)
+            g5: implies(0 < e, any(all(implies(N0 <= n, abs(c(n) - 0) < e) for n in nat) for N0 in nat)) = by(auto, ne0)
+        all5: implies(0 < e, any(all(implies(N0 <= n, abs(c(n) - 0) < e) for n in nat) for N0 in nat)) = g5
+    lc: seq_lim(c, 0) = by(L.seq_lim_def, all5)
+    hh: all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat) = hc
+    both: all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat) and seq_lim(c, 0) = by(auto, hh, lc)
+    return by(both, witness=c)
+
+
+@theorem(theory='martingale_l2')
+def ml2_l2_in_prob(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], Z: Fn[a, real], d: Fn[nat, real], e: real):
+    "Redig, Proposition 5.1 b for p = 2."
+    sp, rv, hd, lim, he = given(prob_space(M, P), all(random_var(M, lambda w: X(n, w) - Z(w)) for n in nat),
+        all(has_expect(M, P, lambda w: (X(n, w) - Z(w)) * (X(n, w) - Z(w)), d(n)) for n in nat), seq_lim(d, 0), 0 < e)
+    show(seq_lim(lambda n: P({w for w in a if e <= abs(X(n, w) - Z(w))}), 0))
+    ex: any(all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat) and seq_lim(c, 0) for c in coeffs) = L.ml2_l2_l1(sp, rv, hd, lim)
+    c, hc = choose(ex)
+    c1: all(has_expect(M, P, lambda w: abs(X(n, w) - Z(w)), c(n)) for n in nat) = L.conjD1(hc)
+    c2: seq_lim(c, 0) = L.conjD2(hc)
+    return L.ml2_l1_in_prob(sp, rv, c1, c2, he)
+
+
+@theorem(theory='martingale_l2')
+def ml2_ae_in_prob(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], Z: Fn[a, real], e: real):
+    "Redig, Proposition 5.1 c: almost sure convergence gives convergence in probability."
+    sp, rx, rz, hae, he = given(prob_space(M, P), all(random_var(M, X(n)) for n in nat), random_var(M, Z),
+        P({w for w in a if seq_lim(lambda n: X(n, w), Z(w))}) == 1, 0 < e)
+    show(seq_lim(lambda n: P({w for w in a if e <= abs(X(n, w) - Z(w))}), 0))
+    sg = L.prob_space_sigma(sp)
+    cm: {w for w in a if seq_lim(lambda n: X(n, w), Z(w))} in M = L.event_seq_lim(sg, rx, rz)
+
+    def B(m: nat):
+        return {w for w in a if e <= abs(X(m, w) - Z(w))}
+
+    def A(n: nat):
+        return {w for w in a if any(n <= m and e <= abs(X(m, w) - Z(w)) for m in nat)}
+
+    for m in nat:
+        rxm: random_var(M, X(m)) = rx
+        rd: random_var(M, lambda w: X(m, w) - Z(w)) = L.rv_sub(sg, rxm, rz)
+        ra: random_var(M, lambda w: abs(X(m, w) - Z(w))) = L.rv_abs(sg, rd)
+        ev: {w for w in a if e <= abs(X(m, w) - Z(w))} in M = L.rv_ge(sg, ra)
+    for n in nat:
+        for m in nat:
+            c0: {w for w in a if n <= m} in M = L.event_const(sg, c=(n <= m))
+            evm: {w for w in a if e <= abs(X(m, w) - Z(w))} in M = ev
+            c1: {w for w in a if n <= m and e <= abs(X(m, w) - Z(w))} in M = L.event_and(sg, c0, evm)
+        an: {w for w in a if any(n <= m and e <= abs(X(m, w) - Z(w)) for m in nat)} in M = L.event_ex(sg, c1)
+    am: all(A(n) in M for n in nat) = an
+    for n in nat:
+        for w in a:
+            if w in A(Suc(n)):
+                i1: w in A(Suc(n))
+                i2: any(Suc(n) <= m and e <= abs(X(m, w) - Z(w)) for m in nat) = by(L.member_collect, i1)
+                m, hm = choose(i2)
+                nm: n <= m = arith(L.conjD1(hm))
+                both: n <= m and e <= abs(X(m, w) - Z(w)) = by(auto, nm, L.conjD2(hm))
+                i3: any(n <= m1 and e <= abs(X(m1, w) - Z(w)) for m1 in nat) = by(both, witness=m)
+                i4: w in A(n) = by(L.member_collect, i3)
+                d1: implies(w in A(Suc(n)), w in A(n)) = by(auto, i4)
+            else:
+                i5: ~(w in A(Suc(n)))
+                d1: implies(w in A(Suc(n)), w in A(n)) = by(auto, i5)
+            dec: implies(w in A(Suc(n)), w in A(n)) = d1
+
+    for w in a:
+        cc: (w in {w for w in a if all(w in A(n) for n in nat)}) == all(w in A(n) for n in nat) = L.member_collect
+    lm: seq_lim(lambda n: P(A(n)), P({w for w in a if all(w in A(n) for n in nat)})) = L.prob_decreasing(sp, am, dec, cc)
+    for n in nat:
+        am1: A(n) in M = an
+        am2: {w for w in a if w in A(n)} in M = L.event_member(am1)
+    cin: {w for w in a if all(w in A(n) for n in nat)} in M = L.event_all(sg, am2)
+    conv_compl: {w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})} in M = L.event_not(sg, L.event_member(cm))
+    pc: P({w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})}) == 1 - P({w for w in a if seq_lim(lambda n: X(n, w), Z(w))}) = L.prob_compl(sp, cm)
+    pz: P({w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})}) == 0 = linarith(pc, hae)
+    for w in a:
+        if w in {w for w in a if all(w in A(n) for n in nat)}:
+            j1: w in {w for w in a if all(w in A(n) for n in nat)}
+            j2: all(w in A(n) for n in nat) = by(L.member_collect, j1)
+            if seq_lim(lambda n: X(n, w), Z(w)):
+                lm1: seq_lim(lambda n: X(n, w), Z(w))
+                ld: all(implies(0 < t, any(all(implies(N <= n, abs(X(n, w) - Z(w)) < t) for n in nat) for N in nat)) for t in real) = by(L.seq_lim_def, lm1)
+                ex: any(all(implies(N <= n, abs(X(n, w) - Z(w)) < e) for n in nat) for N in nat) = by(ld, he)
+                N, hN = choose(ex)
+                j3: w in A(N) = j2
+                j4: any(N <= m and e <= abs(X(m, w) - Z(w)) for m in nat) = by(L.member_collect, j3)
+                m, hm = choose(j4)
+                m1: N <= m = L.conjD1(hm)
+                j5: abs(X(m, w) - Z(w)) < e = by(hN, m1)
+                bad: False = linarith(j5, L.conjD2(hm))
+                ns: ~seq_lim(lambda n: X(n, w), Z(w)) = by(auto, bad)
+            else:
+                ns: ~seq_lim(lambda n: X(n, w), Z(w))
+            mc: (w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))}) == seq_lim(lambda n: X(n, w), Z(w)) = L.member_collect
+            nw: ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))}) = by(mc, ns)
+            mc2: w in {w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})} = by(L.member_collect, nw)
+            sub1: implies(w in {w for w in a if all(w in A(n) for n in nat)}, w in {w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})}) = by(auto, mc2)
+        else:
+            out: ~(w in {w for w in a if all(w in A(n) for n in nat)})
+            sub1: implies(w in {w for w in a if all(w in A(n) for n in nat)}, w in {w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})}) = by(auto, out)
+        sub: implies(w in {w for w in a if all(w in A(n) for n in nat)}, w in {w for w in a if ~(w in {w for w in a if seq_lim(lambda n: X(n, w), Z(w))})}) = sub1
+    p0: P({w for w in a if all(w in A(n) for n in nat)}) == 0 = L.prob_null_below(sp, cin, conv_compl, pz, sub)
+    lm0: seq_lim(lambda n: P(A(n)), 0) = by(lm, p0)
+    for n in nat:
+        ab: A(n) in M = an
+        bb: {w for w in a if e <= abs(X(n, w) - Z(w))} in M = ev
+        for w in a:
+            if w in {w for w in a if e <= abs(X(n, w) - Z(w))}:
+                k1: w in {w for w in a if e <= abs(X(n, w) - Z(w))}
+                k2: e <= abs(X(n, w) - Z(w)) = by(L.member_collect, k1)
+                nn: n <= n = arith
+                both: n <= n and e <= abs(X(n, w) - Z(w)) = by(auto, nn, k2)
+                k3: any(n <= m and e <= abs(X(m, w) - Z(w)) for m in nat) = by(both, witness=n)
+                k4: w in A(n) = by(L.member_collect, k3)
+                h1: implies(w in {w for w in a if e <= abs(X(n, w) - Z(w))}, w in A(n)) = by(auto, k4)
+            else:
+                k5: ~(w in {w for w in a if e <= abs(X(n, w) - Z(w))})
+                h1: implies(w in {w for w in a if e <= abs(X(n, w) - Z(w))}, w in A(n)) = by(auto, k5)
+            h2: implies(w in {w for w in a if e <= abs(X(n, w) - Z(w))}, w in A(n)) = h1
+        le: P({w for w in a if e <= abs(X(n, w) - Z(w))}) <= P(A(n)) = L.prob_mono(sp, bb, ab, h2)
+        pn: 0 <= P({w for w in a if e <= abs(X(n, w) - Z(w))}) = L.prob_nonneg(sp, bb)
+        pa: 0 <= P(A(n)) = L.prob_nonneg(sp, ab)
+        lo: -(P(A(n))) <= P({w for w in a if e <= abs(X(n, w) - Z(w))}) - 0 = linarith(pn, pa)
+        hi: P({w for w in a if e <= abs(X(n, w) - Z(w))}) - 0 <= P(A(n)) = linarith(le)
+        dist: abs(P({w for w in a if e <= abs(X(n, w) - Z(w))}) - 0) <= P(A(n)) = by(L.real_abs_bounds, lo, hi)
+    return L.cexp_squeeze(dist, lm0)
+
+
+@theorem(theory='martingale_l2')
+def ml2_index_ge(r: Fn[nat, nat], k: nat):
+    h = given(all(r(j) < r(Suc(j)) for j in nat))
+    show(k <= r(k))
+    z: 0 <= r(0) = arith
+    for j in nat:
+        inc: r(j) < r(Suc(j)) = h
+        if j <= r(j):
+            a_: j <= r(j)
+            b_: Suc(j) <= r(Suc(j)) = arith(a_, inc)
+            st1: implies(j <= r(j), Suc(j) <= r(Suc(j))) = by(auto, b_)
+        else:
+            na: ~(j <= r(j))
+            st1: implies(j <= r(j), Suc(j) <= r(Suc(j))) = by(auto, na)
+        st: implies(j <= r(j), Suc(j) <= r(Suc(j))) = st1
+    return L.nat_induct(z, st, P=lambda j: j <= r(j), x=k)
+
+
+@theorem(theory='martingale_l2')
+def ml2_late(Q: Fn[nat, bool], N: nat, k: nat):
+    h, le = given(~any(N <= n and Q(n) for n in nat), N <= k)
+    show(~Q(k))
+    if Q(k):
+        q: Q(k)
+        both: N <= k and Q(k) = by(auto, le, q)
+        ex: any(N <= n and Q(n) for n in nat) = by(both, witness=k)
+        bad: False = by(auto, ex, h)
+        nq: ~Q(k) = by(auto, bad)
+    else:
+        nq: ~Q(k)
+    return nq
+
+
+@theorem(theory='martingale_l2')
+def ml2_delta_sum(n: nat):
+    "The sum of 1/(k+1) - 1/(k+2) is 1 - 1/(n+1)."
+    show(psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), n) == 1 - 1 / (real(n) + 1))
+    match n:
+        case 0:
+            a0: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), 0) == 0 = L.psum_def_1
+            n00: nat(0) == 0 = auto
+            z: real(nat(0)) == 0 = L.cexp_of_nat_0(n00)
+            b0: 1 / (real(nat(0)) + 1) == 1 / (0 + 1) = by(z)
+            b1: real(1) / (0 + 1) == 1 = arith
+            b2: 1 / (real(nat(0)) + 1) == 1 = linarith(b0, b1)
+            r0: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), nat(0)) == 1 - 1 / (real(nat(0)) + 1) = linarith(a0, b2)
+            return r0
+        case Suc(j):
+            ih: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), j) == 1 - 1 / (real(j) + 1) = ml2_delta_sum(j)
+            st: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), Suc(j)) == psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), j) + (1 / (real(j) + 1) - 1 / (real(j) + 2)) = L.psum_def_2
+            sj: real(Suc(j)) == real(j) + 1 = L.real_of_nat_suc
+            e1: real(Suc(j)) + 1 == real(j) + 2 = linarith(sj)
+            e2: 1 / (real(Suc(j)) + 1) == 1 / (real(j) + 2) = by(e1)
+            r: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), Suc(j)) == 1 - 1 / (real(Suc(j)) + 1) = linarith(st, ih, e2)
+            sk: Suc(j) == j + 1 = linarith
+            fin: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), j + 1) == 1 - 1 / (real(j + 1) + 1) = by(sk, r)
+            return fin
+
+
+@theorem(theory='martingale_l2')
+def ml2_prob_subsequence(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[nat, a, real], Z: Fn[a, real]):
+    "Redig, Proposition 5.1 d: convergence in probability gives an almost surely convergent subsequence."
+    sp, rx, rz, hp = given(prob_space(M, P), all(random_var(M, X(n)) for n in nat), random_var(M, Z),
+        all(implies(0 < e, seq_lim(lambda n: P({w for w in a if e <= abs(X(n, w) - Z(w))}), 0)) for e in real))
+    show(any(all(r(k) < r(Suc(k)) for k in nat) and (P({w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) == 1) for r in natfuns))
+    sg = L.prob_space_sigma(sp)
+
+    def D(k: nat):
+        return 1 / (real(k) + 1) - 1 / (real(k) + 2)
+
+    for k in nat:
+        nk: 0 <= real(k) = L.real_pos(n=k)
+        p1: 0 < real(k) + 1 = linarith(nk)
+        p2: 0 < real(k) + 2 = linarith(nk)
+        i1: 0 < 1 / (real(k) + 1) = L.cexp_pos_div(p1)
+        i2: 0 < 1 / (real(k) + 2) = L.cexp_pos_div(p2)
+        n1: ~(real(k) + 1 == 0) = arith(p1)
+        n2: ~(real(k) + 2 == 0) = arith(p2)
+        m1: 1 / (real(k) + 1) * (real(k) + 1) == 1 = L.real_div_rmul(n1)
+        m2: 1 / (real(k) + 2) * (real(k) + 2) == 1 = L.real_div_rmul(n2)
+        d1: 1 / (real(k) + 1) * (1 / (real(k) + 2)) * (real(k) + 2) == 1 / (real(k) + 1) * (1 / (real(k) + 2) * (real(k) + 2)) = ring
+        d2: 1 / (real(k) + 1) * (1 / (real(k) + 2) * (real(k) + 2)) == 1 / (real(k) + 1) * 1 = by(m2)
+        d3: 1 / (real(k) + 1) * (1 / (real(k) + 2)) * (real(k) + 1) == 1 / (real(k) + 2) * (1 / (real(k) + 1) * (real(k) + 1)) = ring
+        d4: 1 / (real(k) + 2) * (1 / (real(k) + 1) * (real(k) + 1)) == 1 / (real(k) + 2) * 1 = by(m1)
+        d5: 1 / (real(k) + 1) - 1 / (real(k) + 2) == 1 / (real(k) + 1) * (1 / (real(k) + 2)) * (real(k) + 2) - 1 / (real(k) + 1) * (1 / (real(k) + 2)) * (real(k) + 1) = linarith(d1, d2, d3, d4)
+        d6: 1 / (real(k) + 1) * (1 / (real(k) + 2)) * (real(k) + 2) - 1 / (real(k) + 1) * (1 / (real(k) + 2)) * (real(k) + 1) == 1 / (real(k) + 1) * (1 / (real(k) + 2)) = ring
+        dp: 0 < 1 / (real(k) + 1) * (1 / (real(k) + 2)) = L.real_lt_mul(i1, i2)
+        dpos: 0 < D(k) = linarith(d5, d6, dp)
+        sl: seq_lim(lambda n: P({w for w in a if 1 / (real(k) + 1) <= abs(X(n, w) - Z(w))}), 0) = by(hp, i1)
+        ld: all(implies(0 < t, any(all(implies(N <= n, abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(n, w) - Z(w))}) - 0) < t) for n in nat) for N in nat)) for t in real) = by(L.seq_lim_def, sl)
+        ex: any(all(implies(N <= n, abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(n, w) - Z(w))}) - 0) < D(k)) for n in nat) for N in nat) = by(ld, dpos)
+    for k in nat:
+        ex2: any(all(implies(N <= n, abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(n, w) - Z(w))}) - 0) < 1 / (real(k) + 1) - 1 / (real(k) + 2)) for n in nat) for N in nat) = ex
+    ch: any(all(r(k) < r(Suc(k)) and abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(r(k), w) - Z(w))}) - 0) < 1 / (real(k) + 1) - 1 / (real(k) + 2) for k in nat) for r in natfuns) = L.ml2_increasing_choice(ex2, P=lambda k, n: abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(n, w) - Z(w))}) - 0) < 1 / (real(k) + 1) - 1 / (real(k) + 2))
+    r, hr = choose(ch)
+
+    def A(k: nat):
+        return {w for w in a if 1 / (real(k) + 1) <= abs(X(r(k), w) - Z(w))}
+
+    for k in nat:
+        b1: r(k) < r(Suc(k)) and abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(r(k), w) - Z(w))}) - 0) < 1 / (real(k) + 1) - 1 / (real(k) + 2) = hr
+        inc: r(k) < r(Suc(k)) = L.conjD1(b1)
+        cl: abs(P({w for w in a if 1 / (real(k) + 1) <= abs(X(r(k), w) - Z(w))}) - 0) < 1 / (real(k) + 1) - 1 / (real(k) + 2) = L.conjD2(b1)
+        rxm: random_var(M, X(r(k))) = rx
+        rd: random_var(M, lambda w: X(r(k), w) - Z(w)) = L.rv_sub(sg, rxm, rz)
+        ra: random_var(M, lambda w: abs(X(r(k), w) - Z(w))) = L.rv_abs(sg, rd)
+        am: A(k) in M = L.rv_ge(sg, ra)
+        ab: -(1 / (real(k) + 1) - 1 / (real(k) + 2)) < P(A(k)) - 0 and P(A(k)) - 0 < 1 / (real(k) + 1) - 1 / (real(k) + 2) = by(L.real_abs_lt, cl)
+        le: P(A(k)) <= 1 / (real(k) + 1) - 1 / (real(k) + 2) = linarith(L.conjD2(ab))
+    incs: all(r(k) < r(Suc(k)) for k in nat) = inc
+    for n in nat:
+        sm: psum(lambda i: P(A(i)), n) <= psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), n) = L.psum_mono(le, n=n)
+        ds: psum(lambda k: 1 / (real(k) + 1) - 1 / (real(k) + 2), n) == 1 - 1 / (real(n) + 1) = L.ml2_delta_sum(n)
+        nn: 0 <= real(n) = L.real_pos(n=n)
+        np_: 0 < real(n) + 1 = linarith(nn)
+        ip: 0 < 1 / (real(n) + 1) = L.cexp_pos_div(np_)
+        bd: psum(lambda i: P(A(i)), n) <= 1 = linarith(sm, ds, ip)
+    bc: P({w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) == 0 = L.borel_cantelli(sp, am, bd)
+    for N in nat:
+        for n in nat:
+            am1: A(n) in M = am
+            c0: {w for w in a if N <= n} in M = L.event_const(sg, c=(N <= n))
+            am2: {w for w in a if w in A(n)} in M = L.event_member(am1)
+            c1: {w for w in a if N <= n and w in A(n)} in M = L.event_and(sg, c0, am2)
+        ex3: {w for w in a if any(N <= n and w in A(n) for n in nat)} in M = L.event_ex(sg, c1)
+    bm: {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)} in M = L.event_all(sg, ex3)
+    lim_set: {w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))} in M = L.event_seq_lim(sg, rxm, rz)
+    comp: {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})} in M = L.event_not(sg, L.event_member(bm))
+    pc: P({w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}) == 1 - P({w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) = L.prob_compl(sp, bm)
+    for w in a:
+        if w in {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}:
+            j1: w in {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}
+            j2: ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) = by(L.member_collect, j1)
+            mc: (w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) == all(any(N <= n and w in A(n) for n in nat) for N in nat) = L.member_collect
+            j3: ~all(any(N <= n and w in A(n) for n in nat) for N in nat) = by(mc, j2)
+            j4: any(~any(N <= n and w in A(n) for n in nat) for N in nat) = by(L.not_all, j3)
+            N0, hN0 = choose(j4)
+            for t in real:
+                if 0 < t:
+                    tp: 0 < t
+                    l1: seq_lim(lambda k: 1 * (1 / (real(k) + 1)), 0) = L.ml2_inv_lim(c=1)
+                    ld: all(implies(0 < t0, any(all(implies(N <= n, abs(1 * (1 / (real(n) + 1)) - 0) < t0) for n in nat) for N in nat)) for t0 in real) = by(L.seq_lim_def, l1)
+                    ex4: any(all(implies(N <= n, abs(1 * (1 / (real(n) + 1)) - 0) < t) for n in nat) for N in nat) = by(ld, tp)
+                    N1, hN1 = choose(ex4)
+                    for k in nat:
+                        if N0 + N1 <= k:
+                            kk: N0 + N1 <= k
+                            k0: N0 <= k = arith(kk)
+                            k1: N1 <= k = arith(kk)
+                            rk: k <= r(k) = L.ml2_index_ge(incs, k=k)
+                            kr: N0 <= r(k) = arith(k0, rk)
+                            out: ~(w in A(k)) = L.ml2_late(hN0, k0, Q=lambda n: w in A(n))
+                            am3: (w in A(k)) == (1 / (real(k) + 1) <= abs(X(r(k), w) - Z(w))) = L.member_collect
+                            nl: ~(1 / (real(k) + 1) <= abs(X(r(k), w) - Z(w))) = by(am3, out)
+                            small: abs(1 * (1 / (real(k) + 1)) - 0) < t = by(hN1, k1)
+                            sm2: -t < 1 * (1 / (real(k) + 1)) - 0 and 1 * (1 / (real(k) + 1)) - 0 < t = by(L.real_abs_lt, small)
+                            one: 1 * (1 / (real(k) + 1)) == 1 / (real(k) + 1) = ring
+                            fin: abs(X(r(k), w) - Z(w)) < t = linarith(nl, one, L.conjD2(sm2))
+                            g1: implies(N0 + N1 <= k, abs(X(r(k), w) - Z(w)) < t) = by(auto, fin)
+                        else:
+                            no: ~(N0 + N1 <= k)
+                            g1: implies(N0 + N1 <= k, abs(X(r(k), w) - Z(w)) < t) = by(auto, no)
+                        g2: implies(N0 + N1 <= k, abs(X(r(k), w) - Z(w)) < t) = g1
+                    al: all(implies(N0 + N1 <= k, abs(X(r(k), w) - Z(w)) < t) for k in nat) = g2
+                    e1: any(all(implies(N <= k, abs(X(r(k), w) - Z(w)) < t) for k in nat) for N in nat) = by(al, witness=N0 + N1)
+                    h1: implies(0 < t, any(all(implies(N <= k, abs(X(r(k), w) - Z(w)) < t) for k in nat) for N in nat)) = by(auto, e1)
+                else:
+                    nt: ~(0 < t)
+                    h1: implies(0 < t, any(all(implies(N <= k, abs(X(r(k), w) - Z(w)) < t) for k in nat) for N in nat)) = by(auto, nt)
+                h2: implies(0 < t, any(all(implies(N <= k, abs(X(r(k), w) - Z(w)) < t) for k in nat) for N in nat)) = h1
+            lm: seq_lim(lambda k: X(r(k), w), Z(w)) = by(L.seq_lim_def, h2)
+            mc2: (w in {w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) == seq_lim(lambda k: X(r(k), w), Z(w)) = L.member_collect
+            mm: w in {w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))} = by(mc2, lm)
+            s1: implies(w in {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}, w in {w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) = by(auto, mm)
+        else:
+            nj: ~(w in {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})})
+            s1: implies(w in {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}, w in {w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) = by(auto, nj)
+        sub: implies(w in {w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}, w in {w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) = s1
+    mono: P({w for w in a if ~(w in {w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)})}) <= P({w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) = L.prob_mono(sp, comp, lim_set, sub)
+    up: P({w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) <= 1 = L.prob_le_1(sp, lim_set)
+    one_: P({w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) == 1 = linarith(mono, pc, bc, up)
+    both: all(r(k) < r(Suc(k)) for k in nat) and (P({w for w in a if seq_lim(lambda k: X(r(k), w), Z(w))}) == 1) = by(auto, incs, one_)
+    return by(both, witness=r)
+
+
+@theorem(theory='martingale_l2')
+def ml2_psum_le_count(u: Fn[nat, real], n: nat):
+    h = given(all(u(i) <= 1 for i in nat))
+    show(psum(u, n) <= real(n))
+    match n:
+        case 0:
+            a0: psum(u, 0) == 0 = L.psum_def_1
+            n00: nat(0) == 0 = auto
+            z: real(nat(0)) == 0 = L.cexp_of_nat_0(n00)
+            r0: psum(u, nat(0)) <= real(nat(0)) = linarith(a0, z)
+            return r0
+        case Suc(j):
+            ih: psum(u, j) <= real(j) = ml2_psum_le_count(u, j)
+            st: psum(u, Suc(j)) == psum(u, j) + u(j) = L.psum_def_2
+            le: u(j) <= 1 = h
+            sj: real(Suc(j)) == real(j) + 1 = L.real_of_nat_suc
+            r: psum(u, Suc(j)) <= real(Suc(j)) = linarith(ih, st, le, sj)
+            sk: Suc(j) == j + 1 = linarith
+            fin: psum(u, j + 1) <= real(j + 1) = by(sk, r)
+            return fin
+
+
+@theorem(theory='martingale_l2')
+def ml2_psum_shift(u: Fn[nat, real], N: nat, n: nat):
+    show(psum(u, N + n) == psum(u, N) + psum(lambda i: u(N + i), n))
+    match n:
+        case 0:
+            e0: N + nat(0) == N = arith
+            a0: psum(lambda i: u(N + i), 0) == 0 = L.psum_def_1
+            b0: psum(u, N + nat(0)) == psum(u, N) = by(e0)
+            r0: psum(u, N + nat(0)) == psum(u, N) + psum(lambda i: u(N + i), nat(0)) = linarith(a0, b0)
+            return r0
+        case Suc(j):
+            ih: psum(u, N + j) == psum(u, N) + psum(lambda i: u(N + i), j) = ml2_psum_shift(u, N, j)
+            e1: N + Suc(j) == Suc(N + j) = arith
+            st: psum(u, Suc(N + j)) == psum(u, N + j) + u(N + j) = L.psum_def_2
+            st2: psum(lambda i: u(N + i), Suc(j)) == psum(lambda i: u(N + i), j) + u(N + j) = L.psum_def_2
+            b1: psum(u, N + Suc(j)) == psum(u, Suc(N + j)) = by(e1)
+            r: psum(u, N + Suc(j)) == psum(u, N) + psum(lambda i: u(N + i), Suc(j)) = linarith(b1, st, st2, ih)
+            sk: Suc(j) == j + 1 = linarith
+            fin: psum(u, N + (j + 1)) == psum(u, N) + psum(lambda i: u(N + i), j + 1) = by(sk, r)
+            return fin
+
+
+@theorem(theory='martingale_l2')
+def ml2_pprod_exp(u: Fn[nat, real], n: nat):
+    h = given(all(0 <= u(i) and u(i) <= 1 for i in nat))
+    show(pprod(lambda i: 1 - u(i), n) <= exp(-(psum(u, n))) and 0 <= pprod(lambda i: 1 - u(i), n))
+    match n:
+        case 0:
+            a0: psum(u, 0) == 0 = L.psum_def_1
+            p0: pprod(lambda i: 1 - u(i), 0) == 1 = L.pprod_def_1
+            x0: 1 + -(psum(u, 0)) <= exp(-(psum(u, 0))) = L.real_exp_le_x
+            n00: nat(0) == 0 = auto
+            b1: pprod(lambda i: 1 - u(i), nat(0)) <= exp(-(psum(u, nat(0)))) = linarith(p0, x0, a0)
+            b2: 0 <= pprod(lambda i: 1 - u(i), nat(0)) = linarith(p0)
+            r0: pprod(lambda i: 1 - u(i), nat(0)) <= exp(-(psum(u, nat(0)))) and 0 <= pprod(lambda i: 1 - u(i), nat(0)) = by(auto, b1, b2)
+            return r0
+        case Suc(j):
+            ih: pprod(lambda i: 1 - u(i), j) <= exp(-(psum(u, j))) and 0 <= pprod(lambda i: 1 - u(i), j) = ml2_pprod_exp(u, j)
+            i1: pprod(lambda i: 1 - u(i), j) <= exp(-(psum(u, j))) = L.conjD1(ih)
+            i2: 0 <= pprod(lambda i: 1 - u(i), j) = L.conjD2(ih)
+            uj: 0 <= u(j) and u(j) <= 1 = h
+            u0: 0 <= u(j) = L.conjD1(uj)
+            u1: u(j) <= 1 = L.conjD2(uj)
+            v0: 0 <= 1 - u(j) = linarith(u1)
+            x1: 1 + -(u(j)) <= exp(-(u(j))) = L.real_exp_le_x
+            v1: 1 - u(j) <= exp(-(u(j))) = linarith(x1)
+            st: pprod(lambda i: 1 - u(i), Suc(j)) == pprod(lambda i: 1 - u(i), j) * (1 - u(j)) = L.pprod_def_2
+            sp: psum(u, Suc(j)) == psum(u, j) + u(j) = L.psum_def_2
+            m: pprod(lambda i: 1 - u(i), j) * (1 - u(j)) <= exp(-(psum(u, j))) * exp(-(u(j))) = L.real_le_mul2(i2, i1, v0, v1)
+            ea: exp(-(psum(u, j)) + -(u(j))) == exp(-(psum(u, j))) * exp(-(u(j))) = L.real_exp_add
+            se: -(psum(u, Suc(j))) == -(psum(u, j)) + -(u(j)) = linarith(sp)
+            eb: exp(-(psum(u, Suc(j)))) == exp(-(psum(u, j)) + -(u(j))) = by(se)
+            b1: pprod(lambda i: 1 - u(i), Suc(j)) <= exp(-(psum(u, Suc(j)))) = linarith(st, m, ea, eb)
+            nn: 0 <= pprod(lambda i: 1 - u(i), j) * (1 - u(j)) = L.real_le_mul(i2, v0)
+            b2: 0 <= pprod(lambda i: 1 - u(i), Suc(j)) = linarith(st, nn)
+            r: pprod(lambda i: 1 - u(i), Suc(j)) <= exp(-(psum(u, Suc(j)))) and 0 <= pprod(lambda i: 1 - u(i), Suc(j)) = by(auto, b1, b2)
+            sk: Suc(j) == j + 1 = linarith
+            fin: pprod(lambda i: 1 - u(i), j + 1) <= exp(-(psum(u, j + 1))) and 0 <= pprod(lambda i: 1 - u(i), j + 1) = by(sk, r)
+            return fin
+
+
+@theorem(theory='martingale_l2')
+def ml2_borel_cantelli_second(M: Set[Set[a]], P: Fn[Set[a], real], A: Fn[nat, Set[a]]):
+    "Redig, Lemma 5.1 b: the second Borel-Cantelli lemma, for events with a product formula."
+    sp, am, ind, div = given(prob_space(M, P), all(A(n) in M for n in nat),
+        all(all(P({w for w in a if all(implies(i < n, ~(w in A(N + i))) for i in nat)}) == pprod(lambda i: 1 - P(A(N + i)), n) for n in nat) for N in nat),
+        all(any(b < psum(lambda i: P(A(i)), n) for n in nat) for b in real))
+    show(P({w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) == 1)
+    sg = L.prob_space_sigma(sp)
+    for n in nat:
+        am1: A(n) in M = am
+        am2: {w for w in a if w in A(n)} in M = L.event_member(am1)
+        am3: {w for w in a if ~(w in A(n))} in M = L.event_not(sg, am2)
+        pb: P(A(n)) <= 1 = L.prob_le_1(sp, am1)
+        pn: 0 <= P(A(n)) = L.prob_nonneg(sp, am1)
+
+    def C(N: nat):
+        return {w for w in a if all(~(w in A(N + i)) for i in nat)}
+
+    for N in nat:
+        for i in nat:
+            x1: {w for w in a if ~(w in A(N + i))} in M = am3
+        cm: {w for w in a if all(~(w in A(N + i)) for i in nat)} in M = L.event_all(sg, x1)
+        pc0: 0 <= P(C(N)) = L.prob_nonneg(sp, cm)
+        if 0 < P(C(N)):
+            pos: 0 < P(C(N))
+            c_: 0 < 1 / P(C(N)) = L.cexp_pos_div(pos)
+            dv: any(real(N) + 1 / P(C(N)) < psum(lambda i: P(A(i)), n) for n in nat) = div
+            n, hn = choose(dv)
+            if n <= N:
+                nle: n <= N
+                c1: psum(lambda i: P(A(i)), n) <= real(n) = L.ml2_psum_le_count(pb)
+                c2: real(n) <= real(N) = by(L.real_of_nat_le, nle)
+                bad: False = linarith(hn, c1, c2, c_)
+                big: N < n = by(auto, bad)
+            else:
+                nnle: ~(n <= N)
+                big: N < n = arith(nnle)
+            less: any(n == N + Suc(d) for d in nat) = by(L.less_exist, big)
+            d, hd = choose(less)
+            sh: psum(lambda i: P(A(i)), N + Suc(d)) == psum(lambda i: P(A(i)), N) + psum(lambda i: P(A(N + i)), Suc(d)) = L.ml2_psum_shift
+            le_n: psum(lambda i: P(A(i)), N) <= real(N) = L.ml2_psum_le_count(pb)
+            nn_: psum(lambda i: P(A(i)), n) == psum(lambda i: P(A(i)), N + Suc(d)) = by(hd)
+            q_: 1 / P(C(N)) < psum(lambda i: P(A(N + i)), Suc(d)) = linarith(hn, nn_, sh, le_n)
+            for i in nat:
+                pn1: 0 <= P(A(N + i)) = pn
+                pb1: P(A(N + i)) <= 1 = pb
+                bnd: 0 <= P(A(N + i)) and P(A(N + i)) <= 1 = by(auto, pn1, pb1)
+            pe: pprod(lambda i: 1 - P(A(N + i)), Suc(d)) <= exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) and 0 <= pprod(lambda i: 1 - P(A(N + i)), Suc(d)) = L.ml2_pprod_exp(bnd)
+            pe1: pprod(lambda i: 1 - P(A(N + i)), Suc(d)) <= exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) = L.conjD1(pe)
+            iv: P({w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)}) == pprod(lambda i: 1 - P(A(N + i)), Suc(d)) = ind
+            for i in nat:
+                y0: {w for w in a if i < Suc(d)} in M = L.event_const(sg, c=(i < Suc(d)))
+                y1: {w for w in a if ~(i < Suc(d))} in M = L.event_not(sg, y0)
+                y2: {w for w in a if ~(w in A(N + i))} in M = am3
+                y3: {w for w in a if ~(i < Suc(d)) or ~(w in A(N + i))} in M = L.event_or(sg, y1, y2)
+                for w in a:
+                    eq: (~(i < Suc(d)) or ~(w in A(N + i))) == implies(i < Suc(d), ~(w in A(N + i))) = auto
+                y4: {w for w in a if implies(i < Suc(d), ~(w in A(N + i)))} in M = L.event_same(y3, eq)
+            fm: {w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)} in M = L.event_all(sg, y4)
+            for w in a:
+                if w in C(N):
+                    k1: w in C(N)
+                    k2: all(~(w in A(N + i)) for i in nat) = by(L.member_collect, k1)
+                    for i in nat:
+                        k3: ~(w in A(N + i)) = k2
+                        k4: implies(i < Suc(d), ~(w in A(N + i))) = by(auto, k3)
+                    k5: w in {w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)} = by(L.member_collect, k4)
+                    g1: implies(w in C(N), w in {w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)}) = by(auto, k5)
+                else:
+                    no: ~(w in C(N))
+                    g1: implies(w in C(N), w in {w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)}) = by(auto, no)
+                sub: implies(w in C(N), w in {w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)}) = g1
+            mo: P(C(N)) <= P({w for w in a if all(implies(i < Suc(d), ~(w in A(N + i))) for i in nat)}) = L.prob_mono(sp, cm, fm, sub)
+            le_e: P(C(N)) <= exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) = linarith(mo, iv, pe1)
+            ex1: 1 + psum(lambda i: P(A(N + i)), Suc(d)) <= exp(psum(lambda i: P(A(N + i)), Suc(d))) = L.real_exp_le_x
+            qpos: 0 <= 1 + psum(lambda i: P(A(N + i)), Suc(d)) = linarith(q_, c_)
+            m2: P(C(N)) * (1 + psum(lambda i: P(A(N + i)), Suc(d))) <= exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) * exp(psum(lambda i: P(A(N + i)), Suc(d))) = L.real_le_mul2(pc0, le_e, qpos, ex1)
+            em: exp(psum(lambda i: P(A(N + i)), Suc(d))) * exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) == 1 = L.real_exp_neg_mul
+            sw: exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) * exp(psum(lambda i: P(A(N + i)), Suc(d))) == exp(psum(lambda i: P(A(N + i)), Suc(d))) * exp(-(psum(lambda i: P(A(N + i)), Suc(d)))) = ring
+            ne_: ~(P(C(N)) == 0) = arith(pos)
+            one1: 1 / P(C(N)) * P(C(N)) == 1 = L.real_div_rmul(ne_)
+            gap: 0 < psum(lambda i: P(A(N + i)), Suc(d)) - 1 / P(C(N)) = linarith(q_)
+            g2: 0 < P(C(N)) * (psum(lambda i: P(A(N + i)), Suc(d)) - 1 / P(C(N))) = L.real_lt_mul(pos, gap)
+            g3: P(C(N)) * (psum(lambda i: P(A(N + i)), Suc(d)) - 1 / P(C(N))) == P(C(N)) * psum(lambda i: P(A(N + i)), Suc(d)) - 1 / P(C(N)) * P(C(N)) = ring
+            g4: P(C(N)) * (1 + psum(lambda i: P(A(N + i)), Suc(d))) == P(C(N)) + P(C(N)) * psum(lambda i: P(A(N + i)), Suc(d)) = ring
+            contra: False = linarith(m2, em, sw, one1, g2, g3, g4, pos)
+            z1: P(C(N)) == 0 = by(auto, contra)
+        else:
+            np0: ~(0 < P(C(N)))
+            z1: P(C(N)) == 0 = linarith(np0, pc0)
+        cz: P(C(N)) == 0 = z1
+        cmem: C(N) in M = cm
+    for w in a:
+        mb: (w in {w for w in a if any(w in C(N) for N in nat)}) == any(w in C(N) for N in nat) = L.member_collect
+    for N in nat:
+        cm2: C(N) in M = cmem
+        cm3: {w for w in a if w in C(N)} in M = L.event_member(cm2)
+    nb: {w for w in a if any(w in C(N) for N in nat)} in M = L.event_ex(sg, cm3)
+    bz: P({w for w in a if any(w in C(N) for N in nat)}) == 0 = L.prob_null_union(sp, cmem, cz, mb)
+    pc: P({w for w in a if ~(w in {w for w in a if any(w in C(N) for N in nat)})}) == 1 - P({w for w in a if any(w in C(N) for N in nat)}) = L.prob_compl(sp, nb)
+    for w in a:
+        mc: (w in {w for w in a if any(w in C(N) for N in nat)}) == any(w in C(N) for N in nat) = mb
+        for N in nat:
+            mC: (w in C(N)) == all(~(w in A(N + i)) for i in nat) = L.member_collect
+            if all(~(w in A(N + i)) for i in nat):
+                al: all(~(w in A(N + i)) for i in nat)
+                if any(N <= n and w in A(n) for n in nat):
+                    ex: any(N <= n and w in A(n) for n in nat)
+                    n, hn = choose(ex)
+                    le: N <= n = L.conjD1(hn)
+                    ins: w in A(n) = L.conjD2(hn)
+                    less: any(n == N + d for d in nat) = by(L.less_eq_exist, le)
+                    d, hd = choose(less)
+                    nin: ~(w in A(N + d)) = al
+                    in2: w in A(N + d) = by(hd, ins)
+                    bad: False = by(auto, nin, in2)
+                    k1: ~any(N <= n0 and w in A(n0) for n0 in nat) = by(auto, bad)
+                else:
+                    nex: ~any(N <= n and w in A(n) for n in nat)
+                    k1: ~any(N <= n0 and w in A(n0) for n0 in nat) = by(auto, nex)
+                p1: implies(all(~(w in A(N + i)) for i in nat), ~any(N <= n0 and w in A(n0) for n0 in nat)) = by(auto, k1)
+            else:
+                na: ~all(~(w in A(N + i)) for i in nat)
+                p1: implies(all(~(w in A(N + i)) for i in nat), ~any(N <= n0 and w in A(n0) for n0 in nat)) = by(auto, na)
+            fwd: implies(all(~(w in A(N + i)) for i in nat), ~any(N <= n0 and w in A(n0) for n0 in nat)) = p1
+            if ~any(N <= n0 and w in A(n0) for n0 in nat):
+                no: ~any(N <= n0 and w in A(n0) for n0 in nat)
+                for i in nat:
+                    nle: N <= N + i = arith
+                    nw: ~(w in A(N + i)) = L.ml2_late(no, nle, Q=lambda n: w in A(n))
+                al2: all(~(w in A(N + i)) for i in nat) = nw
+                p2: implies(~any(N <= n0 and w in A(n0) for n0 in nat), all(~(w in A(N + i)) for i in nat)) = by(auto, al2)
+            else:
+                yes: ~(~any(N <= n0 and w in A(n0) for n0 in nat))
+                p2: implies(~any(N <= n0 and w in A(n0) for n0 in nat), all(~(w in A(N + i)) for i in nat)) = by(auto, yes)
+            bwd: implies(~any(N <= n0 and w in A(n0) for n0 in nat), all(~(w in A(N + i)) for i in nat)) = p2
+            iff: (w in C(N)) == ~any(N <= n0 and w in A(n0) for n0 in nat) = by(auto, mC, fwd, bwd)
+        x1: any(w in C(N) for N in nat) == any(~any(N <= n0 and w in A(n0) for n0 in nat) for N in nat) = by(iff)
+        x3: (~any(~any(N <= n0 and w in A(n0) for n0 in nat) for N in nat)) == all(~(~any(N <= n0 and w in A(n0) for n0 in nat)) for N in nat) = L.not_exists
+        for N in nat:
+            x4: (~(~any(N <= n0 and w in A(n0) for n0 in nat))) == any(N <= n0 and w in A(n0) for n0 in nat) = L.double_neg
+        x5: all(~(~any(N <= n0 and w in A(n0) for n0 in nat)) for N in nat) == all(any(N <= n0 and w in A(n0) for n0 in nat) for N in nat) = by(x4)
+        x2: (~any(w in C(N) for N in nat)) == all(any(N <= n0 and w in A(n0) for n0 in nat) for N in nat) = by(x1, x3, x5)
+        fin: (~(w in {w for w in a if any(w in C(N) for N in nat)})) == all(any(N <= n0 and w in A(n0) for n0 in nat) for N in nat) = by(mc, x2)
+    se: {w for w in a if ~(w in {w for w in a if any(w in C(N) for N in nat)})} == {w for w in a if all(any(N <= n0 and w in A(n0) for n0 in nat) for N in nat)} = L.ml2_set_eq(fin)
+    pe: P({w for w in a if ~(w in {w for w in a if any(w in C(N) for N in nat)})}) == P({w for w in a if all(any(N <= n0 and w in A(n0) for n0 in nat) for N in nat)}) = by(se)
+    r: P({w for w in a if all(any(N <= n and w in A(n) for n in nat) for N in nat)}) == 1 = linarith(pe, pc, bz)
+    return r
+
+
+@theorem(theory='martingale_l2')
+def ml2_rv_psum_below(M: Set[Set[a]], X: Fn[nat, a, real], n: nat):
+    s, h = given(sigma_algebra(M), all(implies(i < n, random_var(M, X(i))) for i in nat))
+    show(random_var(M, lambda w: psum(lambda i: X(i, w), n)))
+    for i in nat:
+        if i < n:
+            lt: i < n
+            a1: random_var(M, X(i)) = by(h, lt)
+            for c in real:
+                ev: {w for w in a if X(i, w) <= c} in M = L.rv_le(s, a1, c=c)
+                for w in a:
+                    e1: (X(i, w) if i < n else 0) == X(i, w) = L.if_P(lt)
+                    eq: (X(i, w) <= c) == ((X(i, w) if i < n else 0) <= c) = by(e1)
+                ev2: {w for w in a if (X(i, w) if i < n else 0) <= c} in M = L.event_same(ev, eq)
+            z: random_var(M, lambda w: X(i, w) if i < n else 0) = by(L.random_var_def, s, ev2)
+        else:
+            nl: ~(i < n)
+            for c in real:
+                ev0: {w for w in a if real(0) <= c} in M = L.event_const(s, c=(real(0) <= c))
+                for w in a:
+                    e2: (X(i, w) if i < n else 0) == 0 = L.if_not_P(nl)
+                    eq0: (real(0) <= c) == ((X(i, w) if i < n else 0) <= c) = by(e2)
+                ev3: {w for w in a if (X(i, w) if i < n else 0) <= c} in M = L.event_same(ev0, eq0)
+            z: random_var(M, lambda w: X(i, w) if i < n else 0) = by(L.random_var_def, s, ev3)
+        z2: random_var(M, lambda w: X(i, w) if i < n else 0) = z
+    all_: random_var(M, lambda w: psum(lambda i: X(i, w) if i < n else 0, n)) = L.rv_psum(s, z2, n=n)
+    for w in a:
+        for i in nat:
+            if i < n:
+                lt: i < n
+                v: (X(i, w) if i < n else 0) == X(i, w) = L.if_P(lt)
+                g1: implies(i < n, (X(i, w) if i < n else 0) == X(i, w)) = by(auto, v)
+            else:
+                nl: ~(i < n)
+                g1: implies(i < n, (X(i, w) if i < n else 0) == X(i, w)) = by(auto, nl)
+            g2: implies(i < n, (X(i, w) if i < n else 0) == X(i, w)) = g1
+        pc: psum(lambda i: X(i, w) if i < n else 0, n) == psum(lambda i: X(i, w), n) = by(L.psum_cong, g2)
+    return by(all_, pc)
+
+
+@theorem(theory='martingale_l2')
+def ml2_known(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], X: Fn[a, real], n: nat, p: real):
+    "What is known at time n is its own conditional expectation."
+    f, rx, ex = given(filtration(M, F), random_var(F(n), X), has_expect(M, P, X, p))
+    show(has_cond_expect(M, M, P, F(n), X, X))
+    s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+    for A in sets:
+        for r in real:
+            if A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r):
+                both: A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r)
+                g1: has_expect(M, P, lambda w: X(w) if w in A else 0, r) = L.conjD2(both)
+                st: implies(A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r), has_expect(M, P, lambda w: X(w) if w in A else 0, r)) = by(auto, g1)
+            else:
+                no: ~(A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r))
+                st: implies(A in F(n) and has_expect(M, P, lambda w: X(w) if w in A else 0, r), has_expect(M, P, lambda w: X(w) if w in A else 0, r)) = by(auto, no)
+            st2: implies(A in F(n), implies(has_expect(M, P, lambda w: X(w) if w in A else 0, r), has_expect(M, P, lambda w: X(w) if w in A else 0, r))) = by(auto, st)
+    for A in sets:
+        if A in F(n):
+            in_: A in F(n)
+            sm: A in M = L.filtration_sub(f, in_)
+            g2: implies(A in F(n), A in M) = by(auto, sm)
+        else:
+            out_: ~(A in F(n))
+            g2: implies(A in F(n), A in M) = by(auto, out_)
+        sub: implies(A in F(n), A in M) = g2
+    return L.cond_expect_of_expect(ex, ex, s, sub, rx, st2)
+
+
+@theorem(theory='martingale_l2')
+def ml2_martingale_of_differences(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], D: Fn[nat, a, real]):
+    "A sum of differences, each with conditional expectation 0 given the past, is a martingale."
+    sp, f, rd, ex, ce = given(prob_space(M, P), filtration(M, F), all(random_var(F(Suc(i)), D(i)) for i in nat),
+        all(any(has_expect(M, P, D(i), r) for r in real) for i in nat), all(has_cond_expect(M, M, P, F(i), D(i), lambda w: real(0)) for i in nat))
+    show(martingale(M, P, F, lambda n, w: psum(lambda i: D(i, w), n)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        for i in nat:
+            if i < n:
+                lt: i < n
+                le: Suc(i) <= n = arith(lt)
+                for c in real:
+                    di: random_var(F(Suc(i)), D(i)) = rd
+                    s1: sigma_algebra(F(Suc(i))) = L.filtration_sigma(f)
+                    ev: {w for w in a if D(i, w) <= c} in F(Suc(i)) = L.rv_le(s1, di, c=c)
+                    ev2: {w for w in a if D(i, w) <= c} in F(n) = L.filtration_later(f, ev, le)
+                ri: random_var(F(n), D(i)) = by(L.random_var_def, s, ev2)
+                st: implies(i < n, random_var(F(n), D(i))) = by(auto, ri)
+            else:
+                nl: ~(i < n)
+                st: implies(i < n, random_var(F(n), D(i))) = by(auto, nl)
+            st2: implies(i < n, random_var(F(n), D(i))) = st
+        dd: all(implies(i < n, random_var(F(n), D(i))) for i in nat) = st2
+        rv: random_var(F(n), lambda w: psum(lambda i: D(i, w), n)) = L.ml2_rv_psum_below(s, dd)
+    for i in nat:
+        x_: any(has_expect(M, P, D(i), r) for r in real) = ex
+    sk: any(all(has_expect(M, P, D(i), e(i)) for i in nat) for e in coeffs) = by(L.skolem_thm, x_)
+    e, he = choose(sk)
+    for n in nat:
+        h1: has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), psum(e, n)) = L.expect_psum(sp, he, n=n)
+        h2: any(has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), r) for r in real) = by(h1, witness=psum(e, n))
+    for n in nat:
+        xr: random_var(F(n), lambda w: psum(lambda i: D(i, w), n)) = rv
+        x1: has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), psum(e, n)) = h1
+        k: has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), n), lambda w: psum(lambda i: D(i, w), n)) = L.ml2_known(f, xr, x1)
+        cn: has_cond_expect(M, M, P, F(n), D(n), lambda w: real(0)) = ce
+        ad: has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), n) + D(n, w), lambda w: psum(lambda i: D(i, w), n) + 0) = L.cond_expect_add(k, cn)
+        for w in a:
+            st: psum(lambda i: D(i, w), Suc(n)) == psum(lambda i: D(i, w), n) + D(n, w) = L.psum_def_2
+            q1: psum(lambda i: D(i, w), n) + D(n, w) == psum(lambda i: D(i, w), Suc(n)) = linarith(st)
+            q2: psum(lambda i: D(i, w), n) + 0 == psum(lambda i: D(i, w), n) = linarith
+        step: has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), Suc(n)), lambda w: psum(lambda i: D(i, w), n)) = L.cond_expect_same(ad, q1, q2)
+    cond: filtration(M, F) and all(random_var(F(n), lambda w: psum(lambda i: D(i, w), n)) for n in nat) and all(any(has_expect(M, P, lambda w: psum(lambda i: D(i, w), n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), lambda w: psum(lambda i: D(i, w), Suc(n)), lambda w: psum(lambda i: D(i, w), n)) for n in nat) = by(auto, f, rv, h2, step)
+    eq = L.martingale_cond_expect(M, P, F, lambda n, w: psum(lambda i: D(i, w), n))
+    return by(auto, eq, cond)
+
+
+@theorem(theory='martingale_l2')
+def ml2_adapted_martingale(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], Z: Fn[nat, a, real], g: Fn[nat, a, real]):
+    "Redig, section 2.3, example 6: the martingale of an adapted integrable sequence."
+    sp, f, rz, ez, cg = given(prob_space(M, P), filtration(M, F), all(random_var(F(n), Z(n)) for n in nat),
+        all(any(has_expect(M, P, Z(n), r) for r in real) for n in nat), all(has_cond_expect(M, M, P, F(n), Z(Suc(n)), g(n)) for n in nat))
+    show(martingale(M, P, F, lambda n, w: psum(lambda i: Z(Suc(i), w) - g(i, w), n)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        s1: sigma_algebra(F(Suc(n))) = L.filtration_sigma(f)
+        c: has_cond_expect(M, M, P, F(n), Z(Suc(n)), g(n)) = cg
+        pt = L.cond_expect_parts(c)
+        rg: random_var(F(n), g(n)) = by(auto, pt)
+        for t in real:
+            gv: {w for w in a if g(n, w) <= t} in F(n) = L.rv_le(s, rg, c=t)
+            gl: n <= Suc(n) = arith
+            gv2: {w for w in a if g(n, w) <= t} in F(Suc(n)) = L.filtration_later(f, gv, gl)
+        rg1: random_var(F(Suc(n)), g(n)) = by(L.random_var_def, s1, gv2)
+        rz1: random_var(F(Suc(n)), Z(Suc(n))) = rz
+        rd: random_var(F(Suc(n)), lambda w: Z(Suc(n), w) - g(n, w)) = L.rv_sub(s1, rz1, rg1)
+        zi: any(has_expect(M, P, Z(Suc(n)), r) for r in real) = ez
+        p, hp = choose(zi)
+        gi: has_expect(M, P, g(n), p) = L.cond_expect_mean(c, hp)
+        di: has_expect(M, P, lambda w: Z(Suc(n), w) - g(n, w), p - p) = L.expect_sub(hp, gi)
+        de: any(has_expect(M, P, lambda w: Z(Suc(n), w) - g(n, w), r) for r in real) = by(di, witness=p - p)
+        kg: has_cond_expect(M, M, P, F(n), g(n), g(n)) = L.ml2_known(f, rg, gi)
+        nk: has_cond_expect(M, M, P, F(n), lambda w: -1 * g(n, w), lambda w: -1 * g(n, w)) = L.cond_expect_scale(kg, c=-1)
+        ad: has_cond_expect(M, M, P, F(n), lambda w: Z(Suc(n), w) + -1 * g(n, w), lambda w: g(n, w) + -1 * g(n, w)) = L.cond_expect_add(c, nk)
+        for w in a:
+            q1: Z(Suc(n), w) + -1 * g(n, w) == Z(Suc(n), w) - g(n, w) = by(ring)
+            q2: g(n, w) + -1 * g(n, w) == 0 = by(ring)
+        cd: has_cond_expect(M, M, P, F(n), lambda w: Z(Suc(n), w) - g(n, w), lambda w: real(0)) = L.cond_expect_same(ad, q1, q2)
+    return L.ml2_martingale_of_differences(sp, f, rd, de, cd)
+
+
+@theorem(theory='martingale_l2')
+def ml2_independent_sum(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], Y: Fn[nat, a, real]):
+    "Redig, section 2.3, example: sums of centred variables, each independent of the past, form a martingale."
+    sp, f, ry, ey, ind = given(prob_space(M, P), filtration(M, F), all(random_var(F(Suc(n)), Y(n)) for n in nat),
+        all(has_expect(M, P, Y(n), 0) for n in nat),
+        all(all(all(implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) for c in real) for A in sets) for n in nat))
+    show(martingale(M, P, F, lambda n, w: psum(lambda i: Y(i, w), n)))
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        ey0: has_expect(M, P, Y(n), 0) = ey
+        ex1: any(has_expect(M, P, Y(n), r) for r in real) = by(ey0, witness=0)
+        for A in sets:
+            if A in F(n):
+                in_: A in F(n)
+                sm: A in M = L.filtration_sub(f, in_)
+                g2: implies(A in F(n), A in M) = by(auto, sm)
+            else:
+                out_: ~(A in F(n))
+                g2: implies(A in F(n), A in M) = by(auto, out_)
+            sub: implies(A in F(n), A in M) = g2
+        for A in sets:
+            for c in real:
+                if A in F(n):
+                    in2: A in F(n)
+                    q_: P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c}) = by(ind, in2)
+                    h1: implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) = by(auto, q_)
+                else:
+                    out2: ~(A in F(n))
+                    h1: implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) = by(auto, out2)
+                i1: implies(A in F(n), P(A & {w for w in a if Y(n, w) <= c}) == P(A) * P({w for w in a if Y(n, w) <= c})) = h1
+        cd: has_cond_expect(M, M, P, F(n), Y(n), lambda w: real(0)) = L.cond_expect_indep(ey0, s, sub, i1)
+    return L.ml2_martingale_of_differences(sp, f, ry, ex1, cd)
+
+
+@theorem(theory='martingale_l2')
+def ml2_product_step(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], Y: Fn[nat, a, real]):
+    "Redig, section 2.3, example: products of variables with conditional mean 1 form a martingale."
+    sp, f, rx, ex, cy, xs = given(prob_space(M, P), filtration(M, F), all(random_var(F(n), X(n)) for n in nat),
+        all(any(has_expect(M, P, X(n), r) for r in real) for n in nat), all(has_cond_expect(M, M, P, F(n), Y(n), lambda w: real(1)) for n in nat),
+        all(all(X(Suc(n), w) == X(n, w) * Y(n, w) for w in a) for n in nat))
+    show(martingale(M, P, F, X))
+    for n in nat:
+        c: has_cond_expect(M, M, P, F(n), Y(n), lambda w: real(1)) = cy
+        xr: random_var(F(n), X(n)) = rx
+        e1: any(has_expect(M, P, X(Suc(n)), r) for r in real) = ex
+        p, hp = choose(e1)
+        for w in a:
+            st: X(Suc(n), w) == X(n, w) * Y(n, w) = xs
+        rr_: p == p = L.eq_refl
+        hq: has_expect(M, P, lambda w: X(n, w) * Y(n, w), p) = L.expect_same(hp, st, rr_)
+        tk: has_cond_expect(M, M, P, F(n), lambda w: X(n, w) * Y(n, w), lambda w: X(n, w) * real(1)) = L.cexp_tok(sp, c, xr, hq)
+        for w in a:
+            q1: X(n, w) * Y(n, w) == X(Suc(n), w) = by(xs)
+            q2: X(n, w) * real(1) == X(n, w) = by(ring)
+        cd: has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) = L.cond_expect_same(tk, q1, q2)
+    cond: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat) = by(auto, f, rx, ex, cd)
+    eq = L.martingale_cond_expect(M, P, F, X)
+    return by(auto, eq, cond)
+
+
+@theorem(theory='martingale_l2')
+def ml2_rv_lift(M: Set[Set[a]], F: Fn[nat, Set[Set[a]]], X: Fn[a, real], n: nat):
+    f, rx = given(filtration(M, F), random_var(F(n), X))
+    show(random_var(M, X))
+    s: sigma_algebra(M) = L.ml2_filt_top(f)
+    for c in real:
+        e1: {w for w in a if X(w) <= c} in F(n) = L.rv_le(rx, c=c)
+        e2: {w for w in a if X(w) <= c} in M = L.filtration_sub(f, e1)
+    return by(L.random_var_def, s, e2)
+
+
+@theorem(theory='martingale_l2')
+def ml2_square_minus_n(M: Set[Set[a]], P: Fn[Set[a], real], F: Fn[nat, Set[Set[a]]], S: Fn[nat, a, real]):
+    "Redig, section 2.3, example: S(n)^2 - n is a martingale when the increments have conditional variance 1."
+    sp, h, sq, cv = given(prob_space(M, P), martingale(M, P, F, S),
+        all(any(has_expect(M, P, lambda w: S(n, w) * S(n, w), r) for r in real) for n in nat),
+        all(has_cond_expect(M, M, P, F(n), lambda w: (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)), lambda w: real(1)) for n in nat))
+    show(martingale(M, P, F, lambda n, w: S(n, w) * S(n, w) - real(n)))
+    px = L.ml2_parts(h)
+    f: filtration(M, F) = L.conjD1(L.conjD2(px))
+    rs: all(random_var(F(n), S(n)) for n in nat) = L.conjD1(L.conjD2(L.conjD2(px)))
+    es: all(any(has_expect(M, P, S(n), r) for r in real) for n in nat) = L.conjD2(L.conjD2(L.conjD2(px)))
+    cs = L.cond_martingale_step(h)
+    for n in nat:
+        s: sigma_algebra(F(n)) = L.filtration_sigma(f)
+        sg = L.prob_space_sigma(sp)
+        sn: random_var(F(n), S(n)) = rs
+        a1: random_var(F(n), lambda w: S(n, w) * S(n, w)) = L.rv_mult(s, sn, sn)
+        c0: random_var(F(n), lambda w: -(real(n))) = L.rv_const(s, c=-(real(n)))
+        a2: random_var(F(n), lambda w: S(n, w) * S(n, w) + -(real(n))) = L.rv_add(s, a1, c0)
+        for w in a:
+            e0: S(n, w) * S(n, w) + -(real(n)) == S(n, w) * S(n, w) - real(n) = by(ring)
+        rv: random_var(F(n), lambda w: S(n, w) * S(n, w) - real(n)) = L.rv_same(a2, e0)
+        q1: any(has_expect(M, P, lambda w: S(n, w) * S(n, w), r) for r in real) = sq
+        u, hu = choose(q1)
+        cn: has_expect(M, P, lambda w: -(real(n)), -(real(n))) = L.expect_const(sp, c=-(real(n)))
+        su: has_expect(M, P, lambda w: S(n, w) * S(n, w) + -(real(n)), u + -(real(n))) = L.expect_add(hu, cn)
+        zz: u + -(real(n)) == u - real(n) = by(ring)
+        ex1: has_expect(M, P, lambda w: S(n, w) * S(n, w) - real(n), u - real(n)) = L.expect_same(su, e0, zz)
+        ee: any(has_expect(M, P, lambda w: S(n, w) * S(n, w) - real(n), r) for r in real) = by(ex1, witness=u - real(n))
+
+        s1: sigma_algebra(F(Suc(n))) = L.filtration_sigma(f)
+        sm: random_var(F(Suc(n)), S(Suc(n))) = rs
+        mn: random_var(M, S(Suc(n))) = L.ml2_rv_lift(f, sm)
+        mm: random_var(M, S(n)) = L.ml2_rv_lift(f, sn)
+        md: random_var(M, lambda w: S(Suc(n), w) - S(n, w)) = L.rv_sub(sg, mn, mm)
+        msd: random_var(M, lambda w: S(n, w) * (S(Suc(n), w) - S(n, w))) = L.rv_mult(sg, mm, md)
+        v1: any(has_expect(M, P, lambda w: S(Suc(n), w) * S(Suc(n), w), r) for r in real) = sq
+        t, ht = choose(v1)
+        dom: has_expect(M, P, lambda w: 2 * (S(n, w) * S(n, w)) + S(Suc(n), w) * S(Suc(n), w), 2 * u + t) = L.expect_add(L.expect_scale(hu, c=2), ht)
+        for w in a:
+            s1_: 0 <= (S(Suc(n), w) - 2 * S(n, w)) * (S(Suc(n), w) - 2 * S(n, w)) = L.real_le_square
+            s2_: 0 <= S(Suc(n), w) * S(Suc(n), w) = L.real_le_square
+            s3_: 0 <= (S(Suc(n), w)) * (S(Suc(n), w)) = L.real_le_square
+            x1: (S(Suc(n), w) - 2 * S(n, w)) * (S(Suc(n), w) - 2 * S(n, w)) == S(Suc(n), w) * S(Suc(n), w) - 4 * (S(n, w) * (S(Suc(n), w) - S(n, w))) - 4 * (S(n, w) * S(n, w)) + 4 * (S(n, w) * S(n, w)) - 0 = by(ring)
+            s4_: 0 <= (S(Suc(n), w) + S(n, w) - S(n, w)) * (S(Suc(n), w) + S(n, w) - S(n, w)) = L.real_le_square
+            y1: 0 <= (S(n, w) + (S(Suc(n), w) - S(n, w))) * (S(n, w) + (S(Suc(n), w) - S(n, w))) = L.real_le_square
+            y2: 0 <= (2 * S(n, w) - S(Suc(n), w)) * (2 * S(n, w) - S(Suc(n), w)) = L.real_le_square
+            y3: (2 * S(n, w) - S(Suc(n), w)) * (2 * S(n, w) - S(Suc(n), w)) == 4 * (S(n, w) * S(n, w)) - 4 * (S(n, w) * S(Suc(n), w)) + S(Suc(n), w) * S(Suc(n), w) = by(ring)
+            y4: 0 <= (S(n, w) + S(Suc(n), w)) * (S(n, w) + S(Suc(n), w)) = L.real_le_square
+            y5: (S(n, w) + S(Suc(n), w)) * (S(n, w) + S(Suc(n), w)) == S(n, w) * S(n, w) + 2 * (S(n, w) * S(Suc(n), w)) + S(Suc(n), w) * S(Suc(n), w) = by(ring)
+            y6: S(n, w) * (S(Suc(n), w) - S(n, w)) == S(n, w) * S(Suc(n), w) - S(n, w) * S(n, w) = by(ring)
+            y7: 0 <= S(n, w) * S(n, w) = L.real_le_square
+            hi: S(n, w) * (S(Suc(n), w) - S(n, w)) <= 2 * (S(n, w) * S(n, w)) + S(Suc(n), w) * S(Suc(n), w) = linarith(y2, y3, y6, y7, s2_)
+            lo: -(2 * (S(n, w) * S(n, w)) + S(Suc(n), w) * S(Suc(n), w)) <= S(n, w) * (S(Suc(n), w) - S(n, w)) = linarith(y4, y5, y6, y7, s2_)
+        sdx: any(has_expect(M, P, lambda w: S(n, w) * (S(Suc(n), w) - S(n, w)), r) for r in real) = L.expect_dominated(msd, dom, lo, hi)
+        p, hp = choose(sdx)
+        e1: any(has_expect(M, P, S(n), r) for r in real) = es
+        m, hm = choose(e1)
+        kn: has_cond_expect(M, M, P, F(n), S(n), S(n)) = L.ml2_known(f, sn, hm)
+        c1: has_cond_expect(M, M, P, F(n), S(Suc(n)), S(n)) = cs
+        nk: has_cond_expect(M, M, P, F(n), lambda w: -1 * S(n, w), lambda w: -1 * S(n, w)) = L.cond_expect_scale(kn, c=-1)
+        ad: has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) + -1 * S(n, w), lambda w: S(n, w) + -1 * S(n, w)) = L.cond_expect_add(c1, nk)
+        for w in a:
+            d1: S(Suc(n), w) + -1 * S(n, w) == S(Suc(n), w) - S(n, w) = by(ring)
+            d2: S(n, w) + -1 * S(n, w) == 0 = by(ring)
+        cd: has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) - S(n, w), lambda w: real(0)) = L.cond_expect_same(ad, d1, d2)
+        tk: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * (S(Suc(n), w) - S(n, w)), lambda w: S(n, w) * real(0)) = L.cexp_tok(sp, cd, sn, hp)
+        tk2: has_cond_expect(M, M, P, F(n), lambda w: 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))), lambda w: 2 * (S(n, w) * real(0))) = L.cond_expect_scale(tk, c=2)
+        kq: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w), lambda w: S(n, w) * S(n, w)) = L.ml2_known(f, a1, hu)
+        for A in sets:
+            if A in F(n):
+                in_: A in F(n)
+                sm_: A in M = L.filtration_sub(f, in_)
+                g2: implies(A in F(n), A in M) = by(auto, sm_)
+            else:
+                out_: ~(A in F(n))
+                g2: implies(A in F(n), A in M) = by(auto, out_)
+            sub: implies(A in F(n), A in M) = g2
+        kc: has_cond_expect(M, M, P, F(n), lambda w: -(real(Suc(n))), lambda w: -(real(Suc(n)))) = L.cond_expect_const(sp, s, sub)
+        v2: has_cond_expect(M, M, P, F(n), lambda w: (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)), lambda w: real(1)) = cv
+        z1: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0))) = L.cond_expect_add(kq, tk2)
+        z2: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0)) + real(1)) = L.cond_expect_add(z1, v2)
+        z3: has_cond_expect(M, M, P, F(n), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)) + -(real(Suc(n))), lambda w: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0)) + real(1) + -(real(Suc(n)))) = L.cond_expect_add(z2, kc)
+        sj: real(Suc(n)) == real(n) + 1 = L.real_of_nat_suc
+        for w in a:
+            r1: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)) == S(Suc(n), w) * S(Suc(n), w) = by(ring)
+            r2: S(n, w) * S(n, w) + 2 * (S(n, w) * (S(Suc(n), w) - S(n, w))) + (S(Suc(n), w) - S(n, w)) * (S(Suc(n), w) - S(n, w)) + -(real(Suc(n))) == S(Suc(n), w) * S(Suc(n), w) - real(Suc(n)) = linarith(r1)
+            o1: S(n, w) * real(0) == 0 = by(ring)
+            r3: S(n, w) * S(n, w) + 2 * (S(n, w) * real(0)) + real(1) + -(real(Suc(n))) == S(n, w) * S(n, w) - real(n) = linarith(o1, sj)
+        cf: has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) * S(Suc(n), w) - real(Suc(n)), lambda w: S(n, w) * S(n, w) - real(n)) = L.cond_expect_same(z3, r2, r3)
+    cond: filtration(M, F) and all(random_var(F(n), lambda w: S(n, w) * S(n, w) - real(n)) for n in nat) and all(any(has_expect(M, P, lambda w: S(n, w) * S(n, w) - real(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), lambda w: S(Suc(n), w) * S(Suc(n), w) - real(Suc(n)), lambda w: S(n, w) * S(n, w) - real(n)) for n in nat) = by(auto, f, rv, ee, cf)
+    eq = L.martingale_cond_expect(M, P, F, lambda n, w: S(n, w) * S(n, w) - real(n))
+    return by(auto, eq, cond)
