@@ -3147,37 +3147,43 @@ def uniformly_integrable_l2(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a 
 @theorem(theory='convergence_modes')
 def modes_fast_step(u: "nat ⇒ real", K: nat, n: nat):
     "Steps below 2^-k add up to less than twice the first bound."
-    st = given(all(implies(K <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) for k in nat))
-    show(abs(u(K + n) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), n))
+    show(implies(all(implies(K <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) for k in nat), abs(u(K + n) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), n)))
     match n:
         case 0:
             z: K + 0 == K = by(arith)
             a0: psum(lambda j: power(real(1) / 2, K + j), 0) == 0 = L.psum_def_1
             a1: abs(u(K) - u(K)) == 0 = by(arith)
             r: abs(u(K) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), 0) = linarith(a0, a1)
-            return by(z, r)
+            r2: abs(u(K + 0) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), 0) = by(z, r)
+            return auto(r2)
         case Suc(k):
-            ih: abs(u(K + k) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), k) = modes_fast_step(u=u, K=K, n=k)
-            ge: K <= K + k = by(arith)
-            s1: abs(u(Suc(K + k)) - u(K + k)) <= power(real(1) / 2, K + k) = by(st(K + k), ge)
-            a1: psum(lambda j: power(real(1) / 2, K + j), Suc(k)) == psum(lambda j: power(real(1) / 2, K + j), k) + power(real(1) / 2, K + k) = L.psum_def_2
-            t: abs(u(Suc(K + k)) - u(K)) <= abs(u(Suc(K + k)) - u(K + k)) + abs(u(K + k) - u(K)) = by(arith)
-            r0: abs(u(Suc(K + k)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), Suc(k)) = linarith(t, ih, s1, a1)
-            z: K + Suc(k) == Suc(K + k) = by(arith)
-            r: abs(u(K + Suc(k)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), Suc(k)) = by(z, r0)
-            e1: Suc(k) == k + 1 = by(arith)
-            return by(e1, r)
+            if all(implies(K <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) for k in nat):
+                st: all(implies(K <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) for k in nat)
+                ih0 = modes_fast_step(u=u, K=K, n=k)
+                ih: abs(u(K + k) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), k) = by(ih0, st)
+                ge: K <= K + k = by(arith)
+                s1: abs(u(K + k + 1) - u(K + k)) <= power(real(1) / 2, K + k) = by(st(K + k), ge)
+                a1: psum(lambda j: power(real(1) / 2, K + j), Suc(k)) == psum(lambda j: power(real(1) / 2, K + j), k) + power(real(1) / 2, K + k) = L.psum_def_2
+                t: abs(u(K + k + 1) - u(K)) <= abs(u(K + k + 1) - u(K + k)) + abs(u(K + k) - u(K)) = by(arith)
+                r0: abs(u(K + k + 1) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), Suc(k)) = linarith(t, ih, s1, a1)
+                z: K + Suc(k) == K + k + 1 = by(arith)
+                r: abs(u(K + Suc(k)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), Suc(k)) = by(z, r0)
+                e1: Suc(k) == k + 1 = by(arith)
+                r1: abs(u(K + (k + 1)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), k + 1) = by(e1, r)
+            q: implies(all(implies(K <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) for k in nat), abs(u(K + (k + 1)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), k + 1)) = auto(r1)
+            return q
 
 
 @theorem(theory='convergence_modes')
 def modes_fast_tail(u: "nat ⇒ real", K: nat):
     "After the index K a sequence with steps below 2^-k moves by at most 2^(1-K)."
-    st = given(all(implies(K <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) for k in nat))
+    st = given(all(implies(K <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) for k in nat))
     show(all(implies(K <= n, abs(u(n) - u(K)) <= 2 * power(real(1) / 2, K)) for n in nat))
     for n in nat:
         if K <= n:
             ge: K <= n
-            b = modes_fast_step(st, n=n - K)
+            b0 = modes_fast_step(u=u, K=K, n=n - K)
+            b: abs(u(K + (n - K)) - u(K)) <= psum(lambda j: power(real(1) / 2, K + j), n - K) = by(b0, st)
             g = modes_geo_tail(K=K, n=n - K)
             e1: K + (n - K) == n = by(arith, ge)
             hp = L.banach_half_powers(n=K + (n - K))
@@ -3199,7 +3205,7 @@ def modes_one_pos(j: nat):
 @theorem(theory='convergence_modes')
 def modes_fast_limit(u: "nat ⇒ real", K0: nat):
     "A sequence with steps below 2^-k converges."
-    st = given(all(implies(K0 <= k, abs(u(Suc(k)) - u(k)) < power(real(1) / 2, k)) for k in nat))
+    st = given(all(implies(K0 <= k, abs(u(k + 1) - u(k)) < power(real(1) / 2, k)) for k in nat))
     show(any(seq_lim(u, l) for l in real))
     for j in nat:
         one: real(0) < real(1) = linarith
@@ -3213,10 +3219,10 @@ def modes_fast_limit(u: "nat ⇒ real", K0: nat):
             if N0 + K0 <= k:
                 ge: N0 + K0 <= k
                 g0: K0 <= k = by(arith, ge)
-                y: abs(u(Suc(k)) - u(k)) < power(real(1) / 2, k) = by(st(k), g0)
-                z: abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k) = linarith(y)
-            w: implies(N0 + K0 <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) = auto(z)
-        st2: all(implies(N0 + K0 <= k, abs(u(Suc(k)) - u(k)) <= power(real(1) / 2, k)) for k in nat) = auto(w)
+                y: abs(u(k + 1) - u(k)) < power(real(1) / 2, k) = by(st(k), g0)
+                z: abs(u(k + 1) - u(k)) <= power(real(1) / 2, k) = linarith(y)
+            w: implies(N0 + K0 <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) = auto(z)
+        st2: all(implies(N0 + K0 <= k, abs(u(k + 1) - u(k)) <= power(real(1) / 2, k)) for k in nat) = auto(w)
         tl = modes_fast_tail(st2)
         small: 2 * power(real(1) / 2, N0 + K0) <= real(1) / (real(j) + 1) = linarith(hj, hN0)
         for n in nat:
@@ -3254,17 +3260,20 @@ def modes_limit_close(u: "nat ⇒ real", l: real, K: nat, c: real):
 @theorem(theory='convergence_modes')
 def modes_le_of_increasing(r: "nat ⇒ nat", k: nat):
     "Strictly increasing indices are at least their position."
-    inc = given(all(r(n) < r(Suc(n)) for n in nat))
-    show(k <= r(k))
+    show(implies(all(r(n) < r(n + 1) for n in nat), k <= r(k)))
     match k:
         case 0:
-            return by(arith)
+            z: 0 <= r(0) = by(arith)
+            return auto(z)
         case Suc(j):
-            ih = modes_le_of_increasing(r=r, k=j)
-            s: r(j) < r(Suc(j)) = by(inc(j))
-            t: j + 1 <= r(Suc(j)) = by(arith, ih, s)
-            e: Suc(j) == j + 1 = by(arith)
-            return by(e, t)
+            if all(r(n) < r(n + 1) for n in nat):
+                inc: all(r(n) < r(n + 1) for n in nat)
+                ih0 = modes_le_of_increasing(r=r, k=j)
+                ih: j <= r(j) = by(ih0, inc)
+                s: r(j) < r(j + 1) = by(inc(j))
+                t2: j + 1 <= r(j + 1) = by(arith, ih, s)
+            q: implies(all(r(n) < r(n + 1) for n in nat), j + 1 <= r(j + 1)) = auto(t2)
+            return q
 
 
 @theorem(theory='convergence_modes')
@@ -3507,7 +3516,12 @@ def converges_in_measure_cauchy(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat �
         y: ({w for w in a if power(real(1) / 2, k) <= abs(X(r(Suc(k)), w) - X(r(k), w))} in D) and (m({w for w in a if power(real(1) / 2, k) <= abs(X(r(Suc(k)), w) - X(r(k), w))}) <= power(real(1) / 2, k)) = by(qk, g1, g2)
         y1: {w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))} in D = L.conjD1(y)
         y2: m({w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))}) <= power(real(1) / 2, k) = L.conjD2(y)
-    inc: all(r(k) < r(Suc(k)) for k in nat) = auto(lt)
+    for k in nat:
+        hk2: (r(k) < r(Suc(k))) and Q(k, r(k)) = by(hr(k))
+        ek: Suc(k) == k + 1 = by(arith)
+        lt0: r(k) < r(Suc(k)) = L.conjD1(hk2)
+        lt1: r(k) < r(k + 1) = by(ek, lt0)
+    inc: all(r(k) < r(k + 1) for k in nat) = auto(lt1)
     mem: all({w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))} in D for k in nat) = auto(y1)
     sml: all(m({w for w in a if power(real(1) / 2, k) <= abs(Y(k, w))}) <= power(real(1) / 2, k) for k in nat) = auto(y2)
     for j in nat:
@@ -3548,9 +3562,11 @@ def converges_in_measure_cauchy(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat �
             for k in nat:
                 if K <= k:
                     ge: K <= k
-                    z: abs(X(r(Suc(k)), w) - X(r(k), w)) < power(real(1) / 2, k) = by(hK(k, w), ge, hj)
-                s: implies(K <= k, abs(W(Suc(k), w) - W(k, w)) < power(real(1) / 2, k)) = auto(z)
-            st: all(implies(K <= k, abs(W(Suc(k), w) - W(k, w)) < power(real(1) / 2, k)) for k in nat) = auto(s)
+                    z0: abs(X(r(Suc(k)), w) - X(r(k), w)) < power(real(1) / 2, k) = by(hK(k, w), ge, hj)
+                    ek: Suc(k) == k + 1 = by(arith)
+                    z: abs(X(r(k + 1), w) - X(r(k), w)) < power(real(1) / 2, k) = by(ek, z0)
+                s: implies(K <= k, abs(W(k + 1, w) - W(k, w)) < power(real(1) / 2, k)) = auto(z)
+            st: all(implies(K <= k, abs(W(k + 1, w) - W(k, w)) < power(real(1) / 2, k)) for k in nat) = auto(s)
             fl = modes_fast_limit(st, u=Fn[nat, real](lambda k: W(k, w)), K0=K)
             l0, hl = choose(fl)
             yes: any(implies(~(w in B), seq_lim(lambda k: W(k, w), l)) and implies(w in B, l == real(0)) for l in real) = by(auto, hl, nb, witness=l0)
@@ -3639,7 +3655,8 @@ def converges_in_measure_cauchy(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat �
                     hle = modes_half_le(n=j2, j=K0 + Nc)
                     eK: j2 + (K0 + Nc) == KK = by(arith)
                     hK2: power(real(1) / 2, KK) <= power(real(1) / 2, j2) = by(eK, hle)
-                    rk: KK <= r(KK) = modes_le_of_increasing(inc, k=KK)
+                    rk0 = modes_le_of_increasing(r=r, k=KK)
+                    rk: KK <= r(KK) = by(rk0, inc)
                     qK: Nc <= r(KK) = by(arith, gc, rk)
                     AmJ: m(A(j1)) <= d / 2 = linarith(Am(j1), hj1)
                     for n in nat:
@@ -3658,10 +3675,12 @@ def converges_in_measure_cauchy(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat �
                                             if KK <= k:
                                                 gk: KK <= k
                                                 g3: K0 <= k = by(arith, g0, gk)
-                                                z: abs(X(r(Suc(k)), w) - X(r(k), w)) < power(real(1) / 2, k) = by(hK0(k, w), g3, na)
-                                                z2: abs(W(Suc(k), w) - W(k, w)) <= power(real(1) / 2, k) = linarith(z)
-                                            sk: implies(KK <= k, abs(W(Suc(k), w) - W(k, w)) <= power(real(1) / 2, k)) = auto(z2)
-                                        st: all(implies(KK <= k, abs(W(Suc(k), w) - W(k, w)) <= power(real(1) / 2, k)) for k in nat) = auto(sk)
+                                                z0: abs(X(r(Suc(k)), w) - X(r(k), w)) < power(real(1) / 2, k) = by(hK0(k, w), g3, na)
+                                                ek: Suc(k) == k + 1 = by(arith)
+                                                z: abs(X(r(k + 1), w) - X(r(k), w)) < power(real(1) / 2, k) = by(ek, z0)
+                                                z2: abs(W(k + 1, w) - W(k, w)) <= power(real(1) / 2, k) = linarith(z)
+                                            sk: implies(KK <= k, abs(W(k + 1, w) - W(k, w)) <= power(real(1) / 2, k)) = auto(z2)
+                                        st: all(implies(KK <= k, abs(W(k + 1, w) - W(k, w)) <= power(real(1) / 2, k)) for k in nat) = auto(sk)
                                         tl = modes_fast_tail(st, u=Fn[nat, real](lambda k: W(k, w)), K=KK)
                                         hz3: implies(~(w in B), seq_lim(lambda k: W(k, w), Z(w))) and implies(w in B, Z(w) == real(0)) = by(hZ(w))
                                         h4 = L.conjD1(hz3)
@@ -3754,12 +3773,12 @@ NEW = [
     ('modes_ui_sets_back', {'name': 'uniformly_integrable_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ', '                ⟶ r ≤ e))']}),
     ('uniformly_integrable_prob', {'name': 'uniformly_integrable_prob_sets', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∃b. ∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃d. 0 < d ∧ ', '            (∀i. ∀A. ∀r. A ∈ M ', '                   ⟶ P A ≤ d ', '                      ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e)))']}),
     ('uniformly_integrable_prob_sets', {'name': 'uniformly_integrable_l2', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀i. ∃r. has_lebesgue_integral M P (λw. X i w * X i w) r) ', '      ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. X i w * X i w) r ⟶ r ≤ b) ', '         ⟶ uniformly_integrable M P X']}),
-    ('uniformly_integrable_l2', {'name': 'modes_fast_step', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat', 'n': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (Suc k) - u k) ≤ (1 / 2) ^ k) ', '⟶ abs (u (K + n) - u K) ≤ psum (λj. (1 / 2) ^ (K + j)) n']}),
-    ('modes_fast_step', {'name': 'modes_fast_tail', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (Suc k) - u k) ≤ (1 / 2) ^ k) ', '⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ 2 * (1 / 2) ^ K)']}),
+    ('uniformly_integrable_l2', {'name': 'modes_fast_step', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat', 'n': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ', '⟶ abs (u (K + n) - u K) ≤ psum (λj. (1 / 2) ^ (K + j)) n']}),
+    ('modes_fast_step', {'name': 'modes_fast_tail', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K': 'nat'}, 'prop': ['(∀k. K ≤ k ⟶ abs (u (k + 1) - u k) ≤ (1 / 2) ^ k) ', '⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ 2 * (1 / 2) ^ K)']}),
     ('modes_fast_tail', {'name': 'modes_one_pos', 'ty': 'thm', 'vars': {'j': 'nat'}, 'prop': '(0::real) < of_nat j + 1'}),
-    ('modes_one_pos', {'name': 'modes_fast_limit', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K0': 'nat'}, 'prop': '(∀k. K0 ≤ k ⟶ abs (u (Suc k) - u k) < (1 / 2) ^ k) ⟶ (∃l. seq_lim u l)'}),
+    ('modes_one_pos', {'name': 'modes_fast_limit', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'K0': 'nat'}, 'prop': '(∀k. K0 ≤ k ⟶ abs (u (k + 1) - u k) < (1 / 2) ^ k) ⟶ (∃l. seq_lim u l)'}),
     ('modes_fast_limit', {'name': 'modes_limit_close', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'l': 'real', 'K': 'nat', 'c': 'real'}, 'prop': 'seq_lim u l ⟶ (∀n. K ≤ n ⟶ abs (u n - u K) ≤ c) ⟶ abs (l - u K) ≤ c'}),
-    ('modes_limit_close', {'name': 'modes_le_of_increasing', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀n. r n < r (Suc n)) ⟶ k ≤ r k'}),
+    ('modes_limit_close', {'name': 'modes_le_of_increasing', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': '(∀n. r n < r (n + 1)) ⟶ k ≤ r k'}),
     ('modes_le_of_increasing', {'name': 'modes_seq_lim_const', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'c': 'real'}, 'prop': '(∀n. u n = c) ⟶ seq_lim u c'}),
     ('modes_seq_lim_const', {'name': 'modes_inter_small', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'A': "nat ⇒ 'a set"}, 'prop': ['is_measure D m ', '⟶ (∀j. A j ∈ D) ', '   ⟶ (∀j. m (A j) ≤ (1 / 2) ^ j) ', '      ⟶ (∃B. B ∈ D ∧ ', '            m B = 0 ∧ (∀w. ¬(w ∈ B) ⟶ (∃j. ¬(w ∈ A j))) ∧ (∀w. ∀j. ¬(w ∈ A j) ⟶ ¬(w ∈ B)))']}),
     ('modes_inter_small', {'name': 'modes_two_cover', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'e': 'real', 'd': 'real', 'P': "'a set", 'Q': "'a set"}, 'prop': ['is_measure D m ', '⟶ random_var (measurable_sets D) Y ', '   ⟶ P ∈ D ', '      ⟶ Q ∈ D ', '         ⟶ (∀w. e ≤ abs (Y w) ⟶ w ∈ P ∨ w ∈ Q) ', '            ⟶ m P ≤ d / 2 ⟶ m Q ≤ d / 2 ⟶ {w. e ≤ abs (Y w)} ∈ D ∧ m ({w. e ≤ abs (Y w)}) ≤ d']}),
