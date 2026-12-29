@@ -4870,3 +4870,75 @@ measures	cond_expect_ae_change	ok		prob_space M P ⟶ has_cond_expect M M P F U 
 measures	cond_expect_martingale_exists	ok		has_expect M P Z z ⟶ filtration M F ⟶ (∃Y. martingale M P F Y ∧ (∀n. has_cond_expect M M P (F n) Z (Y n)))	96		0.04	
 measures	doob_decomposition	ok		submartingale M P F X ⟶ (∃Mg. ∃A. martingale M P F Mg ∧ (∀n. ∀w. X n w = Mg n w + A n w) ∧ (∀w. A 0 w = 0) ∧ (∀n. random_var (F n) (A (Suc n))) ∧ (∀n. ∀w. A n w ≤ A (Suc n) w))	3298		1.34	
 measures	doob_decomposition_unique	ok		martingale M P F Mg ⟶ martingale M P F Mh ⟶ (∀n. ∀w. X n w = Mg n w + A n w) ⟶ (∀n. ∀w. X n w = Mh n w + B n w) ⟶ (∀w. A 0 w = 0) ⟶ (∀w. B 0 w = 0) ⟶ (∀n. random_var (F n) (A (Suc n))) ⟶ (∀n. random_var (F n) (B (Suc n))) ⟶ (∃N. N ∈ M ∧ P N = 0 ∧ (∀w. ¬(w ∈ N) ⟶ (∀n. A n w = B n w)))	1486		0.90	
+convergence_theorems	ae_intro	ok		N ∈ D ⟶ m N = 0 ⟶ (∀w. ¬(w ∈ N) ⟶ Q w) ⟶ almost_everywhere D m (λw. Q w)	73		0.02	
+convergence_theorems	ae_all	ok		is_measure D m ⟶ (∀w. Q w) ⟶ almost_everywhere D m (λw. Q w)	23		0.01	
+convergence_theorems	ae_true	ok		is_measure D m ⟶ almost_everywhere D m (λw. true)	23		0.00	
+convergence_theorems	ae_mono	ok		almost_everywhere D m (λw. Q w) ⟶ (∀w. Q w ⟶ R w) ⟶ almost_everywhere D m (λw. R w)	103		0.02	
+convergence_theorems	ae_and	ok		is_measure D m ⟶ almost_everywhere D m (λw. Q w) ⟶ almost_everywhere D m (λw. R w) ⟶ almost_everywhere D m (λw. Q w ∧ R w)	499		0.12	
+convergence_theorems	ae_countable	ok		is_measure D m ⟶ (∀n. almost_everywhere D m (λw. Q n w)) ⟶ almost_everywhere D m (λw. ∀n. Q n w)	209		0.08	
+convergence_theorems	ae_zero_pos	ok		is_measure D m ⟶ N ∈ D ⟶ m N = 0 ⟶ (∀w. 0 ≤ U w) ⟶ random_var (measurable_sets D) U ⟶ (∀w. ¬(w ∈ N) ⟶ U w = 0) ⟶ has_lebesgue_integral D m U 0	1385		0.24	
+convergence_theorems	ae_zero_integral	ok		is_measure D m ⟶ N ∈ D ⟶ m N = 0 ⟶ random_var (measurable_sets D) W ⟶ (∀w. ¬(w ∈ N) ⟶ W w = 0) ⟶ has_lebesgue_integral D m W 0	1039		0.52	
+convergence_theorems	lebesgue_integral_ae_eq	ok		has_lebesgue_integral D m X r ⟶ random_var (measurable_sets D) Z ⟶ almost_everywhere D m (λw. X w = Z w) ⟶ has_lebesgue_integral D m Z r	480		0.08	
+convergence_theorems	lebesgue_integral_ae_mono	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ almost_everywhere D m (λw. X w ≤ Y w) ⟶ r ≤ s	98		0.03	
+convergence_theorems	ae_cut	ok		has_lebesgue_integral D m X r ⟶ N ∈ D ⟶ m N = 0 ⟶ has_lebesgue_integral D m (λw. if w ∈ N then 0 else X w) r	610		0.08	
+convergence_theorems	ae_levels_rv	ok		is_measure D m ⟶ (∀w. 0 ≤ X w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ⟶ random_var (measurable_sets D) X	56		0.03	
+convergence_theorems	markov_inequality	ok		has_lebesgue_integral D m (λw. abs (X w)) s ⟶ 0 < c ⟶ {w. c ≤ abs (X w)} ∈ D ∧ c * m ({w. c ≤ abs (X w)}) ≤ s	343		0.07	
+convergence_theorems	lebesgue_integral_zero_ae	ok		is_measure D m ⟶ (∀w. 0 ≤ X w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ X w} ∈ D) ⟶ has_lebesgue_integral D m X 0 ⟷ almost_everywhere D m (λw. X w = 0)	1139		0.33	
+convergence_theorems	ae_increasing_le	ok		(∀n. u n ≤ u (Suc n)) ⟶ seq_lim u l ⟶ u k ≤ l	649		0.07	
+convergence_theorems	ae_psum_integral	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m (λw. psum (λn. X n w) k) (psum p k)	245		0.05	
+convergence_theorems	ae_chain_mem	ok		(∀n1. ∀w1. w1 ∈ T n1 ⟶ w1 ∈ T (Suc n1)) ⟶ w ∈ T K ⟶ K ≤ n ⟶ w ∈ T n	741		0.11	
+convergence_theorems	measure_continuity_increasing	ok		is_measure D m ⟶ (∀n. T n ∈ D) ⟶ (∀n. ∀w. w ∈ T n ⟶ w ∈ T (Suc n)) ⟶ (∀n. m (T n) ≤ b) ⟶ (∀w. w ∈ U ⟷ (∃n. w ∈ T n)) ⟶ U ∈ D ∧ seq_lim (λn. m (T n)) (m U)	1077		0.22	
+convergence_theorems	ae_abs_limit	ok		seq_lim u l ⟶ seq_lim (λn. abs (u n - l)) 0	491		0.08	
+convergence_theorems	ae_limit_bound	ok		(∀n. abs (u n) ≤ b) ⟶ seq_lim u l ⟶ l ≤ b	277		0.03	
+convergence_theorems	ae_limit_bound_neg	ok		(∀n. abs (u n) ≤ b) ⟶ seq_lim u l ⟶ -b ≤ l	310		0.03	
+convergence_theorems	dominated_convergence_ae	ok		(∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ has_lebesgue_integral D m Y q ⟶ (∀n. almost_everywhere D m (λw. abs (X n w) ≤ Y w)) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ random_var (measurable_sets D) Z ⟶ (∃z. has_lebesgue_integral D m Z z ∧ seq_lim p z ∧ (∃g. (∀n. has_lebesgue_integral D m (λw. abs (X n w - Z w)) (g n)) ∧ seq_lim g 0))	2742		1.11	
+convergence_theorems	ae_unbounded_null	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (V n) (v n)) ⟶ (∀n. ∀w. 0 ≤ V n w) ⟶ (∀n. ∀w. V n w ≤ V (Suc n) w) ⟶ (∀n. v n ≤ b) ⟶ almost_everywhere D m (λw. ∃c. ∀n. V n w ≤ c)	1553		0.41	
+convergence_theorems	lebesgue_integral_beppo_levi	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ (∀n. almost_everywhere D m (λw. X n w ≤ X (Suc n) w)) ⟶ (∀n. p n ≤ b) ⟶ (∃Z. ∃z. has_lebesgue_integral D m Z z ∧ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ∧ seq_lim p z)	1803		0.50	
+convergence_theorems	ae_partial_sums	ok		(∀k. g k = psum (λn. abs (u n)) k) ⟶ seq_lim g l ⟶ (∀k. abs (psum u k) ≤ g k ∧ g k ≤ l) ∧ (∃s. seq_lim (λk. psum u k) s)	1688		0.24	
+convergence_theorems	lebesgue_integral_series	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ (∀n. has_lebesgue_integral D m (λw. abs (X n w)) (q n)) ⟶ (∀k. psum q k ≤ b) ⟶ (∃Z. ∃z. has_lebesgue_integral D m Z z ∧ almost_everywhere D m (λw. seq_lim (λk. psum (λn. X n w) k) (Z w) ∧ (∃c. ∀k. psum (λn. abs (X n w)) k ≤ c)) ∧ seq_lim (λk. psum p k) z)	1102		0.43	
+convergence_theorems	ae_cut_rv	ok		sigma_algebra M ⟶ N ∈ M ⟶ random_var M Z ⟶ random_var M (λw. if w ∈ N then 0 else Z w)	445		0.06	
+convergence_theorems	ae_le_of_eps	ok		(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b	431		0.04	
+convergence_theorems	ae_tail_inf	ok		(∀k. 0 ≤ u k) ⟶ (∃y. (∀k. n ≤ k ⟶ y ≤ u k) ∧ (∀c. (∀k. n ≤ k ⟶ c ≤ u k) ⟶ c ≤ y))	501		0.08	
+convergence_theorems	fatou	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ (∀n. almost_everywhere D m (λw. 0 ≤ X n w)) ⟶ random_var (measurable_sets D) Z ⟶ almost_everywhere D m (λw. 0 ≤ Z w) ⟶ almost_everywhere D m (λw. ∀e. 0 < e ⟶ (∃K. ∀n. K ≤ n ⟶ Z w - e ≤ X n w)) ⟶ (∀d. c < d ⟶ (∀K. ∃n. K ≤ n ∧ p n ≤ d)) ⟶ (∃z. has_lebesgue_integral D m Z z ∧ z ≤ c)	3786		1.43	
+convergence_theorems	ae_limit_facts	ok		(∀n. 0 ≤ u n) ⟶ seq_lim u l ⟶ 0 ≤ l ∧ (∀e. 0 < e ⟶ (∃K. ∀n. K ≤ n ⟶ l - e ≤ u n))	471		0.06	
+convergence_theorems	fatou_limit	ok		is_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ⟶ (∀n. almost_everywhere D m (λw. 0 ≤ X n w)) ⟶ random_var (measurable_sets D) Z ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ (∀d. c < d ⟶ (∀K. ∃n. K ≤ n ∧ p n ≤ d)) ⟶ (∃z. has_lebesgue_integral D m Z z ∧ z ≤ c)	283		0.10	
+convergence_theorems	borel_cantelli_measure	ok		is_measure D m ⟶ (∀n. A n ∈ D) ⟶ (∀k. psum (λn. m (A n)) k ≤ b) ⟶ almost_everywhere D m (λw. ∃N. ∀n. N ≤ n ⟶ ¬(w ∈ A n))	1674		0.41	
+convergence_theorems	measure_subtract	ok		is_measure D m ⟶ A ∈ D ⟶ B ∈ D ⟶ (∀w. w ∈ B ⟶ w ∈ A) ⟶ m (diff A B) = m A - m B	442		0.11	
+convergence_theorems	measure_continuity_decreasing	ok		is_measure D m ⟶ (∀n. T n ∈ D) ⟶ (∀n. ∀w. w ∈ T (Suc n) ⟶ w ∈ T n) ⟶ (∀w. w ∈ C ⟷ (∀n. w ∈ T n)) ⟶ C ∈ D ∧ seq_lim (λn. m (T n)) (m C)	1697		0.85	
+convergence_theorems	ae_min_limit	ok		0 ≤ t ⟶ seq_lim (λn. min t (of_nat n)) t	111		0.02	
+convergence_theorems	ae_abs_integrable	ok		has_lebesgue_integral D m X r ⟶ (∃s. has_lebesgue_integral D m (λw. abs (X w)) s)	38		0.01	
+convergence_theorems	ae_truncation	ok		has_lebesgue_integral D m Y s ⟶ (∀w. 0 ≤ Y w) ⟶ 0 < e ⟶ (∃n. ∃t. has_lebesgue_integral D m (λw. min (Y w) (of_nat n)) t ∧ s - t ≤ e)	1251		0.21	
+convergence_theorems	lebesgue_integral_absolutely_continuous	ok		has_lebesgue_integral D m X r ⟶ 0 < e ⟶ (∃d. 0 < d ∧ (∀A. A ∈ D ⟶ m A ≤ d ⟶ (∃t. has_lebesgue_integral D m (λw. if w ∈ A then abs (X w) else 0) t ∧ t ≤ e)))	2341		0.38	
+convergence_theorems	lebesgue_integral_tail	ok		has_lebesgue_integral D m X r ⟶ 0 < e ⟶ (∃E. ∃t. E ∈ D ∧ has_lebesgue_integral D m (λw. if w ∈ E then 0 else abs (X w)) t ∧ t ≤ e)	2567		0.61	
+convergence_theorems	lebesgue_integral_density	ok		has_lebesgue_integral D m X r ⟶ (∀w. 0 ≤ X w) ⟶ is_measure (measurable_sets D) (λA. lebesgue_integral D m (λw. if w ∈ A then X w else 0))	1840		1.00	
+convergence_theorems	ae_image_mem	ok		B ∈ image_sets f D ⟷ {w. f w ∈ B} ∈ D	25		0.01	
+convergence_theorems	is_measure_image	ok		is_measure D m ⟶ is_measure (image_sets f D) (image_measure f m)	1258		0.57	
+convergence_theorems	ae_image_level	ok		{y. c ≤ g y} ∈ image_sets f D ⟷ {w. c ≤ g (f w)} ∈ D	199		0.08	
+convergence_theorems	ae_image_stair	ok		is_measure D m ⟶ 0 < d ⟶ (∀c. 0 < c ⟶ {w. c ≤ g (f w)} ∈ D) ⟶ (∃t. has_lebesgue_integral D m (λw. psum (λi. if of_nat (Suc i) * d ≤ g (f w) then d else 0) K) t ∧ has_lebesgue_integral (image_sets f D) (image_measure f m) (λy. psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K) t)	765		0.63	
+convergence_theorems	ae_image_le	ok		0 < d ⟶ (∀y. 0 ≤ g y) ⟶ (∀y. psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K ≤ g y ∧ (g y ≤ of_nat K * d ⟶ g y - d ≤ psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K) ∧ 0 ≤ psum (λi. if of_nat (Suc i) * d ≤ g y then d else 0) K)	135		0.08	
+convergence_theorems	ae_image_nonneg_back	ok		is_measure D m ⟶ (∀y. 0 ≤ g y) ⟶ has_lebesgue_integral D m (λw. g (f w)) r ⟶ (∃z. has_lebesgue_integral (image_sets f D) (image_measure f m) g z ∧ z ≤ r)	1186		0.43	
+convergence_theorems	ae_image_nonneg	ok		is_measure D m ⟶ (∀y. 0 ≤ g y) ⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ⟶ (∃z. has_lebesgue_integral D m (λw. g (f w)) z ∧ z ≤ r)	1106		0.43	
+convergence_theorems	ae_image_exact	ok		is_measure D m ⟶ (∀y. 0 ≤ g y) ⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ⟷ has_lebesgue_integral D m (λw. g (f w)) r	376		0.09	
+convergence_theorems	ae_parts	ok		has_lebesgue_integral D m X r ⟶ (∃s. has_lebesgue_integral D m (λw. (abs (X w) + X w) / 2) ((s + r) / 2) ∧ has_lebesgue_integral D m (λw. (abs (X w) - X w) / 2) ((s - r) / 2))	687		0.13	
+convergence_theorems	lebesgue_integral_image	ok		is_measure D m ⟶ has_lebesgue_integral (image_sets f D) (image_measure f m) g r ⟷ has_lebesgue_integral D m (λw. g (f w)) r	2370		0.38	
+convergence_theorems	ae_completion_mem	ok		A ∈ completion_sets D m ⟷ (∃B. ∃C. B ∈ D ∧ C ∈ D ∧ B ⊆ A ∧ A ⊆ C ∧ m (diff C B) = 0)	25		0.01	
+convergence_theorems	ae_completion_intro	ok		B ∈ D ⟶ C ∈ D ⟶ B ⊆ A ⟶ A ⊆ C ⟶ m (diff C B) = 0 ⟶ A ∈ completion_sets D m	56		0.02	
+convergence_theorems	ae_completion_same	ok		is_measure D m ⟶ B ∈ D ⟶ C ∈ D ⟶ B ⊆ C ⟶ m (diff C B) = 0 ⟶ m C = m B	269		0.06	
+convergence_theorems	ae_completion_value	ok		is_measure D m ⟶ B ∈ D ⟶ C ∈ D ⟶ B ⊆ A ⟶ A ⊆ C ⟶ m (diff C B) = 0 ⟶ completion_measure D m A = m B	358		0.11	
+convergence_theorems	ae_completion_extends	ok		is_measure D m ⟶ A ∈ D ⟶ A ∈ completion_sets D m ∧ completion_measure D m A = m A	130		0.04	
+convergence_theorems	ae_completion_parts	ok		is_measure D m ⟶ A ∈ completion_sets D m ⟶ (∃B. ∃C. B ∈ D ∧ C ∈ D ∧ B ⊆ A ∧ A ⊆ C ∧ m (diff C B) = 0 ∧ completion_measure D m A = m B)	136		0.07	
+convergence_theorems	is_measure_completion	ok		is_measure D m ⟶ is_measure (completion_sets D m) (completion_measure D m)	2240		1.45	
+convergence_theorems	complete_measure_completion	ok		is_measure D m ⟶ complete_measure (completion_sets D m) (completion_measure D m)	518		0.14	
+convergence_theorems	ae_measure_agree	ok		is_measure D m ⟶ (∀A. A ∈ D ⟶ k A = m A) ⟶ is_measure D k	186		0.12	
+convergence_theorems	ae_lower_sum_agree	ok		(∀A. A ∈ D ⟶ k A = m A) ⟶ lower_sum D m U s ⟶ lower_sum D k U s	216		0.14	
+convergence_theorems	ae_expect_extend	ok		is_measure D m ⟶ is_measure E k ⟶ (∀A. A ∈ D ⟶ A ∈ E) ⟶ (∀A. A ∈ D ⟶ k A = m A) ⟶ (∀w. 0 ≤ U w) ⟶ (∀c. 0 < c ⟶ {w. c ≤ U w} ∈ D) ⟶ expect_pos D m U p ⟶ expect_pos E k U p	78		0.38	
+convergence_theorems	ae_integral_extend	ok		is_measure E k ⟶ (∀A. A ∈ D ⟶ A ∈ E) ⟶ (∀A. A ∈ D ⟶ k A = m A) ⟶ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral E k X r	1539		0.41	
+convergence_theorems	ae_complete_rv	ok		complete_measure D m ⟶ random_var (measurable_sets D) X ⟶ almost_everywhere D m (λw. X w = Z w) ⟶ random_var (measurable_sets D) Z	952		0.60	
+convergence_theorems	lebesgue_integral_ae_eq_complete	ok		complete_measure D m ⟶ has_lebesgue_integral D m X r ⟶ almost_everywhere D m (λw. X w = Z w) ⟶ has_lebesgue_integral D m Z r	22		0.01	
+convergence_theorems	dominated_convergence_complete	ok		complete_measure D m ⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ∧ has_lebesgue_integral D m Y q ⟶ (∀n. almost_everywhere D m (λw. abs (X n w) ≤ Y w)) ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ⟶ (∃z. has_lebesgue_integral D m Z z ∧ seq_lim p z ∧ (∃g. (∀n. has_lebesgue_integral D m (λw. abs (X n w - Z w)) (g n)) ∧ seq_lim g 0))	463		0.12	
+convergence_theorems	complete_measure_real	ok		complete_measure real_measurable_sets real_measure	133		0.03	
+convergence_theorems	lebesgue_integral_completion	ok		has_lebesgue_integral D m X r ⟶ has_lebesgue_integral (completion_sets D m) (completion_measure D m) X r	33		0.01	
+convergence_theorems	sigma_finite_real	ok		sigma_finite real_measurable_sets	152		0.04	
+convergence_theorems	sigma_finite_increasing	ok		is_measure D m ⟶ sigma_finite D ⟶ (∃S. (∀n. S n ∈ D) ∧ (∀n. S n ⊆ S (Suc n)) ∧ (∀w. ∃n. w ∈ S n))	437		0.51	
+convergence_theorems	sigma_finite_disjoint	ok		is_measure D m ⟶ sigma_finite D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ∧ (∀w. ∃n. w ∈ S n))	976		0.46	
+convergence_theorems	sigma_finite_measurable_union	ok		is_measure D m ⟶ sigma_finite D ⟶ A ∈ measurable_sets D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀w. w ∈ A ⟷ (∃n. w ∈ S n)))	210		0.06	

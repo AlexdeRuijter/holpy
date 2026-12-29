@@ -16,6 +16,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   completions of measures, convergence in measure and in L¹, uniform integrability.
   `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
   `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.
+- **Limits under the integral almost everywhere** (`convergence_theorems`, 72 theorems): dominated
+  convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
+  everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
+  variables under an image measure, the completion of a measure, and sigma finite measures.
 
 ## [0.5.0] - 2026-12-29
 
