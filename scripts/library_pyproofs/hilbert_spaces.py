@@ -1406,8 +1406,267 @@ def hilbert_riesz_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", z: a, w: a):
     return by(linarith, e1, e2)
 
 
+# --- weak limits ----------------------------------------------------------------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_parts(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
+    w = given(weak_limit(H, u, l, net))
+    show((l in iset(H)) and (eventually(lambda s: u(s) in iset(H), net)
+         and all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha)))
+    return by(L.weak_limit_def, w)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_intro(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
+    a1, a2, a3 = given(l in iset(H), all(u(s) in iset(H) for s in htimes),
+                       all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha))
+    show(weak_limit(H, u, l, net))
+    ev: eventually(lambda s: u(s) in iset(H), net) = L.banach_eventually_all(a2)
+    return by(L.weak_limit_def, L.conjI(a1, L.conjI(ev, a3)))
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
+    """Weak limits are unique up to norm 0."""
+    h, tl, w1, w2 = given(is_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), weak_limit(H, u, k, net))
+    show(inner(H, l - k, l - k) == 0)
+    p1 = weak_limit_parts(w1)
+    p2 = weak_limit_parts(w2)
+    li: l in iset(H) = L.conjD1(p1)
+    ki: k in iset(H) = L.conjD1(p2)
+    t1: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha) = L.conjD2(L.conjD2(p1))
+    t2: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, k, y), net)) for y in ha) = L.conjD2(L.conjD2(p2))
+    d: l - k in iset(H) = hilbert_sub_in(h, li, ki)
+    a1: tendsto_real(lambda s: inner(H, u(s), l - k), inner(H, l, l - k), net) = by(t1, d)
+    a2: tendsto_real(lambda s: inner(H, u(s), l - k), inner(H, k, l - k), net) = by(t2, d)
+    eq: inner(H, l, l - k) == inner(H, k, l - k) = L.reallim_unique(tl, a1, a2)
+    e: inner(H, l - k, l - k) == inner(H, l, l - k) - inner(H, k, l - k) = inner_sub_left(h, li, ki, d)
+    return by(linarith, e, eq)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_strong(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
+    """Strong convergence implies weak convergence."""
+    h, um, lm, lf = given(is_ispace(H), all(u(s) in iset(H) for s in htimes), l in iset(H), nlimit(inner_nspace(H), u, l, net))
+    show(weak_limit(H, u, l, net))
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    for y in ha:
+        if y in iset(H):
+            yi: y in iset(H)
+            yv: y in nset(V) = by(ns, yi)
+            cy: nlimit(V, lambda s: y, y, net) = L.banach_nlimit_const(sv, yv)
+            for s in htimes:
+                ym: y in iset(H) = auto(yi)
+            yall: all(y in iset(H) for s in htimes) = auto(ym)
+            t: tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net) = inner_nlimit(h, um, yall, lm, yi, lf, cy)
+    tall: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha) = auto(t)
+    return weak_limit_intro(lm, um, tall)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_sqrt_null(q: "'t ⇒ real", net: "'t net"):
+    """A nonnegative quantity whose square tends to 0 tends to 0."""
+    nn, sq = given(all(0 <= q(s) for s in htimes), tendsto_real(lambda s: q(s) * q(s), 0, net))
+    show(tendsto_real(q, 0, net))
+    d: all(implies(0 < e, eventually(lambda s: abs(q(s) * q(s) - 0) < e, net)) for e in real) = by(L.tendsto_real_def, sq)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            ee: 0 < e * e = L.real_lt_mul(ep, ep)
+            ev: eventually(lambda s: abs(q(s) * q(s) - 0) < e * e, net) = by(d, ee)
+            for s in htimes:
+                if abs(q(s) * q(s) - 0) < e * e:
+                    w: abs(q(s) * q(s) - 0) < e * e
+                    n0: 0 <= q(s) = nn
+                    z: q(s) * q(s) - 0 == q(s) * q(s) = ring
+                    w2: abs(q(s) * q(s)) < e * e = by(z, w)
+                    w3: q(s) * q(s) <= abs(q(s) * q(s)) = by(blast, hilbert_le_abs(q(s) * q(s)))
+                    lt: q(s) * q(s) < e * e = by(linarith, w2, w3)
+                    r: q(s) < e = hilbert_lt_root(ep, lt)
+                    z2: q(s) - 0 == q(s) = ring
+                    a: abs(q(s)) == q(s) = L.real_abs_pos_eq(n0)
+                    res: abs(q(s) - 0) < e = by(z2, a, r)
+            im: all(implies(abs(q(s) * q(s) - 0) < e * e, abs(q(s) - 0) < e) for s in htimes) = auto(res)
+            ev2: eventually(lambda s: abs(q(s) - 0) < e, net) = L.eventually_mono(im, ev)
+    all_: all(implies(0 < e, eventually(lambda s: abs(q(s) - 0) < e, net)) for e in real) = auto(ev2)
+    return by(L.tendsto_real_def, all_)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_norm_strong(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
+    """Weak convergence together with convergence of the norms is strong convergence."""
+    h, um, w, nl = given(is_ispace(H), all(u(s) in iset(H) for s in htimes), weak_limit(H, u, l, net),
+                         tendsto_real(lambda s: nnorm(inner_nspace(H), u(s)), nnorm(inner_nspace(H), l), net))
+    show(nlimit(inner_nspace(H), u, l, net))
+    V = inner_nspace(H)
+    p = weak_limit_parts(w)
+    li: l in iset(H) = L.conjD1(p)
+    t: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha) = L.conjD2(L.conjD2(p))
+    ul: tendsto_real(lambda s: inner(H, u(s), l), inner(H, l, l), net) = by(t, li)
+    two: tendsto_real(lambda s: 2 * inner(H, u(s), l), 2 * inner(H, l, l), net) = L.reallim_lmul(ul)
+    sq: tendsto_real(lambda s: nnorm(V, u(s)) * nnorm(V, u(s)), nnorm(V, l) * nnorm(V, l), net) = L.reallim_mul(nl, nl)
+    d: tendsto_real(lambda s: nnorm(V, u(s)) * nnorm(V, u(s)) - 2 * inner(H, u(s), l), nnorm(V, l) * nnorm(V, l) - 2 * inner(H, l, l), net) = L.reallim_sub(sq, two)
+    c: tendsto_real(lambda s: inner(H, l, l), inner(H, l, l), net) = L.reallim_const
+    tot: tendsto_real(lambda s: nnorm(V, u(s)) * nnorm(V, u(s)) - 2 * inner(H, u(s), l) + inner(H, l, l), nnorm(V, l) * nnorm(V, l) - 2 * inner(H, l, l) + inner(H, l, l), net) = L.reallim_add(d, c)
+    lsq = hilbert_norm_sq(h, li)
+    z: nnorm(V, l) * nnorm(V, l) - 2 * inner(H, l, l) + inner(H, l, l) == 0 = by(linarith, lsq)
+    tot0: tendsto_real(lambda s: nnorm(V, u(s)) * nnorm(V, u(s)) - 2 * inner(H, u(s), l) + inner(H, l, l), 0, net) = by(z, tot)
+    for s in htimes:
+        ui: u(s) in iset(H) = um
+        dd: u(s) - l in iset(H) = hilbert_sub_in(h, ui, li)
+        s1 = hilbert_norm_sq(h, dd)
+        s2 = hilbert_norm_sq(h, ui)
+        ex = hilbert_diff_square(h, ui, li)
+        e: nnorm(V, u(s) - l) * nnorm(V, u(s) - l) == nnorm(V, u(s)) * nnorm(V, u(s)) - 2 * inner(H, u(s), l) + inner(H, l, l) = by(linarith, s1, s2, ex)
+        n0: 0 <= nnorm(V, u(s) - l) = hilbert_norm_nonneg(h, dd)
+    fe: Fn[t, real](lambda s: nnorm(V, u(s) - l) * nnorm(V, u(s) - l)) == Fn[t, real](lambda s: nnorm(V, u(s)) * nnorm(V, u(s)) - 2 * inner(H, u(s), l) + inner(H, l, l)) = L.extension(e)
+    sq0: tendsto_real(lambda s: nnorm(V, u(s) - l) * nnorm(V, u(s) - l), 0, net) = by(fe, tot0)
+    nall: all(0 <= nnorm(V, u(s) - l) for s in htimes) = auto(n0)
+    r: tendsto_real(lambda s: nnorm(V, u(s) - l), 0, net) = hilbert_sqrt_null(nall, sq0)
+    return by(L.nlimit_def, r)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_norm_le(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, c: real, net: "'t net"):
+    """The norm is weakly lower semicontinuous."""
+    h, tl, w, c0, up = given(is_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), 0 <= c,
+                             eventually(lambda s: nnorm(inner_nspace(H), u(s)) <= c, net))
+    show(nnorm(inner_nspace(H), l) <= c)
+    V = inner_nspace(H)
+    p = weak_limit_parts(w)
+    li: l in iset(H) = L.conjD1(p)
+    mem: eventually(lambda s: u(s) in iset(H), net) = L.conjD1(L.conjD2(p))
+    t: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha) = L.conjD2(L.conjD2(p))
+    ul: tendsto_real(lambda s: inner(H, u(s), l), inner(H, l, l), net) = by(t, li)
+    nl0: 0 <= nnorm(V, l) = hilbert_norm_nonneg(h, li)
+    for s in htimes:
+        if u(s) in iset(H):
+            ui: u(s) in iset(H)
+            if nnorm(V, u(s)) <= c:
+                le: nnorm(V, u(s)) <= c
+                cs = inner_cauchy_schwarz(h, ui, li)
+                a: inner(H, u(s), l) <= abs(inner(H, u(s), l)) = by(blast, hilbert_le_abs(inner(H, u(s), l)))
+                g: 0 <= (c - nnorm(V, u(s))) = linarith(le)
+                m: 0 <= (c - nnorm(V, u(s))) * nnorm(V, l) = L.real_le_mul(g, nl0)
+                f: (c - nnorm(V, u(s))) * nnorm(V, l) == c * nnorm(V, l) - nnorm(V, u(s)) * nnorm(V, l) = ring
+                res: inner(H, u(s), l) <= c * nnorm(V, l) = by(linarith, cs, a, m, f)
+    im: all(implies(u(s) in iset(H), implies(nnorm(V, u(s)) <= c, inner(H, u(s), l) <= c * nnorm(V, l))) for s in htimes) = auto(res)
+    e1: eventually(lambda s: implies(nnorm(V, u(s)) <= c, inner(H, u(s), l) <= c * nnorm(V, l)), net) = L.eventually_mono(im, mem)
+    e2: eventually(lambda s: inner(H, u(s), l) <= c * nnorm(V, l), net) = L.eventually_mp(e1, up)
+    lim: inner(H, l, l) <= c * nnorm(V, l) = L.reallim_ubound(ul, tl, e2)
+    sq = hilbert_norm_sq(h, li)
+    le: nnorm(V, l) * nnorm(V, l) <= c * nnorm(V, l) = by(linarith, lim, sq)
+    return hilbert_cancel_le(c0, nl0, le)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_cancel_le(c: real, n: real):
+    c0, n0, le = given(0 <= c, 0 <= n, n * n <= c * n)
+    show(n <= c)
+    if c < n:
+        lt: c < n
+        np: 0 < n = linarith(c0, lt)
+        g: 0 < n - c = linarith(lt)
+        m: 0 < (n - c) * n = L.real_lt_mul(g, np)
+        f: (n - c) * n == n * n - c * n = ring
+        no: False = by(linarith, m, f, le)
+    return by(linarith, L.negI(no))
+
+
+@theorem(theory="hilbert_spaces")
+def weak_closed_point(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], u: "'t ⇒ 'a", l: a, net: "'t net"):
+    """Mazur: a weak limit of points of a complete convex set is within norm 0 of the set."""
+    h, sub, cv, hc, tl, w, inc = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+                                       ncomplete_in(inner_nspace(H), C), ~(trivial_limit(net)), weak_limit(H, u, l, net),
+                                       eventually(lambda s: u(s) in C, net))
+    show(any((p in C) and (inner(H, l - p, l - p) == 0) for p in ha))
+    p0 = weak_limit_parts(w)
+    li: l in iset(H) = L.conjD1(p0)
+    t: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), net)) for y in ha) = L.conjD2(L.conjD2(p0))
+    eh = L.eventually_happens(inc)
+    some: any(u(s) in C for s in htimes) = by(blast, eh, tl)
+    s0, hs0 = choose(some)
+    ne: any(z in C for z in ha) = by(hs0, witness=u(s0))
+    p, hp = choose(hilbert_projection(h, sub, cv, hc, ne, li))
+    pc: p in C = L.conjD1(hp)
+    obt: all(implies(z in C, inner(H, l - p, z - p) <= 0) for z in ha) = L.conjD2(L.conjD2(hp))
+    pi: p in iset(H) = by(sub, pc)
+    d: l - p in iset(H) = hilbert_sub_in(h, li, pi)
+    ud: tendsto_real(lambda s: inner(H, u(s), l - p), inner(H, l, l - p), net) = by(t, d)
+    c: tendsto_real(lambda s: inner(H, p, l - p), inner(H, p, l - p), net) = L.reallim_const
+    dif: tendsto_real(lambda s: inner(H, u(s), l - p) - inner(H, p, l - p), inner(H, l, l - p) - inner(H, p, l - p), net) = L.reallim_sub(ud, c)
+    for s in htimes:
+        if u(s) in C:
+            uc: u(s) in C
+            ui: u(s) in iset(H) = by(sub, uc)
+            um: u(s) - p in iset(H) = hilbert_sub_in(h, ui, pi)
+            o: inner(H, l - p, u(s) - p) <= 0 = by(obt, uc)
+            cm: inner(H, l - p, u(s) - p) == inner(H, u(s) - p, l - p) = inner_comm(h, d, um)
+            e: inner(H, u(s) - p, l - p) == inner(H, u(s), l - p) - inner(H, p, l - p) = inner_sub_left(h, ui, pi, d)
+            res: inner(H, u(s), l - p) - inner(H, p, l - p) <= 0 = by(linarith, o, cm, e)
+    im: all(implies(u(s) in C, inner(H, u(s), l - p) - inner(H, p, l - p) <= 0) for s in htimes) = auto(res)
+    ev: eventually(lambda s: inner(H, u(s), l - p) - inner(H, p, l - p) <= 0, net) = L.eventually_mono(im, inc)
+    lim: inner(H, l, l - p) - inner(H, p, l - p) <= 0 = L.reallim_ubound(dif, tl, ev)
+    e2: inner(H, l - p, l - p) == inner(H, l, l - p) - inner(H, p, l - p) = inner_sub_left(h, li, pi, d)
+    n: 0 <= inner(H, l - p, l - p) = inner_self_nonneg(h, d)
+    z: inner(H, l - p, l - p) == 0 = by(linarith, lim, e2, n)
+    return by(L.conjI(pc, z), witness=p)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_closed(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], u: "'t ⇒ 'a", l: a, net: "'t net"):
+    """Mazur: a closed convex set is weakly closed."""
+    hh, cv, cl, tl, w, inc = given(is_hilbert(H), vec_convex(C), nclosed(inner_nspace(H), C), ~(trivial_limit(net)),
+                                   weak_limit(H, u, l, net), eventually(lambda s: u(s) in C, net))
+    show(l in C)
+    d = L.is_hilbert_def(hh)
+    h: is_ispace(H) = L.conjD1(d)
+    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    V = inner_nspace(H)
+    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    cd = L.nclosed_def(cl)
+    c1: C <= nset(V) = L.conjD1(cd)
+    c2 = L.conjD2(cd)
+    suba: all(implies(z in C, z in nset(V)) for z in ha) = by(L.subset_def, c1)
+    for z in ha:
+        if z in C:
+            zc: z in C
+            zv: z in nset(V) = by(suba, zc)
+            zi: z in iset(H) = by(ns, zv)
+    sub: all(implies(z in C, z in iset(H)) for z in ha) = auto(zi)
+    comp: ncomplete_in(V, C) = ncomplete_of_nclosed(bn, cl)
+    p, hp = choose(weak_closed_point(h, sub, cv, comp, tl, w, inc))
+    pc: p in C = L.conjD1(hp)
+    z0: inner(H, l - p, l - p) == 0 = L.conjD2(hp)
+    li: l in iset(H) = L.conjD1(weak_limit_parts(w))
+    pi: p in iset(H) = by(sub, pc)
+    lv: l in nset(V) = by(ns, li)
+    pv: p in nset(V) = by(ns, pi)
+    d1: l - p in iset(H) = hilbert_sub_in(h, li, pi)
+    sq = hilbert_norm_sq(h, d1)
+    n3: nnorm(V, l - p) * nnorm(V, l - p) == 0 = by(sq, z0)
+    n4: (nnorm(V, l - p) == 0) or (nnorm(V, l - p) == 0) = by(L.real_entire, n3)
+    n5: nnorm(V, l - p) == 0 = by(blast, n4)
+    sw: nnorm(V, p - l) == nnorm(V, l - p) = L.vs_norm_swap(sv, pv, lv)
+    n6: nnorm(V, p - l) == 0 = by(sw, n5)
+    for n in nat:
+        pin: p in C = auto(pc)
+        le: nnorm(V, p - l) <= 0 = linarith(n6)
+    pall: all(p in C for n in nat) = auto(pin)
+    pva: all(p in nset(V) for n in nat) = auto(pv)
+    leall: all(nnorm(V, p - l) <= 0 for n in nat) = auto(le)
+    c0: tendsto_real(lambda n: real(0), 0, sequentially) = L.reallim_const
+    lim: nlimit(V, lambda n: p, l, sequentially) = L.banach_nlimit_squeeze(sv, pva, lv, leall, c0)
+    res: implies(all(p in C for n in nat), implies(l in nset(V), implies(nlimit(V, lambda n: p, l, sequentially), l in C))) = by(c2(lambda n: p, l))
+    return by(res, pall, lv, lim)
+
+
 NEW = [
-    ('vec_ispace',
+    ('hilbert_iter',
      {'name': 'hilbert_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x ∧ -(abs x) ≤ x'}),
     ('hilbert_le_abs',
      {'name': 'hilbert_abs_sq', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'abs x * abs x = x * x'}),
@@ -1539,4 +1798,24 @@ NEW = [
      {'name': 'hilbert_riesz', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ (∃z. z ∈ iset H ∧ (∀x. x ∈ iset H ⟶ f x = inner H z x))'}),
     ('hilbert_riesz',
      {'name': 'hilbert_riesz_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'z': "'a", 'w': "'a"}, 'prop': 'is_ispace H ⟶ z ∈ iset H ⟶ w ∈ iset H ⟶ (∀x. x ∈ iset H ⟶ inner H z x = inner H w x) ⟶ inner H (z - w) (z - w) = 0'}),
+    ('hilbert_riesz_unique',
+     {'name': 'weak_limit_parts', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'weak_limit H u l net ⟶ l ∈ iset H ∧ eventually (λs. u s ∈ iset H) net ∧ (∀y. y ∈ iset H ⟶ tendsto_real (λs. inner H (u s) y) (inner H l y) net)'}),
+    ('weak_limit_parts',
+     {'name': 'weak_limit_intro', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'l ∈ iset H ⟶ (∀s. u s ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ tendsto_real (λs. inner H (u s) y) (inner H l y) net) ⟶ weak_limit H u l net'}),
+    ('weak_limit_intro',
+     {'name': 'weak_limit_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ weak_limit H u k net ⟶ inner H (l - k) (l - k) = 0'}),
+    ('weak_limit_unique',
+     {'name': 'weak_limit_strong', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ l ∈ iset H ⟶ nlimit (inner_nspace H) u l net ⟶ weak_limit H u l net'}),
+    ('weak_limit_strong',
+     {'name': 'hilbert_sqrt_null', 'ty': 'thm', 'vars': {'q': "'t ⇒ real", 'net': "'t net"}, 'prop': '(∀s. 0 ≤ q s) ⟶ tendsto_real (λs. q s * q s) 0 net ⟶ tendsto_real q 0 net'}),
+    ('hilbert_sqrt_null',
+     {'name': 'weak_limit_norm_strong', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ weak_limit H u l net ⟶ tendsto_real (λs. nnorm (inner_nspace H) (u s)) (nnorm (inner_nspace H) l) net ⟶ nlimit (inner_nspace H) u l net'}),
+    ('weak_limit_norm_strong',
+     {'name': 'hilbert_cancel_le', 'ty': 'thm', 'vars': {'c': 'real', 'n': 'real'}, 'prop': '0 ≤ c ⟶ 0 ≤ n ⟶ n * n ≤ c * n ⟶ n ≤ c'}),
+    ('hilbert_cancel_le',
+     {'name': 'weak_limit_norm_le', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'c': 'real', 'net': "'t net"}, 'prop': 'is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ 0 ≤ c ⟶ eventually (λs. nnorm (inner_nspace H) (u s) ≤ c) net ⟶ nnorm (inner_nspace H) l ≤ c'}),
+    ('weak_limit_norm_le',
+     {'name': 'weak_closed_point', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ (∃p. p ∈ C ∧ inner H (l - p) (l - p) = 0)'}),
+    ('weak_closed_point',
+     {'name': 'weak_closed', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_hilbert H ⟶ vec_convex C ⟶ nclosed (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ l ∈ C'}),
 ]
