@@ -4926,6 +4926,29 @@ def stieltjes_premeasure(F: Fn[real, real]):
     cj2 = L.conjI(s0, L.conjI(ez, L.conjI(nnA, fin)))
     return by(d, cj2)
 
+@theorem(theory='measure_extension')
+def lebesgue_stieltjes_measure(F: Fn[real, real]):
+    "The Lebesgue-Stieltjes measure: for an increasing right continuous F there is a measure that gives (x, y] the value F y - F x. Tao, Theorem 1.7.9."
+    h = given(stieltjes_function(F))
+    show(is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) & all(implies(x <= y, ({t for t in real if (x < t) & (t <= y)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x < t) & (t <= y)}) == F(y) - F(x))) for x in real for y in real))
+    pm = stieltjes_premeasure(h)
+    px = premeasure_extension(pm)
+    mx: is_measure(extension_sets(half_open_sets, stieltjes_value(F)), outer_value(half_open_sets, stieltjes_value(F))) = L.conjD1(L.conjD2(px))
+    q1: all(implies(B in half_open_sets, (B in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))(B) == stieltjes_value(F, B))) for B in realsets) = L.conjD1(px)
+    for x in real:
+        for y in real:
+            if x <= y:
+                xy: x <= y
+                hm = extend_half_any(x, y)
+                a1 = q1({t for t in real if (x < t) & (t <= y)})
+                b1: ({t for t in real if (x < t) & (t <= y)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x < t) & (t <= y)}) == stieltjes_value(F, {t for t in real if (x < t) & (t <= y)})) = by(a1, hm)
+                sv: stieltjes_value(F, {t for t in real if (x < t) & (t <= y)}) == F(y) - F(x) = extend_stieltjes_value(F, xy)
+                v: outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x < t) & (t <= y)}) == F(y) - F(x) = linarith(L.conjD2(b1), sv)
+                r = L.conjI(L.conjD1(b1), v)
+            res: implies(x <= y, ({t for t in real if (x < t) & (t <= y)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x < t) & (t <= y)}) == F(y) - F(x))) = auto
+    ra: all(implies(x <= y, ({t for t in real if (x < t) & (t <= y)} in extension_sets(half_open_sets, stieltjes_value(F))) & (outer_value(half_open_sets, stieltjes_value(F))({t for t in real if (x < t) & (t <= y)}) == F(y) - F(x))) for x in real for y in real) = res
+    return L.conjI(mx, ra)
+
 
 # The statements of the theorems above, each stored after the one before it.
 NEW = [
