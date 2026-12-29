@@ -6,6 +6,40 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+This release gives the library a theory of probability with proofs of its own. The rules for
+expectations, monotone and dominated convergence, products of probabilities, independence,
+Fubini's theorem for bounded functions, Cramér's theorem and the ergodic theorems of Birkhoff
+and Kingman are proved in HolPy; one probability theorem still needs Lean (13 imports in 0.4.0).
+`int`, `rat`, nets, topologies and metric spaces are constructed or defined, where they were types
+and constants without a meaning. 244 theorems that had no proof in 0.4.0 now have one, no
+library proof uses Z3 any more, and 20 statements, most of them false, are corrected. Two ways to
+prove `false` with a theory file are closed. In pyproof, `by(blast)` proves first-order goals that
+needed `by(z3)`, and arithmetic works on int and rat.
+
+When upgrading from 0.4.0:
+
+- **Proofs stored with 0.5.0 may not load in 0.4.0**: they can use macros that are new in this
+  release (such as `int_linarith` and `rat_linarith`). Proofs stored with 0.4.0 still check, unless
+  they cite something in this list.
+- **`int` is loaded after `real`.** A theory that uses ints next to reals has to import `int`.
+  `of_int` and the `real_of_int_*` theorems moved there.
+- **`topology` is a type.** `is_topology` became `istopology`, `top_total_space` became `topspace`,
+  and `open_empty` and `open_union` became `open_in_empty` and `open_in_union`, without the
+  premise `is_topology S`. No other theorem was removed.
+- **20 library statements changed**, most by a new or corrected premise: 17 rules on calculus and
+  three on int, listed under "Fixed".
+- **`fubini` moved** to `product_probability`, and `hoeffding_series` and `azuma_series` moved to
+  `concentration`.
+- **Some theory files no longer load**: a definition that uses something not defined yet, a
+  constant declared `overloaded` twice, and a datatype whose constructors do not fit it.
+- **pyproof refuses a variable with the name of a constant**, such as `one` or, with
+  `transcendentals`, `pi`; and `by(auto)` stops at a work limit where it ran on.
+
+The kernel (`holpy/kernel`) is unchanged. The trusted loader (`holpy/server/items.py`) has the new
+item `type.def` and the checks above.
+
 ### Added
 
 - **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
@@ -285,6 +319,18 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   accepted, and `of_nat n` for a bound `n` became one fixed real number, so
   `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
   was rounded to a float. All three are translated exactly now.
+
+### Known issues
+
+- Library replay of all 4,724 theorem rows (`docs/library_check.tsv`, 2026-12-29, Python 3.13) gives
+  `ok` 3,802, `noproof` 918, `gaps` 4 and `fail` 0. The test suite passes on Python 3.10 to 3.13.
+- Of the 918 statements without a stored proof, 147 are certified imports (146 from HOL Light, one
+  from Lean) and 289 are proof reconstruction rules of `smt`, `verit` and `sat`, not theorems. Most
+  of the rest are in `integral` and in the analysis theories from `realanalysis` to `realgamma`.
+- The 4 theorems with a `sorry` are `realanalysis.reallim_within_le`, `smt.r003`, `smt.r004` and
+  `verit.verit_round_lia_gcd`.
+- pyproof's API may still change. The trusted oracle macros, the experimental
+  `holpy.integral`, and geometry issue #18 from earlier releases still apply.
 
 ## [0.4.0] - 2026-12-25
 
@@ -1214,7 +1260,8 @@ First alpha release. The public API may change before 1.0.
   reads `other.center` before its `isinstance` check, and `Fact.__init__`
   ignores `tail` (always `False`).
 
-[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/AlexdeRuijter/holpy/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/AlexdeRuijter/holpy/compare/v0.1.0...v0.2.0

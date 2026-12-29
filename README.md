@@ -9,10 +9,10 @@ remain in the git history of the repository and of upstream HolPy.
 
 ## Status and limits
 
-holpy 0.4.0 is an alpha release and its public API may change before 1.0. Not
-every bundled theorem has a proof that replays: for 0.4.0 (measured 2026-12-25), 2,874
-of 4,038 library theorems replay in the kernel, 4 check but contain `sorry`,
-1,160 have no stored proof at all, and none fail to replay. Some proof steps are
+holpy 0.5.0 is an alpha release and its public API may change before 1.0. Not
+every bundled theorem has a proof that replays: for 0.5.0 (measured 2026-12-29), 3,802
+of 4,724 library theorems replay in the kernel, 4 check but contain `sorry`,
+918 have no stored proof at all, and none fail to replay. Some proof steps are
 decided by trusted oracles that expand to no kernel inferences (Z3, sympy and
 numerical evaluation of real constants); see the `CHANGELOG.md` "Known issues"
 section for the list and for the remaining known failures.
@@ -23,7 +23,7 @@ section for the list and for the remaining known failures.
 pip install holpy
 ```
 
-holpy 0.4.0 is an alpha release. It supports Python 3.10 to 3.13. The package
+holpy 0.5.0 is an alpha release. It supports Python 3.10 to 3.13. The package
 bundles its theory library, so no extra data download is needed. `z3-solver` is
 a core dependency.
 
@@ -184,17 +184,17 @@ python scripts/check_library.py logic --out /tmp/logic_check.tsv
 ```
 
 Not every bundled theorem has a proof. A recorded
-run is in `docs/library_check.tsv`; the numbers measured for 0.4.0 and the remaining
-failures are in the `CHANGELOG.md` "Known issues" section. Replaying all 4,038
-theorem rows for 0.4.0 (2026-12-25, Python 3.13,
-`scripts/check_library.py --jobs 4`) gave `ok` 2,874, `gaps` 4, `noproof` 1,160
-and `fail` 0. `ok` means the stored proof replays in this kernel; 1,160 of the
-theorems have no stored proof at all and are not verified by HolPy (164 of them are
+run is in `docs/library_check.tsv`; the numbers measured for 0.5.0 and what is still
+unproved are in the `CHANGELOG.md` "Known issues" section. Replaying all 4,724
+theorem rows for 0.5.0 (2026-12-29, Python 3.13,
+`scripts/check_library.py --jobs 4`) gave `ok` 3,802, `gaps` 4, `noproof` 918
+and `fail` 0. `ok` means the stored proof replays in this kernel; 918 of the
+theorems have no stored proof at all and are not verified by HolPy (147 of them are
 certified imports from HOL Light or Lean).
 
 ## Experimental
 
-`holpy.integral` (symbolic integration) is experimental in 0.4.0. Its API
+`holpy.integral` (symbolic integration) is experimental in 0.5.0. Its API
 may change, and three of its tests are marked as expected failures because the feature they
 test is missing (`docs/integral_test_triage.md`, which also lists what its rules do not
 check yet).
