@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `probability`: `submartingale_convergence`, until now the one statement imported from Lean, has a
+  proof. With it come the maximal inequality over the event (`kolmogorov_doob`), upcrossings
+  (`upcross_held`, `upcrossings`) and the bound on their expected number (`upcross_expect`,
+  `upcross_total`), the limit as an integrable random variable (`submartingale_limit`), and
+  convergence of martingales and of supermartingales bounded below.
+
 ## [0.5.0] - 2026-12-29
 
 Every theorem of the library now has a proof that replays or a certified import: 4,720 are proved,

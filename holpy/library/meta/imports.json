@@ -525,11 +525,6 @@
     "source": "hol_light",
     "name": "REAL_LT_01"
   },
-  "probability.submartingale_convergence": {
-    "source": "lean",
-    "name": "MeasureTheory.Submartingale.exists_ae_tendsto_of_bdd",
-    "file": "certificates/lean/HolPy/Probability.lean"
-  },
   "realanalysis.real_continuous_withinreal1_conj": {
     "source": "hol_light",
     "name": "real_continuous_withinreal"
