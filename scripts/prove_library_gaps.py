@@ -894,6 +894,7 @@ PYPROOF_THEORIES = [
     "l2_spaces",
     "measure_extension",
     "product_measures",
+    "martingale_l2",
     "martingale_l1",
 ]
 

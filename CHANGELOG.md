@@ -25,6 +25,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Theory `cond_expectation`: conditional expectation for a probability. It has taking out what is known, the
   conditional convergence theorems, Jensen, Hölder, Minkowski, orthogonality and the conditional variance,
   and the formula for a countable partition.
+- Theory `martingale_l2`: the basic properties of martingales, orthogonality of the increments,
+  convergence of martingales bounded in L², the maximal inequalities for p = 2 and every p > 1, the
+  relations between convergence in L², L¹, in probability and almost surely for a probability, the
+  second Borel-Cantelli lemma, and examples of martingales.
 - **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
