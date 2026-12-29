@@ -15,6 +15,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Theory `martingale_limits`: Kronecker's lemma and the law of large numbers for independent
+  variables with bounded variances (almost surely and in L²); convergence of reversed martingales,
+  `E(Z | G n)` for decreasing `G n`, almost surely and in L¹, and in L² for a square integrable
+  `Z`; Kolmogorov's zero-one law, and that a tail variable is almost surely constant.
 - The theory `martingale_l1`: the conditional expectations of an integrable variable are
   uniformly integrable; a martingale is uniformly integrable exactly when it converges in L¹,
   and then its limit closes it; uniformly integrable submartingales converge almost surely and

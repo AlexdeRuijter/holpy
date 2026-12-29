@@ -5916,3 +5916,132 @@ martingale_l1	ml1_levy_zero_one	ok		prob_space M P ⟶ filtration M F ⟶ A ∈ 
 martingale_l1	ml1_ifx	ok		x = 0 ⟶ (if Q then x else 0) = x	141		0.02	
 martingale_l1	ml1_ifz	ok		x = 0 ⟶ (if Q then x else 0) = 0	141		0.02	
 martingale_l1	ml1_spike	ok		(∀n. ∀A. A ∈ F n ⟷ A ∈ borel_reals ∧ ((∀t. 0 < t ∧ t ≤ (1 / 2) ^ n ⟶ t ∈ A) ∨ (∀t. 0 < t ∧ t ≤ (1 / 2) ^ n ⟶ ¬(t ∈ A)))) ⟶ (∀n. ∀t. X n t = (if 0 < t ∧ t ≤ (1 / 2) ^ n then 2 ^ n else 0)) ⟶ martingale borel_reals (uniform_prob 0 1) F X ∧ (∀n. has_expect borel_reals (uniform_prob 0 1) (X n) 1) ∧ (∀t. seq_lim (λn. X n t) 0) ∧ ¬(uniformly_integrable borel_reals (uniform_prob 0 1) X)	6910		3.03	
+martingale_limits	mlim_cylinder	ok		(∀i. i < n ⟶ event_of (Y i) (A i)) ⟶ {w. ∀i. i < n ⟶ w ∈ A i} ∈ mlim_cylinders Y n	61		0.04	
+martingale_limits	mlim_cylinders_member	ok		S ∈ mlim_cylinders Y n ⟶ (∃B. (∀i. i < n ⟶ event_of (Y i) (B i)) ∧ (∀w. w ∈ S ⟷ (∀i. i < n ⟶ w ∈ B i)))	28		0.01	
+martingale_limits	mlim_event_in	ok		sigma_algebra M ⟶ random_var M X ⟶ event_of X A ⟶ A ∈ M	12		0.00	
+martingale_limits	mlim_cylinder_in	ok		sigma_algebra M ⟶ (∀i. random_var M (Y i)) ⟶ S ∈ mlim_cylinders Y n ⟶ S ∈ M	439		0.19	
+martingale_limits	mlim_cylinders_step	ok		S ∈ mlim_cylinders Y n ⟶ S ∈ mlim_cylinders Y (Suc n)	418		0.11	
+martingale_limits	mlim_past_sigma	ok		sigma_algebra (mlim_past Y n)	9		0.00	
+martingale_limits	mlim_past_member	ok		S ∈ mlim_cylinders Y n ⟶ S ∈ mlim_past Y n	14		0.00	
+martingale_limits	mlim_past_least	ok		sigma_algebra F ⟶ (∀B. B ∈ mlim_cylinders Y n ⟶ B ∈ F) ⟶ S ∈ mlim_past Y n ⟶ S ∈ F	19		0.01	
+martingale_limits	mlim_past_in	ok		sigma_algebra M ⟶ (∀i. random_var M (Y i)) ⟶ S ∈ mlim_past Y n ⟶ S ∈ M	21		0.01	
+martingale_limits	mlim_past_up	ok		S ∈ mlim_past Y n ⟶ S ∈ mlim_past Y (Suc n)	22		0.01	
+martingale_limits	mlim_past_rv	ok		k < n ⟶ random_var (mlim_past Y n) (Y k)	272		0.09	
+martingale_limits	mlim_filtration	ok		sigma_algebra M ⟶ (∀i. random_var M (Y i)) ⟶ filtration M (mlim_past Y)	126		0.08	
+martingale_limits	mlim_indep_class	ok		prob_space M P ⟶ E ∈ M ⟶ univ ∈ G ⟶ (∀S. ∀T. S ∈ G ∧ T ∈ G ⟶ {w. w ∈ S ∧ w ∈ T} ∈ G) ⟶ (∀S. S ∈ G ⟶ S ∈ M ∧ P ({w. w ∈ S ∧ w ∈ E}) = P S * P E) ⟶ (∀C. sigma_algebra C ⟶ (∀S. S ∈ G ⟶ S ∈ C) ⟶ A ∈ C) ⟶ A ∈ M ∧ P ({w. w ∈ A ∧ w ∈ E}) = P A * P E	2164		1.34	
+martingale_limits	mlim_event_inter	ok		event_of X A ⟶ event_of X B ⟶ event_of X ({w. w ∈ A ∧ w ∈ B})	70		0.02	
+martingale_limits	mlim_cylinders_inter	ok		S ∈ mlim_cylinders Y n ⟶ T ∈ mlim_cylinders Y n ⟶ {w. w ∈ S ∧ w ∈ T} ∈ mlim_cylinders Y n	344		0.15	
+martingale_limits	mlim_cylinders_univ	ok		univ ∈ mlim_cylinders Y n	180		0.06	
+martingale_limits	mlim_indep_parts	ok		indep M P Y ⟶ prob_space M P ∧ (∀i. random_var M (Y i))	18		0.02	
+martingale_limits	mlim_past_indep	ok		indep M P Y ⟶ A ∈ mlim_past Y n ⟶ event_of (Y n) E ⟶ A ∈ M ∧ P ({w. w ∈ A ∧ w ∈ E}) = P A * P E	1079		0.24	
+martingale_limits	mlim_rv_psum	ok		sigma_algebra F ⟶ (∀i. i < n ⟶ random_var F (X i)) ⟶ random_var F (λw. psum (λi. X i w) n)	428		0.07	
+martingale_limits	mlim_term	ok		has_expect M P Y mu ⟶ has_expect M P (λw. c * (Y w - mu)) 0	179		0.02	
+martingale_limits	mlim_term_event	ok		event_of Y ({w. c * (Y w - mu) ≤ d})	94		0.01	
+martingale_limits	mlim_increment	ok		indep M P Y ⟶ has_expect M P (Y n) mu ⟶ has_cond_expect M M P (mlim_past Y n) (λw. c * (Y n w - mu)) (λw. 0)	153		0.05	
+martingale_limits	mlim_walk_martingale	ok		indep M P Y ⟶ (∀i. has_expect M P (Y i) mu) ⟶ martingale M P (mlim_past Y) (λn. λw. psum (λi. c i * (Y i w - mu)) n)	519		0.18	
+martingale_limits	mlim_walk_square	ok		indep M P Y ⟶ (∀i. has_expect M P (Y i) mu) ⟶ (∀i. has_expect M P (λw. (Y i w - mu) * (Y i w - mu)) (v i)) ⟶ has_expect M P (λw. psum (λi. c i * (Y i w - mu)) n * psum (λi. c i * (Y i w - mu)) n) (psum (λi. c i * c i * v i) n)	1376		0.33	
+martingale_limits	mlim_abel	ok		(∀k. 0 < b k) ⟶ (∀k. S k = psum (λi. x i / b i) k) ⟶ psum x n = b n * S n - psum (λk. (b (Suc k) - b k) * S (Suc k)) n	1092		0.18	
+martingale_limits	mlim_tail_bound	ok		(∀k. b k ≤ b (Suc k)) ⟶ (∀k. N ≤ k ⟶ abs (y k) ≤ e) ⟶ abs (psum (λk. (b (Suc k) - b k) * y k) (N + m) - psum (λk. (b (Suc k) - b k) * y k) N) ≤ e * (b (N + m) - b N)	4342		1.52	
+martingale_limits	mlim_weights_sum	ok		psum (λk. (b (Suc k) - b k) * (y k - s)) n = psum (λk. (b (Suc k) - b k) * y k) n - (b n - b 0) * s	887		0.17	
+martingale_limits	mlim_kronecker	ok		(∀n. 0 < b n) ⟶ (∀n. b n ≤ b (Suc n)) ⟶ (∀c. ∃N. ∀n. N ≤ n ⟶ c ≤ b n) ⟶ seq_lim (λn. psum (λk. x k / b k) n) s ⟶ seq_lim (λn. psum x n / b n) 0	12246		3.03	
+martingale_limits	mlim_nat_next	ok		(0::real) < of_nat n + 1 ∧ of_nat (Suc n) + (1::real) = of_nat n + 1 + 1	249		0.03	
+martingale_limits	mlim_inv_diff	ok		¬(p = 0) ⟶ ¬(q = 0) ⟶ q = p + 1 ⟶ 1 / p - 1 / q = 1 / p * (1 / q)	538		0.08	
+martingale_limits	mlim_square_step	ok		0 < p ∧ q = p + 1 ⟶ 1 / q * (1 / q) ≤ 1 / p - 1 / q	785		0.09	
+martingale_limits	mlim_inverse_squares	ok		psum (λi. 1 / (of_nat i + 1) * (1 / (of_nat i + 1))) (Suc n) ≤ 2 - 1 / (of_nat n + 1)	1156		0.19	
+martingale_limits	mlim_psum_const	ok		psum (λk. c) n = of_nat n * c	452		0.06	
+martingale_limits	mlim_shift_average	ok		seq_lim (λn. u n / (of_nat n + 1)) 0 ⟶ seq_lim (λn. u n / of_nat n) 0	3525		0.51	
+martingale_limits	mlim_shift_value	ok		p = q - n * m ⟶ 0 < n ⟶ p / n + m = q / n	280		0.04	
+martingale_limits	mlim_average_limit	ok		(∃s. seq_lim (λn. psum (λi. 1 / (of_nat i + 1) * (y i - mu)) n) s) ⟶ seq_lim (λn. psum y n / of_nat n) mu	1315		0.20	
+martingale_limits	mlim_lln_ae	ok		indep M P Y ⟶ (∀i. has_expect M P (Y i) mu) ⟶ (∀i. has_expect M P (λw. (Y i w - mu) * (Y i w - mu)) (v i)) ⟶ (∀i. v i ≤ K) ⟶ P ({w. seq_lim (λn. psum (λi. Y i w) n / of_nat n) mu}) = 1	1191		0.82	
+martingale_limits	mlim_square_of	ok		p = q ⟶ p * p = q * q	45		0.01	
+martingale_limits	mlim_times	ok		p = q ⟶ p * r = q * r	46		0.01	
+martingale_limits	mlim_square_shift	ok		p = 0 ⟶ (p - mu) * (p - mu) = (0 - mu) * (0 - mu)	106		0.02	
+martingale_limits	mlim_over_square	ok		0 < n ⟶ x / n * (x / n) = 1 / (n * n) * (x * x)	403		0.10	
+martingale_limits	mlim_div_zero	ok		p = 0 ⟶ p / q = 0	16		0.00	
+martingale_limits	mlim_times_inverse	ok		E = 1 / q * S ⟶ ¬(q = 0) ⟶ E * q = S	142		0.02	
+martingale_limits	mlim_variance_step	ok		0 ≤ K ⟶ 0 < e ⟶ 1 ≤ r ⟶ 0 ≤ S ⟶ S ≤ r * K ⟶ E = 1 / (r * r) * S ⟶ 1 / (r + 1) < e / (2 * K + 1) ⟶ abs (E - 0) < e	1945		0.25	
+martingale_limits	mlim_variance_limit	ok		(∀i. v i ≤ K) ⟶ 0 ≤ K ⟶ (∀i. 0 ≤ v i) ⟶ (∀n. ¬(n = 0) ⟶ E n = 1 / (of_nat n * of_nat n) * psum v n) ⟶ seq_lim E 0	1346		0.19	
+martingale_limits	mlim_lln_l2	ok		indep M P Y ⟶ (∀i. has_expect M P (Y i) mu) ⟶ (∀i. has_expect M P (λw. (Y i w - mu) * (Y i w - mu)) (v i)) ⟶ (∀i. v i ≤ K) ⟶ (∃d. (∀n. has_expect M P (λw. (psum (λi. Y i w) n / of_nat n - mu) * (psum (λi. Y i w) n / of_nat n - mu)) (d n)) ∧ seq_lim d 0)	1334		0.29	
+martingale_limits	mlim_down_by	ok		(∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ A ∈ G (m + d) ⟶ A ∈ G m	642		0.09	
+martingale_limits	mlim_down	ok		(∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ m ≤ n ⟶ A ∈ G n ⟶ A ∈ G m	315		0.06	
+martingale_limits	mlim_rv_up_sigma	ok		random_var F X ⟶ (∀B. B ∈ F ⟶ B ∈ H) ⟶ random_var H X	16		0.01	
+martingale_limits	mlim_cond_expect_expect	ok		has_expect M P Z z ⟶ has_cond_expect M M P F Z X ⟶ has_expect M P X z	9		0.01	
+martingale_limits	mlim_tower_down	ok		has_expect M P Z z ⟶ has_cond_expect M M P F Z U ⟶ has_cond_expect M M P H Z V ⟶ (∀B. B ∈ H ⟶ B ∈ F) ⟶ has_cond_expect M M P H U V	126		0.08	
+martingale_limits	mlim_max_right	ok		m ≤ k ⟶ max m k = k	10		0.00	
+martingale_limits	mlim_max_left	ok		k ≤ m ⟶ max m k = m	220		0.03	
+martingale_limits	mlim_index	ok		m ≤ n ⟶ max m (n - j) ≤ n ∧ max m (n - Suc j) ≤ max m (n - j)	1926		0.29	
+martingale_limits	mlim_reverse_martingale	ok		has_expect M P Z z ⟶ sigma_algebra M ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ m ≤ n ⟶ martingale M P (λj. G (max m (n - j))) (λj. λw. X (max m (n - j)) w - X n w)	505		0.33	
+martingale_limits	mlim_event_window	ok		sigma_algebra M ⟶ (∀k. random_var M (X k)) ⟶ {w. ∃k. m ≤ k ∧ k ≤ n ∧ c ≤ abs (X k w - X m w)} ∈ M	168		0.05	
+martingale_limits	mlim_ae_cauchy	ok		prob_space M P ⟶ (∀n. random_var M (X n)) ⟶ (∀e. ∀d. 0 < e ⟶ 0 < d ⟶ (∃m. ∀n. P ({w. ∃k. m ≤ k ∧ k ≤ n ∧ e ≤ abs (X k w - X m w)}) ≤ d)) ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1	2175		1.53	
+martingale_limits	mlim_min_facts	ok		c ≤ d ⟶ abs (min x c - min y c) ≤ abs (x - y) ∧ min x c ≤ min x d ∧ min x c ≤ x	2960		0.38	
+martingale_limits	mlim_fatou	ok		prob_space M P ⟶ (∀n. has_expect M P (X n) (p n)) ⟶ (∀n. ∀w. 0 ≤ X n w) ⟶ (∀n. p n ≤ b) ⟶ (∀w. seq_lim (λn. X n w) (Y w)) ⟶ (∃q. has_expect M P Y q ∧ q ≤ b)	1495		0.27	
+martingale_limits	mlim_seq_shift	ok		seq_lim (λn. u (n + N0)) l ⟷ seq_lim u l	741		0.12	
+martingale_limits	mlim_off_null	ok		prob_space M P ⟶ N ∈ M ⟶ P N = 0 ⟶ {w. Q w} ∈ M ⟶ (∀w. ¬(w ∈ N) ⟶ Q w) ⟶ P ({w. Q w}) = 1	339		0.08	
+martingale_limits	mlim_abs_contract	ok		has_cond_expect M M P F X Y ⟶ has_expect M P (λw. abs (X w)) p ⟶ (∃q. has_expect M P (λw. abs (Y w)) q ∧ q ≤ p)	1017		0.31	
+martingale_limits	mlim_neg_le_abs	ok		-x ≤ abs x	176		0.02	
+martingale_limits	mlim_le_abs	ok		x ≤ abs x	260		0.03	
+martingale_limits	mlim_max_at	ok		m ≤ k ⟶ q = k ⟶ max m q = k	10		0.00	
+martingale_limits	mlim_abs_triangle	ok		abs (x - y) ≤ abs (x - z) + abs (y - z)	1817		0.29	
+martingale_limits	mlim_reverse_window	ok		m ≤ n ⟶ (∃k. m ≤ k ∧ k ≤ n ∧ 2 * c ≤ abs (X k w - X m w)) ⟶ (∃j. j ≤ n - m ∧ c ≤ abs (X (max m (n - j)) w - X n w))	1699		0.39	
+martingale_limits	mlim_window_prob	ok		prob_space M P ⟶ (∀k. random_var M (X k)) ⟶ m ≤ n ⟶ {w. ∃j. j ≤ n - m ∧ c ≤ abs (X (max m (n - j)) w - X n w)} ∈ M ∧ P ({w. ∃k. m ≤ k ∧ k ≤ n ∧ 2 * c ≤ abs (X k w - X m w)}) ≤ P ({w. ∃j. j ≤ n - m ∧ c ≤ abs (X (max m (n - j)) w - X n w)})	270		0.17	
+martingale_limits	mlim_square_means	ok		has_expect M P Z z ⟶ has_expect M P (λw. Z w * Z w) p ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ (∃e. (∀n. has_expect M P (λw. X n w * X n w) (e n)) ∧ (∀n. ∀m. m ≤ n ⟶ has_expect M P (λw. (X m w - X n w) * (X m w - X n w)) (e m - e n)) ∧ (∃l. seq_lim e l ∧ (∀n. l ≤ e n)))	1526		0.41	
+martingale_limits	mlim_window_square	ok		has_expect M P Z z ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ (∀k. has_expect M P (λw. X k w * X k w) (e k)) ⟶ 0 ≤ c ⟶ m ≤ n ⟶ has_expect M P (λw. (X m w - X n w) * (X m w - X n w)) (e m - e n) ⟶ c * c * P ({w. ∃k. m ≤ k ∧ k ≤ n ∧ 2 * c ≤ abs (X k w - X m w)}) ≤ e m - e n	870		0.25	
+martingale_limits	mlim_window_abs	ok		has_expect M P Z z ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ 0 ≤ c ⟶ m ≤ n ⟶ has_expect M P (λw. abs (X m w - X n w)) q ⟶ c * P ({w. ∃k. m ≤ k ∧ k ≤ n ∧ 2 * c ≤ abs (X k w - X m w)}) ≤ q	856		0.22	
+martingale_limits	mlim_abs_of_nonpos	ok		x ≤ 0 ⟶ abs x = -x	278		0.03	
+martingale_limits	mlim_abs_of_nonneg	ok		0 ≤ x ⟶ abs x = x	14		0.00	
+martingale_limits	mlim_abs_same	ok		x = y ⟶ abs x = abs y	4		0.00	
+martingale_limits	mlim_abs_square	ok		abs x * abs x = x * x	117		0.02	
+martingale_limits	mlim_sub_mul	ok		(x - y) * s = x * s - y * s	18		0.00	
+martingale_limits	mlim_cancel_le	ok		0 < s ⟶ x * s ≤ y * s ⟶ x ≤ y	307		0.03	
+martingale_limits	mlim_clip	ok		0 ≤ c ⟶ abs (max (-c) (min x c)) ≤ c ∧ abs (x - max (-c) (min x c)) ≤ abs x ∧ (abs x ≤ c ⟶ x - max (-c) (min x c) = 0)	2496		0.29	
+martingale_limits	mlim_abs_le_square	ok		0 < s ⟶ abs x ≤ (x * x / s + s) / 2	743		0.09	
+martingale_limits	mlim_cut	ok		has_expect M P Z z ⟶ 0 < t ⟶ (∃k. ∃zc. ∃pc. ∃r. has_expect M P (λw. max (-(of_nat k)) (min (Z w) (of_nat k))) zc ∧ has_expect M P (λw. max (-(of_nat k)) (min (Z w) (of_nat k)) * max (-(of_nat k)) (min (Z w) (of_nat k))) pc ∧ has_expect M P (λw. abs (Z w - max (-(of_nat k)) (min (Z w) (of_nat k)))) r ∧ r ≤ t)	1571		0.39	
+martingale_limits	mlim_abs_minus	ok		abs (-x) = abs x	635		0.07	
+martingale_limits	mlim_divide_one	ok		¬(s = 0) ⟶ x / s = x * (1 / s)	15		0.00	
+martingale_limits	mlim_half_recip	ok		¬(s = 0) ⟶ 1 / (2 * s) = 1 / s / 2	33		0.01	
+martingale_limits	mlim_half_form	ok		0 < s ⟶ (x * x / s + s) / 2 = 1 / (2 * s) * (x * x) + s / 2	831		0.18	
+martingale_limits	mlim_half_form2	ok		0 < s ⟶ (x / s + s) / 2 = 1 / (2 * s) * x + s / 2	824		0.63	
+martingale_limits	mlim_split_rest	ok		has_expect M P Z z ⟶ has_expect M P Zc zc ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ (∀k. has_cond_expect M M P (G k) Zc (Xc k)) ⟶ has_expect M P (λw. abs (Z w - Zc w)) r ⟶ has_cond_expect M M P (G n) (λw. Z w - Zc w) (λw. X n w - Xc n w) ∧ (∃q. has_expect M P (λw. abs (X n w - Xc n w)) q ∧ q ≤ r)	168		0.04	
+martingale_limits	mlim_split_window	ok		has_expect M P Z z ⟶ has_expect M P Zc zc ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ (∀k. has_cond_expect M M P (G k) Zc (Xc k)) ⟶ has_expect M P (λw. abs (Z w - Zc w)) r ⟶ (∀k. has_expect M P (λw. Xc k w * Xc k w) (ec k)) ⟶ (∀j. ∀i. i ≤ j ⟶ has_expect M P (λw. (Xc i w - Xc j w) * (Xc i w - Xc j w)) (ec i - ec j)) ⟶ 0 < c ⟶ m ≤ n ⟶ c * c * P ({w. ∃k. m ≤ k ∧ k ≤ n ∧ 4 * c ≤ abs (X k w - X m w)}) ≤ ec m - ec n + 2 * r * c	1830		0.70	
+martingale_limits	mlim_split_mean	ok		has_expect M P Z z ⟶ has_expect M P Zc zc ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ (∀k. has_cond_expect M M P (G k) Zc (Xc k)) ⟶ has_expect M P (λw. abs (Z w - Zc w)) r ⟶ (∀j. ∀i. i ≤ j ⟶ has_expect M P (λw. (Xc i w - Xc j w) * (Xc i w - Xc j w)) (ec i - ec j)) ⟶ 0 < s ⟶ n ≤ m ⟶ (∃q. has_expect M P (λw. abs (X m w - X n w)) q ∧ q ≤ ((ec n - ec m) / s + s) / 2 + 2 * r)	2290		0.52	
+martingale_limits	mlim_quarter	ok		0 < x ⟶ 0 < x / 4	141		0.02	
+martingale_limits	mlim_positive_half	ok		0 < x ⟶ 0 < x / 2	138		0.01	
+martingale_limits	mlim_four_quarters	ok		4 * (e / 4) = e	135		0.02	
+martingale_limits	mlim_scale_bound	ok		r ≤ c * d / 4 ⟶ 0 < c ⟶ 2 * r * c ≤ c * c * d / 2	599		0.08	
+martingale_limits	mlim_window_total	ok		x ≤ p - q + t ⟶ l ≤ q ⟶ p - l ≤ abs (p - l) ⟶ abs (p - l) < k / 2 ⟶ t ≤ k / 2 ⟶ x ≤ k	428		0.06	
+martingale_limits	mlim_swap_factor	ok		c * p ≤ c * d ⟶ p * c ≤ d * c	65		0.01	
+martingale_limits	mlim_div_le	ok		0 < s ⟶ x ≤ s * s ⟶ x / s ≤ s	9		0.00	
+martingale_limits	mlim_reverse_uniform	ok		has_expect M P Z z ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ (∀e. ∀d. 0 < e ⟶ 0 < d ⟶ (∃m. ∀n. P ({w. ∃k. m ≤ k ∧ k ≤ n ∧ e ≤ abs (X k w - X m w)}) ≤ d)) ∧ (∀t. 0 < t ⟶ (∃N. ∀n. ∀m. N ≤ n ⟶ n ≤ m ⟶ (∃q. has_expect M P (λw. abs (X m w - X n w)) q ∧ q ≤ t)))	3763		1.99	
+martingale_limits	mlim_tail_sigma	ok		(∀k. sigma_algebra (G k)) ⟶ sigma_algebra ({A. ∀k. A ∈ G k})	307		0.18	
+martingale_limits	mlim_expect_on	ok		has_expect M P X p ⟶ A ∈ M ⟶ (∃q. has_expect M P (λw. if w ∈ A then X w else 0) q)	480		0.08	
+martingale_limits	mlim_identify	ok		sigma_algebra F ⟶ (∀B. B ∈ F ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ F ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ has_expect M P Z z ⟶ has_expect M P Y y ⟶ random_var F Y ⟶ (∀k. has_expect M P (λw. abs (X k w - Y w)) (d k)) ⟶ seq_lim d 0 ⟶ has_cond_expect M M P F Z Y	1683		1.05	
+martingale_limits	mlim_between	ok		0 ≤ x ⟶ -x ≤ x - 0	100		0.01	
+martingale_limits	mlim_below	ok		0 ≤ x ⟶ x - 0 ≤ x	37		0.00	
+martingale_limits	mlim_abs_shift_lim	ok		seq_lim u l ⟶ seq_lim (λk. abs (u k - c)) (abs (l - c))	541		0.06	
+martingale_limits	mlim_rv_inter	ok		(∀k. random_var (G k) Y) ⟶ random_var ({A. ∀k. A ∈ G k}) Y	87		0.04	
+martingale_limits	mlim_ae_of	ok		prob_space M P ⟶ C ∈ M ⟶ P C = 1 ⟶ {w. Q w} ∈ M ⟶ (∀w. w ∈ C ⟶ Q w) ⟶ P ({w. Q w}) = 1	192		0.04	
+martingale_limits	mlim_reverse_finish	ok		has_expect M P Z z ⟶ sigma_algebra ({A. ∀k. A ∈ G k}) ⟶ (∀B. B ∈ {A. ∀k. A ∈ G k} ⟶ B ∈ M) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ has_cond_expect M M P ({A. ∀k. A ∈ G k}) Z W ⟶ random_var ({A. ∀k. A ∈ G k}) Lf ⟶ P ({w. ∃l. seq_lim (λn. X n w) l}) = 1 ⟶ {w. ∃l. seq_lim (λn. X n w) l} ∈ M ⟶ (∀w. seq_lim (λn. if w ∈ {w1. ∃l. seq_lim (λj. X j w1) l} then X n w else 0) (Lf w)) ⟶ (∀t. 0 < t ⟶ (∃N. ∀n. N ≤ n ⟶ (∃u. has_expect M P (λw. abs (Lf w - (if w ∈ {w1. ∃l. seq_lim (λj. X j w1) l} then X n w else 0))) u ∧ u ≤ t))) ⟶ P ({w. seq_lim (λn. X n w) (W w)}) = 1 ∧ (∃d. (∀n. has_expect M P (λw. abs (X n w - W w)) (d n)) ∧ seq_lim d 0)	2834		1.09	
+martingale_limits	mlim_reverse_l1	ok		has_expect M P Z z ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ has_cond_expect M M P ({A. ∀k. A ∈ G k}) Z W ⟶ P ({w. seq_lim (λn. X n w) (W w)}) = 1 ∧ (∃d. (∀n. has_expect M P (λw. abs (X n w - W w)) (d n)) ∧ seq_lim d 0)	1442		0.75	
+martingale_limits	mlim_pm_low	ok		0 ≤ d ⟶ d ≤ u ⟶ -u ≤ d - 0	140		0.01	
+martingale_limits	mlim_pm_up	ok		d ≤ u ⟶ d - 0 ≤ u	46		0.00	
+martingale_limits	mlim_rv_patch	ok		sigma_algebra M ⟶ C ∈ M ⟶ random_var M X ⟶ random_var M Y ⟶ random_var M (λw. if w ∈ C then X w else Y w)	427		0.08	
+martingale_limits	mlim_square_zero	ok		seq_lim d 0 ⟶ seq_lim (λk. d k * d k) 0	728		0.64	
+martingale_limits	mlim_square_lim	ok		seq_lim u l ⟶ seq_lim (λk. (u k - c) * (u k - c)) ((l - c) * (l - c))	823		0.11	
+martingale_limits	mlim_reverse_l2	ok		has_expect M P Z z ⟶ has_expect M P (λw. Z w * Z w) p ⟶ (∀k. sigma_algebra (G k)) ⟶ (∀k. ∀B. B ∈ G k ⟶ B ∈ M) ⟶ (∀k. ∀B. B ∈ G (Suc k) ⟶ B ∈ G k) ⟶ (∀k. has_cond_expect M M P (G k) Z (X k)) ⟶ has_cond_expect M M P ({A. ∀k. A ∈ G k}) Z W ⟶ (∃d. (∀n. has_expect M P (λw. (X n w - W w) * (X n w - W w)) (d n)) ∧ seq_lim d 0)	1939		0.78	
+martingale_limits	mlim_cylinders_add	ok		S ∈ mlim_cylinders Y n ⟶ S ∈ mlim_cylinders Y (n + j)	431		0.07	
+martingale_limits	mlim_past_add	ok		S ∈ mlim_past Y n ⟶ S ∈ mlim_past Y (n + j)	431		0.06	
+martingale_limits	mlim_shift_cylinder	ok		S ∈ mlim_cylinders (λi. Y (n + i)) m ⟶ S ∈ mlim_cylinders Y (n + m)	1514		0.39	
+martingale_limits	mlim_inter_in	ok		sigma_algebra F ⟶ A ∈ F ⟶ B ∈ F ⟶ {w. w ∈ A ∧ w ∈ B} ∈ F	50		0.01	
+martingale_limits	mlim_indep_cyl_zero	ok		indep M P Y ⟶ A ∈ mlim_past Y n ⟶ (∀B. B ∈ mlim_cylinders (λi. Y (n + i)) 0 ⟶ P ({w. w ∈ A ∧ w ∈ B}) = P A * P B)	419		0.14	
+martingale_limits	mlim_indep_cyl_step	ok		indep M P Y ⟶ A ∈ mlim_past Y n ⟶ (∀B. B ∈ mlim_cylinders (λi. Y (n + i)) k ⟶ P ({w. w ∈ A ∧ w ∈ B}) = P A * P B) ⟶ (∀B. B ∈ mlim_cylinders (λi. Y (n + i)) (Suc k) ⟶ P ({w. w ∈ A ∧ w ∈ B}) = P A * P B)	1443		1.18	
+martingale_limits	mlim_indep_cylinders	ok		indep M P Y ⟶ A ∈ mlim_past Y n ⟶ (∀B. B ∈ mlim_cylinders (λi. Y (n + i)) m ⟶ P ({w. w ∈ A ∧ w ∈ B}) = P A * P B)	34		0.03	
+martingale_limits	mlim_cylinder_union_inter	ok		(∃m. S ∈ mlim_cylinders Y m) ⟶ (∃m. T ∈ mlim_cylinders Y m) ⟶ (∃m. {w. w ∈ S ∧ w ∈ T} ∈ mlim_cylinders Y m)	264		0.04	
+martingale_limits	mlim_inter_comm	ok		{w. w ∈ A ∧ w ∈ B} = {w. w ∈ B ∧ w ∈ A}	210		0.08	
+martingale_limits	mlim_future_in	ok		sigma_algebra M ⟶ (∀i. random_var M (Y i)) ⟶ A ∈ mlim_future Y n ⟶ A ∈ M	85		0.03	
+martingale_limits	mlim_tail_in	ok		indep M P Y ⟶ A ∈ mlim_tail Y ⟶ A ∈ M	47		0.01	
+martingale_limits	mlim_zero_one	ok		indep M P Y ⟶ A ∈ mlim_tail Y ⟶ A ∈ M ∧ (P A = 0 ∨ P A = 1)	1610		0.61	
+martingale_limits	mlim_not_near_one	ok		abs (x - 1) < 1 / 2 ⟶ ¬(x = 0)	494		0.06	
+martingale_limits	mlim_compl_collect	ok		{w. ¬(w ∈ {w1. Z w1 = c})} = {w. ¬(Z w = c)}	188		0.09	
+martingale_limits	mlim_null_union	ok		prob_space M P ⟶ (∀k. B k ∈ M) ⟶ (∀w. w ∈ C ⟷ (∃k. w ∈ B k)) ⟶ (∀k. P (B k) = 0) ⟶ P C ≤ 0	74		0.02	
+martingale_limits	mlim_almost_constant	ok		prob_space M P ⟶ random_var M Z ⟶ (∀c. P ({w. Z w ≤ c}) = 0 ∨ P ({w. Z w ≤ c}) = 1) ⟶ (∃c. P ({w. Z w = c}) = 1)	4270		2.27	
+martingale_limits	mlim_tail_constant	ok		indep M P Y ⟶ random_var (mlim_tail Y) Z ⟶ (∃c. P ({w. Z w = c}) = 1)	66		0.03	
