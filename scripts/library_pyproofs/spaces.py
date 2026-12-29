@@ -6,9 +6,9 @@ from __future__ import annotations
 from typing import TypeVar
 
 from holpy.data.set import setT
-from holpy.kernel.type import NatType, RealType, TConst, TFun, TVar
+from holpy.kernel.type import TConst, TVar
 from holpy.pyproof import (
-    Domain, L, auto, blast, by, chain, choose, given, implies, induct, linarith, register_domain, show, theorem)
+    Domain, L, auto, blast, by, choose, given, implies, induct, register_domain, show, theorem)
 
 a = TypeVar("a")
 b = TypeVar("b")
