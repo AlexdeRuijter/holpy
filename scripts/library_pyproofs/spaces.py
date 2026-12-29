@@ -2035,6 +2035,377 @@ def continuous_map_real_line(f: "real ⇒ real"):
     return auto
 
 
+# Hausdorff spaces.
+
+@theorem(theory="spaces")
+def hausdorff_space_separate(top: "'a topology", x: a, y: a):
+    given(h=hausdorff_space(top), hx=x in topspace(top), hy=y in topspace(top), ne=~(x == y))
+    show(any(any(open_in(top, u) and open_in(top, v) and x in u and y in v and u & v == Set[a]() for v in subsets) for u in subsets))
+    d: all(all(implies(p in topspace(top), implies(q in topspace(top), implies(~(p == q), any(any(open_in(top, u) and open_in(top, v) and p in u and q in v and u & v == Set[a]() for v in subsets) for u in subsets)))) for q in points) for p in points) = by(L.hausdorff_space_def, h)
+    return by(d, hx, hy, ne)
+
+
+@theorem(theory="spaces")
+def limitin_hausdorff_unique(top: "'a topology", f: "'b ⇒ 'a", k: a, l: a, net: "'b net"):
+    given(h=hausdorff_space(top), nt=~(trivial_limit(net)), hk=limitin(top, f, k, net), hl=limitin(top, f, l, net))
+    show(k == l)
+    dk: k in topspace(top) and all(implies(open_in(top, u) and k in u, eventually(lambda x: f(x) in u, net)) for u in subsets) = by(L.limitin_def, hk)
+    dl: l in topspace(top) and all(implies(open_in(top, u) and l in u, eventually(lambda x: f(x) in u, net)) for u in subsets) = by(L.limitin_def, hl)
+    kt: k in topspace(top) = auto
+    lt: l in topspace(top) = auto
+    ak: all(implies(open_in(top, u) and k in u, eventually(lambda x: f(x) in u, net)) for u in subsets) = auto
+    al: all(implies(open_in(top, u) and l in u, eventually(lambda x: f(x) in u, net)) for u in subsets) = auto
+    if ~(k == l):
+        sep: any(any(open_in(top, u) and open_in(top, v) and k in u and l in v and u & v == Set[a]() for v in subsets) for u in subsets) = L.hausdorff_space_separate
+        u, hu = choose(sep)
+        v, hv = choose(hu)
+        ou: open_in(top, u) and k in u = auto
+        ov: open_in(top, v) and l in v = auto
+        dj: u & v == Set[a]() = auto
+        eu: eventually(lambda x: f(x) in u, net) = ak(u)
+        ev: eventually(lambda x: f(x) in v, net) = al(v)
+        pair: eventually(lambda x: f(x) in u, net) and eventually(lambda x: f(x) in v, net) = auto
+        both: eventually(lambda x: (f(x) in u) & (f(x) in v), net) = by(L.eventually_and, pair)
+        hap: trivial_limit(net) or any((f(x) in u) & (f(x) in v) for x in bpoints) = L.eventually_happens
+        ex: any((f(x) in u) & (f(x) in v) for x in bpoints) = by(blast, hap, nt)
+        x, hx = choose(ex)
+        xu: f(x) in u = auto
+        xv: f(x) in v = auto
+        mi: (f(x) in u & v) == (f(x) in u and f(x) in v) = L.member_inter_iff
+        xuv: f(x) in u & v = auto
+        em: f(x) in Set[a]() = by(dj, xuv)
+        no: ~(f(x) in Set[a]()) = L.member_empty
+        fls: False = auto
+    return auto
+
+
+@theorem(theory="spaces")
+def hausdorff_space_mtopology(m: "'a metric"):
+    show(hausdorff_space(mtopology(m)))
+    T = mtopology(m)
+    ts: topspace(T) == mspace(m) = L.topspace_mtopology
+    for x in points:
+        for y in points:
+            if x in topspace(T):
+                if y in topspace(T):
+                    if ~(x == y):
+                        ix: x in topspace(T) = auto
+                        iy: y in topspace(T) = auto
+                        ne: ~(x == y) = auto
+                        xm: x in mspace(m) = by(ts, ix)
+                        ym: y in mspace(m) = by(ts, iy)
+                        nn: 0 <= mdist(m, Pair(x, y)) = L.mdist_pos_le
+                        eq0: (mdist(m, Pair(x, y)) == 0) == (x == y) = L.mdist_eq_0
+                        nz: ~(mdist(m, Pair(x, y)) == 0) = by(blast, eq0, ne)
+                        r = mdist(m, Pair(x, y)) / 2
+                        rp: 0 < r = linarith
+                        U = mball(m, Pair(x, r))
+                        V = mball(m, Pair(y, r))
+                        oU: open_in(T, U) = L.open_in_mball
+                        oV: open_in(T, V) = L.open_in_mball
+                        iu: (x in U) == (x in mspace(m) and x in mspace(m) and mdist(m, Pair(x, x)) < r) = L.in_mball
+                        iv: (y in V) == (y in mspace(m) and y in mspace(m) and mdist(m, Pair(y, y)) < r) = L.in_mball
+                        zx: (mdist(m, Pair(x, x)) == 0) == (x == x) = L.mdist_eq_0
+                        zy: (mdist(m, Pair(y, y)) == 0) == (y == y) = L.mdist_eq_0
+                        dxx: mdist(m, Pair(x, x)) == 0 = by(zx, auto)
+                        dyy: mdist(m, Pair(y, y)) == 0 = by(zy, auto)
+                        lx: mdist(m, Pair(x, x)) < r = linarith
+                        ly: mdist(m, Pair(y, y)) < r = linarith
+                        xU: x in U = by(blast, iu, xm, lx)
+                        yV: y in V = by(blast, iv, ym, ly)
+                        for z in points:
+                            if z in U & V:
+                                mi: (z in U & V) == (z in U and z in V) = L.member_inter_iff
+                                i1: (z in U) == (x in mspace(m) and z in mspace(m) and mdist(m, Pair(x, z)) < r) = L.in_mball
+                                i2: (z in V) == (y in mspace(m) and z in mspace(m) and mdist(m, Pair(y, z)) < r) = L.in_mball
+                                zin: z in U & V = auto
+                                zz: z in U and z in V = by(blast, mi, zin)
+                                q1: z in mspace(m) and mdist(m, Pair(x, z)) < r = by(blast, i1, zz)
+                                q2: z in mspace(m) and mdist(m, Pair(y, z)) < r = by(blast, i2, zz)
+                                zm: z in mspace(m) = auto
+                                d1: mdist(m, Pair(x, z)) < r = auto
+                                d2: mdist(m, Pair(y, z)) < r = auto
+                                sym: mdist(m, Pair(z, y)) == mdist(m, Pair(y, z)) = L.mdist_sym
+                                tri: mdist(m, Pair(x, y)) <= mdist(m, Pair(x, z)) + mdist(m, Pair(z, y)) = L.mdist_triangle
+                                fls: False = linarith
+                            nz2: ~(z in U & V) = auto
+                        emp: all(~(z in U & V) for z in points) = auto
+                        for z in points:
+                            n0: ~(z in Set[a]()) = L.member_empty
+                            iff: (z in U & V) == (z in Set[a]()) = by(blast, emp, n0)
+                        dj: U & V == Set[a]() = L.member_ext
+                        pr: open_in(T, U) and open_in(T, V) and x in U and y in V and U & V == Set[a]() = auto
+                        ev: any(open_in(T, U) and open_in(T, v) and x in U and y in v and U & v == Set[a]() for v in subsets) = by(witness=V)
+                        eu: any(any(open_in(T, u) and open_in(T, v) and x in u and y in v and u & v == Set[a]() for v in subsets) for u in subsets) = by(witness=U)
+    al: all(all(implies(x in topspace(T), implies(y in topspace(T), implies(~(x == y), any(any(open_in(T, u) and open_in(T, v) and x in u and y in v and u & v == Set[a]() for v in subsets) for u in subsets)))) for y in points) for x in points) = auto
+    return by(L.hausdorff_space_def, al)
+
+
+@theorem(theory="spaces")
+def hausdorff_space_subtopology(top: "'a topology", s: Set[a]):
+    given(h=hausdorff_space(top))
+    show(hausdorff_space(subtopology(top, s)))
+    S = subtopology(top, s)
+    ts: topspace(S) == topspace(top) & s = L.topspace_subtopology
+    for x in points:
+        for y in points:
+            if x in topspace(S):
+                if y in topspace(S):
+                    if ~(x == y):
+                        ix: x in topspace(S) = auto
+                        iy: y in topspace(S) = auto
+                        mx: (x in topspace(top) & s) == (x in topspace(top) and x in s) = L.member_inter_iff
+                        my: (y in topspace(top) & s) == (y in topspace(top) and y in s) = L.member_inter_iff
+                        xi: x in topspace(top) & s = by(ts, ix)
+                        yi: y in topspace(top) & s = by(ts, iy)
+                        xt: x in topspace(top) and x in s = by(blast, mx, xi)
+                        yt: y in topspace(top) and y in s = by(blast, my, yi)
+                        x1: x in topspace(top) = auto
+                        y1: y in topspace(top) = auto
+                        sep: any(any(open_in(top, u) and open_in(top, v) and x in u and y in v and u & v == Set[a]() for v in subsets) for u in subsets) = L.hausdorff_space_separate
+                        u, hu = choose(sep)
+                        v, hv = choose(hu)
+                        ou: open_in(top, u) = auto
+                        ov: open_in(top, v) = auto
+                        xu: x in u = auto
+                        yv: y in v = auto
+                        dj: u & v == Set[a]() = auto
+                        o1: open_in(S, u & s) = L.open_in_subtopology_inter
+                        o2: open_in(S, v & s) = L.open_in_subtopology_inter
+                        x2: x in u & s = by(blast, xu, xt)
+                        y2: y in v & s = by(blast, yv, yt)
+                        d2: (u & s) & (v & s) == Set[a]() = by(blast, dj)
+                        pr: open_in(S, u & s) and open_in(S, v & s) and x in u & s and y in v & s and (u & s) & (v & s) == Set[a]() = auto
+                        ev: any(open_in(S, u & s) and open_in(S, w) and x in u & s and y in w and (u & s) & w == Set[a]() for w in subsets) = by(witness=v & s)
+                        eu: any(any(open_in(S, c) and open_in(S, w) and x in c and y in w and c & w == Set[a]() for w in subsets) for c in subsets) = by(witness=u & s)
+    al: all(all(implies(x in topspace(S), implies(y in topspace(S), implies(~(x == y), any(any(open_in(S, u) and open_in(S, v) and x in u and y in v and u & v == Set[a]() for v in subsets) for u in subsets)))) for y in points) for x in points) = auto
+    return by(L.hausdorff_space_def, al)
+
+
+@theorem(theory="spaces")
+def hausdorff_space_prod(top: "'a topology", top2: "'b topology"):
+    given(h1=hausdorff_space(top), h2=hausdorff_space(top2))
+    show(hausdorff_space(prod_topology(top, top2)))
+    P = prod_topology(top, top2)
+    tp: topspace(P) == {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = L.topspace_prod_topology
+    for x in pair_points:
+        for y in pair_points:
+            if x in topspace(P):
+                if y in topspace(P):
+                    if ~(x == y):
+                        ix: x in topspace(P) = auto
+                        iy: y in topspace(P) = auto
+                        mx: (x in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)}) == (pair_fst(x) in topspace(top) and pair_snd(x) in topspace(top2)) = L.member_collect
+                        my: (y in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)}) == (pair_fst(y) in topspace(top) and pair_snd(y) in topspace(top2)) = L.member_collect
+                        xr: x in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = by(tp, ix)
+                        yr: y in {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in topspace(top2)} = by(tp, iy)
+                        xt: pair_fst(x) in topspace(top) and pair_snd(x) in topspace(top2) = by(blast, mx, xr)
+                        yt: pair_fst(y) in topspace(top) and pair_snd(y) in topspace(top2) = by(blast, my, yr)
+                        xf: pair_fst(x) in topspace(top) = auto
+                        yf: pair_fst(y) in topspace(top) = auto
+                        xs: pair_snd(x) in topspace(top2) = auto
+                        ys: pair_snd(y) in topspace(top2) = auto
+                        ex: x == Pair(pair_fst(x), pair_snd(x)) = by(L.pair_eta)
+                        ey: y == Pair(pair_fst(y), pair_snd(y)) = by(L.pair_eta)
+                        ne: ~(x == y) = auto
+                        if (pair_fst(x) == pair_fst(y)) and (pair_snd(x) == pair_snd(y)):
+                            e1: pair_fst(x) == pair_fst(y) = auto
+                            e2: pair_snd(x) == pair_snd(y) = auto
+                            xy: x == y = chain((x == Pair(pair_fst(x), pair_snd(x)), ex), (... == Pair(pair_fst(y), pair_snd(y)), (e1, e2)), (... == y, L.pair_eta))
+                            fl: False = auto
+                        either: ~(pair_fst(x) == pair_fst(y)) or ~(pair_snd(x) == pair_snd(y)) = auto
+                        if ~(pair_fst(x) == pair_fst(y)):
+                            sep: any(any(open_in(top, u) and open_in(top, v) and pair_fst(x) in u and pair_fst(y) in v and u & v == Set[a]() for v in subsets) for u in subsets) = L.hausdorff_space_separate
+                            u, hu = choose(sep)
+                            v, hv = choose(hu)
+                            ou: open_in(top, u) = auto
+                            ov: open_in(top, v) = auto
+                            xu: pair_fst(x) in u = auto
+                            yv: pair_fst(y) in v = auto
+                            dj: u & v == Set[a]() = auto
+                            ot: open_in(top2, topspace(top2)) = L.open_in_topspace
+                            U = {p for p in pair_points if pair_fst(p) in u and pair_snd(p) in topspace(top2)}
+                            V = {p for p in pair_points if pair_fst(p) in v and pair_snd(p) in topspace(top2)}
+                            o1: open_in(P, U) = L.open_in_prod_rectangle
+                            o2: open_in(P, V) = L.open_in_prod_rectangle
+                            iu: (x in U) == (pair_fst(x) in u and pair_snd(x) in topspace(top2)) = L.member_collect
+                            iv: (y in V) == (pair_fst(y) in v and pair_snd(y) in topspace(top2)) = L.member_collect
+                            x2: x in U = by(blast, iu, xu, xs)
+                            y2: y in V = by(blast, iv, yv, ys)
+                            for p in pair_points:
+                                mi: (p in U & V) == (p in U and p in V) = L.member_inter_iff
+                                m1: (p in U) == (pair_fst(p) in u and pair_snd(p) in topspace(top2)) = L.member_collect
+                                m2: (p in V) == (pair_fst(p) in v and pair_snd(p) in topspace(top2)) = L.member_collect
+                                muv: (pair_fst(p) in u & v) == (pair_fst(p) in u and pair_fst(p) in v) = L.member_inter_iff
+                                euv: (pair_fst(p) in u & v) == (pair_fst(p) in Set[a]()) = by(dj)
+                                n1: ~(pair_fst(p) in Set[a]()) = L.member_empty
+                                n2: ~(p in Set["('a, 'b) prod"]()) = L.member_empty
+                                iff: (p in U & V) == (p in Set["('a, 'b) prod"]()) = by(blast, mi, m1, m2, muv, euv, n1, n2)
+                            d0: U & V == Set["('a, 'b) prod"]() = L.member_ext
+                            pr: open_in(P, U) and open_in(P, V) and x in U and y in V and U & V == Set["('a, 'b) prod"]() = auto
+                            ev: any(open_in(P, U) and open_in(P, w) and x in U and y in w and U & w == Set["('a, 'b) prod"]() for w in pair_sets) = by(witness=V)
+                            r1: any(any(open_in(P, c) and open_in(P, w) and x in c and y in w and c & w == Set["('a, 'b) prod"]() for w in pair_sets) for c in pair_sets) = by(witness=U)
+                        elif ~(pair_snd(x) == pair_snd(y)):
+                            sep2: any(any(open_in(top2, u) and open_in(top2, v) and pair_snd(x) in u and pair_snd(y) in v and u & v == Set[b]() for v in bsubsets) for u in bsubsets) = L.hausdorff_space_separate
+                            u, hu = choose(sep2)
+                            v, hv = choose(hu)
+                            ou: open_in(top2, u) = auto
+                            ov: open_in(top2, v) = auto
+                            xu: pair_snd(x) in u = auto
+                            yv: pair_snd(y) in v = auto
+                            dj: u & v == Set[b]() = auto
+                            ot: open_in(top, topspace(top)) = L.open_in_topspace
+                            U = {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in u}
+                            V = {p for p in pair_points if pair_fst(p) in topspace(top) and pair_snd(p) in v}
+                            o1: open_in(P, U) = L.open_in_prod_rectangle
+                            o2: open_in(P, V) = L.open_in_prod_rectangle
+                            iu: (x in U) == (pair_fst(x) in topspace(top) and pair_snd(x) in u) = L.member_collect
+                            iv: (y in V) == (pair_fst(y) in topspace(top) and pair_snd(y) in v) = L.member_collect
+                            x2: x in U = by(blast, iu, xu, xf)
+                            y2: y in V = by(blast, iv, yv, yf)
+                            for p in pair_points:
+                                mi: (p in U & V) == (p in U and p in V) = L.member_inter_iff
+                                m1: (p in U) == (pair_fst(p) in topspace(top) and pair_snd(p) in u) = L.member_collect
+                                m2: (p in V) == (pair_fst(p) in topspace(top) and pair_snd(p) in v) = L.member_collect
+                                muv: (pair_snd(p) in u & v) == (pair_snd(p) in u and pair_snd(p) in v) = L.member_inter_iff
+                                euv: (pair_snd(p) in u & v) == (pair_snd(p) in Set[b]()) = by(dj)
+                                n1: ~(pair_snd(p) in Set[b]()) = L.member_empty
+                                n2: ~(p in Set["('a, 'b) prod"]()) = L.member_empty
+                                iff: (p in U & V) == (p in Set["('a, 'b) prod"]()) = by(blast, mi, m1, m2, muv, euv, n1, n2)
+                            d0: U & V == Set["('a, 'b) prod"]() = L.member_ext
+                            pr: open_in(P, U) and open_in(P, V) and x in U and y in V and U & V == Set["('a, 'b) prod"]() = auto
+                            ev: any(open_in(P, U) and open_in(P, w) and x in U and y in w and U & w == Set["('a, 'b) prod"]() for w in pair_sets) = by(witness=V)
+                            r2: any(any(open_in(P, c) and open_in(P, w) and x in c and y in w and c & w == Set["('a, 'b) prod"]() for w in pair_sets) for c in pair_sets) = by(witness=U)
+    al: all(all(implies(x in topspace(P), implies(y in topspace(P), implies(~(x == y), any(any(open_in(P, u) and open_in(P, v) and x in u and y in v and u & v == Set["('a, 'b) prod"]() for v in pair_sets) for u in pair_sets)))) for y in pair_points) for x in pair_points) = auto
+    return by(L.hausdorff_space_def, al)
+
+
+@theorem(theory="spaces")
+def closed_in_hausdorff_singleton(top: "'a topology", x: a):
+    given(h=hausdorff_space(top), hx=x in topspace(top))
+    show(closed_in(top, {x}))
+    D = diff(topspace(top), {x})
+    for y in points:
+        if y in D:
+            yD: y in D = auto
+            md: (y in D) == (y in topspace(top) and ~(y in {x})) = L.member_diff
+            ms: (y in {x}) == (y == x) = L.member_singleton
+            yy: y in topspace(top) and ~(y == x) = by(blast, md, ms, yD)
+            yt: y in topspace(top) = auto
+            ne: ~(y == x) = auto
+            sep: any(any(open_in(top, u) and open_in(top, v) and y in u and x in v and u & v == Set[a]() for v in subsets) for u in subsets) = L.hausdorff_space_separate
+            u, hu = choose(sep)
+            v, hv = choose(hu)
+            ou: open_in(top, u) = auto
+            yu: y in u = auto
+            xv: x in v = auto
+            dj: u & v == Set[a]() = auto
+            us: u <= topspace(top) = L.open_in_subset
+            for z in points:
+                if z in u:
+                    zu: z in u = auto
+                    zt: z in topspace(top) = by(L.subsetE, us, zu)
+                    mz: (z in {x}) == (z == x) = L.member_singleton
+                    if z == x:
+                        ze: z == x = auto
+                        zv: z in v = by(ze, xv)
+                        mi: (z in u & v) == (z in u and z in v) = L.member_inter_iff
+                        zuv: z in u & v = by(blast, mi, zu, zv)
+                        em: z in Set[a]() = by(dj, zuv)
+                        no: ~(z in Set[a]()) = L.member_empty
+                        fls: False = auto
+                    md2: (z in D) == (z in topspace(top) and ~(z in {x})) = L.member_diff
+                    zD: z in D = auto
+            sub: u <= D = L.subset_def
+            pr: open_in(top, u) and y in u and u <= D = auto
+            ex: any(open_in(top, t) and y in t and t <= D for t in subsets) = by(witness=u)
+    al: all(implies(y in D, any(open_in(top, t) and y in t and t <= D for t in subsets)) for y in points) = auto
+    oD: open_in(top, D) = by(L.open_in_subopen, al)
+    for y in points:
+        if y in {x}:
+            ms: (y in {x}) == (y == x) = L.member_singleton
+            yin: y in {x} = auto
+            e: y == x = by(blast, ms, yin)
+            yt: y in topspace(top) = by(e, hx)
+    sub2: {x} <= topspace(top) = L.subset_def
+    both: {x} <= topspace(top) and open_in(top, diff(topspace(top), {x})) = auto
+    return by(L.closed_in_def, both)
+
+
+@theorem(theory="spaces")
+def closed_in_equalizer(top: "'a topology", top2: "'b topology", f: "'a ⇒ 'b", g: "'a ⇒ 'b"):
+    given(h=hausdorff_space(top2), hf=continuous_map(top, top2, f), hg=continuous_map(top, top2, g))
+    show(closed_in(top, {x for x in points if x in topspace(top) and f(x) == g(x)}))
+    E = {x for x in points if x in topspace(top) and f(x) == g(x)}
+    D = diff(topspace(top), E)
+    for x in points:
+        if x in D:
+            xD: x in D = auto
+            md: (x in D) == (x in topspace(top) and ~(x in E)) = L.member_diff
+            me: (x in E) == (x in topspace(top) and f(x) == g(x)) = L.member_collect
+            xx: x in topspace(top) and ~(f(x) == g(x)) = by(blast, md, me, xD)
+            xt: x in topspace(top) = auto
+            ne: ~(f(x) == g(x)) = auto
+            fx: f(x) in topspace(top2) = L.continuous_map_in_topspace
+            gx: g(x) in topspace(top2) = L.continuous_map_in_topspace
+            sep: any(any(open_in(top2, u) and open_in(top2, v) and f(x) in u and g(x) in v and u & v == Set[b]() for v in bsubsets) for u in bsubsets) = L.hausdorff_space_separate
+            u, hu = choose(sep)
+            v, hv = choose(hu)
+            ou: open_in(top2, u) = auto
+            ov: open_in(top2, v) = auto
+            fu: f(x) in u = auto
+            gv: g(x) in v = auto
+            dj: u & v == Set[b]() = auto
+            U = {z for z in points if z in topspace(top) and f(z) in u}
+            V = {z for z in points if z in topspace(top) and g(z) in v}
+            o1: open_in(top, U) = L.continuous_map_open_preimage
+            o2: open_in(top, V) = L.continuous_map_open_preimage
+            W = U & V
+            oW: open_in(top, W) = L.open_in_inter
+            m1: (x in U) == (x in topspace(top) and f(x) in u) = L.member_collect
+            m2: (x in V) == (x in topspace(top) and g(x) in v) = L.member_collect
+            mw: (x in W) == (x in U and x in V) = L.member_inter_iff
+            x1: x in U = by(blast, m1, xt, fu)
+            x2: x in V = by(blast, m2, xt, gv)
+            xW: x in W = by(blast, mw, x1, x2)
+            for z in points:
+                if z in W:
+                    zin: z in W = auto
+                    mi: (z in W) == (z in U and z in V) = L.member_inter_iff
+                    zz: z in U and z in V = by(blast, mi, zin)
+                    n1: (z in U) == (z in topspace(top) and f(z) in u) = L.member_collect
+                    n2: (z in V) == (z in topspace(top) and g(z) in v) = L.member_collect
+                    q1: z in topspace(top) and f(z) in u = by(blast, n1, zz)
+                    q2: z in topspace(top) and g(z) in v = by(blast, n2, zz)
+                    zt: z in topspace(top) = auto
+                    fz: f(z) in u = auto
+                    gz: g(z) in v = auto
+                    if f(z) == g(z):
+                        eq: f(z) == g(z) = auto
+                        fv: f(z) in v = by(eq, gz)
+                        muv: (f(z) in u & v) == (f(z) in u and f(z) in v) = L.member_inter_iff
+                        both: f(z) in u & v = by(blast, muv, fz, fv)
+                        em: f(z) in Set[b]() = by(dj, both)
+                        no: ~(f(z) in Set[b]()) = L.member_empty
+                        fls: False = auto
+                    ne2: ~(f(z) == g(z)) = auto
+                    md2: (z in D) == (z in topspace(top) and ~(z in E)) = L.member_diff
+                    me2: (z in E) == (z in topspace(top) and f(z) == g(z)) = L.member_collect
+                    zD: z in D = by(blast, md2, me2, zt, ne2)
+            sub: W <= D = L.subset_def
+            pr: open_in(top, W) and x in W and W <= D = auto
+            ex: any(open_in(top, t) and x in t and t <= D for t in subsets) = by(witness=W)
+    al: all(implies(x in D, any(open_in(top, t) and x in t and t <= D for t in subsets)) for x in points) = auto
+    oD: open_in(top, D) = by(L.open_in_subopen, al)
+    for x in points:
+        if x in E:
+            me: (x in E) == (x in topspace(top) and f(x) == g(x)) = L.member_collect
+            xt: x in topspace(top) = auto
+    sub2: E <= topspace(top) = L.subset_def
+    both2: E <= topspace(top) and open_in(top, D) = auto
+    return by(L.closed_in_def, both2)
+
+
 # Statements of the theorems above (generated).
 NEW += [
     ('prod_topology', {'name': 'open_in_subopen', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))'}),
@@ -2098,4 +2469,11 @@ NEW += [
     ('continuous_map_real_add', {'name': 'continuous_map_real_mul', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x * g x)'}),
     ('continuous_map_real_mul', {'name': 'continuous_map_real_max', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. max (f x) (g x))'}),
     ('continuous_map_real_max', {'name': 'continuous_map_real_line', 'ty': 'thm', 'vars': {'f': 'real ⇒ real'}, 'prop': 'continuous_map euclideanreal euclideanreal f ⟷ real_continuous_on f univ'}),
+    ('continuous_map_real_line', {'name': 'hausdorff_space_separate', 'ty': 'thm', 'vars': {'top': "'a topology", 'x': "'a", 'y': "'a"}, 'prop': 'hausdorff_space top ⟶ x ∈ topspace top ⟶ y ∈ topspace top ⟶ ¬(x = y) ⟶ (∃u. ∃v. open_in top u ∧ open_in top v ∧ x ∈ u ∧ y ∈ v ∧ u ∩ v = ∅)'}),
+    ('hausdorff_space_separate', {'name': 'limitin_hausdorff_unique', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'b ⇒ 'a", 'k': "'a", 'l': "'a", 'net': "'b net"}, 'prop': 'hausdorff_space top ⟶ ¬(trivial_limit net) ⟶ limitin top f k net ⟶ limitin top f l net ⟶ k = l'}),
+    ('limitin_hausdorff_unique', {'name': 'hausdorff_space_mtopology', 'ty': 'thm', 'vars': {'m': "'a metric"}, 'prop': 'hausdorff_space (mtopology m)'}),
+    ('hausdorff_space_mtopology', {'name': 'hausdorff_space_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'hausdorff_space top ⟶ hausdorff_space (subtopology top s)'}),
+    ('hausdorff_space_subtopology', {'name': 'hausdorff_space_prod', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology"}, 'prop': 'hausdorff_space top ⟶ hausdorff_space top2 ⟶ hausdorff_space (prod_topology top top2)'}),
+    ('hausdorff_space_prod', {'name': 'closed_in_hausdorff_singleton', 'ty': 'thm', 'vars': {'top': "'a topology", 'x': "'a"}, 'prop': 'hausdorff_space top ⟶ x ∈ topspace top ⟶ closed_in top ({x})'}),
+    ('closed_in_hausdorff_singleton', {'name': 'closed_in_equalizer', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'g': "'a ⇒ 'b"}, 'prop': 'hausdorff_space top2 ⟶ continuous_map top top2 f ⟶ continuous_map top top2 g ⟶ closed_in top ({x. x ∈ topspace top ∧ f x = g x})'}),
 ]
