@@ -1,7 +1,7 @@
 # Roadmap to 1.0
 
-What holpy 1.0 should be, what is there, and what is missing. The direction and the
-order are decided; details can change while the work goes on. State: 2026-12-29, version 0.5.1.
+What holpy 1.0 should be, what is there, and what is missing. This is a draft, and
+some choices are still open (see the end). State: the main branch on 2026-12-29, a little after version 0.5.1.
 
 **The aim.** Mathematics can be developed in Python, and its proofs can be handed over as files that anyone can check
 without holpy.
@@ -33,8 +33,8 @@ There is no date. 1.0 follows from these points.
 | Can a theorem be checked without holpy? | Yes. `python -m holpy.replay export` writes a folder with the proof and a checker in one Python file ([replay.md](replay.md)). CI checks the whole library this way for every pull request. |
 | Is it clear what a theorem rests on? | Yes. `python -m holpy.trust` lists axioms, imports and oracles ([trust.md](trust.md)). |
 | Can a definition add a contradiction? | The separate checker refuses the forms that can. The argument for this is on paper, not machine-checked. |
-| Does the library use steps taken on trust? | No oracle step is left since #321. 151 statements are imported from HOL Light and Lean, and 3,716 of the 4,866 theorems rest on at least one. |
-| Can an answer of another program be checked? | Yes, for small instances: the train network of #295. |
+| Does the library use steps taken on trust? | Not on the main branch, since #321. In 0.5.1, 114 theorems still rest on one. 151 statements are imported from HOL Light and Lean, and 3,716 of the 4,866 theorems rest on at least one. |
+| Can an answer of another program be checked? | For small instances. The first example, a train network, is still a pull request (#295). |
 | What does a change cost? | Measured for definitions and for statements ([measurements.md](measurements.md)). |
 | Is holpy tested? | On Linux with Python 3.10 to 3.13, and on Windows. The tests on macOS rarely run: GitHub cancels most of them. |
 
@@ -44,7 +44,7 @@ Each item is meant to become one issue.
 
 | Phase | What it gives | Depends on |
 |---|---|---|
-| A. A green check means something | Nothing with a broken test or proof can be merged or published | |
+| A. A green check means something | A change that fails a check cannot be merged or published | |
 | B. The rules are written down | How to report, contribute and cite, and how long a proof stays checkable | |
 | C. Sessions instead of global state | Two theories can be open at once without touching each other | A1 to A3 |
 | D. A stable interface | A few names that stay the same, and the `holpy` command | C |
@@ -52,7 +52,7 @@ Each item is meant to become one issue.
 | F. The front door | README, documentation site, examples | D, E |
 | G. An identity of its own | An address that belongs to the project | F |
 
-**What can go on beside C:** all of A and B, the speed and the input of a certificate (E1 to E3), Z3 and SymPy as optional packages (D5), and new theorems.
+**What can go on beside C:** the rest of A once A1 to A3 are done, all of B, the speed and the input of a certificate (E1 to E3), Z3 and SymPy as optional packages (D5), and new theorems.
 **What waits for C:** the public interface and the command (D1, D2), extensions (D3), the one command of E4, and the README and the
 documentation site, which would otherwise show an interface that is about to change.
 
@@ -60,7 +60,7 @@ documentation site, which would otherwise show an interface that is about to cha
 
 **A1. Require passing checks before a merge.** The rules on `main` ask for a pull request, but not for a passing check. Decided: every
 merge waits for them.
-- *Done when* a pull request with a failing Linux, Windows, package, library or replay job cannot be merged.
+- *Done when* a pull request with a failing lint, Linux, Windows, package, scripts, library, replay or external checker job cannot be merged.
 - *Cost:* a merge waits for the slowest job, now 20 to 40 minutes. A7 and A8 shorten that.
 - *Depends on* A2 and A3. A maintainer has to change the setting.
 
@@ -76,31 +76,40 @@ names, 3 repeated keys.
 
 **A5. Check the library before a release.** The release workflow runs the tests and the external checkers. It does not run the library check or the
 separate checker.
-- *Done when* neither can be skipped, and the release has a report of what its theorems rest on.
+- *Done when* neither can be skipped, and the release has a report of what its theorems rest on, which anyone can make again from a clean
+  installation of that version.
 
-**A6. Attack the checking itself.** Until 0.5.0 a mistake in the kernel let `false` be proved (#317).
-- *Done when* CI gives the kernel and the separate checker the same wrong proof steps, made at random, and compares what they refuse; and when
-  changed proofs and changed definitions are measured as changed statements are now.
+**A6. Attack the checking itself.** Up to 0.5.0 the kernel could take a copied term for another one, and `false` could be proved. #317 repaired
+that for 0.5.1. A green check shows that the checks passed, not that no such mistake is left.
+- *Every past mistake keeps a test.* The five that we looked up have one (#257, #258, #297, #299, #317), spread over four test files. Collect them, look for older
+  ones in the changelog, and make a new test part of every such repair.
+- *Wrong proofs stay refused.* Keep a set of invalid proofs and definitions, and give it to the kernel and to the separate checker.
+- *The two are compared* on wrong steps made at random. That does not find a mistake that both make, so the set above is needed too.
+- *Done when* CI does these three, and changed proofs and definitions are measured as changed statements are now.
 
 **A7. Run the tests of the scripts in parallel.** In the last full run on `main` they took 21 minutes, on one core. No other job took more than 6.
 - *Done when* no job takes more than about 6 minutes. This is the largest gain, so it comes before A1 if possible.
 
-**A8. Skip theories that did not change.** The result for a theory can be kept if the theory, everything it imports and the checking code are all the
-same. `holpy.trust --save` already works this way, with a hash of the three.
-- *Done when* the library jobs do this in pull requests, and every release still checks everything from the start.
+**A8. Skip theories that did not change.** A result can be kept as long as nothing changed that it depends on. `holpy.trust --save` already compares the theory,
+all that it imports, the sources of holpy and the macro modules. It does not compare the version of Python, of packages such as Z3 and SymPy, or
+the options of the check.
+- *Done when* the library jobs in pull requests skip on a comparison that includes those too, a full check without anything kept runs every week and before
+  every release, and a test shows that a change of each part leads to a new check.
 - *Gain:* of the last 40 merges into `main`, 17 left the checking code alone. The other 23 still need a full check.
 
 ### B. The rules are written down
 
 **B1. A policy for mistakes in the logic: `SECURITY.md`.**
-- *Done when* it says how to report one, which versions get a fix, and when a release is withdrawn from PyPI.
+- *Done when* it says how to report one, which versions of holpy and Python are supported, which get a fix, and when a release is withdrawn from PyPI.
 
-**B2. A policy for the format of proofs.** Somebody who publishes a paper with a holpy proof wants to check it in ten years.
-- *Done when* it is written which versions read which stored proofs, exported packages carry the version of their format, and CI keeps and checks an
-  old package. A package has its checker inside and needs only Python, so this can be a strong promise.
+**B2. Say what stays compatible.** Somebody who publishes a paper with a holpy proof wants to check it in ten years. That is a different promise from
+one about the Python interface.
+- *Done when* there is one promise each for the Python interface, the command, theories and names of theorems, pyproof sources, and exported packages; packages
+  carry the version of their format; and CI keeps and checks an old one. A package has its checker inside and needs only Python, so that promise can be strong.
 
 **B3. A guide for contributors: `CONTRIBUTING.md`.** With a short route of its own for adding a theorem, and templates for issues and pull requests.
-- *Done when* somebody can add a theorem without asking how.
+- *Done when* somebody can add a theorem without asking how: statement, explanation, source, proof, name, and what it rests on. It also says in a few lines who maintains
+  holpy, who decides, and who approves a change to the kernel.
 
 **B4. Make holpy citable.** `CITATION.cff` and a DOI through Zenodo.
 - *Done when* a release has a DOI and the README shows how to cite. A maintainer has to connect Zenodo.
@@ -125,9 +134,13 @@ A first count, without the tests:
 | The registries of macros, methods, operators and pyproof's own tables | filled when a module is imported |
 
 **C1. Inventory and design.** Which state exists, who reads and who changes it, and what a session holds.
-- *To settle in the design:* what belongs to a session and what may stay shared (macros are Python code, theories differ); how a function gets its session; and
-  the kernel. In `holpy/kernel` only `theory.py` holds the current theory and the table of macros, and `proofterm.py`
-  reads both. The rules of the logic do not use them.
+- *Start from the user.* Write the code that a user should be able to write, before it can run: open a session, load, find, check, see what a theorem rests on, export.
+- *A theorem belongs to the environment that it was proved in.* Two sessions can define the same name differently. A `Thm` is only a statement with its hypotheses
+  and does not know its theory. A small trial shows where that matters now: a proof that uses a theorem of another theory is refused when it is checked, because
+  the theorem is looked up by name and its statement compared. But `add_theorem` accepts a bare `Thm` from anywhere. The design says at which point this is checked, who
+  owns constants, types and definitions, and how two sessions share a common base.
+- *Also to settle:* what may stay shared (macros are Python code, but an extension can bring its own); how a function gets its session; and the kernel. In
+  `holpy/kernel` only `theory.py` holds the current theory and the table of macros, and `proofterm.py` reads both. The rules of the logic do not use them.
 - *Done when* the design is a short page with the order of the steps, and the maintainer has approved it, with every change to the kernel named. No code before that.
 
 **C2. A session object beside the old state.** It holds a theory, a context and a cache. The old names work on one default session.
@@ -140,11 +153,16 @@ A first count, without the tests:
 **C4. Say goodbye to the old names.** They give a warning that names the replacement, for at least one release.
 - *Done when* two sessions can be used in turn, in any order, with the same results as alone, and 1.0 states whether two threads may each use one. *Depends on* C3.
 
+**C5. Two sessions that disagree.**
+- *Done when* tests show that two sessions can define the same name differently and each checks its own proofs; that a theorem or proof of one is refused in the
+  other if the definitions differ, with a clear message; that both can use the same base library; and that an export from each is right. *Depends on* C3.
+
 ### D. A stable interface
 
-**D1. Design and build the public interface.** A few names to open a session, load a theory, find a theorem, check it, see what it rests on and export it, with types.
-- *Done when* the maintainer has approved the design, and checking a stored theorem takes about four lines instead of the eight in the README. *Depends on* C2 for the
-  design and C3 for the code.
+**D1. Design and build the public interface.** A few names to open a session, load a theory, find a theorem, check it, see what it rests on and export it, with types
+and a small set of errors that a program can tell apart. It continues from the example code of C1.
+- *Done when* the maintainer has approved the design, every task in that example code runs as written, and a test fails when a public name or its arguments
+  change. *Depends on* C2 for the design and C3 for the code.
 
 **D2. The `holpy` command.** `check`, `trust`, `replay` and later the command of E4 under one name. The `python -m` commands stay.
 - *Done when* they share their help, exit codes and an output for programs. *Depends on* D1.
@@ -170,46 +188,52 @@ missing stops the others on the path from loading.
 numbers, and each claim is evaluated five times.
 - *Done when* it happens once. That should bring 61 seconds down to about 14.
 
-**E2. Make a single evaluation cheaper.** Whole numbers over a common denominator, and shared parts evaluated once. With E1 alone, 10,000 connections would still
-take about an hour.
-- *Done when* 1,000 connections take a few minutes, and a curve of time against size is published. *Depends on* E1.
+**E2. Make a single evaluation cheaper.** Whole numbers over a common denominator, and shared parts evaluated once. With E1 alone, 10,000 connections would take
+about an hour. That is an estimate in a straight line from 40 connections, not a measurement.
+- *Done when* 1,000 connections take a few minutes, and measurements against size are published: time to find the certificate, to make the proof and to check it in holpy
+  and with the separate checker, the size of the package, and memory. *Depends on* E1.
 
 **E3. Tie the statement to the input.** The separate checker shows that the printed theorem is proved, not that it is about the file that the
 user gave. That rests on the script that writes the statement.
-- *Done when* a package contains the input and a short, separate reader that writes the statement again from it, and the checker compares the two. That reader is then
-  what is left to trust.
+- *Done when* a package contains the input and a short, separate reader that writes the statement again from it, and the checker compares the two. Somebody who receives a
+  package can also give their own input file, and a test shows that a valid package for another network is then refused.
+- *What is still trusted after that:* the checker, the reader and Python; the axioms and imports that the checker lists; that the definitions mean what their names
+  suggest; and that the mathematical problem and the input describe the real one. The package says so, as [replay.md](replay.md) does now.
 
 **E4. One command from an instance to a package.** `holpy.replay export` works on stored theorems, and the example of #295 does not store its proof.
 - *Done when* one command makes the folder from an instance and its certificate, and `python checker.py` checks it on a machine without holpy.
-- *Depends on* D1 and E3. This is the first part of the public interface and of the `holpy` command.
+- *Depends on* D1 and E3. The command becomes part of `holpy` (D2).
 
 ### F. The front door
 
 **F1. A new README.** What it is, why use it, how to try it, for the first group, with one link to the route for the second. It says clearly
 that holpy is not a complete library of mathematics. The trust notice stays, short and visible.
 - *Who:* the maintainer writes it, or at least part of it. Others only prepare: checked examples, current numbers and links.
-- *Done when* the first example is a checked answer. *Depends on* D1. When D1 is done, remind the maintainer that this is next.
+- *Done when* the first example is a checked answer. *Depends on* D1.
 
 **F2. A documentation site.** Two routes, *verify an answer* and *prove your own theorem*, with getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
 - *Done when* both routes can be followed from start to end with only the site. *Depends on* D1.
 
 **F3. Five examples that CI runs.** The first is the train network.
-- *Done when* each starts from a question that a reader understands, and shows a right and a wrong answer.
+- *Done when* each starts from a question that a reader understands, and shows a right and a wrong answer. At least two check answers of a different kind, for example
+  a network and a linear optimization, with the same command (E4), so that it is clear that this is not made for one example.
 
 **F4. See where newcomers struggle.** Many people will use holpy through an AI agent. Give two fairly weak ones only the documentation: one verifies
 a result, the other proves a small theorem.
-- *Done when* both succeed without help, and what they stumbled over is repaired. Each round uses new agents and new tasks. *Depends on* E4 and F2.
+- *Done when* both succeed without help, and what they stumbled over is repaired. The tasks, the help that is allowed and what counts as success are
+  written down before a round. The agents, their versions and the results are kept. A round after a repair uses new agents and new tasks. *Depends on* E4 and F2.
 
 ### G. An identity of its own
 
 **G1. A home that does not depend on one account.** An organization on GitHub first; a logo and a domain once there is a site to put them on.
-- *Done when* the repository, PyPI and the links have moved. A transfer keeps issues and pull requests; leaving the fork network would lose them.
+- *Done when* the repository has moved, the right to publish on PyPI and the links follow it, and `pip install holpy` works as before. A transfer keeps issues and pull requests; leaving the fork network would lose them.
 - *Depends on* the agreement of the author of the original HolPy.
 
 ## Not planned for 1.0
 
 - **Construct the real numbers.** `real` is a declared type, and its laws are imports. If the reals were built from the rationals and
-  their laws proved, about 3,400 of the 4,866 theorems (70%) would rest on definitions and axioms alone, against 1,150 (24%) now.
+  their laws proved, we expect that about 3,400 of the 4,866 theorems (70%) would rest on definitions and axioms alone, against 1,150 (24%) now.
+  This counts the theorems whose only imports are laws of the reals now; it assumes that all of those laws can be proved.
   The other 1,465 also use imported facts of analysis, mostly about integrals and derivatives.
   Decided for after 1.0. Fewer imports in the library is the longer goal; until then other provers have checked them.
 - **A machine-checked proof that the separate checker is right.** Its rules of logic are about 140 lines, so this is possible, but
@@ -218,5 +242,14 @@ a result, the other proves a small theorem.
 - **A trial by people outside the project**: one checks a package without installing anything, another writes an extension without a change to holpy.
   Welcome at any time, and wanted before a paper.
 - **The same theorems in another prover**, to compare length and effort.
-- Editor support, commands such as `init` and `doctor`, a charter for governance, enhancement proposals, more repositories. These wait until more people
+- Editor support, commands such as `init` and `doctor`, a longer charter for governance, enhancement proposals, more repositories, a file
+  with settings per project, a fixed schedule for releases, and rules on docstrings and types for all existing code. These wait until more people
   work on holpy.
+
+## Open choices
+
+1. **Do people outside the project test holpy before 1.0**, besides the two agents? For example a mathematician, a programmer and somebody who only checks a package.
+2. **When does the project get an address of its own?** At the end, as written here; or early, before many links and citations point to the old one.
+3. **What comes before the interface is finished?** A documentation site with the parts that do not depend on it, and a small browser for the library; or both later, as
+   written here.
+4. **Are people who only check a result a third group**, with an entrance of their own? They need only Python and the package.
