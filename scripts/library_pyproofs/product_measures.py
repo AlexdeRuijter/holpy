@@ -1362,7 +1362,7 @@ def product_inner_union(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k:
     h0: real(0) * m(A) == 0 = arith
     zi: has_lebesgue_integral(D, m, lambda x: real(0), 0) = L.lint_same(zi0, e1, h0)
     for N in nat:
-        zs1: has_lebesgue_integral(D, m, lambda x: psum(lambda i: F(i, x), N), psum(p, N)) = L.product_integral_psum(D, m, F, p, real(0), zi, hn, N=N)
+        zs1: has_lebesgue_integral(D, m, lambda x: psum(lambda i: F(i, x), N), psum(p, N)) = L.product_integral_psum(zi, hn, N=N)
     zs: all(has_lebesgue_integral(D, m, lambda x: psum(lambda i: F(i, x), N), psum(p, N)) for N in nat) = auto
     top = L.lebesgue_integral_indicator(h, hA, k0)
     for x in a:
