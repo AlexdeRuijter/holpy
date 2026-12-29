@@ -8,6 +8,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Square integrable functions as a Hilbert space** (library, `l2_spaces`, 35 theorems). For every
+  measure the square integrable functions with the integral of the product are a Hilbert space
+  (`is_hilbert_l2_space`). A Cauchy sequence has a square integrable limit and a subsequence
+  converges to it almost everywhere (`l2_cauchy_limit`). The functions measurable for a smaller
+  sigma algebra are a complete set, the projection onto them is orthogonal (`l2_projection`), and on a
+  probability it is the conditional expectation (`l2_cond_expect`). Square summable sequences are
+  the case of the counting measure (`is_hilbert_l2_sequences`, `l2_sequences_mem`).
 - **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed

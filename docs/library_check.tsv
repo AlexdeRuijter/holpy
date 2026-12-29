@@ -5142,3 +5142,38 @@ product_measures	product_divide	ok		0 < c ⟶ c * x ≤ y ⟶ x ≤ 1 / c * y	16
 product_measures	product_level	ok		is_measure D m ⟶ is_measure E k ⟶ (∀z. 0 ≤ F z) ⟶ 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y)) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ {z. c ≤ F z} ∈ prod_sets D m E k	725		0.30	
 product_measures	product_tonelli_converse	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀z. 0 ≤ F z) ⟶ (∀c. 0 < c ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. F (Pair x y)) (G x)) ⟶ has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F r	1583		1.71	
 product_measures	product_integrable	ok		is_measure D m ⟶ is_measure E k ⟶ sigma_finite D ⟶ sigma_finite E ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ F (Pair x y))) ⟶ (∀c. joint_event (measurable_sets D) (measurable_sets E) (λx. λy. c ≤ -(F (Pair x y)))) ⟶ has_lebesgue_integral D m G r ⟶ almost_everywhere D m (λx. has_lebesgue_integral E k (λy. abs (F (Pair x y))) (G x)) ⟶ (∃s. has_lebesgue_integral (prod_sets D m E k) (λS. prod_measure D m E k S) F s)	1305		0.27	
+l2_spaces	l2_mem	ok		X ∈ iset (l2_space D m) ⟷ random_var (measurable_sets D) X ∧ (∃r. has_lebesgue_integral D m (λw. X w * X w) r)	37		0.02	
+l2_spaces	l2_inner	ok		inner (l2_space D m) X Y = lebesgue_integral D m (λw. X w * Y w)	30		0.02	
+l2_spaces	l2_mem_intro	ok		random_var (measurable_sets D) X ⟶ has_lebesgue_integral D m (λw. X w * X w) r ⟶ X ∈ iset (l2_space D m)	16		0.01	
+l2_spaces	l2_product_integrable	ok		X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ (∃r. has_lebesgue_integral D m (λw. X w * Y w) r) ∧ has_lebesgue_integral D m (λw. X w * Y w) (inner (l2_space D m) X Y)	1049		0.18	
+l2_spaces	l2_inner_value	ok		has_lebesgue_integral D m (λw. X w * Y w) r ⟶ inner (l2_space D m) X Y = r	14		0.01	
+l2_spaces	l2_add_in	ok		X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ X + Y ∈ iset (l2_space D m)	417		0.10	
+l2_spaces	l2_scale_in	ok		X ∈ iset (l2_space D m) ⟶ scale c X ∈ iset (l2_space D m)	229		0.04	
+l2_spaces	is_ispace_l2_space	ok		is_measure D m ⟶ is_ispace (l2_space D m)	666		0.21	
+l2_spaces	l2_diff_square	ok		X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ random_var (measurable_sets D) (λw. X w - Y w) ∧ has_lebesgue_integral D m (λw. (X w - Y w) * (X w - Y w)) (inner (l2_space D m) (X - Y) (X - Y))	120		0.05	
+l2_spaces	l2_square_level	ok		0 < e ⟶ e * e ≤ abs (t * t) ⟷ e ≤ abs t	728		0.10	
+l2_spaces	l2_cauchy_in_measure	ok		is_measure D m ⟶ (∀n. X n ∈ iset (l2_space D m)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ (∃d. has_lebesgue_integral D m (λw. (X i w - X j w) * (X i w - X j w)) d ∧ d < ep))) ⟶ (∀e. 0 < e ⟶ (∀d. 0 < d ⟶ (∃N. ∀p. ∀q. N ≤ p ⟶ N ≤ q ⟶ {w. e ≤ abs (X p w - X q w)} ∈ D ∧ m ({w. e ≤ abs (X p w - X q w)}) ≤ d)))	677		0.18	
+l2_spaces	l2_cauchy_limit	ok		is_measure D m ⟶ (∀n. X n ∈ iset (l2_space D m)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ (∃d. has_lebesgue_integral D m (λw. (X i w - X j w) * (X i w - X j w)) d ∧ d < ep))) ⟶ (∃Z. Z ∈ iset (l2_space D m) ∧ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ (∃d. has_lebesgue_integral D m (λw. (X n w - Z w) * (X n w - Z w)) d ∧ d ≤ ep))) ∧ (∃r. (∀k. r k < r (Suc k)) ∧ almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w))))	1533		0.86	
+l2_spaces	l2_cauchy_integrals	ok		is_measure D m ⟶ ncauchy (inner_nspace (l2_space D m)) u ⟶ (∀n. u n ∈ iset (l2_space D m)) ∧ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ (∃d. has_lebesgue_integral D m (λw. (u i w - u j w) * (u i w - u j w)) d ∧ d < ep)))	490		0.14	
+l2_spaces	l2_nlimit_integrals	ok		is_measure D m ⟶ (∀n. u n ∈ iset (l2_space D m)) ⟶ Z ∈ iset (l2_space D m) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ (∃d. has_lebesgue_integral D m (λw. (u n w - Z w) * (u n w - Z w)) d ∧ d ≤ ep))) ⟶ nlimit (inner_nspace (l2_space D m)) u Z sequentially	1709		0.33	
+l2_spaces	is_hilbert_l2_space	ok		is_measure D m ⟶ is_hilbert (l2_space D m)	112		0.11	
+l2_spaces	l2_le_abs	ok		x ≤ abs x	260		0.03	
+l2_spaces	l2_quotient_le	ok		0 < x ⟶ 1 ≤ x * y ⟶ 1 / x ≤ y	309		0.03	
+l2_spaces	l2_rv_from_levels	ok		sigma_algebra F ⟶ (∀c. 0 < c ⟶ {w. c ≤ Z w} ∈ F ∧ {w. Z w ≤ -c} ∈ F) ⟶ random_var F Z	1855		0.40	
+l2_spaces	l2_sub_measure	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ measure_on F (F ∩ D) m ∧ is_measure (F ∩ D) m ∧ (∀A. A ∈ F ⟶ A ∈ measurable_sets (F ∩ D))	71		0.03	
+l2_spaces	l2_sub_integral	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ random_var F X ⟶ has_lebesgue_integral D m X r ⟷ has_lebesgue_integral (F ∩ D) m X r	64		0.03	
+l2_spaces	l2_sub_mem	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ X ∈ iset (l2_space D m) ⟶ random_var F X ⟶ X ∈ iset (l2_space (F ∩ D) m)	58		0.03	
+l2_spaces	l2_neg_le_abs	ok		-x ≤ abs x	176		0.02	
+l2_spaces	l2_sub_levels	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ Z ∈ iset (l2_space (F ∩ D) m) ⟶ random_var F Z	831		0.29	
+l2_spaces	l2_measurable_complete	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ ncomplete_in (inner_nspace (l2_space D m)) ({X. X ∈ iset (l2_space D m) ∧ random_var F X})	511		0.78	
+l2_spaces	l2_indicator_in	ok		is_measure D m ⟶ A ∈ D ⟶ (λw. if w ∈ A then 1 else 0) ∈ iset (l2_space D m)	1281		0.17	
+l2_spaces	l2_integrable_finite	ok		is_measure D m ⟶ univ ∈ D ⟶ X ∈ iset (l2_space D m) ⟶ (∃r. has_lebesgue_integral D m X r)	206		0.04	
+l2_spaces	l2_measurable_subspace	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀X. ∀Y. X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z} ⟶ Y ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z} ⟶ X + Y ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z}) ∧ (∀c. ∀X. X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z} ⟶ scale c X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z}) ∧ (∃X. X ∈ {Z. Z ∈ iset (l2_space D m) ∧ random_var F Z})	451		0.11	
+l2_spaces	l2_projection	ok		is_measure D m ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ measurable_sets D) ⟶ X ∈ iset (l2_space D m) ⟶ (∃Y. Y ∈ iset (l2_space D m) ∧ random_var F Y ∧ (∀Z. Z ∈ iset (l2_space D m) ⟶ random_var F Z ⟶ inner (l2_space D m) (X - Y) Z = 0))	169		0.18	
+l2_spaces	l2_cond_expect	ok		prob_space M P ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ random_var M X ⟶ has_expect M P (λw. X w * X w) s ⟶ (∃Y. has_cond_expect M M P F X Y ∧ random_var F Y ∧ Y ∈ iset (l2_space M P) ∧ (∀Z. Z ∈ iset (l2_space M P) ⟶ random_var F Z ⟶ inner (l2_space M P) (X - Y) Z = 0))	1324		0.38	
+l2_spaces	is_measure_counting	ok		is_measure ({A::nat set. finite A}) (λA. of_nat (card A)) ∧ (∀A::nat set. A ∈ measurable_sets ({A1. finite A1}))	153		0.05	
+l2_spaces	is_hilbert_l2_sequences	ok		is_hilbert (l2_space ({A::nat set. finite A}) (λA. of_nat (card A)))	8		0.00	
+l2_spaces	l2_single_integral	ok		has_lebesgue_integral ({A. finite A}) (λA. of_nat (card A)) (λw. if w = k then x k * x k else 0) (x k * x k)	686		0.13	
+l2_spaces	l2_psum_single	ok		psum (λk. if w = k then x k * x k else 0) n = (if w < n then x w * x w else 0)	1598		0.29	
+l2_spaces	l2_first_integral	ok		has_lebesgue_integral ({A. finite A}) (λA. of_nat (card A)) (λw. if w < n then x w * x w else 0) (psum (λk. x k * x k) n)	86		0.03	
+l2_spaces	l2_sequences_mem	ok		x ∈ iset (l2_space ({A. finite A}) (λA. of_nat (card A))) ⟷ (∃b. ∀n. psum (λk. x k * x k) n ≤ b)	1385		0.26	
