@@ -25,6 +25,13 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
   the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
   Lebesgue-Stieltjes measure of an increasing right continuous function.
+- **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
+  measures is a measure on the pairs, with the expected value on rectangles, unique on the
+  generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
+  a nonnegative or of an integrable function on the product is the integral of its integrals over
+  the slices (Tao, Theorems 1.7.15 and 1.7.21), in either order. Conversely, a function with
+  measurable level sets whose iterated integral of the absolute value is finite is integrable on
+  the product (Corollary 1.7.19).
 
 ## [0.5.0] - 2026-12-29
 
