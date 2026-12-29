@@ -864,6 +864,7 @@ PYPROOF_THEORIES = [
     "metric",
     "realanalysis",
     "realderivative",
+    "vectors",
     "realseries",
     "transcendentals",
     "realintegral",
