@@ -288,6 +288,7 @@ def mlim_filtration(M: Set[Set[a]], Y: Fn[nat, a, real]):
 
 # ---------------------------------------------------------------- independence
 
+
 @theorem(theory='martingale_limits')
 def mlim_indep_class(M: Set[Set[a]], P: Fn[Set[a], real], G: Set[Set[a]], E: Set[a], A: Set[a]):
     "Independence of an event passes from a class closed under intersection to the sigma algebra it generates."
@@ -674,6 +675,7 @@ def mlim_past_indep(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], A:
 
 # ---------------------------------------------------------------- the random walk
 
+
 @theorem(theory='martingale_limits')
 def mlim_rv_psum(F: Set[Set[a]], X: Fn[nat, a, real], n: nat):
     "A sum of finitely many variables is a variable."
@@ -891,6 +893,7 @@ def mlim_walk_square(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], m
 
 # ---------------------------------------------------------------- Kronecker
 
+
 @theorem(theory='martingale_limits')
 def mlim_abel(x: Fn[nat, real], b: Fn[nat, real], S: Fn[nat, real], n: nat):
     "Summation by parts."
@@ -1062,6 +1065,7 @@ def mlim_kronecker(x: Fn[nat, real], b: Fn[nat, real], s: real):
 
 
 # ---------------------------------------------------------------- Section 8.1: the law of large numbers
+
 
 @theorem(theory='martingale_limits')
 def mlim_nat_next(n: nat):
@@ -1363,3 +1367,227 @@ def mlim_lln_ae(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: re
         iu: w in Set[a].univ = L.member_univ
     one: P(Set[a].univ) == 1 = L.prob_all(hp, iu)
     return linarith(g1, low, up, one)
+
+
+@theorem(theory='martingale_limits')
+def mlim_square_of(p: real, q: real):
+    h = given(p == q)
+    show(p * p == q * q)
+    return by(auto, h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_times(p: real, q: real, r: real):
+    h = given(p == q)
+    show(p * r == q * r)
+    return by(auto, h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_square_shift(p: real, mu: real):
+    h = given(p == 0)
+    show((p - mu) * (p - mu) == (0 - mu) * (0 - mu))
+    return by(auto, h)
+
+
+@theorem(theory='martingale_limits')
+def mlim_over_square(x: real, n: real):
+    "The square of an average."
+    h = given(0 < n)
+    show((x / n) * (x / n) == (1 / (n * n)) * (x * x))
+    nn: 0 < n * n = L.real_lt_mul(h, h)
+    nz: ~(n == 0) = linarith(h)
+    nnz: ~(n * n == 0) = linarith(nn)
+    a1: x / n * n == x = by(L.real_div_rmul, nz)
+    a2: (1 / (n * n)) * (n * n) == 1 = by(L.real_div_rmul, nnz)
+    e1: ((x / n) * (x / n)) * (n * n) == (x / n * n) * (x / n * n) = by(ring)
+    e2: (x / n * n) * (x / n * n) == x * x = L.mlim_square_of(a1)
+    e3: ((1 / (n * n)) * (x * x)) * (n * n) == (x * x) * ((1 / (n * n)) * (n * n)) = by(ring)
+    e4: (x * x) * ((1 / (n * n)) * (n * n)) == (x * x) * 1 == x * x = by(a2, ring)
+    same: ((x / n) * (x / n)) * (n * n) == ((1 / (n * n)) * (x * x)) * (n * n) = linarith(e1, e2, e3, e4)
+    s2: (n * n) * ((x / n) * (x / n)) == (n * n) * ((1 / (n * n)) * (x * x)) = by(same, arith)
+    return by(L.real_eq_lcancel, nnz, s2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_div_zero(p: real, q: real):
+    h = given(p == 0)
+    show(p / q == 0)
+    a1: p / q == p * real_inverse(q) = L.real_divide_def
+    b: p * real_inverse(q) == 0 * real_inverse(q) == 0 = by(h, ring)
+    return by(a1, b)
+
+
+@theorem(theory='martingale_limits')
+def mlim_times_inverse(E: real, S: real, q: real):
+    h, nz = given(E == (1 / q) * S, ~(q == 0))
+    show(E * q == S)
+    a1: (1 / q) * q == 1 = by(L.real_div_rmul, nz)
+    e1: E * q == (1 / q) * S * q == ((1 / q) * q) * S = by(h, ring)
+    e2: ((1 / q) * q) * S == 1 * S == S = by(a1, ring)
+    return linarith(e1, e2)
+
+
+@theorem(theory='martingale_limits')
+def mlim_variance_step(K: real, e: real, r: real, S: real, E: real):
+    K0, pe, r1, low, up, ev, small = given(0 <= K, 0 < e, 1 <= r, 0 <= S, S <= r * K, E == (1 / (r * r)) * S, 1 / (r + 1) < e / (2 * K + 1))
+    show(abs(E - 0) < e)
+    rp: 0 < r = linarith(r1)
+    rr: 0 < r * r = L.real_lt_mul(rp, rp)
+    nz: ~(r * r == 0) = linarith(rr)
+    A: E * (r * r) == S = by(L.mlim_times_inverse, ev, nz)
+    k2: 0 < 2 * K + 1 = linarith(K0)
+    r2: 0 < r + 1 = linarith(r1)
+    s1a: (1 / (r + 1) < e / (2 * K + 1)) == (1 < e / (2 * K + 1) * (r + 1)) = L.real_lt_ldiv_eq(r2)
+    s1: 1 < e / (2 * K + 1) * (r + 1) = by(s1a, small)
+    nzk: ~(2 * K + 1 == 0) = linarith(k2)
+    dk: e / (2 * K + 1) * (2 * K + 1) == e = by(L.real_div_rmul, nzk)
+    d0: 0 < e / (2 * K + 1) * (r + 1) - 1 = linarith(s1)
+    s2: 0 < (e / (2 * K + 1) * (r + 1) - 1) * (2 * K + 1) = L.real_lt_mul(d0, k2)
+    s3: (e / (2 * K + 1) * (r + 1) - 1) * (2 * K + 1) == (e / (2 * K + 1) * (2 * K + 1)) * (r + 1) - (2 * K + 1) = by(ring)
+    s4: (e / (2 * K + 1) * (2 * K + 1)) * (r + 1) == e * (r + 1) = L.mlim_times(dk)
+    s5: 2 * K + 1 < e * (r + 1) = linarith(s2, s3, s4)
+    le2: r + 1 <= 2 * r = linarith(r1)
+    pe0: 0 <= e = linarith(pe)
+    s6: e * (r + 1) <= e * (2 * r) = L.real_le_lmul(pe0, le2)
+    s7: e * (2 * r) == 2 * (e * r) = by(ring)
+    s8: K < e * r = linarith(s5, s6, s7)
+    g0: 0 < e * r - K = linarith(s8)
+    s9: 0 < r * (e * r - K) = L.real_lt_mul(rp, g0)
+    s10: r * (e * r - K) == e * (r * r) - r * K = by(ring)
+    B: E * (r * r) < e * (r * r) = linarith(A, up, s9, s10)
+    if e <= E:
+        big: e <= E
+        rr0: 0 <= r * r = linarith(rr)
+        m: (r * r) * e <= (r * r) * E = L.real_le_lmul(rr0, big)
+        c1: (r * r) * e == e * (r * r) = by(ring)
+        c2: (r * r) * E == E * (r * r) = by(ring)
+        bad: False = linarith(m, c1, c2, B)
+    ne: ~(e <= E) = by(auto, bad)
+    Elt: E < e = linarith(ne)
+    if E < 0:
+        neg: E < 0
+        np: 0 < -E = linarith(neg)
+        pp: 0 < (-E) * (r * r) = L.real_lt_mul(np, rr)
+        c3: (-E) * (r * r) == -(E * (r * r)) = by(ring)
+        bad2: False = linarith(pp, c3, A, low)
+    ne2: ~(E < 0) = by(auto, bad2)
+    Ege: 0 <= E = linarith(ne2)
+    return by(Elt, Ege, arith)
+
+
+@theorem(theory='martingale_limits')
+def mlim_variance_limit(v: Fn[nat, real], E: Fn[nat, real], K: real):
+    hk, K0, vp, hE = given(all(v(i) <= K for i in nat), 0 <= K, all(0 <= v(i) for i in nat),
+        all(implies(~(n == 0), E(n) == (1 / (real(n) * real(n))) * psum(v, n)) for n in nat))
+    show(seq_lim(E, 0))
+    for e in real:
+        if 0 < e:
+            pe: 0 < e
+            k2: 0 < 2 * K + 1 = linarith(K0)
+            q: 0 < e / (2 * K + 1) = by(arith, pe, k2)
+            ex: any(all(implies(N <= n, 1 / (real(n) + 1) < e / (2 * K + 1)) for n in nat) for N in nat) = L.small_inverse(q)
+            N, hN = choose(ex)
+            for n in nat:
+                if max(N, 1) <= n:
+                    mx: max(N, 1) <= n
+                    on: N <= n = linarith(mx)
+                    o1: 1 <= n = linarith(mx)
+                    nz: ~(n == 0) = linarith(o1)
+                    rn: 1 <= real(n) = by(arith, o1)
+                    rp: 0 < real(n) = linarith(rn)
+                    small: 1 / (real(n) + 1) < e / (2 * K + 1) = by(hN, on)
+                    low: 0 <= psum(v, n) = L.psum_nonneg(vp)
+                    for i in nat:
+                        vi: v(i) <= K = hk
+                        t: v(i) <= K = vi
+                    m1: psum(v, n) <= psum(lambda i: K, n) = L.psum_mono(t)
+                    m2: psum(lambda i: K, n) == real(n) * K = L.mlim_psum_const
+                    up: psum(v, n) <= real(n) * K = linarith(m1, m2)
+                    ev: E(n) == (1 / (real(n) * real(n))) * psum(v, n) = by(hE, nz)
+                    bnd: abs(E(n) - 0) < e = L.mlim_variance_step(K, e, real(n), psum(v, n), E(n), K0, pe, rn, low, up, ev, small)
+                res: implies(max(N, 1) <= n, abs(E(n) - 0) < e) = auto
+            ex2: any(all(implies(L1 <= n, abs(E(n) - 0) < e) for n in nat) for L1 in nat) = by(res, witness=max(N, 1))
+        all_e: implies(0 < e, any(all(implies(L1 <= n, abs(E(n) - 0) < e) for n in nat) for L1 in nat)) = auto
+    d = L.seq_lim_def(E, 0)
+    return by(d, all_e)
+
+
+@theorem(theory='martingale_limits')
+def mlim_lln_l2(M: Set[Set[a]], P: Fn[Set[a], real], Y: Fn[nat, a, real], mu: real, v: Fn[nat, real], K: real):
+    "Redig, section 8.1: the averages of independent variables with bounded variances tend to the mean in L^2."
+    x, h, hv, hk = given(indep(M, P, Y), all(has_expect(M, P, Y(i), mu) for i in nat),
+        all(has_expect(M, P, lambda w: (Y(i, w) - mu) * (Y(i, w) - mu), v(i)) for i in nat),
+        all(v(i) <= K for i in nat))
+    show(any(all(has_expect(M, P, lambda w: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu), d(n)) for n in nat) and seq_lim(d, 0) for d in mcoeffs))
+    px = L.mlim_indep_parts(x)
+    hp: prob_space(M, P) = L.conjD1(px)
+    zz: has_expect(M, P, lambda w: real(0), real(0)) = L.expect_const(hp)
+    for i in nat:
+        hvi: has_expect(M, P, lambda w: (Y(i, w) - mu) * (Y(i, w) - mu), v(i)) = hv
+        for w in a:
+            nn: real(0) <= (Y(i, w) - mu) * (Y(i, w) - mu) = by(L.real_le_square)
+        vpos: 0 <= v(i) = L.expect_mono(zz, hvi, nn)
+    l0: v(0) <= K = hk
+    p0: 0 <= v(0) = vpos
+    K0: 0 <= K = linarith(l0, p0)
+
+    def E(n: nat):
+        return mu * mu if n == 0 else (1 / (real(n) * real(n))) * psum(v, n)
+
+    for n in nat:
+        if n == 0:
+            z: n == 0
+            d0: E(n) == mu * mu = L.if_P(z)
+            r0: real(n) == 0 = L.cexp_of_nat_0(z)
+            for w in a:
+                s0: psum(lambda i: Y(i, w), 0) == 0 = L.psum_def_1
+                s1: psum(lambda i: Y(i, w), n) == 0 = by(s0, z)
+                av: psum(lambda i: Y(i, w), n) / real(n) == 0 = L.mlim_div_zero(s1)
+                sq: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu) == (0 - mu) * (0 - mu) = L.mlim_square_shift(av)
+                sq2: (0 - mu) * (0 - mu) == mu * mu = by(ring)
+                eq: mu * mu == (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu) = linarith(sq, sq2)
+            cm: has_expect(M, P, lambda w: mu * mu, mu * mu) = L.expect_const(hp)
+            back: mu * mu == E(n) = by(d0)
+            r: has_expect(M, P, lambda w: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu), E(n)) = L.expect_same(cm, eq, back)
+        else:
+            z: ~(n == 0)
+            d1: E(n) == (1 / (real(n) * real(n))) * psum(v, n) = L.if_not_P(z)
+            pos: 1 <= n = linarith(z)
+            rn: 1 <= real(n) = by(arith, pos)
+            rp: 0 < real(n) = linarith(rn)
+
+            def c(i: nat):
+                return real(1)
+
+            sqw: has_expect(M, P, lambda w: psum(lambda i: c(i) * (Y(i, w) - mu), n) * psum(lambda i: c(i) * (Y(i, w) - mu), n), psum(lambda i: c(i) * c(i) * v(i), n)) = L.mlim_walk_square(x, h, hv, c=c, n=n)
+            for i in nat:
+                t0: c(i) * c(i) * v(i) == v(i) = by(ring)
+                t: implies(i < n, c(i) * c(i) * v(i) == v(i)) = by(auto, t0)
+            sv: psum(lambda i: c(i) * c(i) * v(i), n) == psum(v, n) = L.psum_cong(t)
+            for w in a:
+                for i in nat:
+                    u0: c(i) * (Y(i, w) - mu) == Y(i, w) + -mu = by(ring)
+                    u: implies(i < n, c(i) * (Y(i, w) - mu) == Y(i, w) + -mu) = by(auto, u0)
+                p0x: psum(lambda i: c(i) * (Y(i, w) - mu), n) == psum(lambda i: Y(i, w) + -mu, n) = L.psum_cong(u)
+                p1: psum(lambda i: Y(i, w) + -mu, n) == psum(lambda i: Y(i, w), n) + psum(lambda i: -mu, n) = L.psum_add
+                p2: psum(lambda i: -mu, n) == real(n) * (-mu) = L.mlim_psum_const
+                p2b: real(n) * (-mu) == -(real(n) * mu) = by(ring)
+                p3: psum(lambda i: c(i) * (Y(i, w) - mu), n) == psum(lambda i: Y(i, w), n) - real(n) * mu = linarith(p0x, p1, p2, p2b)
+                sh: psum(lambda i: c(i) * (Y(i, w) - mu), n) / real(n) + mu == psum(lambda i: Y(i, w), n) / real(n) = L.mlim_shift_value(p3, rp)
+                av: psum(lambda i: Y(i, w), n) / real(n) - mu == psum(lambda i: c(i) * (Y(i, w) - mu), n) / real(n) = linarith(sh)
+                sq1: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu) == (psum(lambda i: c(i) * (Y(i, w) - mu), n) / real(n)) * (psum(lambda i: c(i) * (Y(i, w) - mu), n) / real(n)) = L.mlim_square_of(av)
+                sq2: (psum(lambda i: c(i) * (Y(i, w) - mu), n) / real(n)) * (psum(lambda i: c(i) * (Y(i, w) - mu), n) / real(n)) == (1 / (real(n) * real(n))) * (psum(lambda i: c(i) * (Y(i, w) - mu), n) * psum(lambda i: c(i) * (Y(i, w) - mu), n)) = L.mlim_over_square(rp, x=psum(lambda i: c(i) * (Y(i, w) - mu), n), n=real(n))
+                eq: (1 / (real(n) * real(n))) * (psum(lambda i: c(i) * (Y(i, w) - mu), n) * psum(lambda i: c(i) * (Y(i, w) - mu), n)) == (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu) = linarith(sq1, sq2)
+            sc: has_expect(M, P, lambda w: (1 / (real(n) * real(n))) * (psum(lambda i: c(i) * (Y(i, w) - mu), n) * psum(lambda i: c(i) * (Y(i, w) - mu), n)), (1 / (real(n) * real(n))) * psum(lambda i: c(i) * c(i) * v(i), n)) = L.expect_scale(sqw)
+            val: (1 / (real(n) * real(n))) * psum(lambda i: c(i) * c(i) * v(i), n) == E(n) = by(d1, sv)
+            r: has_expect(M, P, lambda w: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu), E(n)) = L.expect_same(sc, eq, val)
+        r: has_expect(M, P, lambda w: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu), E(n)) = auto
+    for n in nat:
+        if ~(n == 0):
+            nz2: ~(n == 0)
+            dn: E(n) == (1 / (real(n) * real(n))) * psum(v, n) = L.if_not_P(nz2)
+        hE: implies(~(n == 0), E(n) == (1 / (real(n) * real(n))) * psum(v, n)) = auto
+    lim: seq_lim(E, 0) = L.mlim_variance_limit(hk, K0, vpos, hE)
+    both: all(has_expect(M, P, lambda w: (psum(lambda i: Y(i, w), n) / real(n) - mu) * (psum(lambda i: Y(i, w), n) / real(n) - mu), E(n)) for n in nat) and seq_lim(E, 0) = by(auto, r, lim)
+    return by(both, witness=E)
