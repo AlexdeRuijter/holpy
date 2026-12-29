@@ -2956,3 +2956,439 @@ def stop_constant_expect(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Se
     all4: filtration(M, F) and all(random_var(F(n), X(n)) for n in nat) and all(any(has_expect(M, P, X(n), r) for r in real) for n in nat) and all(has_cond_expect(M, M, P, F(n), X(Suc(n)), X(n)) for n in nat) = by(auto, fl, rx, ints2, steps)
     return by(L.martingale_cond_expect(M=M, P=P, F=F, X=X), all4)
 
+# Examples: the value at a time that is finite almost everywhere.
+
+@theorem(theory='stopping_times')
+def stop_expect_ae_eq(M: Set[Set[a]], P: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a, real], N: Set[a], p: real, q: real):
+    "Variables that agree outside a null set have the same expectation."
+    hx, hy, nm, nz, eq = given(has_expect(M, P, X, p), has_expect(M, P, Y, q), N in M, P(N) == 0, all(implies(~(w in N), X(w) == Y(w)) for w in a))
+    show(p == q)
+    for w in a:
+        if ~(w in N):
+            out: ~(w in N)
+            e: X(w) == Y(w) = by(auto, eq, out)
+            u: X(w) <= Y(w) = linarith(e)
+        one: implies(~(w in N), X(w) <= Y(w)) = auto
+        if ~(w in N):
+            out: ~(w in N)
+            e: X(w) == Y(w) = by(auto, eq, out)
+            v: Y(w) <= X(w) = linarith(e)
+        two: implies(~(w in N), Y(w) <= X(w)) = auto
+    l1: p <= q = L.stop_expect_ae_le(hx, hy, nm, nz, one)
+    l2: q <= p = L.stop_expect_ae_le(hy, hx, nm, nz, two)
+    return linarith(l1, l2)
+
+@theorem(theory='stopping_times')
+def stop_bounded_limit(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], T: Fn[a, stop_time], V: Fn[a, real], N: Set[a], K: real, p: real):
+    "A bounded stopped martingale with a time that is finite almost everywhere keeps the expectation."
+    mg, st, nm, nz, fin, bd, rv, val, h0 = given(martingale(M, P, F, X), is_stopping(F, T), N in M, P(N) == 0,
+        all(implies(~(w in N), any(T(w) == at(k) for k in nat)) for w in a),
+        all(all(abs(X(stop_min(T, n, w), w)) <= K for w in a) for n in nat), random_var(M, V),
+        all(all(implies(~(w in N), implies(T(w) == at(k), V(w) == X(k, w))) for k in nat) for w in a),
+        has_expect(M, P, X(0), p))
+    show(has_expect(M, P, V, p))
+    pf: prob_space(M, P) = L.stop_space(mg)
+    sg: sigma_algebra(M) = L.prob_space_sigma(pf)
+    um: Set[a].univ in M = L.conjD1(L.sigma_algebra_def(sg))
+    nc: {w for w in a if ~(w in N)} in M = L.event_not(sg, L.event_member(nm))
+    sm: martingale(M, P, F, lambda n, w: X(stop_min(T, n, w), w)) = L.stop_martingale(mg, st)
+    for w in a:
+        c0: stop_cap(T(w), 0) == 0 = L.stop_cap_zero
+        m0: stop_min(T, 0, w) == stop_cap(T(w), 0) = L.stop_min_def
+        z: stop_min(T, 0, w) == 0 = by(auto, m0, c0)
+        e: X(0, w) == X(stop_min(T, 0, w), w) = by(z)
+    y0: has_expect(M, P, lambda w: X(stop_min(T, 0, w), w), p) = L.expect_same(h0, e, p=p, q=p)
+    for n in nat:
+        yn: has_expect(M, P, lambda w: X(stop_min(T, n, w), w), p) = L.martingale_mean(sm, y0, n=n, X=lambda k: lambda w: X(stop_min(T, k, w), w))
+    for n in nat:
+        yn1: has_expect(M, P, lambda w: X(stop_min(T, n, w), w), p) = yn
+        g: any(has_expect(M, P, lambda w: X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0, r) for r in real) = L.expect_restrict(yn1, nc)
+        r, hr = choose(g)
+        for w in a:
+            mm: (w in {v for v in a if ~(v in N)}) == (~(w in N)) = L.member_collect
+            if ~(w in N):
+                out: ~(w in N)
+                i: w in {v for v in a if ~(v in N)} = by(auto, mm, out)
+                a1: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == X(stop_min(T, n, w), w) = by(L.if_P1(i))
+                e: X(stop_min(T, n, w), w) == (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) = by(auto, a1)
+            agree: implies(~(w in N), X(stop_min(T, n, w), w) == (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0)) = auto
+        pr: p == r = L.stop_expect_ae_eq(yn1, hr, nm, nz, agree)
+        zn: has_expect(M, P, lambda w: X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0, p) = by(pr, hr)
+    for n in nat:
+        for w in a:
+            mm: (w in {v for v in a if ~(v in N)}) == (~(w in N)) = L.member_collect
+            b0: abs(X(stop_min(T, n, w), w)) <= K = bd
+            b1: 0 <= abs(X(stop_min(T, n, w), w)) = linarith
+            z0: abs(real(0)) == 0 = L.stop_abs_zero
+            if w in {v for v in a if ~(v in N)}:
+                i: w in {v for v in a if ~(v in N)}
+                a1: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == X(stop_min(T, n, w), w) = by(L.if_P1(i))
+                a2: abs(X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == abs(X(stop_min(T, n, w), w)) = by(a1)
+                bz: abs(X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) <= K = linarith(a2, b0)
+            else:
+                ni: ~(w in {v for v in a if ~(v in N)})
+                a1: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == 0 = by(L.if_not_P1(ni))
+                a2: abs(X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == abs(real(0)) = by(a1)
+                bz: abs(X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) <= K = linarith(a2, z0, b0, b1)
+            bz: abs(X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) <= K = auto
+    for w in a:
+        mm: (w in {v for v in a if ~(v in N)}) == (~(w in N)) = L.member_collect
+        if w in {v for v in a if ~(v in N)}:
+            i: w in {v for v in a if ~(v in N)}
+            out: ~(w in N) = by(auto, mm, i)
+            ex: any(T(w) == at(k) for k in nat) = by(auto, fin, out)
+            k, hk = choose(ex)
+            for n in nat:
+                if k <= n:
+                    kn: k <= n
+                    m: stop_min(T, n, w) == stop_cap(T(w), n) = L.stop_min_def
+                    c1: stop_cap(at(k), n) == min(k, n) = L.stop_cap_def_1
+                    c2: min(k, n) == (k if k <= n else n) = L.min_def
+                    c3: min(k, n) == k = by(L.if_P1(kn), c2)
+                    mk: stop_min(T, n, w) == k = by(auto, m, hk, c1, c3)
+                    xk: X(stop_min(T, n, w), w) == X(k, w) = by(mk)
+                    v0: V(w) == X(k, w) = by(auto, val, out, hk)
+                    a1: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == X(stop_min(T, n, w), w) = by(L.if_P1(i))
+                    a2: (V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w) = by(L.if_P1(i))
+                    q: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == (V(w) if w in {v for v in a if ~(v in N)} else 0) = by(auto, a1, a2, xk, v0)
+                r: implies(k <= n, (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == (V(w) if w in {v for v in a if ~(v in N)} else 0)) = auto
+            lw: seq_lim(lambda n: X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0, V(w) if w in {v for v in a if ~(v in N)} else 0) = L.seq_lim_eventually(r)
+        else:
+            ni: ~(w in {v for v in a if ~(v in N)})
+            for n in nat:
+                a1: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == 0 = by(L.if_not_P1(ni))
+                a2: (V(w) if w in {v for v in a if ~(v in N)} else 0) == 0 = by(L.if_not_P1(ni))
+                q: (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == (V(w) if w in {v for v in a if ~(v in N)} else 0) = by(auto, a1, a2)
+                r: implies(0 <= n, (X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0) == (V(w) if w in {v for v in a if ~(v in N)} else 0)) = auto
+            lw: seq_lim(lambda n: X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0, V(w) if w in {v for v in a if ~(v in N)} else 0) = L.seq_lim_eventually(r)
+        lw: seq_lim(lambda n: X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0, V(w) if w in {v for v in a if ~(v in N)} else 0) = auto
+    hk: has_expect(M, P, Fn[a, real](lambda w: K), K) = L.expect_const(pf)
+    dc: any(has_expect(M, P, lambda w: V(w) if w in {v for v in a if ~(v in N)} else 0, z) and seq_lim(lambda n: p, z) for z in real) = L.dominated_convergence(zn, hk, bz, lw, X=lambda n: lambda w: X(stop_min(T, n, w), w) if w in {v for v in a if ~(v in N)} else 0, Y=Fn[a, real](lambda w: K), Z=lambda w: V(w) if w in {v for v in a if ~(v in N)} else 0, p=lambda n: p, q=K)
+    z, hz = choose(dc)
+    h1: has_expect(M, P, lambda w: V(w) if w in {v for v in a if ~(v in N)} else 0, z) = L.conjD1(hz)
+    h2: seq_lim(lambda n: p, z) = L.conjD2(hz)
+    cl: seq_lim(lambda n: p, p) = L.seq_lim_const
+    pz: z == p = L.seq_lim_unique(h2, cl)
+    hw: has_expect(M, P, lambda w: V(w) if w in {v for v in a if ~(v in N)} else 0, p) = by(pz, h1)
+    rw: random_var(M, lambda w: V(w) if w in {v for v in a if ~(v in N)} else 0) = L.expect_rv(hw)
+    ew: {w for w in a if (V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w)} in M = L.event_rv_eq(sg, rw, rv)
+    for w in a:
+        mm: (w in {v for v in a if ~(v in N)}) == (~(w in N)) = L.member_collect
+        m2: (w in {u for u in a if (V(u) if u in {v for v in a if ~(v in N)} else 0) == V(u)}) == ((V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w)) = L.member_collect
+        if w in {v for v in a if ~(v in N)}:
+            i: w in {v for v in a if ~(v in N)}
+            a1: (V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w) = by(L.if_P1(i))
+            inn: w in {u for u in a if (V(u) if u in {v for v in a if ~(v in N)} else 0) == V(u)} = by(auto, m2, a1)
+        sub: implies(w in {v for v in a if ~(v in N)}, w in {u for u in a if (V(u) if u in {v for v in a if ~(v in N)} else 0) == V(u)}) = auto
+    l1: P({w for w in a if ~(w in N)}) <= P({w for w in a if (V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w)}) = L.prob_mono(pf, nc, ew, sub)
+    cp: P({w for w in a if ~(w in N)}) == 1 - P(N) = L.prob_compl(pf, nm)
+    l2: P({w for w in a if (V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w)}) <= 1 = L.prob_le_1(pf, ew)
+    one: P({w for w in a if (V(w) if w in {v for v in a if ~(v in N)} else 0) == V(w)}) == 1 = linarith(l1, l2, cp, nz)
+    return L.expect_ae_same(hw, rv, one)
+
+# The gambler's ruin.
+
+@theorem(theory='stopping_times')
+def stop_hit_before(E: Fn[nat, Set[a]], n: nat, k: nat, w: a):
+    "No event of the sequence occurs before the stopped first hitting time."
+    h = given(k < stop_min(stop_hit(E), n, w))
+    show(~(w in E(k)))
+    if w in E(k):
+        hk: w in E(k)
+        kk: k <= k = linarith
+        pair: (k <= k) and (w in E(k)) = by(auto, kk, hk)
+        ex: any((j <= k) and (w in E(j)) for j in nat) = by(pair, witness=k)
+        hb: (w in stopped_by(stop_hit(E), k)) == any((j <= k) and (w in E(j)) for j in nat) = L.stop_hit_by
+        inn: w in stopped_by(stop_hit(E), k) = by(auto, hb, ex)
+        sb: (w in stopped_by(stop_hit(E), k)) == stop_le(stop_hit(E, w), at(k)) = L.stop_by_le
+        le: stop_le(stop_hit(E, w), at(k)) = by(auto, sb, inn)
+        x: any(j <= k and stop_hit(E, w) == at(j) for j in nat) = by(L.stop_le_by(s=stop_hit(E, w), n=k), le)
+        j, hj = choose(x)
+        jk: j <= k = L.conjD1(hj)
+        tj: stop_hit(E, w) == at(j) = L.conjD2(hj)
+        m: stop_min(stop_hit(E), n, w) == stop_cap(stop_hit(E, w), n) = L.stop_min_def
+        c1: stop_cap(at(j), n) == min(j, n) = L.stop_cap_def_1
+        c2: min(j, n) == (j if j <= n else n) = L.min_def
+        if j <= n:
+            jn: j <= n
+            c3: min(j, n) == j = by(L.if_P1(jn), c2)
+            eq: stop_min(stop_hit(E), n, w) == j = by(auto, m, tj, c1, c3)
+            bad: False = linarith(h, eq, jk)
+        else:
+            nj: ~(j <= n)
+            c3: min(j, n) == n = by(L.if_not_P1(nj), c2)
+            eq: stop_min(stop_hit(E), n, w) == n = by(auto, m, tj, c1, c3)
+            bad: False = linarith(h, eq, jk, nj)
+        bad: False = auto
+    return auto
+
+@theorem(theory='stopping_times')
+def stop_hit_member(E: Fn[nat, Set[a]], k: nat, w: a):
+    "At the first hitting time the event of that time occurs."
+    h = given(stop_hit(E, w) == at(k))
+    show(w in E(k))
+    le: stop_le(at(k), at(k)) == (k <= k) = L.stop_le_at
+    kk: k <= k = linarith
+    le1: stop_le(at(k), at(k)) = by(auto, le, kk)
+    le2: stop_le(stop_hit(E, w), at(k)) = by(auto, h, le1)
+    sb: (w in stopped_by(stop_hit(E), k)) == stop_le(stop_hit(E, w), at(k)) = L.stop_by_le
+    inn: w in stopped_by(stop_hit(E), k) = by(auto, sb, le2)
+    hb: (w in stopped_by(stop_hit(E), k)) == any((j <= k) and (w in E(j)) for j in nat) = L.stop_hit_by
+    ex: any((j <= k) and (w in E(j)) for j in nat) = by(auto, hb, inn)
+    j, hj = choose(ex)
+    jk: j <= k = L.conjD1(hj)
+    ej: w in E(j) = L.conjD2(hj)
+    jj: j <= j = linarith
+    pair: (j <= j) and (w in E(j)) = by(auto, jj, ej)
+    ex2: any((i <= j) and (w in E(i)) for i in nat) = by(pair, witness=j)
+    hb2: (w in stopped_by(stop_hit(E), j)) == any((i <= j) and (w in E(i)) for i in nat) = L.stop_hit_by
+    inn2: w in stopped_by(stop_hit(E), j) = by(auto, hb2, ex2)
+    sb2: (w in stopped_by(stop_hit(E), j)) == stop_le(stop_hit(E, w), at(j)) = L.stop_by_le
+    le3: stop_le(stop_hit(E, w), at(j)) = by(auto, sb2, inn2)
+    le4: stop_le(at(k), at(j)) = by(auto, h, le3)
+    le5: stop_le(at(k), at(j)) == (k <= j) = L.stop_le_at
+    kj: k <= j = by(auto, le5, le4)
+    eq: j == k = linarith(jk, kj)
+    return by(eq, ej)
+
+@theorem(theory='stopping_times')
+def stop_walk_integer(X: Fn[nat, a, real], lo: nat, hi: nat, w: a, n: nat):
+    "A walk with steps ``1`` and ``-1`` from ``0`` that has not left ``(-lo, hi)`` is an integer between ``-lo`` and ``hi``."
+    h0, hs, plo, phi = given(X(0, w) == 0, all((X(Suc(k), w) == X(k, w) + 1) or (X(Suc(k), w) == X(k, w) - 1) for k in nat),
+                             0 < lo, 0 < hi)
+    show(implies(all(implies(k < n, ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat), any(any((X(n, w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat)))
+    match n:
+        case 0:
+            e00: nat(0) == 0 = auto
+            ex0: any(k == 0 for k in nat) = by(e00, witness=nat(0))
+            z, hz = choose(ex0)
+            sz: real(z) + real(z) == real(z + z) = L.real_of_nat_add
+            zz: z + z == z = linarith(hz)
+            sz2: real(z + z) == real(z) = by(zz)
+            zr: real(z) == 0 = linarith(sz, sz2)
+            e: X(0, w) == real(z) - real(z) = linarith(h0, zr)
+            a1: z <= z + lo = linarith
+            a2: z <= z + hi = linarith
+            all0: (X(0, w) == real(z) - real(z)) and (z <= z + lo) and (z <= z + hi) = by(auto, e, a1, a2)
+            e1: any((X(0, w) == real(z) - real(j)) and (j <= z + lo) and (z <= j + hi) for j in nat) = by(all0, witness=z)
+            res0: any(any((X(0, w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat) = by(e1, witness=z)
+            res: implies(all(implies(k < 0, ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat), any(any((X(0, w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat)) = auto
+            return res
+        case Suc(m):
+            ihm: implies(all(implies(k < m, ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat), any(any((X(m, w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat)) = stop_walk_integer(X, lo, hi, w, m)
+            if all(implies(k < Suc(m), ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat):
+                stay: all(implies(k < Suc(m), ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat)
+                for k in nat:
+                    if k < m:
+                        km: k < m
+                        ks: k < Suc(m) = linarith(km)
+                        nx: ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi)) = by(auto, stay, ks)
+                    st: implies(k < m, ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) = auto
+                stm: all(implies(k < m, ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat) = st
+                ih: any(any((X(m, w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat) = by(ihm, stm)
+                i, hi0 = choose(ih)
+                j, hj = choose(hi0)
+                xm: X(m, w) == real(i) - real(j) = L.conjD1(hj)
+                jl: j <= i + lo = L.conjD1(L.conjD2(hj))
+                ih2: i <= j + hi = L.conjD2(L.conjD2(hj))
+                mm: m < Suc(m) = linarith
+                ne: ~(X(m, w) == -real(lo)) and ~(X(m, w) == real(hi)) = by(auto, stay, mm)
+                ne1: ~(X(m, w) == -real(lo)) = L.conjD1(ne)
+                ne2: ~(X(m, w) == real(hi)) = L.conjD2(ne)
+                sum1: real(i + lo) == real(i) + real(lo) = L.real_of_nat_add
+                sum2: real(j + hi) == real(j) + real(hi) = L.real_of_nat_add
+                if j == i + lo:
+                    c: j == i + lo
+                    c1: real(j) == real(i + lo) = by(c)
+                    bad: X(m, w) == -real(lo) = linarith(xm, c1, sum1)
+                    bad2: False = by(auto, bad, ne1)
+                j1: ~(j == i + lo) = auto
+                jlt: j + 1 <= i + lo = linarith(jl, j1)
+                if i == j + hi:
+                    c: i == j + hi
+                    c1: real(i) == real(j + hi) = by(c)
+                    bad: X(m, w) == real(hi) = linarith(xm, c1, sum2)
+                    bad2: False = by(auto, bad, ne2)
+                i1: ~(i == j + hi) = auto
+                ilt: i + 1 <= j + hi = linarith(ih2, i1)
+                step0: (X(m + 1, w) == X(m, w) + 1) or (X(m + 1, w) == X(m, w) - 1) = hs
+                sn: Suc(m) == m + 1 = linarith
+                step: (X(Suc(m), w) == X(m, w) + 1) or (X(Suc(m), w) == X(m, w) - 1) = by(sn, step0)
+                one: real(1) == 1 = auto
+                if X(Suc(m), w) == X(m, w) + 1:
+                    up: X(Suc(m), w) == X(m, w) + 1
+                    s1: real(Suc(i)) == real(i) + 1 = L.real_of_nat_suc
+                    e: X(Suc(m), w) == real(Suc(i)) - real(j) = linarith(up, xm, s1)
+                    b1: j <= Suc(i) + lo = linarith(jl)
+                    b2: Suc(i) <= j + hi = linarith(ilt)
+                    al: (X(Suc(m), w) == real(Suc(i)) - real(j)) and (j <= Suc(i) + lo) and (Suc(i) <= j + hi) = by(auto, e, b1, b2)
+                    e1: any((X(Suc(m), w) == real(Suc(i)) - real(q)) and (q <= Suc(i) + lo) and (Suc(i) <= q + hi) for q in nat) = by(al, witness=j)
+                    res: any(any((X(Suc(m), w) == real(p) - real(q)) and (q <= p + lo) and (p <= q + hi) for q in nat) for p in nat) = by(e1, witness=Suc(i))
+                else:
+                    nup: ~(X(Suc(m), w) == X(m, w) + 1)
+                    dn: X(Suc(m), w) == X(m, w) - 1 = by(auto, step, nup)
+                    s1: real(Suc(j)) == real(j) + 1 = L.real_of_nat_suc
+                    e: X(Suc(m), w) == real(i) - real(Suc(j)) = linarith(dn, xm, s1)
+                    b1: Suc(j) <= i + lo = linarith(jlt)
+                    b2: i <= Suc(j) + hi = linarith(ih2)
+                    al: (X(Suc(m), w) == real(i) - real(Suc(j))) and (Suc(j) <= i + lo) and (i <= Suc(j) + hi) = by(auto, e, b1, b2)
+                    e1: any((X(Suc(m), w) == real(i) - real(q)) and (q <= i + lo) and (i <= q + hi) for q in nat) = by(al, witness=j + 1)
+                    res: any(any((X(Suc(m), w) == real(p) - real(q)) and (q <= p + lo) and (p <= q + hi) for q in nat) for p in nat) = by(e1, witness=i)
+            res1: implies(all(implies(k < Suc(m), ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat), any(any((X(Suc(m), w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat)) = auto
+            n1: Suc(m) == m + 1 = linarith
+            return by(n1, res1)
+@theorem(theory='stopping_times')
+def stop_gamblers_ruin(M: Set[Set[a]], P: "'a set ⇒ real", F: Fn[nat, Set[Set[a]]], X: Fn[nat, a, real], lo: nat, hi: nat, N: Set[a]):
+    "A martingale with steps ``1`` and ``-1`` from ``0`` that leaves ``(-lo, hi)`` almost surely does so at ``hi`` with probability ``lo / (lo + hi)``."
+    mg, plo, phi, h0, hs, nm, nz, leave = given(martingale(M, P, F, X), 0 < lo, 0 < hi, all(X(0, w) == 0 for w in a),
+        all(all((X(Suc(k), w) == X(k, w) + 1) or (X(Suc(k), w) == X(k, w) - 1) for k in nat) for w in a),
+        N in M, P(N) == 0, all(implies(~(w in N), any((X(n, w) == -real(lo)) or (X(n, w) == real(hi)) for n in nat)) for w in a))
+    show((real(lo) + real(hi)) * P({w for w in a if any((stop_hit(lambda n: {v for v in a if (X(n, v) == -real(lo)) or (X(n, v) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat)}) == real(lo))
+    pf: prob_space(M, P) = L.stop_space(mg)
+    sg: sigma_algebra(M) = L.prob_space_sigma(pf)
+    md = L.martingale_def(mg)
+    fl: filtration(M, F) = L.conjD1(md)
+    rx: all(random_var(F(n), X(n)) for n in nat) = L.conjD1(L.conjD2(md))
+    for n in nat:
+        sgn: sigma_algebra(F(n)) = L.filtration_sigma(fl)
+        rn: random_var(F(n), X(n)) = rx
+        c1: random_var(F(n), Fn[a, real](lambda w: -real(lo))) = L.rv_const(sgn, c=-real(lo))
+        c2: random_var(F(n), Fn[a, real](lambda w: real(hi))) = L.rv_const(sgn, c=real(hi))
+        e1: {w for w in a if X(n, w) == -real(lo)} in F(n) = L.event_rv_eq(sgn, rn, c1)
+        e2: {w for w in a if X(n, w) == real(hi)} in F(n) = L.event_rv_eq(sgn, rn, c2)
+        e3: {w for w in a if (X(n, w) == -real(lo)) or (X(n, w) == real(hi))} in F(n) = L.event_or(sgn, e1, e2)
+    ev: all({v for v in a if (X(n, v) == -real(lo)) or (X(n, v) == real(hi))} in F(n) for n in nat) = e3
+    st: is_stopping(F, stop_hit(lambda n: {v for v in a if (X(n, v) == -real(lo)) or (X(n, v) == real(hi))})) = L.stop_hit_stopping(fl, ev)
+    for n in nat:
+        sm: all(implies(E in F(n), E in M) for E in stsets) = L.stop_events_in(fl)
+        vs: all({w for w in a if stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(k)} in F(k) for k in nat) = by(L.stop_value_events(F=F, T=stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))})), st)
+        e4: {w for w in a if stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(n)} in F(n) = vs
+        e5: {w for w in a if stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(n)} in M = by(auto, sm, e4)
+        rn: random_var(F(n), X(n)) = rx
+        sgn: sigma_algebra(F(n)) = L.filtration_sigma(fl)
+        c2: random_var(F(n), Fn[a, real](lambda w: real(hi))) = L.rv_const(sgn, c=real(hi))
+        e6: {w for w in a if X(n, w) == real(hi)} in F(n) = L.event_rv_eq(sgn, rn, c2)
+        e7: {w for w in a if X(n, w) == real(hi)} in M = by(auto, sm, e6)
+        both: {w for w in a if (stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi))} in M = L.event_and(sg, e5, e7)
+    gm: {w for w in a if any((stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat)} in M = L.event_ex(sg, both)
+    for n in nat:
+        for w in a:
+            z0: X(0, w) == 0 = h0
+            st0: all((X(Suc(k), w) == X(k, w) + 1) or (X(Suc(k), w) == X(k, w) - 1) for k in nat) = by(auto, hs)
+            for k in nat:
+                if k < stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w):
+                    lt: k < stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w)
+                    no: ~(w in {v for v in a if (X(k, v) == -real(lo)) or (X(k, v) == real(hi))}) = L.stop_hit_before(lt, E=lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))})
+                    mm: (w in {v for v in a if (X(k, v) == -real(lo)) or (X(k, v) == real(hi))}) == ((X(k, w) == -real(lo)) or (X(k, w) == real(hi))) = L.member_collect
+                    r: ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi)) = by(auto, no, mm)
+                imp: implies(k < stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) = auto
+            stay: all(implies(k < stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), ~(X(k, w) == -real(lo)) and ~(X(k, w) == real(hi))) for k in nat) = imp
+            wk = L.stop_walk_integer(z0, st0, plo, phi, stay, lo=lo, hi=hi, n=stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w))
+            ex: any(any((X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) == real(i) - real(j)) and (j <= i + lo) and (i <= j + hi) for j in nat) for i in nat) = wk
+            i, hi0 = choose(ex)
+            j, hj = choose(hi0)
+            xm: X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) == real(i) - real(j) = L.conjD1(hj)
+            jl: j <= i + lo = L.conjD1(L.conjD2(hj))
+            il: i <= j + hi = L.conjD2(L.conjD2(hj))
+            jr: real(j) <= real(i + lo) = by(L.real_of_nat_le, jl)
+            ir: real(i) <= real(j + hi) = by(L.real_of_nat_le, il)
+            s1: real(i) + real(lo) == real(i + lo) = L.real_of_nat_add
+            s2: real(j) + real(hi) == real(j + hi) = L.real_of_nat_add
+            u1: X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) <= real(hi) = linarith(xm, ir, s2)
+            u2: -real(lo) <= X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) = linarith(xm, jr, s1)
+            pl: real(0) <= real(lo) = linarith
+            ph: real(0) <= real(hi) = linarith
+            u3: -(real(lo) + real(hi)) <= X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) = linarith(u2, ph)
+            u4: X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) <= real(lo) + real(hi) = linarith(u1, pl)
+            both3: -(real(lo) + real(hi)) <= X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) and X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w) <= real(lo) + real(hi) = by(auto, u3, u4)
+            bnd: abs(X(stop_min(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}), n, w), w)) <= real(lo) + real(hi) = by(L.real_abs_bounds, both3)
+    for w in a:
+        for k in nat:
+            if ~(w in N):
+                out: ~(w in N)
+                if stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(k):
+                    tk: stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(k)
+                    mem: w in {v for v in a if (X(k, v) == -real(lo)) or (X(k, v) == real(hi))} = L.stop_hit_member(tk, E=lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))})
+                    mm: (w in {v for v in a if (X(k, v) == -real(lo)) or (X(k, v) == real(hi))}) == ((X(k, w) == -real(lo)) or (X(k, w) == real(hi))) = L.member_collect
+                    cases: (X(k, w) == -real(lo)) or (X(k, w) == real(hi)) = by(auto, mm, mem)
+                    gg: (w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) == any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat) = L.member_collect
+                    if X(k, w) == real(hi):
+                        y: X(k, w) == real(hi)
+                        p2: (stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(k)) and (X(k, w) == real(hi)) = by(auto, tk, y)
+                        e1: any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat) = by(p2, witness=k)
+                        inn: w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} = by(auto, gg, e1)
+                        a1: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == real(lo) + real(hi) = by(L.if_P1(inn))
+                        v0: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == X(k, w) = linarith(a1, y)
+                    else:
+                        ny: ~(X(k, w) == real(hi))
+                        xl: X(k, w) == -real(lo) = by(auto, cases, ny)
+                        if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat):
+                            e1: any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat)
+                            n0, hn0 = choose(e1)
+                            t0: stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, w) == at(n0) = L.conjD1(hn0)
+                            x0: X(n0, w) == real(hi) = L.conjD2(hn0)
+                            eqn: at(n0) == at(k) = by(auto, t0, tk)
+                            nk: n0 == k = L.stop_time_at_inject(eqn)
+                            x1: X(k, w) == real(hi) = by(nk, x0)
+                            bad: False = by(auto, ny, x1)
+                        ne: ~any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, w) == at(n)) and (X(n, w) == real(hi)) for n in nat) = auto
+                        nin: ~(w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) = by(auto, gg, ne)
+                        a1: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == real(0) = by(L.if_not_P1(nin))
+                        v0: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == X(k, w) = linarith(a1, xl)
+                    v0: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == X(k, w) = auto
+                v1: implies(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(k), ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == X(k, w)) = auto
+            v2: implies(~(w in N), implies(stop_hit(lambda m: {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}, w) == at(k), ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == X(k, w))) = auto
+    for w in a:
+        if ~(w in N):
+            out: ~(w in N)
+            ex: any((X(n, w) == -real(lo)) or (X(n, w) == real(hi)) for n in nat) = by(auto, leave, out)
+            m, hm = choose(ex)
+            mm: (w in {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}) == ((X(m, w) == -real(lo)) or (X(m, w) == real(hi))) = L.member_collect
+            inm: w in {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))} = by(auto, mm, hm)
+            mk: m <= m = linarith
+            pair: (m <= m) and (w in {v for v in a if (X(m, v) == -real(lo)) or (X(m, v) == real(hi))}) = by(auto, mk, inm)
+            ex2: any((i <= m) and (w in {v for v in a if (X(i, v) == -real(lo)) or (X(i, v) == real(hi))}) for i in nat) = by(pair, witness=m)
+            hb: (w in stopped_by(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}), m)) == any((i <= m) and (w in {v for v in a if (X(i, v) == -real(lo)) or (X(i, v) == real(hi))}) for i in nat) = L.stop_hit_by
+            sbm: w in stopped_by(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}), m) = by(auto, hb, ex2)
+            sb: (w in stopped_by(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}), m)) == stop_le(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w), at(m)) = L.stop_by_le
+            le: stop_le(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w), at(m)) = by(auto, sb, sbm)
+            xx: any(j <= m and stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w) == at(j) for j in nat) = by(L.stop_le_by(s=stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w), n=m), le)
+            j, hj = choose(xx)
+            tj: stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w) == at(j) = L.conjD2(hj)
+            fin1: any(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w) == at(k) for k in nat) = by(tj, witness=j)
+        fin: implies(~(w in N), any(stop_hit(lambda q: {v for v in a if (X(q, v) == -real(lo)) or (X(q, v) == real(hi))}, w) == at(k) for k in nat)) = auto
+    ind: random_var(M, lambda w: (real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) = L.rv_case(sg, gm, c=real(lo) + real(hi))
+    cst: random_var(M, Fn[a, real](lambda w: real(lo))) = L.rv_const(sg, c=real(lo))
+    rv: random_var(M, lambda w: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo)) = L.rv_sub(sg, ind, cst)
+    z00: has_expect(M, P, Fn[a, real](lambda w: real(0)), real(0)) = L.expect_const(pf)
+    for w in a:
+        e0: X(0, w) == 0 = h0
+        e1: real(0) == X(0, w) = by(auto, e0)
+    x0: has_expect(M, P, X(0), real(0)) = L.expect_same(z00, e1, p=real(0), q=real(0))
+    vv: has_expect(M, P, lambda w: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo), real(0)) = L.stop_bounded_limit(mg, st, nm, nz, fin, bnd, rv, v2, x0)
+    ih: has_expect(M, P, lambda w: 1 if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0), P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)})) = L.expect_indicator(pf, gm)
+    ik: has_expect(M, P, lambda w: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)), (real(lo) + real(hi)) * P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)})) = L.expect_scale(ih, c=real(lo) + real(hi))
+    cl: has_expect(M, P, Fn[a, real](lambda w: real(lo)), real(lo)) = L.expect_const(pf)
+    df: has_expect(M, P, lambda w: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo), (real(lo) + real(hi)) * P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) - real(lo)) = L.expect_sub(ik, cl)
+    for w in a:
+        if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}:
+            y: w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}
+            a1: (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == real(1) = by(L.if_P1(y))
+            a2: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == real(lo) + real(hi) = by(L.if_P1(y))
+            m1: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == (real(lo) + real(hi)) * real(1) = by(a1)
+            m2: (real(lo) + real(hi)) * real(1) == (real(lo) + real(hi)) = ring
+            m3: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) = by(auto, m1, m2, a2)
+            eq: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) = by(m3)
+        else:
+            ny: ~(w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)})
+            a1: (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == real(0) = by(L.if_not_P1(ny))
+            a2: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == real(0) = by(L.if_not_P1(ny))
+            m1: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == (real(lo) + real(hi)) * real(0) = by(a1)
+            m2: (real(lo) + real(hi)) * real(0) == real(0) = ring
+            m3: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) == ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) = by(auto, m1, m2, a2)
+            eq: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) = by(m3)
+        eq: (real(lo) + real(hi)) * (real(1) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) == ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo) = auto
+    ds: has_expect(M, P, lambda w: ((real(lo) + real(hi)) if w in {v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)} else real(0)) - real(lo), (real(lo) + real(hi)) * P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) - real(lo)) = L.expect_same(df, eq, p=(real(lo) + real(hi)) * P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) - real(lo), q=(real(lo) + real(hi)) * P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) - real(lo))
+    u: real(0) == (real(lo) + real(hi)) * P({v for v in a if any((stop_hit(lambda m: {u for u in a if (X(m, u) == -real(lo)) or (X(m, u) == real(hi))}, v) == at(n)) and (X(n, v) == real(hi)) for n in nat)}) - real(lo) = L.expect_unique(vv, ds)
+    return linarith(u)
+
