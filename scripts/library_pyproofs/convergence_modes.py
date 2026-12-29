@@ -2758,6 +2758,391 @@ def vitali_convergence_prob(M: Set[Set[a]], P: "'a set ⇒ real", X: "nat ⇒ 'a
     off: all(implies(~(w in Set[a].univ), X(n, w) == Z(w)) for w in a for n in nat) = auto(o)
     return vitali_convergence_ae(ms, un, hi, rz, off, hae)
 
+
+@theorem(theory='convergence_modes')
+def modes_prob_const(M: Set[Set[a]], P: "'a set ⇒ real", d: real):
+    "A nonnegative constant integrates to itself on a probability space."
+    hp, dp = given(prob_space(M, P), 0 <= d)
+    show(has_lebesgue_integral(M, P, lambda w: d, d))
+    pm = L.is_measure_prob_space(hp)
+    ms: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    un: Set[a].univ in M = L.conjD2(L.conjD1(pm))
+    p1: P(Set[a].univ) == 1 = L.conjD2(pm)
+    k0 = L.lebesgue_integral_indicator(ms, un, dp)
+    for w in a:
+        uw: w in Set[a].univ = L.member_univ
+        k1: (d if w in Set[a].univ else 0) == d = L.if_P1(uw)
+    k2a: d * 1 == d = ring
+    k2: d * P(Set[a].univ) == d = by(p1, k2a)
+    return L.lint_same(k0, k1, k2)
+
+
+@theorem(theory='convergence_modes')
+def modes_abs_square(x: real):
+    "The square of the size is the square."
+    show(abs(x) * abs(x) == x * x)
+    if 0 <= x:
+        p: 0 <= x
+        v: abs(x) == x = by(arith, p)
+        r: abs(x) * abs(x) == x * x = by(v)
+    else:
+        n: ~(0 <= x)
+        v: abs(x) == -x = by(arith, n)
+        s: (-x) * (-x) == x * x = ring
+        r: abs(x) * abs(x) == x * x = by(v, s)
+    return r
+
+
+@theorem(theory='convergence_modes')
+def modes_square_tail(x: real, c: real, e: real, k: real):
+    "Where a number is large, a multiple of its size is at most a multiple of its square."
+    c0, ep, cm = given(0 < c, 0 < e, c * e == k)
+    show(k * (abs(x) if c < abs(x) else 0) <= e * (x * x))
+    sq: 0 <= x * x = L.real_le_square
+    z: 0 <= e * (x * x) = L.real_le_mul(L.real_lt_imp_le(ep), sq)
+    if c < abs(x):
+        big: c < abs(x)
+        v: (abs(x) if c < abs(x) else 0) == abs(x) = L.if_P1(big)
+        ax: abs(x) * abs(x) == x * x = modes_abs_square(x=x)
+        le1: c * abs(x) <= abs(x) * abs(x) = by(arith, big, c0)
+        le2: c * abs(x) <= x * x = by(arith, le1, ax)
+        le3: e * (c * abs(x)) <= e * (x * x) = L.real_le_lmul(L.real_lt_imp_le(ep), le2)
+        e1: k * abs(x) == (c * e) * abs(x) = by(cm)
+        e2: (c * e) * abs(x) == e * (c * abs(x)) = ring
+        e0: k * (abs(x) if c < abs(x) else 0) == k * abs(x) = by(v)
+        p0: k * (abs(x) if c < abs(x) else 0) <= e * (x * x) = linarith(e0, e1, e2, le3)
+    else:
+        nb: ~(c < abs(x))
+        v: (abs(x) if c < abs(x) else 0) == 0 = L.if_not_P1(nb)
+        e0: k * (abs(x) if c < abs(x) else 0) == k * 0 = by(v)
+        e1: k * 0 == 0 = ring
+        p0: k * (abs(x) if c < abs(x) else 0) <= e * (x * x) = linarith(e0, e1, z)
+    return p0
+
+
+@theorem(theory='convergence_modes')
+def modes_square_fin(k: real, r: real, e: real, s: real, b: real):
+    "Cancel the factor in the tail bound of a square."
+    le, sb, ep = given((abs(b) + 1) * r <= e * s, s <= b, 0 < e)
+    show(r <= e)
+    bp: 0 <= abs(b) = L.real_abs_pos
+    bb: b <= abs(b) = by(arith)
+    s1: s <= abs(b) + 1 = linarith(sb, bb)
+    m1: e * s <= e * (abs(b) + 1) = L.real_le_lmul(L.real_lt_imp_le(ep), s1)
+    m2: (abs(b) + 1) * r <= (abs(b) + 1) * e = by(arith, le, m1)
+    k0: 0 < abs(b) + 1 = linarith(bp)
+    return by(arith, k0, m2)
+
+
+@theorem(theory='convergence_modes')
+def modes_ui_prob_back(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real"):
+    "On a probability space the usual tail condition gives uniform integrability."
+    hp, hi, ht = given(prob_space(M, P), all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx),
+        all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real))
+    show(uniformly_integrable(M, P, X))
+    pm = L.is_measure_prob_space(hp)
+    ms: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    sg = L.sigma_algebra_measurable_sets(ms)
+    one: 0 < real(1) = linarith
+    t0x: any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= 1) for i in idx for r in real) for t in real) = by(ht(1), one)
+    t0, ht0 = choose(t0x)
+    at0: 0 <= abs(t0) = L.real_abs_pos
+    for i in idx:
+        x1: any(has_lebesgue_integral(M, P, X(i), r) for r in real) = hi(i)
+        r0, h0 = choose(x1)
+        ab = L.lebesgue_integral_abs(h0)
+        s0, hs = choose(ab)
+        ha: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), s0) = L.conjD1(hs)
+        rv: random_var(measurable_sets(M), lambda w: abs(X(i, w))) = L.random_var_measurable_sets(ha)
+        for t in real:
+            am: {w for w in a if t < abs(X(i, w))} in measurable_sets(M) = L.rv_gt(sg, rv)
+            rs = L.lint_restrict(ha, am)
+            s3, h3 = choose(rs)
+            for w in a:
+                mw: (w in {w for w in a if t < abs(X(i, w))}) == (t < abs(X(i, w))) = L.member_collect
+                g1: (abs(X(i, w)) if w in {w for w in a if t < abs(X(i, w))} else 0) == (abs(X(i, w)) if t < abs(X(i, w)) else 0) = by(mw)
+            ss: s3 == s3 = L.eq_refl
+            h4: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, s3) = L.lint_same(h3, g1, ss)
+            tx: any(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r) for r in real) = by(h4, witness=s3)
+        txa: all(any(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r) for r in real) for t in real) = auto(tx)
+    ti: all(any(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r) for r in real) for i in idx for t in real) = auto(txa)
+    k = modes_prob_const(hp, at0)
+    for i in idx:
+        for r in real:
+            if has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r):
+                hr: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r)
+                x2: any(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t0 < abs(X(i, w)) else 0, s) for s in real) = by(ti(i, t0))
+                s1, hs1 = choose(x2)
+                le1: s1 <= 1 = by(ht0(i, s1), hs1)
+                sm = L.lebesgue_integral_add(k, hs1)
+                for w in a:
+                    z: 0 <= abs(X(i, w)) = L.real_abs_pos
+                    if t0 < abs(X(i, w)):
+                        big: t0 < abs(X(i, w))
+                        v: (abs(X(i, w)) if t0 < abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big)
+                        q0: abs(X(i, w)) <= abs(t0) + (abs(X(i, w)) if t0 < abs(X(i, w)) else 0) = linarith(v, at0)
+                    else:
+                        nb: ~(t0 < abs(X(i, w)))
+                        v: (abs(X(i, w)) if t0 < abs(X(i, w)) else 0) == 0 = L.if_not_P1(nb)
+                        le0: abs(X(i, w)) <= abs(t0) = by(arith, nb)
+                        q0: abs(X(i, w)) <= abs(t0) + (abs(X(i, w)) if t0 < abs(X(i, w)) else 0) = linarith(v, le0)
+                    pw: abs(X(i, w)) <= abs(t0) + (abs(X(i, w)) if t0 < abs(X(i, w)) else 0) = q0
+                le: r <= abs(t0) + s1 = L.lebesgue_integral_mono(hr, sm, pw)
+                rb: r <= abs(t0) + 1 = linarith(le, le1)
+            qb: implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= abs(t0) + 1) = auto(rb)
+    hbd: all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= abs(t0) + 1) for i in idx for r in real) = auto(qb)
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            tex: any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real) = by(ht(e), ep)
+            t1, ht1 = choose(tex)
+            at1: 0 <= abs(t1) = L.real_abs_pos
+            cp: 0 < abs(t1) + 1 = linarith(at1)
+            for i in idx:
+                x2: any(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t1 < abs(X(i, w)) else 0, s) for s in real) = by(ti(i, t1))
+                s1, hs1 = choose(x2)
+                le1: s1 <= e = by(ht1(i, s1), hs1)
+                for r in real:
+                    if has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0, r):
+                        hr: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0, r)
+                        for w in a:
+                            z: 0 <= abs(X(i, w)) = L.real_abs_pos
+                            if abs(t1) + 1 <= abs(X(i, w)):
+                                big: abs(t1) + 1 <= abs(X(i, w))
+                                big2: t1 < abs(X(i, w)) = by(arith, big)
+                                v1: (abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big)
+                                v2: (abs(X(i, w)) if t1 < abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big2)
+                                q0: (abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0) <= (abs(X(i, w)) if t1 < abs(X(i, w)) else 0) = linarith(v1, v2)
+                            else:
+                                nb: ~(abs(t1) + 1 <= abs(X(i, w)))
+                                v1: (abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0) == 0 = L.if_not_P1(nb)
+                                th = modes_part_nonneg(x=abs(X(i, w)), P=t1 < abs(X(i, w)))
+                                y0: 0 <= (abs(X(i, w)) if t1 < abs(X(i, w)) else 0) = by(th, z)
+                                q0: (abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0) <= (abs(X(i, w)) if t1 < abs(X(i, w)) else 0) = linarith(v1, y0)
+                            pw: (abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0) <= (abs(X(i, w)) if t1 < abs(X(i, w)) else 0) = q0
+                        le: r <= s1 = L.lebesgue_integral_mono(hr, hs1, pw)
+                        re: r <= e = linarith(le, le1)
+                    q1: implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0, r), r <= e) = auto(re)
+            a1: all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if abs(t1) + 1 <= abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) = auto(q1)
+            ex1: any((0 < c) and all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c <= abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for c in real) = by(L.conjI(cp, a1), witness=abs(t1) + 1)
+            ce: 0 <= e = linarith(ep)
+            ke = modes_prob_const(hp, ce)
+            for i in idx:
+                for r in real:
+                    if has_lebesgue_integral(M, P, lambda w: min(abs(X(i, w)), e), r):
+                        hm: has_lebesgue_integral(M, P, lambda w: min(abs(X(i, w)), e), r)
+                        for w in a:
+                            pw: min(abs(X(i, w)), e) <= e = by(arith)
+                        le: r <= e = L.lebesgue_integral_mono(hm, ke, pw)
+                    q2: implies(has_lebesgue_integral(M, P, lambda w: min(abs(X(i, w)), e), r), r <= e) = auto(le)
+            a2: all(implies(has_lebesgue_integral(M, P, lambda w: min(abs(X(i, w)), e), r), r <= e) for i in idx for r in real) = auto(q2)
+            ex2: any((0 < c) and all(implies(has_lebesgue_integral(M, P, lambda w: min(abs(X(i, w)), c), r), r <= e) for i in idx for r in real) for c in real) = by(L.conjI(ep, a2), witness=e)
+    tl: all(implies(0 < e, any((0 < c) and all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c <= abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for c in real)) for e in real) = auto(ex1)
+    mn: all(implies(0 < e, any((0 < c) and all(implies(has_lebesgue_integral(M, P, lambda w: min(abs(X(i, w)), c), r), r <= e) for i in idx for r in real) for c in real)) for e in real) = auto(ex2)
+    return modes_ui_of_min(ms, hi, hbd, tl, mn)
+
+
+@theorem(theory='convergence_modes')
+def modes_markov_small(c: real, d: real, x: real, s: real, b: real):
+    "A set with a small Markov bound is small."
+    c0, cm, le, sb = given(0 < c, c * d == abs(b) + 1, c * x <= s, s <= b)
+    show(x <= d)
+    bb: b <= abs(b) = by(arith)
+    m2: c * x <= c * d = by(arith, le, sb, bb, cm)
+    return by(arith, c0, m2)
+
+
+@theorem(theory='convergence_modes')
+def modes_ui_sets_back(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real", b: real):
+    "Integrable, bounded in L^1 and uniformly small on sets of small probability give uniform integrability."
+    hp, hi, hb, hs = given(prob_space(M, P), all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx),
+        all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real),
+        all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real))
+    show(uniformly_integrable(M, P, X))
+    pm = L.is_measure_prob_space(hp)
+    ms: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    un: Set[a].univ in M = L.conjD2(L.conjD1(pm))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            dx: any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real) = by(hs(e), ep)
+            d, hd = choose(dx)
+            dp: 0 < d = L.conjD1(hd)
+            dt = L.conjD2(hd)
+            bp: 0 <= abs(b) = L.real_abs_pos
+            b1: 0 < abs(b) + 1 = linarith(bp)
+            cp: 0 < (abs(b) + 1) / d = L.real_lt_div(b1, dp)
+            nz: ~(d == 0) = by(arith, dp)
+            cm: (abs(b) + 1) / d * d == abs(b) + 1 = L.real_div_rmul(nz)
+            for i in idx:
+                x1: any(has_lebesgue_integral(M, P, X(i), r) for r in real) = hi(i)
+                r0, h0 = choose(x1)
+                ab = L.lebesgue_integral_abs(h0)
+                s0, hs0 = choose(ab)
+                ha: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), s0) = L.conjD1(hs0)
+                sb: s0 <= b = by(hb(i, s0), ha)
+                mk = L.markov_inequality(ha, cp)
+                A0: {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} in M = L.conjD1(mk)
+                bd: (abs(b) + 1) / d * P({w for w in a if (abs(b) + 1) / d <= abs(X(i, w))}) <= s0 = L.conjD2(mk)
+                pa: P({w for w in a if (abs(b) + 1) / d <= abs(X(i, w))}) <= d = modes_markov_small(cp, cm, bd, sb)
+                for r in real:
+                    if has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0, r):
+                        hr: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0, r)
+                        si = modes_set_integral(ms, ha, A0)
+                        s2, h2 = choose(si)
+                        b2: s2 <= e = by(dt(i, {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))}, s2), A0, pa, h2)
+                        for w in a:
+                            z: 0 <= abs(X(i, w)) = L.real_abs_pos
+                            mw: (w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))}) == ((abs(b) + 1) / d <= abs(X(i, w))) = L.member_collect
+                            if (abs(b) + 1) / d < abs(X(i, w)):
+                                big: (abs(b) + 1) / d < abs(X(i, w))
+                                big2: (abs(b) + 1) / d <= abs(X(i, w)) = linarith(big)
+                                wa: w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} = by(mw, big2)
+                                v1: (abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big)
+                                v2: (abs(X(i, w)) if w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} else 0) == abs(X(i, w)) = L.if_P1(wa)
+                                q0: (abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0) <= (abs(X(i, w)) if w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} else 0) = linarith(v1, v2)
+                            else:
+                                nb: ~((abs(b) + 1) / d < abs(X(i, w)))
+                                v1: (abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0) == 0 = L.if_not_P1(nb)
+                                th = modes_part_nonneg(x=abs(X(i, w)), P=w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))})
+                                y0: 0 <= (abs(X(i, w)) if w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} else 0) = by(th, z)
+                                q0: (abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0) <= (abs(X(i, w)) if w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} else 0) = linarith(v1, y0)
+                            pw: (abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0) <= (abs(X(i, w)) if w in {w for w in a if (abs(b) + 1) / d <= abs(X(i, w))} else 0) = q0
+                        le: r <= s2 = L.lebesgue_integral_mono(hr, h2, pw)
+                        re: r <= e = linarith(le, b2)
+                    q1: implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0, r), r <= e) = auto(re)
+            a1: all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / d < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) = auto(q1)
+            ex1: any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real) = by(a1, witness=(abs(b) + 1) / d)
+    tl: all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real) = auto(ex1)
+    return modes_ui_prob_back(hp, hi, tl)
+
+
+@theorem(theory='convergence_modes')
+def uniformly_integrable_prob(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real"):
+    "On a probability space, uniform integrability is the usual condition: all the functions are integrable and their integrals over {a < |X i|} are uniformly small (Tao, Exercise 1.5.11)."
+    hp = given(prob_space(M, P))
+    show(uniformly_integrable(M, P, X) == (all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real)))
+    pm = L.is_measure_prob_space(hp)
+    ms: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    un: Set[a].univ in M = L.conjD2(L.conjD1(pm))
+    p1: P(Set[a].univ) == 1 = L.conjD2(pm)
+    sg = L.sigma_algebra_measurable_sets(ms)
+    if uniformly_integrable(M, P, X):
+        hu: uniformly_integrable(M, P, X)
+        pa = modes_ui_parts(hu)
+        hi: all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) = L.conjD1(pa)
+        p3 = L.conjD1(L.conjD2(L.conjD2(pa)))
+        for e in real:
+            if 0 < e:
+                ep: 0 < e
+                x3 = p3(e)
+                ex3: any((0 < c) and all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c <= abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for c in real) = by(x3, ep)
+                c, hc = choose(ex3)
+                ct = L.conjD2(hc)
+                for i in idx:
+                    x1: any(has_lebesgue_integral(M, P, X(i), r) for r in real) = hi(i)
+                    r0, h0 = choose(x1)
+                    ab = L.lebesgue_integral_abs(h0)
+                    s0, hs = choose(ab)
+                    ha: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), s0) = L.conjD1(hs)
+                    ti = modes_tail_integral(ha, c=c)
+                    t2, ht2 = choose(L.conjD1(ti))
+                    le2: t2 <= e = by(ct(i, t2), ht2)
+                    for r in real:
+                        if has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c < abs(X(i, w)) else 0, r):
+                            hr: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c < abs(X(i, w)) else 0, r)
+                            for w in a:
+                                z: 0 <= abs(X(i, w)) = L.real_abs_pos
+                                if c < abs(X(i, w)):
+                                    big: c < abs(X(i, w))
+                                    big2: c <= abs(X(i, w)) = linarith(big)
+                                    v1: (abs(X(i, w)) if c < abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big)
+                                    v2: (abs(X(i, w)) if c <= abs(X(i, w)) else 0) == abs(X(i, w)) = L.if_P1(big2)
+                                    q0: (abs(X(i, w)) if c < abs(X(i, w)) else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) = linarith(v1, v2)
+                                else:
+                                    nb: ~(c < abs(X(i, w)))
+                                    v1: (abs(X(i, w)) if c < abs(X(i, w)) else 0) == 0 = L.if_not_P1(nb)
+                                    th = modes_part_nonneg(x=abs(X(i, w)), P=c <= abs(X(i, w)))
+                                    y0: 0 <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) = by(th, z)
+                                    q0: (abs(X(i, w)) if c < abs(X(i, w)) else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) = linarith(v1, y0)
+                                pw: (abs(X(i, w)) if c < abs(X(i, w)) else 0) <= (abs(X(i, w)) if c <= abs(X(i, w)) else 0) = q0
+                            le: r <= t2 = L.lebesgue_integral_mono(hr, ht2, pw)
+                            re: r <= e = linarith(le, le2)
+                        q: implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c < abs(X(i, w)) else 0, r), r <= e) = auto(re)
+                al: all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if c < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) = auto(q)
+                ex: any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real) = by(al, witness=c)
+        tl: all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real) = auto(ex)
+        fw: all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real) = L.conjI(hi, tl)
+    f0: implies(uniformly_integrable(M, P, X), all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real)) = auto(fw)
+    if all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real):
+        hh: all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real)
+        bw: uniformly_integrable(M, P, X) = modes_ui_prob_back(hp, L.conjD1(hh), L.conjD2(hh))
+    b0: implies(all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real), uniformly_integrable(M, P, X)) = auto(bw)
+    return by(auto, f0, b0)
+
+
+@theorem(theory='convergence_modes')
+def uniformly_integrable_prob_sets(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real"):
+    "On a probability space, uniform integrability means integrable, bounded in L^1 and uniformly small integrals on sets of small probability (Tao, Exercise 1.5.11)."
+    hp = given(prob_space(M, P))
+    show(uniformly_integrable(M, P, X) == (all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and (any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) and all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real))))
+    pm = L.is_measure_prob_space(hp)
+    ms: is_measure(M, P) = L.conjD1(L.conjD1(pm))
+    if uniformly_integrable(M, P, X):
+        hu: uniformly_integrable(M, P, X)
+        pa = modes_ui_parts(hu)
+        hi: all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) = L.conjD1(pa)
+        hb: any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) = L.conjD1(L.conjD2(pa))
+        for e in real:
+            if 0 < e:
+                ep: 0 < e
+                x: any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real) = uniformly_integrable_small_sets(ms, hu, ep)
+        sm: all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real) = auto(x)
+        fw: all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and (any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) and all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real)) = L.conjI(hi, L.conjI(hb, sm))
+    f0: implies(uniformly_integrable(M, P, X), all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and (any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) and all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real))) = auto(fw)
+    if all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and (any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) and all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real)):
+        hh: all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and (any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) and all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real))
+        b, hb2 = choose(L.conjD1(L.conjD2(hh)))
+        bw: uniformly_integrable(M, P, X) = modes_ui_sets_back(hp, L.conjD1(hh), hb2, L.conjD2(L.conjD2(hh)))
+    b0: implies(all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx) and (any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)), r), r <= b) for i in idx for r in real) for b in real) and all(implies(0 < e, any((0 < d) and all(implies(A in M, implies(P(A) <= d, implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if w in A else 0, r), r <= e))) for i in idx for A in sets for r in real) for d in real)) for e in real)), uniformly_integrable(M, P, X)) = auto(bw)
+    return by(auto, f0, b0)
+
+
+@theorem(theory='convergence_modes')
+def uniformly_integrable_l2(M: Set[Set[a]], P: "'a set ⇒ real", X: "'i ⇒ 'a ⇒ real", b: real):
+    "A family that is bounded in L^2 of a probability space is uniformly integrable."
+    hp, hi, h2, hb = given(prob_space(M, P), all(any(has_lebesgue_integral(M, P, X(i), r) for r in real) for i in idx),
+        all(any(has_lebesgue_integral(M, P, lambda w: X(i, w) * X(i, w), r) for r in real) for i in idx),
+        all(implies(has_lebesgue_integral(M, P, lambda w: X(i, w) * X(i, w), r), r <= b) for i in idx for r in real))
+    show(uniformly_integrable(M, P, X))
+    for e in real:
+        if 0 < e:
+            ep: 0 < e
+            bp: 0 <= abs(b) = L.real_abs_pos
+            b1: 0 < abs(b) + 1 = linarith(bp)
+            c0: 0 < (abs(b) + 1) / e = L.real_lt_div(b1, ep)
+            nz: ~(e == 0) = by(arith, ep)
+            cm: (abs(b) + 1) / e * e == abs(b) + 1 = L.real_div_rmul(nz)
+            for i in idx:
+                x2: any(has_lebesgue_integral(M, P, lambda w: X(i, w) * X(i, w), r) for r in real) = h2(i)
+                s2, hs2 = choose(x2)
+                sb: s2 <= b = by(hb(i, s2), hs2)
+                for r in real:
+                    if has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / e < abs(X(i, w)) else 0, r):
+                        hr: has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / e < abs(X(i, w)) else 0, r)
+                        sc = L.lebesgue_integral_scale(hs2, c=e)
+                        inv = L.lebesgue_integral_scale(hr, c=(abs(b) + 1))
+                        for w in a:
+                            th = modes_square_tail(x=X(i, w), c=(abs(b) + 1) / e, e=e, k=abs(b) + 1)
+                            pw: (abs(b) + 1) * (abs(X(i, w)) if (abs(b) + 1) / e < abs(X(i, w)) else 0) <= e * (X(i, w) * X(i, w)) = by(th, c0, ep, cm)
+                        le: (abs(b) + 1) * r <= e * s2 = L.lebesgue_integral_mono(inv, sc, pw)
+                        re: r <= e = modes_square_fin(le, sb, ep)
+                    q: implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / e < abs(X(i, w)) else 0, r), r <= e) = auto(re)
+            al: all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if (abs(b) + 1) / e < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) = auto(q)
+            ex: any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real) = by(al, witness=(abs(b) + 1) / e)
+    tl: all(implies(0 < e, any(all(implies(has_lebesgue_integral(M, P, lambda w: abs(X(i, w)) if t < abs(X(i, w)) else 0, r), r <= e) for i in idx for r in real) for t in real)) for e in real) = auto(ex)
+    return modes_ui_prob_back(hp, hi, tl)
+
 NEW = [
     ('uniformly_integrable', {'name': 'modes_choice_bound', 'ty': 'thm', 'vars': {'N': 'nat ⇒ nat', 'r': 'nat ⇒ nat', 'k': 'nat'}, 'prop': 'r 0 = N 0 + 1 ⟶ (∀n. r (Suc n) = r n + (N (Suc n) + 1)) ⟶ N k ≤ r k'}),
     ('modes_choice_bound', {'name': 'modes_increasing_choice', 'ty': 'thm', 'vars': {'P': 'nat ⇒ nat ⇒ bool'}, 'prop': '(∀k. ∃N. ∀n. N ≤ n ⟶ P k n) ⟶ (∃r. ∀k. r k < r (Suc k) ∧ P k (r k))'}),
@@ -2817,4 +3202,14 @@ NEW = [
     ('l1_integrals_converge', {'name': 'scheffe_lemma', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'p': 'nat ⇒ real', 'z': 'real'}, 'prop': ['is_measure D m ', '⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ', '   ⟶ has_lebesgue_integral D m Z z ', '      ⟶ (∀n. ∀w. 0 ≤ X n w) ', '         ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '            ⟶ seq_lim p z ⟶ converges_in_l1 D m X Z']}),
     ('scheffe_lemma', {'name': 'vitali_convergence_ae', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real", 'E': "'a set"}, 'prop': ['is_measure D m ', '⟶ E ∈ D ', '   ⟶ (∀n. ∃s. has_lebesgue_integral D m (X n) s) ', '      ⟶ random_var (measurable_sets D) Z ', '         ⟶ (∀w. ∀n. ¬(w ∈ E) ⟶ X n w = Z w) ', '            ⟶ almost_everywhere D m (λw. seq_lim (λn. X n w) (Z w)) ', '               ⟶ (∃z. has_lebesgue_integral D m Z z) ∧ converges_in_l1 D m X Z ⟷ ', '                  uniformly_integrable D m X']}),
     ('vitali_convergence_ae', {'name': 'vitali_convergence_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ (∀n. ∃s. has_lebesgue_integral M P (X n) s) ', '   ⟶ random_var (measurable_sets M) Z ', '      ⟶ almost_everywhere M P (λw. seq_lim (λn. X n w) (Z w)) ', '         ⟶ (∃z. has_lebesgue_integral M P Z z) ∧ converges_in_l1 M P X Z ⟷ ', '            uniformly_integrable M P X']}),
+    ('vitali_convergence_prob', {'name': 'modes_prob_const', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'd': 'real'}, 'prop': 'prob_space M P ⟶ 0 ≤ d ⟶ has_lebesgue_integral M P (λw. d) d'}),
+    ('modes_prob_const', {'name': 'modes_abs_square', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'abs x * abs x = x * x'}),
+    ('modes_abs_square', {'name': 'modes_square_tail', 'ty': 'thm', 'vars': {'x': 'real', 'c': 'real', 'e': 'real', 'k': 'real'}, 'prop': '0 < c ⟶ 0 < e ⟶ c * e = k ⟶ k * (if c < abs x then abs x else 0) ≤ e * (x * x)'}),
+    ('modes_square_tail', {'name': 'modes_square_fin', 'ty': 'thm', 'vars': {'k': 'real', 'r': 'real', 'e': 'real', 's': 'real', 'b': 'real'}, 'prop': '(abs b + 1) * r ≤ e * s ⟶ s ≤ b ⟶ 0 < e ⟶ r ≤ e'}),
+    ('modes_square_fin', {'name': 'modes_ui_prob_back', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀e. 0 < e ', '         ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ', '                   ⟶ r ≤ e)) ', '      ⟶ uniformly_integrable M P X']}),
+    ('modes_ui_prob_back', {'name': 'modes_markov_small', 'ty': 'thm', 'vars': {'c': 'real', 'd': 'real', 'x': 'real', 's': 'real', 'b': 'real'}, 'prop': '0 < c ⟶ c * d = abs b + 1 ⟶ c * x ≤ s ⟶ s ≤ b ⟶ x ≤ d'}),
+    ('modes_markov_small', {'name': 'modes_ui_sets_back', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ', '      ⟶ (∀e. 0 < e ', '            ⟶ (∃d. 0 < d ∧ ', '                  (∀i. ∀A. ∀r. A ∈ M ', '                         ⟶ P A ≤ d ', '                            ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e))) ', '         ⟶ uniformly_integrable M P X']}),
+    ('modes_ui_sets_back', {'name': 'uniformly_integrable_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃t. ∀i. ∀r. has_lebesgue_integral M P (λw. if t < abs (X i w) then abs (X i w) else 0) r ', '                ⟶ r ≤ e))']}),
+    ('uniformly_integrable_prob', {'name': 'uniformly_integrable_prob_sets', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real"}, 'prop': ['prob_space M P ', '⟶ uniformly_integrable M P X ⟷ ', '   (∀i. ∃r. has_lebesgue_integral M P (X i) r) ∧ ', '   (∃b. ∀i. ∀r. has_lebesgue_integral M P (λw. abs (X i w)) r ⟶ r ≤ b) ∧ ', '   (∀e. 0 < e ', '      ⟶ (∃d. 0 < d ∧ ', '            (∀i. ∀A. ∀r. A ∈ M ', '                   ⟶ P A ≤ d ', '                      ⟶ has_lebesgue_integral M P (λw. if w ∈ A then abs (X i w) else 0) r ⟶ r ≤ e)))']}),
+    ('uniformly_integrable_prob_sets', {'name': 'uniformly_integrable_l2', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'i ⇒ 'a ⇒ real", 'b': 'real'}, 'prop': ['prob_space M P ', '⟶ (∀i. ∃r. has_lebesgue_integral M P (X i) r) ', '   ⟶ (∀i. ∃r. has_lebesgue_integral M P (λw. X i w * X i w) r) ', '      ⟶ (∀i. ∀r. has_lebesgue_integral M P (λw. X i w * X i w) r ⟶ r ≤ b) ', '         ⟶ uniformly_integrable M P X']}),
 ]
