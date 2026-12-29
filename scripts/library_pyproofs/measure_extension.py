@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from typing import TypeVar
-from holpy.kernel.type import TVar, TFun, RealType, NatType, TConst
+from holpy.kernel.type import TVar, TFun, RealType, NatType, BoolType, TConst
 from holpy.pyproof import *
 from holpy.pyproof.library import *
 from holpy.pyproof import Domain, register_domain
@@ -17,6 +17,7 @@ register_domain('setsqs')(lambda _c, _e: Domain(TFun(NatType, TFun(NatType, SET)
 register_domain('realsets')(lambda _c, _e: Domain(TConst('set', RealType)))
 register_domain('realsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', RealType))))
 register_domain('realseqs')(lambda _c, _e: Domain(TFun(NatType, RealType)))
+register_domain('natpreds')(lambda _c, _e: Domain(TFun(NatType, BoolType)))
 register_domain('setfams')(lambda _c, _e: Domain(TConst('set', SET)))
 
 
@@ -4395,6 +4396,237 @@ def extend_int_sum(F: Fn[real, real], l: Fn[nat, real], r: Fn[nat, real], n: nat
                     pa: psum(lambda i: (F(rf(i)) - F(lf(i))) + (F(rg(i)) - F(lg(i))), m) == psum(lambda i: F(rf(i)) - F(lf(i)), m) + psum(lambda i: F(rg(i)) - F(lg(i)), m) = L.psum_add
                     res2: psum(lambda i: F(r(i)) - F(l(i)), Suc(m)) <= F(y) - F(x) = linarith(sm, pc, pa, sf, sg)
                 res: psum(lambda i: F(r(i)) - F(l(i)), Suc(m)) <= F(y) - F(x) = auto
+
+@theorem(theory='measure_extension')
+def extend_psum_len(v: Fn[nat, real], n: nat, k: nat):
+    show(implies(all(0 <= v(i) for i in nat), psum(v, n) <= psum(v, n + k)))
+    match k:
+        case 0:
+            if all(0 <= v(i) for i in nat):
+                h: all(0 <= v(i) for i in nat)
+                z0: n + 0 == n = linarith
+                r0: psum(v, n + 0) == psum(v, n) == psum(v, n) = by(z0, L.eq_refl)
+                r: psum(v, n) <= psum(v, n + 0) = linarith(r0)
+        case Suc(j):
+            ih = extend_psum_len(v, n, j)
+            sk: n + Suc(j) == Suc(n + j) = linarith
+            if all(0 <= v(i) for i in nat):
+                h: all(0 <= v(i) for i in nat)
+                prev: psum(v, n) <= psum(v, n + j) = by(ih, h)
+                s1: psum(v, Suc(n + j)) == psum(v, n + j) + v(n + j) = L.psum_def_2
+                nn: 0 <= v(n + j) = h
+                s2: psum(v, n + Suc(j)) == psum(v, Suc(n + j)) == psum(v, Suc(n + j)) = by(sk, L.eq_refl)
+                r1: psum(v, n) <= psum(v, n + Suc(j)) = linarith(prev, s1, nn, s2)
+
+
+@theorem(theory='measure_extension')
+def extend_int_cover(F: Fn[real, real], l: Fn[nat, real], r: Fn[nat, real], x: real, y: real, B: real):
+    "Finitely many of countably many open intervals that cover a closed interval carry its increase."
+    mono, xy, le, cov, bd = given(all(implies(u <= v, F(u) <= F(v)) for u in real for v in real), x <= y, all(l(i) <= r(i) for i in nat), all(implies((x <= t) & (t <= y), any((l(i) < t) & (t < r(i)) for i in nat)) for t in real), all(psum(lambda i: F(r(i)) - F(l(i)), n) <= B for n in nat))
+    show(F(y) - F(x) <= B)
+
+    def c(i: nat):
+        return F(r(i)) - F(l(i))
+
+    for i in nat:
+        li: l(i) <= r(i) = le
+        m1 = mono(l(i), r(i))
+        fle: F(l(i)) <= F(r(i)) = by(m1, li)
+        cn: 0 <= F(r(i)) - F(l(i)) = linarith(fle)
+    for s in real:
+        if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds):
+            hp: (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)
+            e1: any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = L.conjD2(hp)
+            U, hU = choose(e1)
+            N, hN = choose(hU)
+            fs: F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N) = L.conjD2(hN)
+            for i in nat:
+                ci: 0 <= F(r(i)) - F(l(i)) = cn
+                if U(i):
+                    u1: U(i)
+                    t1: ((F(r(i)) - F(l(i))) if U(i) else real(0)) == F(r(i)) - F(l(i)) = L.if_P1(u1)
+                    b1: ((F(r(i)) - F(l(i))) if U(i) else real(0)) <= F(r(i)) - F(l(i)) = linarith(t1)
+                else:
+                    u2: ~U(i)
+                    t2: ((F(r(i)) - F(l(i))) if U(i) else real(0)) == real(0) = L.if_not_P1(u2)
+                    b2: ((F(r(i)) - F(l(i))) if U(i) else real(0)) <= F(r(i)) - F(l(i)) = linarith(t2, ci)
+                tle: ((F(r(i)) - F(l(i))) if U(i) else real(0)) <= F(r(i)) - F(l(i)) = auto
+            pm: psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N) <= psum(lambda i: F(r(i)) - F(l(i)), N) = L.psum_mono(tle)
+            pb: psum(lambda i: F(r(i)) - F(l(i)), N) <= B = bd
+            res: F(s) - F(x) <= B = linarith(fs, pm, pb)
+        bnd: implies((x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds), F(s) - F(x) <= B) = auto
+    if ~(F(y) - F(x) <= B):
+        neg: ~(F(y) - F(x) <= B)
+        for t in real:
+            mt: (t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) == ((x <= t) & any(any(all(implies(U(i), r(i) <= t) for i in nat) & (F(t) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)) = L.member_collect
+            if t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}:
+                tS: t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}
+                pt: (x <= t) & any(any(all(implies(U(i), r(i) <= t) for i in nat) & (F(t) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = by(mt, tS)
+                b0 = bnd(t)
+                fb: F(t) - F(x) <= B = by(b0, pt)
+                if y <= t:
+                    yt: y <= t
+                    mm = mono(y, t)
+                    fy: F(y) <= F(t) = by(mm, yt)
+                    bad: False = linarith(fy, fb, neg)
+                nyt: ~(y <= t) = by(auto, bad)
+                lty: t <= y = linarith(nyt)
+            ub0: implies(t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}, t <= y) = auto
+        ub: all(implies(t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}, t <= y) for t in real) = ub0
+
+        def U0(i: nat):
+            return ~(i == i)
+
+        for i in nat:
+            if U0(i):
+                u0: U0(i)
+                bad0: False = by(auto, u0)
+                f0a: r(i) <= x = by(auto, bad0)
+            f0: implies(U0(i), r(i) <= x) = auto
+        s0: psum(lambda i: (F(r(i)) - F(l(i))) if U0(i) else real(0), 0) == 0 = L.psum_def_1
+        x0: F(x) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U0(i) else real(0), 0) = linarith(s0)
+        x1 = L.conjI(f0, x0)
+        x2: any(all(implies(U0(i), r(i) <= x) for i in nat) & (F(x) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U0(i) else real(0), N)) for N in nat) = by(x1, witness=0)
+        x3: any(any(all(implies(U(i), r(i) <= x) for i in nat) & (F(x) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = by(x2, witness=U0)
+        xx: x <= x = linarith
+        x4: (x <= x) & any(any(all(implies(U(i), r(i) <= x) for i in nat) & (F(x) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = L.conjI(xx, x3)
+        mx: (x in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) == ((x <= x) & any(any(all(implies(U(i), r(i) <= x) for i in nat) & (F(x) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)) = L.member_collect
+        xS: x in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)} = by(mx, x4)
+        if {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)} == Set[real]():
+            es: {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)} == Set[real]()
+            x5: x in Set[real]() = by(es, xS)
+            em: ~(x in Set[real]()) = L.member_empty
+            bad2: False = by(auto, x5, em)
+        ne2: ~({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)} == Set[real]()) = by(auto, bad2)
+        xx2: x <= x = linarith
+        lo: x <= sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) = L.real_le_sup(xS, xx2, ub)
+        hi: sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) <= y = L.real_sup_le(ne2, ub)
+        cz: (x <= sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)})) & (sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) <= y) = L.conjI(lo, hi)
+        cv1 = cov(sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}))
+        cv: any((l(i) < sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)})) & (sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) < r(i)) for i in nat) = by(cv1, cz)
+        m, hm = choose(cv)
+        lm: l(m) < sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) = L.conjD1(hm)
+        rm: sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) < r(m) = L.conjD2(hm)
+        if ~any((t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) & (l(m) < t) for t in real):
+            nn: ~any((t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) & (l(m) < t) for t in real)
+            for t in real:
+                if t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}:
+                    tS2: t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}
+                    if l(m) < t:
+                        lt1: l(m) < t
+                        ex1: (t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) & (l(m) < t) = L.conjI(tS2, lt1)
+                        ex2: any((t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) & (l(m) < t) for t in real) = by(ex1, witness=t)
+                        bad3: False = by(auto, ex2, nn)
+                    nl1: ~(l(m) < t) = by(auto, bad3)
+                    le1: t <= l(m) = linarith(nl1)
+                le2: implies(t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}, t <= l(m)) = auto
+            al: all(implies(t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}, t <= l(m)) for t in real) = le2
+            sle: sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) <= l(m) = L.real_sup_le(ne2, al)
+            bad4: False = linarith(sle, lm)
+        got: any((t in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) & (l(m) < t) for t in real) = by(auto, bad4)
+        s, hs = choose(got)
+        sS: s in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)} = L.conjD1(hs)
+        ls: l(m) < s = L.conjD2(hs)
+        ms: (s in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) == ((x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)) = L.member_collect
+        ps: (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = by(ms, sS)
+        e2: any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = L.conjD2(ps)
+        U, hU = choose(e2)
+        N, hN = choose(hU)
+        ur: all(implies(U(i), r(i) <= s) for i in nat) = L.conjD1(hN)
+        fs: F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N) = L.conjD2(hN)
+        ss: s <= s = linarith
+        sz: s <= sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) = L.real_le_sup(sS, ss, ub)
+        if U(m):
+            um: U(m)
+            u3 = ur(m)
+            rs: r(m) <= s = by(u3, um)
+            bad5: False = linarith(rs, sz, rm)
+        num: ~U(m) = by(auto, bad5)
+
+        def U1(i: nat):
+            return U(i) | (i == m)
+
+        def t0(i: nat):
+            return (F(r(i)) - F(l(i))) if U(i) else real(0)
+
+        def t1(i: nat):
+            return (F(r(i)) - F(l(i))) if U1(i) else real(0)
+
+        for i in nat:
+            ci: 0 <= F(r(i)) - F(l(i)) = cn
+            if i == m:
+                im: i == m
+                n1: ~U(i) = by(auto, im, num)
+                a1: (F(r(i)) - F(l(i)) if U(i) else real(0)) == 0 = L.if_not_P1(n1)
+                o1: U(i) | (i == m) = by(auto, im)
+                a2: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == F(r(i)) - F(l(i)) = L.if_P1(o1)
+                a3: ((F(r(m)) - F(l(m))) if i == m else real(0)) == (F(r(m)) - F(l(m))) = L.if_P1(im)
+                fr: F(r(i)) == F(r(m)) == F(r(m)) = by(im, L.eq_refl)
+                fl: F(l(i)) == F(l(m)) == F(l(m)) = by(im, L.eq_refl)
+                p1: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == (F(r(i)) - F(l(i)) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)) = linarith(a1, a2, a3, fr, fl)
+            else:
+                imn: ~(i == m)
+                a4: ((F(r(m)) - F(l(m))) if i == m else real(0)) == 0 = L.if_not_P1(imn)
+                if U(i):
+                    u4: U(i)
+                    a5: (F(r(i)) - F(l(i)) if U(i) else real(0)) == F(r(i)) - F(l(i)) = L.if_P1(u4)
+                    o2: U(i) | (i == m) = by(auto, u4)
+                    a6: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == F(r(i)) - F(l(i)) = L.if_P1(o2)
+                    p2: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == (F(r(i)) - F(l(i)) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)) = linarith(a4, a5, a6)
+                else:
+                    u5: ~U(i)
+                    a7: (F(r(i)) - F(l(i)) if U(i) else real(0)) == 0 = L.if_not_P1(u5)
+                    o3: ~(U(i) | (i == m)) = by(auto, u5, imn)
+                    a8: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == 0 = L.if_not_P1(o3)
+                    p3: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == (F(r(i)) - F(l(i)) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)) = linarith(a4, a7, a8)
+                p4: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == (F(r(i)) - F(l(i)) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)) = auto
+            pw: (F(r(i)) - F(l(i)) if U1(i) else real(0)) == (F(r(i)) - F(l(i)) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)) = auto
+            if U(i):
+                u9: U(i)
+                e9: (F(r(i)) - F(l(i)) if U(i) else real(0)) == F(r(i)) - F(l(i)) = L.if_P1(u9)
+                g9: 0 <= (F(r(i)) - F(l(i)) if U(i) else real(0)) = linarith(e9, ci)
+            else:
+                u10: ~U(i)
+                e10: (F(r(i)) - F(l(i)) if U(i) else real(0)) == 0 = L.if_not_P1(u10)
+                g10: 0 <= (F(r(i)) - F(l(i)) if U(i) else real(0)) = linarith(e10)
+            ge: 0 <= (F(r(i)) - F(l(i)) if U(i) else real(0)) = auto
+        pc: psum(lambda i: (F(r(i)) - F(l(i))) if U1(i) else real(0), (N + Suc(m))) == psum(lambda i: ((F(r(i)) - F(l(i))) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)), (N + Suc(m))) = L.psum_cong(pw)
+        pa: psum(lambda i: ((F(r(i)) - F(l(i))) if U(i) else real(0)) + ((F(r(m)) - F(l(m))) if i == m else real(0)), (N + Suc(m))) == psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), (N + Suc(m))) + psum(lambda j: (F(r(m)) - F(l(m))) if j == m else real(0), (N + Suc(m))) = L.psum_add
+        pp: psum(lambda j: (F(r(m)) - F(l(m))) if j == m else real(0), (N + Suc(m))) == ((F(r(m)) - F(l(m))) if m < (N + Suc(m)) else real(0)) = extend_psum_point((F(r(m)) - F(l(m))), m, (N + Suc(m)))
+        mM: m < (N + Suc(m)) = linarith
+        pq: ((F(r(m)) - F(l(m))) if m < (N + Suc(m)) else real(0)) == (F(r(m)) - F(l(m))) = L.if_P1(mM)
+        pl = extend_psum_len(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N, Suc(m))
+        plen: psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), (N + Suc(m))) = by(pl, ge)
+        ms2 = mono(l(m), s)
+        lss: l(m) <= s = linarith(ls)
+        fl2: F(l(m)) <= F(s) = by(ms2, lss)
+        big: F(r(m)) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U1(i) else real(0), (N + Suc(m))) = linarith(fs, fl2, pc, pa, pp, pq, plen)
+        for i in nat:
+            if U1(i):
+                o4: U(i) | (i == m) = auto
+                if U(i):
+                    u6: U(i)
+                    u7 = ur(i)
+                    rs2: r(i) <= s = by(u7, u6)
+                    g1: r(i) <= r(m) = linarith(rs2, sz, rm)
+                else:
+                    u8: ~U(i)
+                    im2: i == m = by(auto, o4, u8)
+                    ri: r(i) == r(m) == r(m) = by(im2, L.eq_refl)
+                    g2: r(i) <= r(m) = linarith(ri)
+                g3: r(i) <= r(m) = auto
+            f1: implies(U1(i), r(i) <= r(m)) = auto
+        y1 = L.conjI(f1, big)
+        y2: any(all(implies(U1(i), r(i) <= r(m)) for i in nat) & (F(r(m)) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U1(i) else real(0), K)) for K in nat) = by(y1, witness=(N + Suc(m)))
+        y3: any(any(all(implies(U(i), r(i) <= r(m)) for i in nat) & (F(r(m)) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = by(y2, witness=U1)
+        xr: x <= r(m) = linarith(lo, rm)
+        y4: (x <= r(m)) & any(any(all(implies(U(i), r(i) <= r(m)) for i in nat) & (F(r(m)) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds) = L.conjI(xr, y3)
+        mr: (r(m) in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) == ((x <= r(m)) & any(any(all(implies(U(i), r(i) <= r(m)) for i in nat) & (F(r(m)) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)) = L.member_collect
+        rS: r(m) in {s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)} = by(mr, y4)
+        rr: r(m) <= r(m) = linarith
+        rz: r(m) <= sup({s for s in real if (x <= s) & any(any(all(implies(U(i), r(i) <= s) for i in nat) & (F(s) - F(x) <= psum(lambda i: (F(r(i)) - F(l(i))) if U(i) else real(0), N)) for N in nat) for U in natpreds)}) = L.real_le_sup(rS, rr, ub)
+        bad6: False = linarith(rz, rm)
+    return by(auto, bad6)
 
 
 # The statements of the theorems above, each stored after the one before it.
