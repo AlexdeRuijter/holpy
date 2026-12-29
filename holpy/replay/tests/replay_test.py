@@ -210,7 +210,7 @@ class ExportTest(unittest.TestCase):
                                     encoding="utf-8", check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("((x + y) = (y + x))    for x :: nat, y :: nat", result.stdout)
-            self.assertIn("definition (3)", result.stdout)
+            self.assertIn("It uses 3 rules of definitions", result.stdout)
             self.assertNotIn("unproved", result.stdout)
 
             # only what the theorem needs is in it
@@ -230,6 +230,16 @@ class ExportTest(unittest.TestCase):
 
             again = self.run_replay("export", "nat.add_comm", "-o", "out", cwd=tmp)
             self.assertEqual(again.returncode, 2)
+
+    def test_a_type_definition(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            made = self.run_replay("export", "rat.rat_abs_rep", "topology.topology_abs_rep",
+                                   "-o", "out", cwd=tmp)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            text = (Path(tmp) / "out" / "proof.txt").read_text(encoding="utf-8")
+            self.assertRegex(text, r"(?m)^qed rat/inhabited \d+$")
+            self.assertRegex(text, r"(?m)^typedef \d+ \d+ \d+ rat/inhabited$")
+            self.assertRegex(text, r"(?m)^typedef \d+ \d+ \d+ topology/inhabited$")
 
     def test_whole_theories(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

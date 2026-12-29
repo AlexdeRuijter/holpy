@@ -12,8 +12,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
   that also has the checker: one Python file that imports only the standard library and shares no
   code with holpy. `python -m holpy.replay library` checks whole theories this way. All 4,720 stored
-  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. See
-  `docs/replay.md`.
+  proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. The
+  checker also checks the form of every definition and makes its rules itself, so that a definition
+  cannot add a contradiction, also through overloaded constants. See `docs/replay.md`.
 - **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.
