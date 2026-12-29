@@ -8,6 +8,45 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **The gamma function facts are proved** (library, `realgamma`). The 15 statements that had no
+  proof have pyproof proofs from the imported limit and reflection formula: the Euler-Mascheroni
+  limit, the recurrence, values at the naturals and poles, the pole limits, the Weierstrass and
+  sine products, both Wallis products, log-convexity, the Bohr-Mollerup uniqueness theorem and
+  Euler's integral over [0, 1]. No new import and no statement changed;
+  `euler_original_real_integrable` moved after the import its proof uses.
+- **More derivative and integral facts are proved** (library, `realderivative` and `realintegral`).
+  41 statements about derivatives, differentiability and intervals, and 37 about the integral
+  that had no proof have pyproof proofs, among them measurability of bounded open and compact
+  sets, integrability on any subinterval, integrals over finite unions and continuous additive
+  functions being linear. The fourteen facts that only the old theory `integral` had (splitting
+  at a point, difference of sets, translation) are proved in `realintegral`. No statement
+  changed; a few theorems moved after the lemmas their proofs use.
+  `real_indefinite_integral_continuous`, for any integrable function, is proved from one new HOL
+  Light import, `REAL_INDEFINITE_INTEGRAL_CONTINUOUS`.
+- **Convexity, means and logarithm facts are proved** (library). All 39 statements of
+  `realseries` on convex functions that had no proof, and 49 of `transcendentals`: convexity of
+  exp, -log and real powers, AM-GM, Young and Hölder, log-convexity, the arctangent formulas
+  for pi, and the four exp and log rewrite rules the integral checker applies. All are in
+  pyproof, with no new import. `real_convex_lower_real_interval` was false as stated (for
+  `b < a` the interval is empty but the segment is not) and now takes `x` in
+  `real_closed_interval a b`. `exp_log_inv` and `exp_log_pow` are reworded without
+  `of_nat` at type `nat`, with the same meaning. Some statements moved after the lemmas their
+  proofs use.
+- **Five theorems imported from HOL Light** (library): dominated convergence and integration by
+  parts for absolutely integrable functions (`realintegral`), and that `gamma` is the limit of
+  Gauss's product, its reflection formula and Euler's original integral for it (`realgamma`).
+  They were stored without a proof.
+- **The rules of proof replay are proved** (library, `smt` and `sat`). The 153 rules that replay
+  of Z3 proofs and the SAT encoding apply had no proof or a proof with a gap. All are proved now,
+  in pyproof, without an import of their own.
+- **The rules of the integral checker are proved.** `holpy.integral` applies 68 derivative,
+  differentiability, continuity and integration rules of `realderivative`, `transcendentals` and
+  `realintegral` that were stored without a proof. All now have pyproof proofs. So do the
+  derivative and differentiability of real powers (`has_real_derivative_rpow`,
+  `has_real_derivative_rpow_right`, `real_differentiable_at_rpow`,
+  `real_differentiable_at_rpow_right`), and seven helpers are new, among them
+  `has_real_derivative_cot`, `has_real_derivative_sec` and `has_real_derivative_csc`.
+  No statement changed; four moved after the lemmas their proofs use.
 - **Nets are defined** (library, `metric`). `net`, `within`, `eventually`, `sequentially`,
   `netlimit`, `at_infinity` and `atreal` were types and constants without a meaning in HolPy.
   They are now defined as HOL Light does: a net is a family of sets closed under intersection
@@ -154,6 +193,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `by(z3)` could do them in one step. See `docs/z3.md`.
 - **`scripts/replace_z3.py`** replaces the `z3` steps in stored proofs by kernel steps, for the
   library or for theory files elsewhere (`--dir`).
+- **Limits, series and continuity proved** (library, `realanalysis`, `metric`). 91 statements
+  that had no proof are proved: limits of sequences and series, convergent and alternating
+  series, Cauchy products, Abel's limit theorem, continuity, uniform continuity, compactness
+  and Dini's theorem. No new import. Some statements moved later in their file, unchanged, so
+  that their proofs can cite what they need.
 
 ### Changed
 
@@ -195,6 +239,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   replays without `z3-solver`.
 
 ### Fixed
+
+- `real_continuous_on_cases` and `real_continuous_on_cases_open` were false: they asked `f`, not
+  `g`, to be continuous on the second set. They now say what HOL Light's theorems say.
 
 - **17 wrong rules on calculus corrected** (library: `realseries`, `transcendentals`,
   `realintegral`). None of them had a proof: 15 are false, and
@@ -285,6 +332,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   accepted, and `of_nat n` for a bound `n` became one fixed real number, so
   `∃x::real. ∀n::nat. of_nat n ≤ x` was. A quotient of two number terms, as in `1 / (3 * 1)`,
   was rounded to a float. All three are translated exactly now.
+
+### Removed
+
+- **The theory `integral`** (library). It stated 135 facts about an undefined integral, almost all
+  without a proof, and only `realanalysis` imported it. `realintegral` has the same facts about
+  `has_real_integral`; six of the old ones were false for `b < a`. `indicator` moved to
+  `realintegral`. Three statements of `realanalysis` about the undefined net `at` are gone too:
+  `reallim_within_le`, `reallim_within` and `reallim_at`; use the versions with `atreal`.
+- **The theory `verit`** (library). It held 145 rules for replaying proofs of the veriT solver, 139
+  of them without a proof. The code that replays such proofs is not part of this distribution, so
+  nothing used them. Replay of Z3 proofs uses `smt`.
 
 ## [0.4.0] - 2026-12-25
 

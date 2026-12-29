@@ -95,20 +95,6 @@
   "statement_sha256": "64f1c2827862866e880064c2f937601b331e56820d59cf40cb08205cb8bdd840",
   "target_sha256": "d8e841f02f6d8b6263af18eea98710daf9db6ac37365c99051ffd61aa0e1d9bd"
  },
- "integral.indicator_def": {
-  "context": "analysis",
-  "from": [],
-  "obligations": [
-   "integral.indicator_def",
-   "logic_base.if_P",
-   "logic_base.if_not_P"
-  ],
-  "result": "proved",
-  "script_sha256": "9cda37f37a8440b31c65df4ebfe310e6e762d65df96d8d9ea4a3db01e0c20b13",
-  "source": "hol_light",
-  "statement_sha256": "a1ae650c4063c2a55fb7815df125d62903b1b166d940f72e0c5d43ca3a0e4757",
-  "target_sha256": "35c4c6bb039d6482be3842b205cc8e687087e48641ebf29c3c3d769923bf584e"
- },
  "iterate.iterate_def": {
   "name": "iterate",
   "obligations": [
@@ -835,19 +821,6 @@
   "source": "hol_light",
   "statement_sha256": "b3ae89cbb55dad045e9c334f734aac5b31a05711adb0e79429e4b49094ccc760",
   "target_sha256": "bd1555474aae357bf57ab81c538edec6bcbd5905d900d17ee569cdda41936948"
- },
- "metric.real_compact_interval": {
-  "context": "analysis",
-  "name": "REAL_COMPACT_INTERVAL",
-  "obligations": [
-   "metric.real_compact_def",
-   "misc.real_closed_interval_def"
-  ],
-  "result": "proved",
-  "script_sha256": "bd3eaee9575e788ffe94493b64186578a7164f751f1c4bf6558704671fc74bc2",
-  "source": "hol_light",
-  "statement_sha256": "f2a112371095dc2d26c773f24273d033741ef1a7f8da293a8ba316d6d99c7956",
-  "target_sha256": "75cb126416cd516ab32271d7ceb9cbbbf5c8fa40884848c9d26a31d4b7bf713b"
  },
  "metric.real_open_def": {
   "context": "analysis",
@@ -1994,26 +1967,6 @@
   "source": "hol_light",
   "statement_sha256": "c3b49e5d8b67996a7d4f92cc1f9dff3c6ce73bbd60056d23fa4b9a41a6cbcec6",
   "target_sha256": "039c89476b484512966d276a7f5a0c9aeae8006142ed273a8b8eaafd10097664"
- },
- "realanalysis.real_continuous_attains_inf_conj": {
-  "context": "analysis",
-  "name": "REAL_CONTINUOUS_ATTAINS_INF",
-  "obligations": [
-   "logic_base.conjD1",
-   "logic_base.conjD2",
-   "logic_base.conjI",
-   "logic_base.exE",
-   "logic_base.exI",
-   "logic_base.negE",
-   "logic_base.negI",
-   "metric.real_compact_def",
-   "realanalysis.real_continuous_on_def"
-  ],
-  "result": "proved",
-  "script_sha256": "e4697b1b644029f4e438d81b7df3ba64d90cc8126c7dbf51858b1cac6855dc0f",
-  "source": "hol_light",
-  "statement_sha256": "dcd24412e9e2623fa430c4bd76824279c51aa7da88fbfbeab3c44055c40dadce",
-  "target_sha256": "146472775d913d36417f69570bd90d51c44b3324e3b02ee77e9055cea83809aa"
  },
  "realanalysis.real_continuous_const": {
   "context": "analysis",
@@ -3180,6 +3133,43 @@
   "statement_sha256": "6c6947f29c1c856e354594fc0a21e0763b3b373cc7a994b9312f8f4b5dfa5e13",
   "target_sha256": "0697921ef5f81b5a1e3561a88686dbbd2c3c2198b0000d097a83dd36043124b4"
  },
+ "realgamma.euler_original_has_real_integral_gamma": {
+  "context": "gamma",
+  "name": "EULER_ORIGINAL_HAS_REAL_INTEGRAL_GAMMA",
+  "obligations": [
+   "misc.real_closed_interval_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realgamma.gamma_def",
+   "transcendentals.log_def",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "0b8a13217ee894503abf009ae727264379a6b7c1e3bf754343e91c54c9abaaeb",
+  "source": "hol_light",
+  "statement_sha256": "868fd03a2b5099291777ec98e8c09df3bbe6f5aa2fc2373bb6f58a29564eb42d",
+  "target_sha256": "5af33209516175fd52af6032b6cdfb72f897006c5a80318dc7a851307e3ebaaa"
+ },
+ "realgamma.gamma": {
+  "context": "gamma",
+  "name": "GAMMA",
+  "obligations": [
+   "iterate.nat_interval_def",
+   "metric.sequentially_def",
+   "nat.fact_def_1",
+   "nat.fact_def_2",
+   "products.product_def",
+   "real.real_divide_def",
+   "realanalysis.tendsto_real_def",
+   "realgamma.gamma_def",
+   "transcendentals.real_real_power_def"
+  ],
+  "result": "proved",
+  "script_sha256": "82e5c96d57b453246ba8e84058885bd948254ceab84436a155a749a695c1c8da",
+  "source": "hol_light",
+  "statement_sha256": "c6625402c8825e5834bbe5104abbd60a51d941ae8e4d978f1385690ce798f2d9",
+  "target_sha256": "a41b1da13488784560263c32f7efaf73238e89458e4188c0b3ae99fc7cc54e2c"
+ },
  "realgamma.gamma_def": {
   "context": "gamma",
   "from": [
@@ -3253,6 +3243,25 @@
   "statement_sha256": "87aa71790cc998ce1eeab5ab4d55b547f265f77f26457ecb8dbbd24931c30b36",
   "target_sha256": "05de5223292216755cb6f2201bf2e7e39d93441bda807720bd39fb7cbaf2e33e"
  },
+ "realgamma.gamma_reflection": {
+  "context": "gamma",
+  "name": "GAMMA_REFLECTION",
+  "obligations": [
+   "real.real_divide_def",
+   "real.real_minus_def",
+   "realgamma.gamma_def",
+   "transcendentals.has_real_derivative_cos",
+   "transcendentals.has_real_derivative_sin",
+   "transcendentals.pi_works",
+   "transcendentals.real_cos_0",
+   "transcendentals.real_sin_0"
+  ],
+  "result": "proved",
+  "script_sha256": "9515a4459fedfe3b8ec0f22edc8112a1aca719f90933b83643cd26a7d267a175",
+  "source": "hol_light",
+  "statement_sha256": "0f8fd080578e11cb4cf849085c4facecc252661d9e17968e0637a1fa539360e3",
+  "target_sha256": "c930a2d0181481b3fd980f3ff42e94a7449a8d3f59a8a65161bfc5b287af5320"
+ },
  "realgamma.real_differentiable_atreal_recip_gamma": {
   "context": "gamma",
   "name": "REAL_DIFFERENTIABLE_ATREAL_RECIP_GAMMA",
@@ -3267,6 +3276,24 @@
   "source": "hol_light",
   "statement_sha256": "424f27cdf84bdc9c4713854ff6fdf7fcb8f6fecdd5c4e676714f869f3101497d",
   "target_sha256": "24c220afa7a8f0d8d13ba96bde9a169532dd25c3a4707204df7eaf7451129a23"
+ },
+ "realintegral.absolute_real_integration_by_parts_conj": {
+  "context": "analysis",
+  "name": "ABSOLUTE_REAL_INTEGRATION_BY_PARTS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "misc.real_closed_interval_def",
+   "real.real_minus_def",
+   "realintegral.absolutely_real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "114d108e73a88507ee1104b67b80a48d2207ce7a04b7e017ac9855811b4db135",
+  "source": "hol_light",
+  "statement_sha256": "610854550f40d94090ad93ea1924a55311da1d0d7d2e836bd4eb5c4671595579",
+  "target_sha256": "f375653c1bf2e35001f6de551f7806ac35d4790e68511e29ad56a9dc5a363eee"
  },
  "realintegral.absolutely_real_integrable_add_conj": {
   "context": "analysis",
@@ -3800,6 +3827,20 @@
   "statement_sha256": "6b06f0f5d3f64efb80940d5d4a2508401660a619e526a34321a1d9620ba6d1e7",
   "target_sha256": "50497fa1d537054bde309eb6442c61c3f909ba5cf3a29a8e3552cb69f411a32d"
  },
+ "realintegral.indicator_def": {
+  "context": "analysis",
+  "from": [],
+  "obligations": [
+   "logic_base.if_P",
+   "logic_base.if_not_P",
+   "realintegral.indicator_def"
+  ],
+  "result": "proved",
+  "script_sha256": "c76bfea2ab6f771b852092f082ac57492aa425efb45efdadc17d74c2c3887c37",
+  "source": "hol_light",
+  "statement_sha256": "a1ae650c4063c2a55fb7815df125d62903b1b166d940f72e0c5d43ca3a0e4757",
+  "target_sha256": "35c4c6bb039d6482be3842b205cc8e687087e48641ebf29c3c3d769923bf584e"
+ },
  "realintegral.real_beppo_levi_monotone_convergence_increasing_conj": {
   "context": "analysis",
   "name": "REAL_BEPPO_LEVI_MONOTONE_CONVERGENCE_INCREASING",
@@ -3828,6 +3869,25 @@
   "source": "hol_light",
   "statement_sha256": "88cc60dcd49b5dec599b14bf751a705d803df6b81511cd3043b1b18c267330ca",
   "target_sha256": "229be40dbbf56918ae94f34cf306ffd9a43741accfcbc686c12781994091df17"
+ },
+ "realintegral.real_dominated_convergence_conj": {
+  "context": "analysis",
+  "name": "REAL_DOMINATED_CONVERGENCE",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "metric.sequentially_def",
+   "real.real_abs_def",
+   "realanalysis.tendsto_real_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "5e4e38159ed51816cf507a990ba18794b278eabdb4da40f111d3c90ecd4a83e8",
+  "source": "hol_light",
+  "statement_sha256": "97df84b22d1c1d1f8249d0b34b47e6f9ee80b8fa32ab5da7439dcc93f87942ad",
+  "target_sha256": "2593034092bdf3814ec4b9dbeb9623233d590440828179e70605bb01afe047f4"
  },
  "realintegral.real_fundamental_theorem_of_calculus_conj": {
   "context": "analysis",
@@ -3870,6 +3930,28 @@
   "source": "hol_light",
   "statement_sha256": "54ff5a28d9dd27201bcb0998792fa1acbe6f9756fe1be68233f1c3f398ae14fb",
   "target_sha256": "6981da8c4fdabc1bb7fdba90048012506c7bfa98d7ad26318c1e53949185ed02"
+ },
+ "realintegral.real_indefinite_integral_continuous_conj": {
+  "context": "analysis",
+  "name": "REAL_INDEFINITE_INTEGRAL_CONTINUOUS",
+  "obligations": [
+   "logic_base.conjD1",
+   "logic_base.conjD2",
+   "logic_base.conjI",
+   "logic_base.exE",
+   "logic_base.exI",
+   "misc.real_closed_interval_def",
+   "real.real_abs_def",
+   "real.real_less_def",
+   "real.real_minus_def",
+   "realintegral.real_integrable_on_def",
+   "realintegral.real_integral_def"
+  ],
+  "result": "proved",
+  "script_sha256": "9c6430d4b78a1cddf7d087245f44e5289b91b8b8ca33667c77cbcfdddf79a3bb",
+  "source": "hol_light",
+  "statement_sha256": "308b1bf7f7a455b3768eff0d6412e829b1e6eeb34280b2a4399814811631a734",
+  "target_sha256": "cf0874d2cab0913004f9507ed8b92f994a25e7de16470ecc19ca7ff3fb515389"
  },
  "realintegral.real_integrable_continuous": {
   "context": "analysis",

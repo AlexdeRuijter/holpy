@@ -105,10 +105,6 @@
     "source": "hol_light",
     "name": "REAL_LE_TOTAL"
   },
-  "metric.real_compact_interval": {
-    "source": "hol_light",
-    "name": "REAL_COMPACT_INTERVAL"
-  },
   "real.real_eq_inv2": {
     "source": "hol_light",
     "name": "REAL_EQ_INV2"
@@ -281,6 +277,10 @@
     "source": "hol_light",
     "name": "REALLIM_1_OVER_N"
   },
+  "realintegral.real_indefinite_integral_continuous_conj": {
+    "source": "hol_light",
+    "name": "REAL_INDEFINITE_INTEGRAL_CONTINUOUS"
+  },
   "realintegral.has_real_integral_is_0": {
     "source": "hol_light",
     "name": "HAS_REAL_INTEGRAL_IS_0"
@@ -348,10 +348,6 @@
   "realanalysis.real_continuous_add_conj": {
     "source": "hol_light",
     "name": "REAL_CONTINUOUS_ADD"
-  },
-  "realanalysis.real_continuous_attains_inf_conj": {
-    "source": "hol_light",
-    "name": "REAL_CONTINUOUS_ATTAINS_INF"
   },
   "realanalysis.real_continuous_mul_conj": {
     "source": "hol_light",
@@ -597,5 +593,25 @@
   "realgamma.euler_has_real_integral_gamma": {
     "source": "hol_light",
     "name": "EULER_HAS_REAL_INTEGRAL_GAMMA"
+  },
+  "realintegral.real_dominated_convergence_conj": {
+    "source": "hol_light",
+    "name": "REAL_DOMINATED_CONVERGENCE"
+  },
+  "realintegral.absolute_real_integration_by_parts_conj": {
+    "source": "hol_light",
+    "name": "ABSOLUTE_REAL_INTEGRATION_BY_PARTS"
+  },
+  "realgamma.gamma": {
+    "source": "hol_light",
+    "name": "GAMMA"
+  },
+  "realgamma.gamma_reflection": {
+    "source": "hol_light",
+    "name": "GAMMA_REFLECTION"
+  },
+  "realgamma.euler_original_has_real_integral_gamma": {
+    "source": "hol_light",
+    "name": "EULER_ORIGINAL_HAS_REAL_INTEGRAL_GAMMA"
   }
 }
