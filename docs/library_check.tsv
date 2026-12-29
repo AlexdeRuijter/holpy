@@ -5072,97 +5072,118 @@ convergence_theorems	sigma_finite_increasing	ok		is_measure D m ⟶ sigma_finite
 convergence_theorems	sigma_finite_disjoint	ok		is_measure D m ⟶ sigma_finite D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ∧ (∀w. ∃n. w ∈ S n))	976		0.46	
 convergence_theorems	sigma_finite_measurable_union	ok		is_measure D m ⟶ sigma_finite D ⟶ A ∈ measurable_sets D ⟶ (∃S. (∀n::nat. S n ∈ D) ∧ (∀w. w ∈ A ⟷ (∃n. w ∈ S n)))	210		0.06	
 measure_extension	extend_outer_empty	ok		is_outer_measure H u ⟶ ∅ ∈ H ∧ u ∅ = 0	18		0.03	
+measure_extension	extend_outer_empty	ok		is_outer_measure H u ⟶ ∅ ∈ H ∧ u ∅ = 0	18		0.02	
 measure_extension	extend_outer_nonneg	ok		is_outer_measure H u ⟶ A ∈ H ⟶ 0 ≤ u A	15		0.02	
 measure_extension	extend_outer_sub	ok		is_outer_measure H u ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ B ∈ H ⟶ A ∈ H ∧ u A ≤ u B	26		0.03	
-measure_extension	extend_outer_count	ok		is_outer_measure H u ⟶ (∀n. S n ∈ H) ⟶ (∀k. psum (λn. u (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ H ∧ u C ≤ b	169		0.09	
-measure_extension	extend_outer_two	ok		is_outer_measure H u ⟶ A ∈ H ⟶ B ∈ H ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ H ∧ u C ≤ u A + u B	921		0.23	
+measure_extension	extend_outer_count	ok		is_outer_measure H u ⟶ (∀n. S n ∈ H) ⟶ (∀k. psum (λn. u (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ H ∧ u C ≤ b	169		0.08	
+measure_extension	extend_outer_two	ok		is_outer_measure H u ⟶ A ∈ H ⟶ B ∈ H ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ C ∈ H ∧ u C ≤ u A + u B	921		0.24	
 measure_extension	extend_car_member	ok		E ∈ caratheodory_sets H u ⟷ (∀A. A ∈ H ⟶ u A = u (A ∩ E) + u (diff A E))	25		0.01	
 measure_extension	extend_car_cut	ok		E ∈ caratheodory_sets H u ⟶ A ∈ H ⟶ u A = u (A ∩ E) + u (diff A E)	6		0.00	
-measure_extension	extend_car_pieces	ok		is_outer_measure H u ⟶ A ∈ H ⟶ (A ∩ E ∈ H ∧ diff A E ∈ H) ∧ u A ≤ u (A ∩ E) + u (diff A E)	345		0.11	
+measure_extension	extend_car_pieces	ok		is_outer_measure H u ⟶ A ∈ H ⟶ (A ∩ E ∈ H ∧ diff A E ∈ H) ∧ u A ≤ u (A ∩ E) + u (diff A E)	345		0.42	
 measure_extension	extend_car_intro	ok		is_outer_measure H u ⟶ (∀A. A ∈ H ⟶ u (A ∩ E) + u (diff A E) ≤ u A) ⟶ E ∈ caratheodory_sets H u	121		0.03	
-measure_extension	extend_car_compl	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ (∀w. w ∈ F ⟷ ¬(w ∈ E)) ⟶ F ∈ caratheodory_sets H u	516		0.48	
+measure_extension	extend_car_compl	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ (∀w. w ∈ F ⟷ ¬(w ∈ E)) ⟶ F ∈ caratheodory_sets H u	516		0.15	
 measure_extension	extend_car_union	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ F ∈ caratheodory_sets H u ⟶ (∀w. w ∈ G ⟷ w ∈ E ∨ w ∈ F) ⟶ G ∈ caratheodory_sets H u	926		0.35	
 measure_extension	extend_car_univ	ok		is_outer_measure H u ⟶ univ ∈ caratheodory_sets H u	297		0.08	
 measure_extension	extend_car_empty	ok		is_outer_measure H u ⟶ ∅ ∈ caratheodory_sets H u	90		0.03	
 measure_extension	extend_car_inter	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ F ∈ caratheodory_sets H u ⟶ (∀w. w ∈ G ⟷ w ∈ E ∧ w ∈ F) ⟶ G ∈ caratheodory_sets H u	439		0.21	
 measure_extension	extend_car_diff	ok		is_outer_measure H u ⟶ E ∈ caratheodory_sets H u ⟶ F ∈ caratheodory_sets H u ⟶ (∀w. w ∈ G ⟷ w ∈ E ∧ ¬(w ∈ F)) ⟶ G ∈ caratheodory_sets H u	228		0.09	
-measure_extension	extend_car_finite	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ caratheodory_sets H u ∧ (∀A. A ∈ H ⟶ u (A ∩ {w. ∃k. k < n ∧ w ∈ S k}) = psum (λk. u (A ∩ S k)) n)	1822		1.31	
+measure_extension	extend_car_finite	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ caratheodory_sets H u ∧ (∀A. A ∈ H ⟶ u (A ∩ {w. ∃k. k < n ∧ w ∈ S k}) = psum (λk. u (A ∩ S k)) n)	1822		1.26	
 measure_extension	extend_car_below	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ {w. ∃k. k < n ∧ w ∈ S k} ∈ caratheodory_sets H u	542		0.24	
 measure_extension	extend_car_disjoint	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ caratheodory_sets H u	953		0.32	
-measure_extension	extend_car_countable	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ caratheodory_sets H u	624		0.22	
-measure_extension	extend_car_complete	ok		is_outer_measure H u ⟶ A ∈ H ⟶ u A = 0 ⟶ A ∈ caratheodory_sets H u	207		0.06	
+measure_extension	extend_car_countable	ok		is_outer_measure H u ⟶ (∀k. S k ∈ caratheodory_sets H u) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ caratheodory_sets H u	624		0.23	
+measure_extension	extend_car_complete	ok		is_outer_measure H u ⟶ A ∈ H ⟶ u A = 0 ⟶ A ∈ caratheodory_sets H u	207		0.40	
 measure_extension	extend_car_sigma	ok		is_outer_measure H u ⟶ sigma_algebra (caratheodory_sets H u)	159		0.05	
-measure_extension	extend_lim_increasing	ok		(∀n. v n ≤ v (Suc n)) ⟶ (∀n. v n ≤ b) ⟶ (∀c. (∀n. v n ≤ c) ⟶ b ≤ c) ⟶ seq_lim v b	746		0.44	
-measure_extension	caratheodory_measure	ok		is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)	1171		0.56	
-measure_extension	extend_walk_step	ok		pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) ∧ pair_snd (extend_walk (Suc n)) = pair_snd (extend_walk n) + 1 ∨ pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) + 1 ∧ pair_snd (extend_walk (Suc n)) = 0	1031		0.17	
-measure_extension	extend_walk_less	ok		pair_fst (extend_walk n) + pair_snd (extend_walk n) < pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∨ pair_fst (extend_walk n) + pair_snd (extend_walk n) = pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∧ pair_snd (extend_walk n) < pair_snd (extend_walk (Suc (n + k)))	2200		0.99	
+measure_extension	extend_lim_increasing	ok		(∀n. v n ≤ v (Suc n)) ⟶ (∀n. v n ≤ b) ⟶ (∀c. (∀n. v n ≤ c) ⟶ b ≤ c) ⟶ seq_lim v b	746		0.11	
+measure_extension	caratheodory_measure	ok		is_outer_measure H u ⟶ (sigma_algebra (caratheodory_sets H u) ∧ measure_on (caratheodory_sets H u) (H ∩ caratheodory_sets H u) u) ∧ (∀A. A ∈ H ∧ u A = 0 ⟶ A ∈ caratheodory_sets H u)	1171		0.55	
+measure_extension	extend_walk_step	ok		pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) ∧ pair_snd (extend_walk (Suc n)) = pair_snd (extend_walk n) + 1 ∨ pair_fst (extend_walk (Suc n)) + pair_snd (extend_walk (Suc n)) = pair_fst (extend_walk n) + pair_snd (extend_walk n) + 1 ∧ pair_snd (extend_walk (Suc n)) = 0	1031		0.18	
+measure_extension	extend_walk_less	ok		pair_fst (extend_walk n) + pair_snd (extend_walk n) < pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∨ pair_fst (extend_walk n) + pair_snd (extend_walk n) = pair_fst (extend_walk (Suc (n + k))) + pair_snd (extend_walk (Suc (n + k))) ∧ pair_snd (extend_walk n) < pair_snd (extend_walk (Suc (n + k)))	2200		0.98	
 measure_extension	extend_walk_apart	ok		i < j ⟶ pair_fst (extend_walk i) = pair_fst (extend_walk j) ⟶ pair_snd (extend_walk i) = pair_snd (extend_walk j) ⟶ false	1171		0.23	
 measure_extension	extend_walk_inj	ok		pair_fst (extend_walk m) = pair_fst (extend_walk n) ⟶ pair_snd (extend_walk m) = pair_snd (extend_walk n) ⟶ m = n	661		0.09	
 measure_extension	extend_walk_row	ok		(∃n. pair_fst (extend_walk n) = s ∧ pair_snd (extend_walk n) = 0) ⟶ j ≤ s ⟶ (∃n. pair_fst (extend_walk n) = s - j ∧ pair_snd (extend_walk n) = j)	1854		0.39	
-measure_extension	extend_walk_start	ok		∃n. pair_fst (extend_walk n) = s ∧ pair_snd (extend_walk n) = 0	1098		0.17	
+measure_extension	extend_walk_start	ok		∃n. pair_fst (extend_walk n) = s ∧ pair_snd (extend_walk n) = 0	1098		0.16	
 measure_extension	extend_walk_surj	ok		j ≤ s ⟶ (∃n. pair_fst (extend_walk n) = s - j ∧ pair_snd (extend_walk n) = j)	8		0.00	
 measure_extension	extend_psum_point	ok		psum (λj. if j = q then c else 0) n = (if q < n then c else 0)	1496		0.21	
 measure_extension	extend_index_bound	ok		∃M. ∀k. k < n ⟶ f k < M ∧ g k < M	1187		0.16	
 measure_extension	extend_double_step	ok		(∀m. ∀n. f m = f n ∧ g m = g n ⟶ m = n) ⟶ (∀k. k < N ⟶ f k < M ∧ g k < M) ⟶ psum (λn. v (f n) (g n)) N = psum (λi. psum (λj. if ∃n. n < N ∧ f n = i ∧ g n = j then v i j else 0) M) M	2905		0.72	
 measure_extension	extend_double_le	ok		(∀i. ∀j. 0 ≤ v i j) ⟶ (∀i. ∀k. psum (λj. v i j) k ≤ r i) ⟶ (∀k. psum (λi. r i) k ≤ B) ⟶ psum (λn. v (pair_fst (extend_walk n)) (pair_snd (extend_walk n))) N ≤ B	415		0.11	
-measure_extension	extend_semi_parts	ok		is_semiring R ⟶ ∅ ∈ R ∧ (∀A. ∀B. A ∈ R ∧ B ∈ R ⟶ A ∩ B ∈ R)	32		0.03	
+measure_extension	extend_semi_parts	ok		is_semiring R ⟶ ∅ ∈ R ∧ (∀A. ∀B. A ∈ R ∧ B ∈ R ⟶ A ∩ B ∈ R)	32		0.02	
 measure_extension	extend_fdu_intro	ok		(∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀w. w ∈ A ⟷ (∃i. w ∈ T i)) ⟶ extend_fdu R A	50		0.04	
 measure_extension	extend_fdu_elim	ok		extend_fdu R A ⟶ (∃T. ∃n::nat. (∀i. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∀i. n ≤ i ⟶ T i = ∅) ∧ (∀w. w ∈ A ⟷ (∃i. w ∈ T i)))	5		0.01	
 measure_extension	extend_fdu_empty	ok		is_semiring R ⟶ extend_fdu R ∅	216		0.06	
-measure_extension	extend_fdu_single	ok		is_semiring R ⟶ A ∈ R ⟶ extend_fdu R A	806		0.54	
-measure_extension	extend_fdu_union	ok		extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ extend_fdu R C	2389		1.05	
-measure_extension	extend_fdu_unionn	ok		is_semiring R ⟶ (∀k. extend_fdu R (E k)) ⟶ (∀i. ∀j. ∀w. w ∈ E i ∧ w ∈ E j ⟶ i = j) ⟶ extend_fdu R ({w. ∃k. k < n ∧ w ∈ E k})	761		0.32	
-measure_extension	extend_fdu_inter_set	ok		is_semiring R ⟶ extend_fdu R A ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	692		0.66	
-measure_extension	extend_fdu_inter	ok		is_semiring R ⟶ extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	690		0.35	
+measure_extension	extend_fdu_single	ok		is_semiring R ⟶ A ∈ R ⟶ extend_fdu R A	806		0.52	
+measure_extension	extend_fdu_union	ok		extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. ¬(w ∈ A ∧ w ∈ B)) ⟶ (∀w. w ∈ C ⟷ w ∈ A ∨ w ∈ B) ⟶ extend_fdu R C	2389		1.03	
+measure_extension	extend_fdu_unionn	ok		is_semiring R ⟶ (∀k. extend_fdu R (E k)) ⟶ (∀i. ∀j. ∀w. w ∈ E i ∧ w ∈ E j ⟶ i = j) ⟶ extend_fdu R ({w. ∃k. k < n ∧ w ∈ E k})	761		0.30	
+measure_extension	extend_fdu_inter_set	ok		is_semiring R ⟶ extend_fdu R A ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	692		0.65	
+measure_extension	extend_fdu_inter	ok		is_semiring R ⟶ extend_fdu R A ⟶ extend_fdu R B ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ w ∈ B) ⟶ extend_fdu R C	690		0.33	
 measure_extension	extend_fdu_diff_pair	ok		is_semiring R ⟶ A ∈ R ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ ¬(w ∈ B)) ⟶ extend_fdu R C	659		0.28	
 measure_extension	extend_fdu_diff_set	ok		is_semiring R ⟶ extend_fdu R A ⟶ B ∈ R ⟶ (∀w. w ∈ C ⟷ w ∈ A ∧ ¬(w ∈ B)) ⟶ extend_fdu R C	692		0.35	
-measure_extension	extend_fdu_minus	ok		is_semiring R ⟶ extend_fdu R A ⟶ (∀k. S k ∈ R) ⟶ extend_fdu R ({w. w ∈ A ∧ ¬(∃k. k < n ∧ w ∈ S k)})	644		0.70	
+measure_extension	extend_fdu_minus	ok		is_semiring R ⟶ extend_fdu R A ⟶ (∀k. S k ∈ R) ⟶ extend_fdu R ({w. w ∈ A ∧ ¬(∃k. k < n ∧ w ∈ S k)})	644		0.69	
 measure_extension	extend_fdu_cover	ok		is_semiring R ⟶ (∀k. S k ∈ R) ⟶ extend_fdu R ({w. ∃k. k < n ∧ w ∈ S k})	1079		0.46	
 measure_extension	extend_pre_parts	ok		is_premeasure R p ⟶ is_semiring R ∧ p ∅ = 0 ∧ (∀A. A ∈ R ⟶ 0 ≤ p A)	28		0.03	
 measure_extension	extend_psum_stable	ok		(∀i. m ≤ i ⟶ v i = 0) ⟶ psum v (m + k) = psum v m	699		0.09	
 measure_extension	extend_pre_finite	ok		is_premeasure R p ⟶ (∀k. S k ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ S i ∧ w ∈ S j ⟶ i = j) ⟶ (∀i. m ≤ i ⟶ S i = ∅) ⟶ U ∈ R ⟶ (∀w. w ∈ U ⟷ (∃i. w ∈ S i)) ⟶ p U = psum (λk. p (S k)) m	536		0.16	
-measure_extension	extend_pre_sub	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ A) ⟶ psum (λi. p (T i)) k ≤ p A	3488		1.51	
+measure_extension	extend_pre_sub	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ A) ⟶ psum (λi. p (T i)) k ≤ p A	3488		1.53	
 measure_extension	extend_pre_mono	ok		is_premeasure R p ⟶ A ∈ R ⟶ B ∈ R ⟶ (∀w. w ∈ A ⟶ w ∈ B) ⟶ p A ≤ p B	807		0.15	
-measure_extension	extend_pre_layer	ok		is_semiring R ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ A ∧ w ∈ S n ∧ ¬(∃k. k < n ∧ w ∈ S k)))	449		0.35	
-measure_extension	extend_pre_subadd	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λi. p (S i)) k ≤ b) ⟶ p A ≤ b	1653		1.17	
+measure_extension	extend_pre_layer	ok		is_semiring R ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ A ∧ w ∈ S n ∧ ¬(∃k. k < n ∧ w ∈ S k)))	449		0.37	
+measure_extension	extend_pre_subadd	ok		is_premeasure R p ⟶ A ∈ R ⟶ (∀k. S k ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λi. p (S i)) k ≤ b) ⟶ p A ≤ b	1653		0.79	
 measure_extension	extend_lim_above	ok		(∀k. v k ≤ v (Suc k)) ⟶ seq_lim v l ⟶ v n ≤ l	634		0.08	
 measure_extension	extend_cover_member	ok		cover_sum R p A s ⟷ (∃S. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ seq_lim (psum (λn. p (S n))) s)	3		0.00	
 measure_extension	extend_outer_sets_member	ok		A ∈ outer_sets R p ⟷ (∃s. cover_sum R p A s)	25		0.01	
 measure_extension	extend_cover_bounds	ok		is_premeasure R p ⟶ cover_sum R p A s ⟶ (∃S. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ (∀k. psum (λn. p (S n)) k ≤ s)) ∧ 0 ≤ s	216		0.07	
-measure_extension	extend_cover_le	ok		is_premeasure R p ⟶ (∀n. S n ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λn. p (S n)) k ≤ b) ⟶ A ∈ outer_sets R p ∧ outer_value R p A ≤ b	353		0.11	
+measure_extension	extend_cover_le	ok		is_premeasure R p ⟶ (∀n. S n ∈ R) ⟶ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ⟶ (∀k. psum (λn. p (S n)) k ≤ b) ⟶ A ∈ outer_sets R p ∧ outer_value R p A ≤ b	353		0.44	
 measure_extension	extend_outer_ge	ok		A ∈ outer_sets R p ⟶ (∀s. cover_sum R p A s ⟶ c ≤ s) ⟶ c ≤ outer_value R p A	163		0.05	
 measure_extension	extend_outer_approx	ok		is_premeasure R p ⟶ A ∈ outer_sets R p ⟶ 0 < e ⟶ (∃S. (∀n. S n ∈ R) ∧ (∀w. w ∈ A ⟶ (∃n. w ∈ S n)) ∧ (∀k. psum (λn. p (S n)) k ≤ outer_value R p A + e))	278		0.12	
 measure_extension	extend_outer_countable	ok		is_premeasure R p ⟶ (∀n. S n ∈ outer_sets R p) ⟶ (∀k. psum (λn. outer_value R p (S n)) k ≤ b) ⟶ (∀w. w ∈ C ⟷ (∃n. w ∈ S n)) ⟶ C ∈ outer_sets R p ∧ outer_value R p C ≤ b	1818		0.44	
-measure_extension	is_outer_measure_outer_value	ok		is_premeasure R p ⟶ is_outer_measure (outer_sets R p) (outer_value R p)	535		0.20	
-measure_extension	extend_outer_agrees	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ outer_sets R p ∧ outer_value R p A = p A	1541		0.26	
+measure_extension	is_outer_measure_outer_value	ok		is_premeasure R p ⟶ is_outer_measure (outer_sets R p) (outer_value R p)	535		0.19	
+measure_extension	extend_outer_agrees	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ outer_sets R p ∧ outer_value R p A = p A	1541		0.28	
 measure_extension	extend_psum_cons	ok		psum (λi. if i = 0 then x else v (i - 1)) (Suc n) = x + psum v n	999		0.17	
-measure_extension	extend_pre_split	ok		is_premeasure R p ⟶ B ∈ R ⟶ C ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ B ∧ ¬(w ∈ C)) ⟶ (∀w. w ∈ A ⟷ w ∈ B ∧ w ∈ C) ⟶ p A + psum (λi. p (T i)) k ≤ p B	1970		0.50	
-measure_extension	extend_outer_pieces	ok		is_semiring R ⟶ B ∈ R ⟶ A ∈ R ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ B ∧ ¬(w ∈ A)))	257		0.55	
-measure_extension	extend_outer_cuts	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p)	2434		0.76	
-measure_extension	premeasure_extension	ok		is_premeasure R p ⟶ (∀A. A ∈ R ⟶ A ∈ extension_sets R p ∧ outer_value R p A = p A) ∧ is_measure (extension_sets R p) (outer_value R p) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p))	147		0.09	
+measure_extension	extend_pre_split	ok		is_premeasure R p ⟶ B ∈ R ⟶ C ∈ R ⟶ (∀i. T i ∈ R) ⟶ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ⟶ (∀i. n ≤ i ⟶ T i = ∅) ⟶ (∀i. ∀w. w ∈ T i ⟶ w ∈ B ∧ ¬(w ∈ C)) ⟶ (∀w. w ∈ A ⟷ w ∈ B ∧ w ∈ C) ⟶ p A + psum (λi. p (T i)) k ≤ p B	1970		0.49	
+measure_extension	extend_outer_pieces	ok		is_semiring R ⟶ B ∈ R ⟶ A ∈ R ⟶ (∃T. (∀i::nat. T i ∈ R) ∧ (∀i. ∀j. ∀w. w ∈ T i ∧ w ∈ T j ⟶ i = j) ∧ (∃m. ∀i. m ≤ i ⟶ T i = ∅) ∧ (∀w. (∃i. w ∈ T i) ⟷ w ∈ B ∧ ¬(w ∈ A)))	257		0.19	
+measure_extension	extend_outer_cuts	ok		is_premeasure R p ⟶ A ∈ R ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p)	2434		1.11	
+measure_extension	premeasure_extension	ok		is_premeasure R p ⟶ (∀A. A ∈ R ⟶ A ∈ extension_sets R p ∧ outer_value R p A = p A) ∧ is_measure (extension_sets R p) (outer_value R p) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ A ∈ caratheodory_sets (outer_sets R p) (outer_value R p))	147		0.08	
 measure_extension	extend_new_exists	ok		(∃k. k < n ∧ w ∈ S k) ⟶ (∃m. w ∈ diff (S m) ({x. ∃k. k < m ∧ x ∈ S k}))	301		0.09	
-measure_extension	extend_meas_semiring	ok		is_measure E k ⟶ is_semiring E	1040		0.28	
+measure_extension	extend_meas_semiring	ok		is_measure E k ⟶ is_semiring E	1040		0.27	
 measure_extension	extend_meas_premeasure	ok		is_measure E k ⟶ is_premeasure E k	588		0.24	
-measure_extension	extend_meas_fdu	ok		is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ extend_fdu R X ⟶ X ∈ E ∧ X ∈ F ∧ k X = l X	776		0.73	
-measure_extension	extend_meas_agree_union	ok		is_semiring R ⟶ is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ (∀n. S n ∈ R) ⟶ (∀m. psum (λi. k (S i)) m ≤ b) ⟶ {w. ∃n. w ∈ S n} ∈ E ∧ {w. ∃n. w ∈ S n} ∈ F ∧ k ({w. ∃n. w ∈ S n}) = l ({w. ∃n. w ∈ S n})	1384		0.59	
-measure_extension	extend_unique_le	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ outer_sets R p ⟶ k A ≤ outer_value R p A	294		0.10	
-measure_extension	premeasure_extension_agree	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ extension_sets R p ⟶ k A = outer_value R p A	892		0.42	
-measure_extension	premeasure_extension_unique	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ (∃V. (∀n::nat. V n ∈ R) ∧ (∀w. ∃n. w ∈ V n)) ⟶ (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ E ⟷ A ∈ extension_sets R p) ∧ (A ∈ E ⟶ k A = outer_value R p A)	1268		0.94	
+measure_extension	extend_meas_fdu	ok		is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ extend_fdu R X ⟶ X ∈ E ∧ X ∈ F ∧ k X = l X	776		0.35	
+measure_extension	extend_meas_agree_union	ok		is_semiring R ⟶ is_measure E k ⟶ is_measure F l ⟶ (∀A. A ∈ R ⟶ A ∈ E ∧ A ∈ F ∧ k A = l A) ⟶ (∀n. S n ∈ R) ⟶ (∀m. psum (λi. k (S i)) m ≤ b) ⟶ {w. ∃n. w ∈ S n} ∈ E ∧ {w. ∃n. w ∈ S n} ∈ F ∧ k ({w. ∃n. w ∈ S n}) = l ({w. ∃n. w ∈ S n})	1384		0.57	
+measure_extension	extend_unique_le	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ outer_sets R p ⟶ k A ≤ outer_value R p A	294		0.09	
+measure_extension	premeasure_extension_agree	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ A ∈ E ⟶ A ∈ extension_sets R p ⟶ k A = outer_value R p A	892		0.41	
+measure_extension	premeasure_extension_unique	ok		is_premeasure R p ⟶ is_measure E k ⟶ (∀B. B ∈ R ⟶ B ∈ E ∧ k B = p B) ⟶ (∃V. (∀n::nat. V n ∈ R) ∧ (∀w. ∃n. w ∈ V n)) ⟶ (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ E ⟷ A ∈ extension_sets R p) ∧ (A ∈ E ⟶ k A = outer_value R p A)	1268		0.92	
 measure_extension	extend_half_any	ok		{t. x < t ∧ t ≤ y} ∈ half_open_sets	348		0.14	
 measure_extension	extend_half_elim	ok		A ∈ half_open_sets ⟶ (∃c. ∃d. c ≤ d ∧ A = {t. c < t ∧ t ≤ d})	56		0.03	
-measure_extension	extend_half_same	ok		a0 < b0 ⟶ c0 ≤ d0 ⟶ {t. a0 < t ∧ t ≤ b0} = {t. c0 < t ∧ t ≤ d0} ⟶ a0 = c0 ∧ b0 = d0	1157		0.28	
+measure_extension	extend_half_same	ok		a0 < b0 ⟶ c0 ≤ d0 ⟶ {t. a0 < t ∧ t ≤ b0} = {t. c0 < t ∧ t ≤ d0} ⟶ a0 = c0 ∧ b0 = d0	1157		0.27	
 measure_extension	extend_stieltjes_value	ok		x ≤ y ⟶ stieltjes_value F ({t. x < t ∧ t ≤ y}) = F y - F x	1114		0.29	
-measure_extension	extend_half_inter	ok		{t. a0 < t ∧ t ≤ b0} ∩ {t. c0 < t ∧ t ≤ d0} = {t. max a0 c0 < t ∧ t ≤ min b0 d0}	1292		0.34	
+measure_extension	extend_half_inter	ok		{t. a0 < t ∧ t ≤ b0} ∩ {t. c0 < t ∧ t ≤ d0} = {t. max a0 c0 < t ∧ t ≤ min b0 d0}	1292		0.35	
 measure_extension	extend_half_semiring	ok		is_semiring half_open_sets	3797		1.68	
-measure_extension	extend_geom	ok		psum (λi. (1 / 2) ^ (i + 1)) n = 1 - (1 / 2) ^ n	804		0.13	
-measure_extension	extend_int_sum	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ∧ x ≤ y ∧ (∀i. l i ≤ r i) ∧ (∀i. i < n ∧ l i < r i ⟶ x ≤ l i ∧ r i ≤ y) ∧ (∀i. ∀j. ∀t. i < n ∧ j < n ∧ l i < t ∧ t ≤ r i ∧ l j < t ∧ t ≤ r j ⟶ i = j) ⟶ psum (λi. F (r i) - F (l i)) n ≤ F y - F x	8014		2.14	
+measure_extension	extend_geom	ok		psum (λi. (1 / 2) ^ (i + 1)) n = 1 - (1 / 2) ^ n	804		0.12	
+measure_extension	extend_int_sum	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ∧ x ≤ y ∧ (∀i. l i ≤ r i) ∧ (∀i. i < n ∧ l i < r i ⟶ x ≤ l i ∧ r i ≤ y) ∧ (∀i. ∀j. ∀t. i < n ∧ j < n ∧ l i < t ∧ t ≤ r i ∧ l j < t ∧ t ≤ r j ⟶ i = j) ⟶ psum (λi. F (r i) - F (l i)) n ≤ F y - F x	8014		2.07	
 measure_extension	extend_psum_len	ok		(∀i. 0 ≤ v i) ⟶ psum v n ≤ psum v (n + k)	533		0.07	
-measure_extension	extend_int_cover	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x ≤ t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t < r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	2807		1.52	
+measure_extension	extend_int_cover	ok		(∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x ≤ t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t < r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	2807		1.00	
 measure_extension	extend_stieltjes_parts	ok		stieltjes_function F ⟶ (∀u. ∀v. u ≤ v ⟶ F u ≤ F v) ∧ (∀x. ∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. x < y ∧ y < x + d ⟶ F y < F x + e)))	82		0.04	
-measure_extension	extend_stieltjes_subadd	ok		stieltjes_function F ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x < t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t ≤ r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	3169		0.56	
-measure_extension	stieltjes_premeasure	ok		stieltjes_function F ⟶ is_premeasure half_open_sets (stieltjes_value F)	2235		0.75	
+measure_extension	extend_stieltjes_subadd	ok		stieltjes_function F ⟶ x ≤ y ⟶ (∀i. l i ≤ r i) ⟶ (∀t. x < t ∧ t ≤ y ⟶ (∃i. l i < t ∧ t ≤ r i)) ⟶ (∀n. psum (λi. F (r i) - F (l i)) n ≤ B) ⟶ F y - F x ≤ B	3169		0.54	
+measure_extension	stieltjes_premeasure	ok		stieltjes_function F ⟶ is_premeasure half_open_sets (stieltjes_value F)	2235		1.10	
 measure_extension	lebesgue_stieltjes_measure	ok		stieltjes_function F ⟶ is_measure (extension_sets half_open_sets (stieltjes_value F)) (outer_value half_open_sets (stieltjes_value F)) ∧ (∀x. ∀y. x ≤ y ⟶ {t. x < t ∧ t ≤ y} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. x < t ∧ t ≤ y}) = F y - F x)	160		0.06	
-measure_extension	is_measure_within	ok		is_measure D m ⟶ is_measure (cut_sets D S) (measure_within m S)	886		0.28	
+measure_extension	is_measure_within	ok		is_measure D m ⟶ is_measure (cut_sets D S) (measure_within m S)	886		0.27	
+measure_extension	extend_length_function	ok		stieltjes_function (λu. u)	99		0.02	
+measure_extension	extend_half_real	ok		x ≤ y ⟶ {t. x < t ∧ t ≤ y} ∈ real_measurable_sets ∧ real_measure ({t. x < t ∧ t ≤ y}) = y - x	942		0.25	
+measure_extension	extend_hull	ok		is_premeasure R p ⟶ A ∈ extension_sets R p ⟶ (∃G. (∀M. sigma_algebra M ∧ (∀B. B ∈ R ⟶ B ∈ M) ⟶ G ∈ M) ∧ G ∈ extension_sets R p ∧ (∀w. w ∈ A ⟶ w ∈ G) ∧ outer_value R p G = outer_value R p A)	1184		1.14	
+measure_extension	extend_length_agrees	ok		B ∈ half_open_sets ⟶ B ∈ real_measurable_sets ∧ real_measure B = stieltjes_value (λu. u) B	269		0.06	
+measure_extension	lebesgue_stieltjes_length_generated	ok		(∀M. sigma_algebra M ∧ (∀B. B ∈ half_open_sets ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ real_measurable_sets ⟷ A ∈ extension_sets half_open_sets (stieltjes_value (λu. u))) ∧ (A ∈ real_measurable_sets ⟶ real_measure A = outer_value half_open_sets (stieltjes_value (λu. u)) A)	948		0.14	
+measure_extension	lebesgue_stieltjes_length	ok		A ∈ extension_sets half_open_sets (stieltjes_value (λu. u)) ⟶ A ∈ real_measurable_sets ∧ real_measure A = outer_value half_open_sets (stieltjes_value (λu. u)) A	1178		0.55	
+measure_extension	extend_point_cover	ok		x - 1 < t ∧ t ≤ x - (1 / 2) ^ n ⟶ (∃k::nat. x - (1 / 2) ^ k < t ∧ t ≤ x - (1 / 2) ^ (k + 1))	384		0.09	
+measure_extension	extend_tele	ok		psum (λk. v (k + 1) - v k) n = v n - v 0	446		0.07	
+measure_extension	extend_stieltjes_point	ok		stieltjes_function F ⟶ {x} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({x}) = F x - sup ({v. ∃t. t < x ∧ v = F t})	5470		1.68	
+measure_extension	lebesgue_stieltjes_closed_interval	ok		stieltjes_function F ⟶ a ≤ b ⟶ {t. a ≤ t ∧ t ≤ b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a ≤ t ∧ t ≤ b}) = F b - sup ({v. ∃t. t < a ∧ v = F t})	1277		0.35	
+measure_extension	lebesgue_stieltjes_open_interval	ok		stieltjes_function F ⟶ a < b ⟶ {t. a < t ∧ t < b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a < t ∧ t < b}) = sup ({v. ∃t. t < b ∧ v = F t}) - F a	1753		0.57	
+measure_extension	lebesgue_stieltjes_closed_open_interval	ok		stieltjes_function F ⟶ a ≤ b ⟶ {t. a ≤ t ∧ t < b} ∈ extension_sets half_open_sets (stieltjes_value F) ∧ outer_value half_open_sets (stieltjes_value F) ({t. a ≤ t ∧ t < b}) = sup ({v. ∃t. t < b ∧ v = F t}) - sup ({v. ∃t. t < a ∧ v = F t})	1722		0.98	
+measure_extension	lebesgue_stieltjes_borel	ok		stieltjes_function F ⟶ A ∈ borel_reals ⟶ A ∈ measurable_sets (extension_sets half_open_sets (stieltjes_value F))	816		0.28	
+measure_extension	extend_point_cover_right	ok		x + (1 / 2) ^ n < t ∧ t ≤ x + 1 ⟶ (∃k::nat. x + (1 / 2) ^ (k + 1) < t ∧ t ≤ x + (1 / 2) ^ k)	224		0.07	
+measure_extension	extend_cdf_split	ok		is_measure D k ⟶ (∀a1. ∀b1. a1 ≤ b1 ⟶ {t. a1 < t ∧ t ≤ b1} ∈ D) ⟶ a ≤ b ⟶ b ≤ c ⟶ k ({t. a < t ∧ t ≤ c}) = k ({t. a < t ∧ t ≤ b}) + k ({t. b < t ∧ t ≤ c})	857		0.36	
+measure_extension	extend_cdf_increment	ok		is_measure D k ⟶ (∀a1. ∀b1. a1 ≤ b1 ⟶ {t. a1 < t ∧ t ≤ b1} ∈ D) ⟶ (∀u. F u = (if 0 ≤ u then k ({t. 0 < t ∧ t ≤ u}) else -(k ({t. u < t ∧ t ≤ 0})))) ⟶ a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = F b - F a	950		0.19	
+measure_extension	extend_cdf_stieltjes	ok		is_measure D k ⟶ (∀a. ∀b. a ≤ b ⟶ {t. a < t ∧ t ≤ b} ∈ D) ⟶ (∀u. F u = (if 0 ≤ u then k ({t. 0 < t ∧ t ≤ u}) else -(k ({t. u < t ∧ t ≤ 0})))) ⟶ stieltjes_function F	4880		1.55	
+measure_extension	lebesgue_stieltjes_converse	ok		is_measure D k ⟶ (∀a. ∀b. a ≤ b ⟶ {t. a < t ∧ t ≤ b} ∈ D) ⟶ (∃F. stieltjes_function F ∧ (∀a. ∀b. a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = F b - F a) ∧ (∀A. (∀M. sigma_algebra M ∧ (∀B. B ∈ half_open_sets ⟶ B ∈ M) ⟶ A ∈ M) ⟶ (A ∈ D ⟷ A ∈ extension_sets half_open_sets (stieltjes_value F)) ∧ (A ∈ D ⟶ k A = outer_value half_open_sets (stieltjes_value F) A)))	1310		0.30	
+measure_extension	extend_stieltjes_shift	ok		stieltjes_function F ⟶ (∀x. G x = F x + c) ⟶ stieltjes_function G	390		0.12	
+measure_extension	lebesgue_stieltjes_distribution	ok		is_measure D k ⟶ {w. true} ∈ D ⟶ k ({w. true}) = 1 ⟶ (∀c. {t. t ≤ c} ∈ D) ⟶ (∀c. G c = k ({t. t ≤ c})) ⟶ stieltjes_function G ∧ (∀a. ∀b. a ≤ b ⟶ k ({t. a < t ∧ t ≤ b}) = G b - G a)	1647		0.62	
 product_measures	product_joint_mono	ok		joint_event M N R ⟶ sigma_algebra L1 ⟶ (∀B. B ∈ N ⟶ B ∈ L1) ⟶ joint_event M L1 R	102		0.06	
 product_measures	product_slice_in	ok		joint_event M N R ⟶ {y. R x y} ∈ N	300		0.10	
 product_measures	product_slice_rv	ok		is_measure E k ⟶ joint_event (measurable_sets D) (measurable_sets E) R ⟶ B ∈ E ⟶ random_var (measurable_sets D) (λx. k ({y. R x y} ∩ B))	383		0.13	

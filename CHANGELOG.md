@@ -32,8 +32,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
   extension from a dense subspace and the uniform boundedness principle of Banach and Steinhaus.
 - **Extension of measures** (library, `measure_extension`, 92 theorems). Carathéodory's theorem,
+- **Extension of measures** (library, `measure_extension`, 112 theorems). Carathéodory's theorem,
   the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
-  Lebesgue-Stieltjes measure of an increasing right continuous function.
+  Lebesgue-Stieltjes measure of an increasing right continuous function: its values on points and
+  intervals, Borel sets are measurable, every measure on the line that is finite on bounded intervals
+  arises this way, and for F x = x each set of the extension has that real measure.
 - **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
   measures is a measure on the pairs, with the expected value on rectangles, unique on the
   generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
