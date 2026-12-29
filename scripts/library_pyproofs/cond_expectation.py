@@ -1811,3 +1811,504 @@ def cexp_contraction(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[
     res: has_expect(M, P, lambda w: abs(X(w)), p) and (has_expect(M, P, lambda w: abs(Y(w)), q) and (q <= p)) = by(auto, hp, hq, qp)
     res1: any(has_expect(M, P, lambda w: abs(X(w)), p) and (has_expect(M, P, lambda w: abs(Y(w)), q1) and (q1 <= p)) for q1 in real) = by(res, witness=q)
     return by(res1, witness=p)
+
+@theorem(theory='cond_expectation')
+def cexp_ae_int(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], V: Fn[a, real], N: Set[a], p: real):
+    "A non-negative variable below an integrable one off a null set is integrable."
+    x, rx, pos, nM, z, le = given(has_expect(M, P, V, p), random_var(M, X), all(0 <= X(w) for w in a), N in M, P(N) == 0,
+        all(implies(~(w in N), X(w) <= V(w)) for w in a))
+    show(any(has_expect(M, P, X, q) and (q <= p) for q in real))
+    sp = L.expect_space(x)
+    sg = L.prob_space_sigma(sp)
+    rV: random_var(M, V) = L.expect_rv(x)
+    rm: random_var(M, lambda w: max(X(w), V(w))) = L.rv_max(sg, rx, rV)
+    E = {w for w in a if V(w) == max(X(w), V(w))}
+    em: E in M = L.rv_eq_event(sp, rV, rm)
+    NE = {w for w in a if ~(w in E)}
+    ne: NE in M = L.event_not(sg, L.event_member(em))
+    for w in a:
+        if w in NE:
+            i: w in NE
+            d1: (w in NE) == ~(w in E) = L.member_collect
+            d2: (w in E) == (V(w) == max(X(w), V(w))) = L.member_collect
+            u: ~(V(w) == max(X(w), V(w))) = by(auto, d1, d2, i)
+            if ~(w in N):
+                k: ~(w in N)
+                l: X(w) <= V(w) = by(le, k)
+                ge1: V(w) <= max(X(w), V(w)) = L.max_ge_right
+                r0: V(w) <= V(w) = auto
+                mm: max(X(w), V(w)) <= V(w) = L.real_max_le(L.conjI(l, r0))
+                same: V(w) == max(X(w), V(w)) = linarith(ge1, mm)
+                bad: False = by(auto, u, same)
+            inN: w in N = auto
+        cv: implies(w in NE, w in N) = auto
+    mono: P(NE) <= P(N) = L.prob_mono(sp, ne, nM, cv)
+    nn: 0 <= P(NE) = L.prob_nonneg(sp, ne)
+    co: P(NE) == 1 - P(E) = L.prob_compl(sp, em)
+    l1: P(E) <= 1 = L.prob_le_1(sp, em)
+    one: P(E) == 1 = linarith(mono, nn, co, l1, z)
+    dom: has_expect(M, P, lambda w: max(X(w), V(w)), p) = L.expect_ae_same(x, rm, one)
+    for w in a:
+        g1: X(w) <= max(X(w), V(w)) = L.max_ge_left
+        p0: 0 <= X(w) = by(pos)
+        up: X(w) <= max(X(w), V(w)) = g1
+        lo: -(max(X(w), V(w))) <= X(w) = linarith(g1, p0)
+    ex: any(has_expect(M, P, X, q) for q in real) = L.expect_dominated(rx, dom, lo, up)
+    q, hq = choose(ex)
+    qp: q <= p = L.cexp_ae_le(hq, x, nM, z, le)
+    both: has_expect(M, P, X, q) and (q <= p) = L.conjI(hq, qp)
+    return by(both, witness=q)
+
+@theorem(theory='cond_expectation')
+def cexp_square_convex(p: real, q: real, u: real, v: real):
+    h, k, one = given(0 <= u, 0 <= v, u + v == 1)
+    show((u * p + v * q) * (u * p + v * q) <= u * (p * p) + v * (q * q))
+    vv: v == 1 - u = linarith(one)
+    k2: 0 <= 1 - u = linarith(k, one)
+    uv: 0 <= u * (1 - u) = L.real_le_mul(h, k2)
+    sq: 0 <= (p - q) * (p - q) = L.real_le_square
+    pr: 0 <= (u * (1 - u)) * ((p - q) * (p - q)) = L.real_le_mul(uv, sq)
+    e: u * (p * p) + (1 - u) * (q * q) - (u * p + (1 - u) * q) * (u * p + (1 - u) * q) == (u * (1 - u)) * ((p - q) * (p - q)) = by(ring)
+    c: (u * p + (1 - u) * q) * (u * p + (1 - u) * q) <= u * (p * p) + (1 - u) * (q * q) = linarith(e, pr)
+    return by(vv, c)
+
+@theorem(theory='cond_expectation')
+def cexp_square_int(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], p: real):
+    "The conditional expectation of a square integrable variable is square integrable."
+    sp, h, x2 = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, lambda w: X(w) * X(w), p))
+    show(any(has_expect(M, P, lambda w: Y(w) * Y(w), q) and (q <= p) for q in real))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    ry = L.conjD1(L.conjD2(L.conjD2(pa)))
+    sg = L.prob_space_sigma(sp)
+    ryM: random_var(M, Y) = L.cond_rv_larger(ry, sub)
+    r2: random_var(M, lambda w: Y(w) * Y(w)) = L.rv_square(sg, ryM)
+    ce: any(has_cond_expect(M, M, P, F, lambda w: X(w) * X(w), W) for W in funs) = L.cond_expect_exists(x2, s, sub)
+    W, hW = choose(ce)
+    wm: has_expect(M, P, W, p) = L.cond_expect_mean(hW, x2)
+    for p1 in real:
+        for q1 in real:
+            for u in real:
+                for v in real:
+                    if 0 <= u:
+                        a1: 0 <= u
+                        if 0 <= v:
+                            a2: 0 <= v
+                            if u + v == 1:
+                                a3: u + v == 1
+                                c: (u * p1 + v * q1) * (u * p1 + v * q1) <= u * (p1 * p1) + v * (q1 * q1) = L.cexp_square_convex(a1, a2, a3)
+                            i3: implies(u + v == 1, (u * p1 + v * q1) * (u * p1 + v * q1) <= u * (p1 * p1) + v * (q1 * q1)) = auto
+                        i2: implies(0 <= v, implies(u + v == 1, (u * p1 + v * q1) * (u * p1 + v * q1) <= u * (p1 * p1) + v * (q1 * q1))) = auto
+                    i1: implies(0 <= u, implies(0 <= v, implies(u + v == 1, (u * p1 + v * q1) * (u * p1 + v * q1) <= u * (p1 * p1) + v * (q1 * q1)))) = auto
+    jn: any((N in F) and (P(N) == 0) and all(implies(~(w in N), Y(w) * Y(w) <= W(w)) for w in a) for N in sets) = L.cexp_jensen(sp, h, hW, i1, g=lambda t: t * t)
+    N, hN = choose(jn)
+    nF: N in F = L.conjD1(hN)
+    nM: N in M = by(sub, nF)
+    z: P(N) == 0 = L.conjD1(L.conjD2(hN))
+    le: all(implies(~(w in N), Y(w) * Y(w) <= W(w)) for w in a) = L.conjD2(L.conjD2(hN))
+    for w in a:
+        pos: 0 <= Y(w) * Y(w) = L.real_le_square
+    return L.cexp_ae_int(wm, r2, pos, nM, z, le)
+
+@theorem(theory='cond_expectation')
+def cexp_young2(x: real, z: real):
+    show(abs(x * z) <= (1 / 2) * (x * x + z * z))
+    s1: 0 <= (x - z) * (x - z) = L.real_le_square
+    s2: 0 <= (x + z) * (x + z) = L.real_le_square
+    e1: (x - z) * (x - z) == x * x + z * z - 2 * (x * z) = by(ring)
+    e2: (x + z) * (x + z) == x * x + z * z + 2 * (x * z) = by(ring)
+    b1: -((1 / 2) * (x * x + z * z)) <= x * z = linarith(s2, e2)
+    b2: x * z <= (1 / 2) * (x * x + z * z) = linarith(s1, e1)
+    return by(L.real_abs_bounds, L.conjI(b1, b2))
+
+@theorem(theory='cond_expectation')
+def cexp_prod_int(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], Z: Fn[a, real], p: real, r: real):
+    "The product of two square integrable variables is integrable."
+    rx, rz, x2, z2 = given(random_var(M, X), random_var(M, Z), has_expect(M, P, lambda w: X(w) * X(w), p),
+        has_expect(M, P, lambda w: Z(w) * Z(w), r))
+    show(any(has_expect(M, P, lambda w: Z(w) * X(w), q) for q in real))
+    sp = L.expect_space(x2)
+    sg = L.prob_space_sigma(sp)
+    sum_: has_expect(M, P, lambda w: X(w) * X(w) + Z(w) * Z(w), p + r) = L.expect_add(x2, z2)
+    half: has_expect(M, P, lambda w: (1 / 2) * (X(w) * X(w) + Z(w) * Z(w)), (1 / 2) * (p + r)) = L.expect_scale(sum_, c=1 / 2)
+    rzx: random_var(M, lambda w: Z(w) * X(w)) = L.rv_mult(sg, rz, rx)
+    for w in a:
+        y: abs(X(w) * Z(w)) <= (1 / 2) * (X(w) * X(w) + Z(w) * Z(w)) = L.cexp_young2(x=X(w), z=Z(w))
+        c: X(w) * Z(w) == Z(w) * X(w) = by(ring)
+        y2: abs(Z(w) * X(w)) <= (1 / 2) * (X(w) * X(w) + Z(w) * Z(w)) = by(c, y)
+        both: -((1 / 2) * (X(w) * X(w) + Z(w) * Z(w))) <= Z(w) * X(w) and (Z(w) * X(w) <= (1 / 2) * (X(w) * X(w) + Z(w) * Z(w))) = by(L.real_abs_bounds, y2)
+        lo: -((1 / 2) * (X(w) * X(w) + Z(w) * Z(w))) <= Z(w) * X(w) = L.conjD1(both)
+        up: Z(w) * X(w) <= (1 / 2) * (X(w) * X(w) + Z(w) * Z(w)) = L.conjD2(both)
+    return L.expect_dominated(rzx, half, lo, up)
+
+@theorem(theory='cond_expectation')
+def cexp_orthogonal(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], Z: Fn[a, real], p: real, r: real):
+    "Redig, Theorem 1.4: X - E(X|F) is orthogonal to the square integrable variables of F."
+    sp, h, x2, rz, z2 = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, lambda w: X(w) * X(w), p),
+        random_var(F, Z), has_expect(M, P, lambda w: Z(w) * Z(w), r))
+    show(any(has_expect(M, P, lambda w: Z(w) * X(w), q) and (has_expect(M, P, lambda w: Z(w) * Y(w), q)
+        and has_expect(M, P, lambda w: Z(w) * (X(w) - Y(w)), 0)) for q in real))
+    pa = L.cexp_parts(sp, h)
+    sub = L.conjD1(L.conjD2(pa))
+    ex: any(has_expect(M, P, X, m) and has_expect(M, P, Y, m) for m in real) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa))))
+    m, hm = choose(ex)
+    xm: has_expect(M, P, X, m) = L.conjD1(hm)
+    rx: random_var(M, X) = L.expect_rv(xm)
+    rzM: random_var(M, Z) = L.cond_rv_larger(rz, sub)
+    pi: any(has_expect(M, P, lambda w: Z(w) * X(w), q) for q in real) = L.cexp_prod_int(rx, rzM, x2, z2)
+    q, hq = choose(pi)
+    tk: has_cond_expect(M, M, P, F, lambda w: Z(w) * X(w), lambda w: Z(w) * Y(w)) = L.cexp_tok(sp, h, rz, hq)
+    zy: has_expect(M, P, lambda w: Z(w) * Y(w), q) = L.cond_expect_mean(tk, hq)
+    df: has_expect(M, P, lambda w: Z(w) * X(w) - Z(w) * Y(w), q - q) = L.expect_sub(hq, zy)
+    zz: q - q == 0 = by(ring)
+    for w in a:
+        e: Z(w) * X(w) - Z(w) * Y(w) == Z(w) * (X(w) - Y(w)) = by(ring)
+    orth: has_expect(M, P, lambda w: Z(w) * (X(w) - Y(w)), 0) = L.expect_same(df, e, zz, Y=lambda w: Z(w) * (X(w) - Y(w)), q=0)
+    both: has_expect(M, P, lambda w: Z(w) * X(w), q) and (has_expect(M, P, lambda w: Z(w) * Y(w), q)
+        and has_expect(M, P, lambda w: Z(w) * (X(w) - Y(w)), 0)) = by(auto, hq, zy, orth)
+    return by(both, witness=q)
+
+@theorem(theory='cond_expectation')
+def cexp_diff_square(M: Set[Set[a]], P: Fn[Set[a], real], X: Fn[a, real], Z: Fn[a, real], p: real, r: real):
+    "The difference of two square integrable variables is square integrable."
+    rx, rz, x2, z2 = given(random_var(M, X), random_var(M, Z), has_expect(M, P, lambda w: X(w) * X(w), p),
+        has_expect(M, P, lambda w: Z(w) * Z(w), r))
+    show(any(has_expect(M, P, lambda w: (X(w) - Z(w)) * (X(w) - Z(w)), q) for q in real))
+    sp = L.expect_space(x2)
+    sg = L.prob_space_sigma(sp)
+    sum_: has_expect(M, P, lambda w: X(w) * X(w) + Z(w) * Z(w), p + r) = L.expect_add(x2, z2)
+    two: has_expect(M, P, lambda w: 2 * (X(w) * X(w) + Z(w) * Z(w)), 2 * (p + r)) = L.expect_scale(sum_, c=2)
+    rd: random_var(M, lambda w: X(w) - Z(w)) = L.rv_sub(sg, rx, rz)
+    r2: random_var(M, lambda w: (X(w) - Z(w)) * (X(w) - Z(w))) = L.rv_square(sg, rd)
+    for w in a:
+        s1: 0 <= (X(w) + Z(w)) * (X(w) + Z(w)) = L.real_le_square
+        s0: 0 <= (X(w) - Z(w)) * (X(w) - Z(w)) = L.real_le_square
+        e: (X(w) - Z(w)) * (X(w) - Z(w)) == 2 * (X(w) * X(w) + Z(w) * Z(w)) - (X(w) + Z(w)) * (X(w) + Z(w)) = by(ring)
+        up: (X(w) - Z(w)) * (X(w) - Z(w)) <= 2 * (X(w) * X(w) + Z(w) * Z(w)) = linarith(e, s1)
+        lo: -(2 * (X(w) * X(w) + Z(w) * Z(w))) <= (X(w) - Z(w)) * (X(w) - Z(w)) = linarith(up, s0)
+    return L.expect_dominated(r2, two, lo, up)
+
+@theorem(theory='cond_expectation')
+def cexp_pythagoras(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], Z: Fn[a, real], p: real, r: real):
+    "Redig, Remark 1.2: Pythagoras. E(X|F) is the closest to X among the square integrable variables of F."
+    sp, h, x2, rz, z2 = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, lambda w: X(w) * X(w), p),
+        random_var(F, Z), has_expect(M, P, lambda w: Z(w) * Z(w), r))
+    show(any(any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - Z(w)) * (Y(w) - Z(w)), v)
+        and has_expect(M, P, lambda w: (X(w) - Z(w)) * (X(w) - Z(w)), u + v)) for v in real) for u in real))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    ry: random_var(F, Y) = L.conjD1(L.conjD2(L.conjD2(pa)))
+    ex: any(has_expect(M, P, X, m) and has_expect(M, P, Y, m) for m in real) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa))))
+    m, hm = choose(ex)
+    xm: has_expect(M, P, X, m) = L.conjD1(hm)
+    rx: random_var(M, X) = L.expect_rv(xm)
+    ryM: random_var(M, Y) = L.cond_rv_larger(ry, sub)
+    rzM: random_var(M, Z) = L.cond_rv_larger(rz, sub)
+    sq: any(has_expect(M, P, lambda w: Y(w) * Y(w), q) and (q <= p) for q in real) = L.cexp_square_int(sp, h, x2)
+    q, hq = choose(sq)
+    y2: has_expect(M, P, lambda w: Y(w) * Y(w), q) = L.conjD1(hq)
+    du: any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) for u in real) = L.cexp_diff_square(rx, ryM, x2, y2)
+    u, hu = choose(du)
+    dv: any(has_expect(M, P, lambda w: (Y(w) - Z(w)) * (Y(w) - Z(w)), v) for v in real) = L.cexp_diff_square(ryM, rzM, y2, z2)
+    v, hv = choose(dv)
+    rd: random_var(F, lambda w: Y(w) - Z(w)) = L.rv_sub(s, ry, rz)
+    orth: any(has_expect(M, P, lambda w: (Y(w) - Z(w)) * X(w), c) and (has_expect(M, P, lambda w: (Y(w) - Z(w)) * Y(w), c)
+        and has_expect(M, P, lambda w: (Y(w) - Z(w)) * (X(w) - Y(w)), 0)) for c in real) = L.cexp_orthogonal(sp, h, x2, rd, hv)
+    c, hc = choose(orth)
+    o0: has_expect(M, P, lambda w: (Y(w) - Z(w)) * (X(w) - Y(w)), 0) = L.conjD2(L.conjD2(hc))
+    tw: has_expect(M, P, lambda w: 2 * ((Y(w) - Z(w)) * (X(w) - Y(w))), 2 * 0) = L.expect_scale(o0, c=2)
+    uv: has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)) + (Y(w) - Z(w)) * (Y(w) - Z(w)), u + v) = L.expect_add(hu, hv)
+    all_: has_expect(M, P, lambda w: ((X(w) - Y(w)) * (X(w) - Y(w)) + (Y(w) - Z(w)) * (Y(w) - Z(w))) + 2 * ((Y(w) - Z(w)) * (X(w) - Y(w))), (u + v) + 2 * 0) = L.expect_add(uv, tw)
+    zz: (u + v) + 2 * 0 == u + v = by(ring)
+    for w in a:
+        e: ((X(w) - Y(w)) * (X(w) - Y(w)) + (Y(w) - Z(w)) * (Y(w) - Z(w))) + 2 * ((Y(w) - Z(w)) * (X(w) - Y(w))) == (X(w) - Z(w)) * (X(w) - Z(w)) = by(ring)
+    w2: has_expect(M, P, lambda w: (X(w) - Z(w)) * (X(w) - Z(w)), u + v) = L.expect_same(all_, e, zz, Y=lambda w: (X(w) - Z(w)) * (X(w) - Z(w)), q=u + v)
+    both: has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - Z(w)) * (Y(w) - Z(w)), v)
+        and has_expect(M, P, lambda w: (X(w) - Z(w)) * (X(w) - Z(w)), u + v)) = by(auto, hu, hv, w2)
+    b1: any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - Z(w)) * (Y(w) - Z(w)), v1)
+        and has_expect(M, P, lambda w: (X(w) - Z(w)) * (X(w) - Z(w)), u + v1)) for v1 in real) = by(both, witness=v)
+    return by(b1, witness=u)
+
+@theorem(theory='cond_expectation')
+def cexp_variance(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], p: real, m: real):
+    "Redig, Remark 1.2: Var X = E((X - E(X|F))^2) + Var E(X|F), so Var E(X|F) <= Var X."
+    sp, h, x2, xm = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, lambda w: X(w) * X(w), p),
+        has_expect(M, P, X, m))
+    show(has_expect(M, P, Y, m) and any(any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - m) * (Y(w) - m), v) and (has_expect(M, P, lambda w: (X(w) - m) * (X(w) - m), u + v) and (v <= u + v))) for v in real) for u in real))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    ym: has_expect(M, P, Y, m) = L.cond_expect_mean(h, xm)
+    rc: random_var(F, lambda w: m) = L.rv_const(s)
+    c2: has_expect(M, P, lambda w: m * m, m * m) = L.expect_const(sp)
+    py: any(any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - m) * (Y(w) - m), v)
+        and has_expect(M, P, lambda w: (X(w) - m) * (X(w) - m), u + v)) for v in real) for u in real) = L.cexp_pythagoras(sp, h, x2, rc, c2, Z=Fn[a, real](lambda w: m))
+    u, h1 = choose(py)
+    v, h2 = choose(h1)
+    hu = L.conjD1(h2)
+    hv = L.conjD1(L.conjD2(h2))
+    hw = L.conjD2(L.conjD2(h2))
+    z0: has_expect(M, P, lambda w: real(0), 0) = L.expect_const(sp)
+    for w in a:
+        pos: 0 <= (X(w) - Y(w)) * (X(w) - Y(w)) = L.real_le_square
+    u0: 0 <= u = L.expect_mono(z0, hu, pos)
+    le: v <= u + v = linarith(u0)
+    both: has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - m) * (Y(w) - m), v) and (has_expect(M, P, lambda w: (X(w) - m) * (X(w) - m), u + v) and (v <= u + v))) = by(auto, hu, hv, hw, le)
+    b1: any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u) and (has_expect(M, P, lambda w: (Y(w) - m) * (Y(w) - m), v1) and (has_expect(M, P, lambda w: (X(w) - m) * (X(w) - m), u + v1) and (v1 <= u + v1))) for v1 in real) = by(both, witness=v)
+    b2: any(any(has_expect(M, P, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), u1) and (has_expect(M, P, lambda w: (Y(w) - m) * (Y(w) - m), v1) and (has_expect(M, P, lambda w: (X(w) - m) * (X(w) - m), u1 + v1) and (v1 <= u1 + v1))) for v1 in real) for u1 in real) = by(b1, witness=u)
+    return L.conjI(ym, b2)
+
+@theorem(theory='cond_expectation')
+def cexp_cond_variance(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Y: Fn[a, real], W: Fn[a, real], p: real):
+    "The conditional variance: E((X - E(X|F))^2 | F) = E(X^2|F) - E(X|F)^2."
+    sp, h, x2, hW = given(prob_space(M, P), has_cond_expect(M, M, P, F, X, Y), has_expect(M, P, lambda w: X(w) * X(w), p),
+        has_cond_expect(M, M, P, F, lambda w: X(w) * X(w), W))
+    show(has_cond_expect(M, M, P, F, lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), lambda w: W(w) - Y(w) * Y(w)))
+    pa = L.cexp_parts(sp, h)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    ry: random_var(F, Y) = L.conjD1(L.conjD2(L.conjD2(pa)))
+    ex: any(has_expect(M, P, X, m) and has_expect(M, P, Y, m) for m in real) = L.conjD1(L.conjD2(L.conjD2(L.conjD2(pa))))
+    m, hm = choose(ex)
+    xm: has_expect(M, P, X, m) = L.conjD1(hm)
+    rx: random_var(M, X) = L.expect_rv(xm)
+    ryM: random_var(M, Y) = L.cond_rv_larger(ry, sub)
+    sq: any(has_expect(M, P, lambda w: Y(w) * Y(w), q) and (q <= p) for q in real) = L.cexp_square_int(sp, h, x2)
+    q, hq = choose(sq)
+    y2: has_expect(M, P, lambda w: Y(w) * Y(w), q) = L.conjD1(hq)
+    pi: any(has_expect(M, P, lambda w: Y(w) * X(w), c) for c in real) = L.cexp_prod_int(rx, ryM, x2, y2)
+    c, hc = choose(pi)
+    tk: has_cond_expect(M, M, P, F, lambda w: Y(w) * X(w), lambda w: Y(w) * Y(w)) = L.cexp_tok(sp, h, ry, hc)
+    ry2: random_var(F, lambda w: Y(w) * Y(w)) = L.rv_square(s, ry)
+    for A in sets:
+        for r in real:
+            triv: implies(A in F, implies(has_expect(M, P, lambda w: Y(w) * Y(w) if w in A else 0, r), has_expect(M, P, lambda w: Y(w) * Y(w) if w in A else 0, r))) = auto
+    yy: has_cond_expect(M, M, P, F, lambda w: Y(w) * Y(w), lambda w: Y(w) * Y(w)) = L.cond_expect_of_expect(y2, y2, s, sub, ry2, triv)
+    sc: has_cond_expect(M, M, P, F, lambda w: -2 * (Y(w) * X(w)), lambda w: -2 * (Y(w) * Y(w))) = L.cond_expect_scale(tk, c=-2)
+    s1: has_cond_expect(M, M, P, F, lambda w: X(w) * X(w) + -2 * (Y(w) * X(w)), lambda w: W(w) + -2 * (Y(w) * Y(w))) = L.cond_expect_add(hW, sc)
+    s2: has_cond_expect(M, M, P, F, lambda w: (X(w) * X(w) + -2 * (Y(w) * X(w))) + Y(w) * Y(w), lambda w: (W(w) + -2 * (Y(w) * Y(w))) + Y(w) * Y(w)) = L.cond_expect_add(s1, yy)
+    for w in a:
+        e1: (X(w) * X(w) + -2 * (Y(w) * X(w))) + Y(w) * Y(w) == (X(w) - Y(w)) * (X(w) - Y(w)) = by(ring)
+        e2: (W(w) + -2 * (Y(w) * Y(w))) + Y(w) * Y(w) == W(w) - Y(w) * Y(w) = by(ring)
+    return L.cond_expect_same(s2, e1, e2, U=lambda w: (X(w) - Y(w)) * (X(w) - Y(w)), V=lambda w: W(w) - Y(w) * Y(w))
+
+@theorem(theory='cond_expectation')
+def cexp_pos_nonzero(d: real):
+    h = given(0 < d)
+    show(~(d == 0))
+    n: ~(d == 0) = linarith(h)
+    return n
+
+@theorem(theory='cond_expectation')
+def cexp_square_le(x: real, b: real):
+    h = given(-b <= x and x <= b)
+    show(x * x <= b * b)
+    l = L.conjD1(h)
+    u = L.conjD2(h)
+    a1: 0 <= b - x = linarith(u)
+    a2: 0 <= b + x = linarith(l)
+    pr: 0 <= (b - x) * (b + x) = L.real_le_mul(a1, a2)
+    e: (b - x) * (b + x) == b * b - x * x = by(ring)
+    return linarith(pr, e)
+
+@theorem(theory='cond_expectation')
+def cexp_square_small(x: real):
+    h, k = given(0 <= x, x <= 1)
+    show(x * x <= x)
+    a1: 0 <= 1 - x = linarith(k)
+    pr: 0 <= x * (1 - x) = L.real_le_mul(h, a1)
+    e: x * (1 - x) == x - x * x = by(ring)
+    return linarith(pr, e)
+
+@theorem(theory='cond_expectation')
+def cexp_abs_prod(x: real, b: real, y: real, c: real):
+    h, k = given(-b <= x and x <= b, -c <= y and y <= c)
+    show(x * y <= b * c and (-(b * c) <= x * y))
+    xl = L.conjD1(h)
+    xu = L.conjD2(h)
+    yl = L.conjD1(k)
+    yu = L.conjD2(k)
+    a1: 0 <= b - x = linarith(xu)
+    a2: 0 <= b + x = linarith(xl)
+    b1: 0 <= c - y = linarith(yu)
+    b2: 0 <= c + y = linarith(yl)
+    p1: 0 <= (b - x) * (c + y) = L.real_le_mul(a1, b2)
+    p2: 0 <= (b + x) * (c - y) = L.real_le_mul(a2, b1)
+    p3: 0 <= (b - x) * (c - y) = L.real_le_mul(a1, b1)
+    p4: 0 <= (b + x) * (c + y) = L.real_le_mul(a2, b2)
+    e1: (b - x) * (c + y) + (b + x) * (c - y) == 2 * (b * c) - 2 * (x * y) = by(ring)
+    e2: (b - x) * (c - y) + (b + x) * (c + y) == 2 * (b * c) + 2 * (x * y) = by(ring)
+    u: x * y <= b * c = linarith(p1, p2, e1)
+    l: -(b * c) <= x * y = linarith(p3, p4, e2)
+    return L.conjI(u, l)
+
+@theorem(theory='cond_expectation')
+def cexp_quad(U: real, V: real, W: real):
+    "A quadratic that is non-negative on the grids has a non-positive discriminant."
+    u0, grid = given(0 <= U, all(all(all(0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U
+        + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W + V for j in nat) for i in nat) for k in nat))
+    show(W * W <= U * V)
+    if ~(W * W <= U * V):
+        n: ~(W * W <= U * V)
+        gt: U * V < W * W = linarith(n)
+        if U == 0:
+            z: U == 0
+            k0: U * V == 0 * V = by(auto, z)
+            k1: 0 * V == 0 = by(ring)
+            wpos: 0 < W * W = linarith(gt, k0, k1)
+            if W == 0:
+                wz: W == 0
+                m1: W * W == 0 * W = by(auto, wz)
+                m2: 0 * W == 0 = by(ring)
+                bad0: False = linarith(wpos, m1, m2)
+            nz: ~(W == 0) = auto
+            nz2: ~(2 * W == 0) = linarith(nz)
+            d0 = -(V + 1) / (2 * W)
+            dm: d0 * (2 * W) == -(V + 1) = L.real_div_rmul(nz2)
+            aw = abs(W)
+            a0: 0 <= aw = L.real_abs_pos
+            ab: -aw <= W and W <= aw = by(L.real_abs_bounds, L.real_le_refl(x=aw))
+            d: 0 < 2 * aw + 1 = linarith(a0)
+            one0: real(0) < 1 = linarith
+            e0: 0 < 1 / (2 * aw + 1) = L.real_lt_div(one0, d)
+            sm: any(1 / (real(k) + 1) < 1 / (2 * aw + 1) for k in nat) = L.cexp_small(e0)
+            k, hk = choose(sm)
+            inv = L.cexp_inv(k)
+            h0: 0 <= 1 / (real(k) + 1) = linarith(L.conjD1(inv))
+            dn = L.cexp_dense(y=d0, k=k)
+            i, hi = choose(dn)
+            j, hj = choose(hi)
+            t = (real(i) - real(j)) / (real(k) + 1)
+            near: -(1 / (real(k) + 1)) <= t - d0 and t - d0 <= 1 / (real(k) + 1) = by(L.real_abs_bounds, hj)
+            f: 0 <= t * t * U + 2 * t * W + V = by(grid)
+            tu: t * t * U == t * t * 0 = by(auto, z)
+            tu0: t * t * 0 == 0 = by(ring)
+            split: 2 * t * W == d0 * (2 * W) + (t - d0) * (2 * W) = by(ring)
+            wl: -aw <= W = L.conjD1(ab)
+            wu: W <= aw = L.conjD2(ab)
+            wl2: -(2 * aw) <= 2 * W = linarith(wl)
+            wu2: 2 * W <= 2 * aw = linarith(wu)
+            tw: -(2 * aw) <= 2 * W and 2 * W <= 2 * aw = L.conjI(wl2, wu2)
+            prod: (t - d0) * (2 * W) <= (1 / (real(k) + 1)) * (2 * aw) and -((1 / (real(k) + 1)) * (2 * aw)) <= (t - d0) * (2 * W) = L.cexp_abs_prod(near, tw)
+            up: (t - d0) * (2 * W) <= (1 / (real(k) + 1)) * (2 * aw) = L.conjD1(prod)
+            a2: 0 <= 2 * aw = linarith(a0)
+            le1: 1 / (real(k) + 1) <= 1 / (2 * aw + 1) = linarith(hk)
+            le2: 2 * aw <= 2 * aw = auto
+            pr: (1 / (real(k) + 1)) * (2 * aw) <= (1 / (2 * aw + 1)) * (2 * aw) = L.cexp_mul_le(h0, le1, a2, le2)
+            cm: (1 / (2 * aw + 1)) * (2 * aw + 1) == 1 = L.real_div_rmul(L.cexp_pos_nonzero(d))
+            ex: (1 / (2 * aw + 1)) * (2 * aw) == (1 / (2 * aw + 1)) * (2 * aw + 1) - 1 / (2 * aw + 1) = by(ring)
+            bad: False = linarith(f, tu, tu0, split, dm, up, pr, cm, ex, e0)
+        else:
+            nz: ~(U == 0)
+            up0: 0 < U = linarith(u0, nz)
+            c = 1 / U
+            cu: c * U == 1 = L.real_div_rmul(nz)
+            one0: real(0) < 1 = linarith
+            c0: 0 < c = L.real_lt_div(one0, up0)
+            disc: 0 < W * W - U * V = linarith(gt)
+            pd: 0 < (W * W - U * V) * c = L.real_lt_mul(disc, c0)
+            ee: (W * W - U * V) * c == W * W * c - V * (c * U) = by(ring)
+            vc: V * (c * U) == V * 1 = by(auto, cu)
+            v1: V * 1 == V = by(ring)
+            d = W * W * c - V
+            d1: 0 < d = linarith(pd, ee, vc, v1)
+            up1: 0 < U + 1 = linarith(u0)
+            e = d / (U + 1)
+            e0: 0 < e = L.real_lt_div(d1, up1)
+            sm: any(1 / (real(k) + 1) < e for k in nat) = L.cexp_small(e0)
+            k, hk = choose(sm)
+            inv = L.cexp_inv(k)
+            h0: 0 <= 1 / (real(k) + 1) = linarith(L.conjD1(inv))
+            h1: 1 / (real(k) + 1) <= 1 = L.conjD2(inv)
+            d0 = -(W * c)
+            dn = L.cexp_dense(y=d0, k=k)
+            i, hi = choose(dn)
+            j, hj = choose(hi)
+            t = (real(i) - real(j)) / (real(k) + 1)
+            near: -(1 / (real(k) + 1)) <= t - d0 and t - d0 <= 1 / (real(k) + 1) = by(L.real_abs_bounds, hj)
+            f: 0 <= t * t * U + 2 * t * W + V = by(grid)
+            idn: U * ((t - d0) * (t - d0)) + V - W * W * c == t * t * U + 2 * t * W + V + (c * U - 1) * (2 * t * W + W * W * c) = by(ring)
+            cz: c * U - 1 == 0 = linarith(cu)
+            z1: (c * U - 1) * (2 * t * W + W * W * c) == 0 * (2 * t * W + W * W * c) = by(auto, cz)
+            z2: 0 * (2 * t * W + W * W * c) == 0 = by(ring)
+            sq: (t - d0) * (t - d0) <= (1 / (real(k) + 1)) * (1 / (real(k) + 1)) = L.cexp_square_le(near)
+            sq2: (1 / (real(k) + 1)) * (1 / (real(k) + 1)) <= 1 / (real(k) + 1) = L.cexp_square_small(h0, h1)
+            le1: (t - d0) * (t - d0) <= e = linarith(sq, sq2, hk)
+            s0: 0 <= (t - d0) * (t - d0) = L.real_le_square
+            uu: U <= U = auto
+            pr: U * ((t - d0) * (t - d0)) <= U * e = L.cexp_mul_le(u0, uu, s0, le1)
+            de: e * (U + 1) == d = L.cexp_div_mul(up1)
+            ex: U * e == e * (U + 1) - e = by(ring)
+            bad: False = linarith(f, idn, z1, z2, pr, de, ex, e0)
+    return auto
+
+@theorem(theory='cond_expectation')
+def cexp_cauchy_schwarz(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a, real], Z: Fn[a, real], U: Fn[a, real], V: Fn[a, real], W: Fn[a, real]):
+    "The conditional Cauchy-Schwarz inequality."
+    sp, hU, hV, hW = given(prob_space(M, P), has_cond_expect(M, M, P, F, lambda w: X(w) * X(w), U),
+        has_cond_expect(M, M, P, F, lambda w: Z(w) * Z(w), V), has_cond_expect(M, M, P, F, lambda w: X(w) * Z(w), W))
+    show(any((N in F) and (P(N) == 0) and all(implies(~(w in N), W(w) * W(w) <= U(w) * V(w)) for w in a) for N in sets))
+    pa = L.cexp_parts(sp, hU)
+    s = L.conjD1(pa)
+    sub = L.conjD1(L.conjD2(pa))
+    zc: has_cond_expect(M, M, P, F, lambda w: real(0), lambda w: real(0)) = L.cond_expect_const(sp, s, sub, c=0)
+    for w in a:
+        x0: 0 <= X(w) * X(w) = L.real_le_square
+    m0: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), 0 <= U(w)) for w in a) for N in sets) = L.cond_expect_mono(zc, hU, x0)
+    N0, h0 = choose(m0)
+    f0: N0 in F = L.conjD1(h0)
+    z0: P(N0) == 0 = L.conjD1(L.conjD2(L.conjD2(h0)))
+    o0: all(implies(~(w in N0), 0 <= U(w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(h0)))
+    for k in nat:
+        for i in nat:
+            for j in nat:
+                t = (real(i) - real(j)) / (real(k) + 1)
+                s1: has_cond_expect(M, M, P, F, lambda w: (t * t) * (X(w) * X(w)), lambda w: (t * t) * U(w)) = L.cond_expect_scale(hU, c=t * t)
+                s2: has_cond_expect(M, M, P, F, lambda w: (2 * t) * (X(w) * Z(w)), lambda w: (2 * t) * W(w)) = L.cond_expect_scale(hW, c=2 * t)
+                s3: has_cond_expect(M, M, P, F, lambda w: (t * t) * (X(w) * X(w)) + (2 * t) * (X(w) * Z(w)), lambda w: (t * t) * U(w) + (2 * t) * W(w)) = L.cond_expect_add(s1, s2)
+                s4: has_cond_expect(M, M, P, F, lambda w: ((t * t) * (X(w) * X(w)) + (2 * t) * (X(w) * Z(w))) + Z(w) * Z(w), lambda w: ((t * t) * U(w) + (2 * t) * W(w)) + V(w)) = L.cond_expect_add(s3, hV)
+                for w in a:
+                    sq: 0 <= (t * X(w) + Z(w)) * (t * X(w) + Z(w)) = L.real_le_square
+                    e: (t * X(w) + Z(w)) * (t * X(w) + Z(w)) == ((t * t) * (X(w) * X(w)) + (2 * t) * (X(w) * Z(w))) + Z(w) * Z(w) = by(ring)
+                    le: 0 <= ((t * t) * (X(w) * X(w)) + (2 * t) * (X(w) * Z(w))) + Z(w) * Z(w) = linarith(sq, e)
+                mono: any((N in F) and (N in M) and (P(N) == 0) and all(implies(~(w in N), 0 <= ((t * t) * U(w) + (2 * t) * W(w)) + V(w)) for w in a) for N in sets) = L.cond_expect_mono(zc, s4, le)
+                N1, h1 = choose(mono)
+                f1: N1 in F = L.conjD1(h1)
+                z1: P(N1) == 0 = L.conjD1(L.conjD2(L.conjD2(h1)))
+                o1: all(implies(~(w in N1), 0 <= ((t * t) * U(w) + (2 * t) * W(w)) + V(w)) for w in a) = L.conjD2(L.conjD2(L.conjD2(h1)))
+                for w in a:
+                    if ~(w in N1):
+                        off: ~(w in N1)
+                        v: 0 <= ((t * t) * U(w) + (2 * t) * W(w)) + V(w) = by(o1, off)
+                        e2: ((t * t) * U(w) + (2 * t) * W(w)) + V(w) == t * t * U(w) + 2 * t * W(w) + V(w) = by(ring)
+                        v2: 0 <= t * t * U(w) + 2 * t * W(w) + V(w) = linarith(v, e2)
+                    i9: implies(~(w in N1), 0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w)) = auto
+                all9: (N1 in F) and (P(N1) == 0) and all(implies(~(w in N1), 0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w)) for w in a) = by(auto, f1, z1, i9)
+                each_j: any((N in F) and (P(N) == 0) and all(implies(~(w in N), 0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w)) for w in a) for N in sets) = by(all9, witness=N1)
+            over_j: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w) for j in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, each_j)
+        over_i: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(all(0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w) for j in nat) for i in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, over_j)
+    over_k: any((N in F) and (P(N) == 0) and all(implies(~(w in N), all(all(all(0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w) for j in nat) for i in nat) for k in nat)) for w in a) for N in sets) = L.cexp_union(sp, s, sub, over_i)
+    N2, h2 = choose(over_k)
+    f2: N2 in F = L.conjD1(h2)
+    z2: P(N2) == 0 = L.conjD1(L.conjD2(h2))
+    o2: all(implies(~(w in N2), all(all(all(0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w) for j in nat) for i in nat) for k in nat)) for w in a) = L.conjD2(L.conjD2(h2))
+    e0: any((N in F) and (P(N) == 0) and all(implies(~(w in N), ~(w in N0)) for w in a) for N in sets) = L.cexp_off_set_mem(f0, z0)
+    e2: any((N in F) and (P(N) == 0) and all(implies(~(w in N), ~(w in N2)) for w in a) for N in sets) = L.cexp_off_set_mem(f2, z2)
+    un: any((N in F) and (P(N) == 0) and all(implies(~(w in N), ~(w in N0) and ~(w in N2)) for w in a) for N in sets) = L.cexp_both(sp, s, sub, e0, e2)
+    N, hN = choose(un)
+    nF: N in F = L.conjD1(hN)
+    nz: P(N) == 0 = L.conjD1(L.conjD2(hN))
+    off_: all(implies(~(w in N), ~(w in N0) and ~(w in N2)) for w in a) = L.conjD2(L.conjD2(hN))
+    for w in a:
+        if ~(w in N):
+            on: ~(w in N)
+            two: ~(w in N0) and ~(w in N2) = by(off_, on)
+            t0: ~(w in N0) = L.conjD1(two)
+            t2: ~(w in N2) = L.conjD2(two)
+            up: 0 <= U(w) = by(o0, t0)
+            gr: all(all(all(0 <= ((real(i) - real(j)) / (real(k) + 1)) * ((real(i) - real(j)) / (real(k) + 1)) * U(w) + 2 * ((real(i) - real(j)) / (real(k) + 1)) * W(w) + V(w) for j in nat) for i in nat) for k in nat) = by(o2, t2)
+            res: W(w) * W(w) <= U(w) * V(w) = L.cexp_quad(up, gr)
+        fin: implies(~(w in N), W(w) * W(w) <= U(w) * V(w)) = auto
+    all3: (N in F) and (P(N) == 0) and all(implies(~(w in N), W(w) * W(w) <= U(w) * V(w)) for w in a) = by(auto, nF, nz, fin)
+    return by(all3, witness=N)
