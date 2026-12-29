@@ -22,6 +22,8 @@ register_domain("psetsb")(lambda _c, _e: Domain(TConst("set", TVar("b"))))
 register_domain("pclasses")(lambda _c, _e: Domain(TConst("set", TConst("set", TVar("a")))))
 register_domain("psetseqs")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TVar("a")))))
 register_domain("ppsets")(lambda _c, _e: Domain(TConst("set", TConst("prod", TVar("a"), TVar("b")))))
+register_domain("pairs")(lambda _c, _e: Domain(TConst("prod", TVar("a"), TVar("b"))))
+register_domain("psetseqs2")(lambda _c, _e: Domain(TFun(NatType, TConst("set", TConst("prod", TVar("a"), TVar("b"))))))
 
 NEW = [
     ('prod_measure',
@@ -58,6 +60,36 @@ NEW = [
      {"name": "integral_eq_on_generated", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "X": "'a ⇒ real", "Y": "'a ⇒ real", "G": "'a set set", "A": "'a set", "r": "real", "s": "real"}, "prop": ["has_lebesgue_integral D m X r ", "⟶ has_lebesgue_integral D m Y s ", "   ⟶ (∀S. S ∈ G ⟶ S ∈ measurable_sets D) ", "      ⟶ (∀S. ∀T. S ∈ G ∧ T ∈ G ⟶ {w. w ∈ S ∧ w ∈ T} ∈ G) ", "         ⟶ univ ∈ G ", "            ⟶ (∀S. ∀t. S ∈ G ", "                    ⟶ has_lebesgue_integral D m (λw. if w ∈ S then X w else 0) t ", "                       ⟶ has_lebesgue_integral D m (λw. if w ∈ S then Y w else 0) t) ", "               ⟶ (∀C. sigma_algebra C ⟶ (∀S. S ∈ G ⟶ S ∈ C) ⟶ A ∈ C) ", "                  ⟶ A ∈ measurable_sets D ", "                     ⟶ (∀t. has_lebesgue_integral D m (λw. if w ∈ A then X w else 0) t ", "                           ⟶ has_lebesgue_integral D m (λw. if w ∈ A then Y w else 0) t)"]}),
     ('integral_eq_on_generated',
      {"name": "measure_unique_generated", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'a set set", "k": "'a set ⇒ real", "G": "'a set set", "A": "'a set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ univ ∈ D ", "      ⟶ univ ∈ E ", "         ⟶ m univ = k univ ", "            ⟶ univ ∈ G ", "               ⟶ (∀S. ∀T. S ∈ G ∧ T ∈ G ⟶ {w. w ∈ S ∧ w ∈ T} ∈ G) ", "                  ⟶ (∀S. S ∈ G ⟶ S ∈ D ∧ S ∈ E ∧ m S = k S) ", "                     ⟶ (∀C. sigma_algebra C ⟶ (∀S. S ∈ G ⟶ S ∈ C) ⟶ A ∈ C) ⟶ A ∈ D ∧ A ∈ E ∧ m A = k A"]}),
+    ('measure_unique_generated',
+     {"name": "product_joint_same", "ty": "thm", "vars": {"M": "'a set set", "N": "'b set set", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool"}, "prop": "joint_event M N R ⟶ (∀x. ∀y. R x y ⟷ T x y) ⟶ joint_event M N T"}),
+    ('product_joint_same',
+     {"name": "product_joint_or", "ty": "thm", "vars": {"M": "'a set set", "N": "'b set set", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool"}, "prop": "joint_event M N R ⟶ joint_event M N T ⟶ joint_event M N (λx. λy. R x y ∨ T x y)"}),
+    ('product_joint_or',
+     {"name": "product_joint_diff", "ty": "thm", "vars": {"M": "'a set set", "N": "'b set set", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool"}, "prop": ["joint_event M N R ", "⟶ joint_event M N T ⟶ joint_event M N (λx. λy. R x y ∧ ¬(T x y))"]}),
+    ('product_joint_diff',
+     {"name": "product_integral_psum", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "X": "nat ⇒ 'a ⇒ real", "p": "nat ⇒ real", "h0": "real", "N": "nat"}, "prop": ["has_lebesgue_integral D m (λw. 0) h0 ", "⟶ (∀n. has_lebesgue_integral D m (X n) (p n)) ", "   ⟶ has_lebesgue_integral D m (λw. psum (λi. X i w) N) (psum p N)"]}),
+    ('product_integral_psum',
+     {"name": "product_slice_facts", "ty": "thm", "vars": {"D": "'a set set", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "B": "'b set", "x": "'a"}, "prop": ["is_measure E k ", "⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "   ⟶ B ∈ E ⟶ {y. R x y} ∩ B ∈ E ∧ 0 ≤ k ({y. R x y} ∩ B) ∧ k ({y. R x y} ∩ B) ≤ k B"]}),
+    ('product_slice_facts',
+     {"name": "product_inner_le", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool", "A": "'a set", "B": "'b set", "C": "'a set", "F": "'b set", "s": "real", "t": "real"}, "prop": ["is_measure E k ", "⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) T ", "      ⟶ B ∈ E ", "         ⟶ F ∈ E ", "            ⟶ (∀x. ∀y. R x y ⟶ T x y) ", "               ⟶ (∀x. x ∈ A ⟶ x ∈ C) ", "                  ⟶ (∀y. y ∈ B ⟶ y ∈ F) ", "                     ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. R x y} ∩ B) else 0) s ", "                        ⟶ has_lebesgue_integral D m (λx. if x ∈ C then k ({y. T x y} ∩ F) else 0) t ", "                           ⟶ s ≤ t"]}),
+    ('product_inner_le',
+     {"name": "product_inner_two", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool", "V": "'a ⇒ 'b ⇒ bool", "A": "'a set", "B": "'b set", "C": "'a set", "F": "'b set", "r": "real", "s": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) R ", "      ⟶ joint_event (measurable_sets D) (measurable_sets E) T ", "         ⟶ A ∈ D ", "            ⟶ B ∈ E ", "               ⟶ C ∈ D ", "                  ⟶ F ∈ E ", "                     ⟶ (∀x. ∀y. R x y ⟶ V x y) ", "                        ⟶ (∀x. ∀y. T x y ⟶ V x y) ", "                           ⟶ (∀x. ∀y. ¬(R x y ∧ T x y)) ", "                              ⟶ has_lebesgue_integral D m (λx. if x ∈ A then k ({y. R x y} ∩ B) else 0) r ", "                                 ⟶ has_lebesgue_integral D m (λx. if x ∈ C then k ({y. T x y} ∩ F) else 0) s ", "                                    ⟶ (∀t. has_product D m E k V t ⟶ r + s ≤ t)"]}),
+    ('product_inner_two',
+     {"name": "product_super", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "T": "'a ⇒ 'b ⇒ bool", "V": "'a ⇒ 'b ⇒ bool", "r": "real", "s": "real", "t": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ has_product D m E k R r ", "      ⟶ has_product D m E k T s ", "         ⟶ has_product D m E k V t ", "            ⟶ (∀x. ∀y. R x y ⟶ V x y) ", "               ⟶ (∀x. ∀y. T x y ⟶ V x y) ⟶ (∀x. ∀y. ¬(R x y ∧ T x y)) ⟶ r + s ≤ t"]}),
+    ('product_super',
+     {"name": "product_inner_union", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "S": "nat ⇒ 'a ⇒ 'b ⇒ bool", "A": "'a set", "B": "'b set", "p": "nat ⇒ real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ (∀n. joint_event (measurable_sets D) (measurable_sets E) (S n)) ", "      ⟶ A ∈ D ", "         ⟶ B ∈ E ", "            ⟶ (∀i. ∀j. ∀x. ∀y. S i x y ∧ S j x y ⟶ i = j) ", "               ⟶ (∀n. has_lebesgue_integral D m (λx. if x ∈ A then k ({y. S n x y} ∩ B) else 0) (p n)) ", "                  ⟶ (∃z. has_lebesgue_integral D m (λx. if x ∈ A then k ({y. ∃n. S n x y} ∩ B) else 0) z ∧ ", "                        seq_lim (psum p) z)"]}),
+    ('product_inner_union',
+     {"name": "product_nonneg", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "R": "'a ⇒ 'b ⇒ bool", "r": "real"}, "prop": "is_measure D m ⟶ is_measure E k ⟶ has_product D m E k R r ⟶ 0 ≤ r"}),
+    ('product_nonneg',
+     {"name": "product_finite_parts", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "S": "nat ⇒ 'a ⇒ 'b ⇒ bool", "r": "nat ⇒ real", "V": "'a ⇒ 'b ⇒ bool", "t": "real", "N": "nat"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ (∀n. has_product D m E k (S n) (r n)) ", "      ⟶ has_product D m E k V t ", "         ⟶ (∀n. ∀x. ∀y. S n x y ⟶ V x y) ", "            ⟶ (∀i. ∀j. ∀x. ∀y. S i x y ∧ S j x y ⟶ i = j) ", "               ⟶ (∃u. has_product D m E k (λx. λy. ∃i. i < N ∧ S i x y) u ∧ psum r N ≤ u)"]}),
+    ('product_finite_parts',
+     {"name": "product_count", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "S": "nat ⇒ 'a ⇒ 'b ⇒ bool", "r": "nat ⇒ real", "c": "real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ (∀n. has_product D m E k (S n) (r n)) ", "      ⟶ (∀i. ∀j. ∀x. ∀y. S i x y ∧ S j x y ⟶ i = j) ", "         ⟶ (∀n. psum r n ≤ c) ", "            ⟶ (∃t. has_product D m E k (λx. λy. ∃n. S n x y) t ∧ seq_lim (psum r) t)"]}),
+    ('product_count',
+     {"name": "is_measure_product", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real"}, "prop": ["is_measure D m ", "⟶ is_measure E k ⟶ is_measure (prod_sets D m E k) (λS. prod_measure D m E k S)"]}),
+    ('is_measure_product',
+     {"name": "prod_measure_rectangle", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "A": "'a set", "B": "'b set", "S": "('a, 'b) prod set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ A ∈ D ", "      ⟶ B ∈ E ", "         ⟶ (∀x. ∀y. Pair x y ∈ S ⟷ x ∈ A ∧ y ∈ B) ", "            ⟶ S ∈ prod_sets D m E k ∧ prod_measure D m E k S = k B * m A"]}),
+    ('prod_measure_rectangle',
+     {"name": "product_measurable", "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real", "E": "'b set set", "k": "'b set ⇒ real", "S": "('a, 'b) prod set"}, "prop": ["is_measure D m ", "⟶ is_measure E k ", "   ⟶ joint_event (measurable_sets D) (measurable_sets E) (λx. λy. Pair x y ∈ S) ", "      ⟶ S ∈ measurable_sets (prod_sets D m E k)"]}),
 ]
 
 
@@ -1003,3 +1035,811 @@ def measure_unique_generated(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[a]
     res: A in K = L.pi_lambda_sets(gu, gi, gk1, z, ccl, dun, ha)
     q: Q(A) = by(auto, mk(A), res)
     return q
+
+
+@theorem(theory="product_measures")
+def product_joint_same(M: Set[Set[a]], N: Set[Set[b]], R: Fn[a, b, bool], T: Fn[a, b, bool]):
+    "Joint measurability depends only on the relation."
+    j, e = given(joint_event(M, N, R), all(all(R(x, y) == T(x, y) for y in b) for x in a))
+    show(joint_event(M, N, T))
+    for x in a:
+        for y in b:
+            ex: R(x, y) == T(x, y) = e
+        r: R(x) == T(x) = L.extension(ex)
+    q: R == T = L.extension(r)
+    return by(q, j)
+
+
+@theorem(theory="product_measures")
+def product_joint_or(M: Set[Set[a]], N: Set[Set[b]], R: Fn[a, b, bool], T: Fn[a, b, bool]):
+    "The union of two jointly measurable relations is jointly measurable."
+    j, t = given(joint_event(M, N, R), joint_event(M, N, T))
+    show(joint_event(M, N, lambda x, y: R(x, y) or T(x, y)))
+
+    def W(n: nat, x: a, y: b):
+        return ((n == 0) and R(x, y)) or (~(n == 0) and T(x, y))
+
+    for n in nat:
+        if n == 0:
+            z: n == 0
+            for x in a:
+                for y in b:
+                    e: R(x, y) == W(n, x, y) = by(auto, z)
+            r1: joint_event(M, N, lambda x, y: W(n, x, y)) = L.product_joint_same(j, e)
+        else:
+            z: ~(n == 0)
+            for x in a:
+                for y in b:
+                    e: T(x, y) == W(n, x, y) = by(auto, z)
+            r1: joint_event(M, N, lambda x, y: W(n, x, y)) = L.product_joint_same(t, e)
+    u: joint_event(M, N, lambda x, y: any(W(n, x, y) for n in nat)) = L.joint_event_union(r1)
+    for x in a:
+        for y in b:
+            n0: nat(0) == 0 = arith
+            n1: ~(nat(1) == 0) = arith
+            if R(x, y):
+                rr: R(x, y)
+                w0: W(0, x, y) = by(auto, rr)
+                ex: any(W(n, x, y) for n in nat) = by(w0, witness=0)
+                up: implies(R(x, y) or T(x, y), any(W(n, x, y) for n in nat)) = auto
+            elif T(x, y):
+                tt: T(x, y)
+                w1: W(1, x, y) = by(auto, tt, n1)
+                ex: any(W(n, x, y) for n in nat) = by(w1, witness=1)
+                up: implies(R(x, y) or T(x, y), any(W(n, x, y) for n in nat)) = auto
+            else:
+                nn: ~(R(x, y) or T(x, y)) = auto
+                up: implies(R(x, y) or T(x, y), any(W(n, x, y) for n in nat)) = auto
+            if any(W(n, x, y) for n in nat):
+                n, hn = choose(any(W(n, x, y) for n in nat))
+                d: R(x, y) or T(x, y) = by(auto, hn)
+            dn: implies(any(W(n, x, y) for n in nat), R(x, y) or T(x, y)) = auto
+            e2: any(W(n, x, y) for n in nat) == (R(x, y) or T(x, y)) = by(auto, up, dn)
+    return L.product_joint_same(u, e2)
+
+
+@theorem(theory="product_measures")
+def product_joint_diff(M: Set[Set[a]], N: Set[Set[b]], R: Fn[a, b, bool], T: Fn[a, b, bool]):
+    "The difference of two jointly measurable relations is jointly measurable."
+    j, t = given(joint_event(M, N, R), joint_event(M, N, T))
+    show(joint_event(M, N, lambda x, y: R(x, y) and ~T(x, y)))
+    n1: joint_event(M, N, lambda x, y: ~R(x, y)) = L.joint_event_not(j)
+    o: joint_event(M, N, lambda x, y: ~R(x, y) or T(x, y)) = L.product_joint_or(n1, t)
+    n2: joint_event(M, N, lambda x, y: ~(~R(x, y) or T(x, y))) = L.joint_event_not(o)
+    for x in a:
+        for y in b:
+            e: (~(~R(x, y) or T(x, y))) == (R(x, y) and ~T(x, y)) = auto
+    return L.product_joint_same(n2, e)
+
+
+@theorem(theory="product_measures")
+def product_integral_psum(D: Set[Set[a]], m: "'a set ⇒ real", X: "nat ⇒ 'a ⇒ real", p: Fn[nat, real], h0: real, N: nat):
+    "The integral of a finite sum."
+    zi, hp = given(has_lebesgue_integral(D, m, lambda w: real(0), h0), all(has_lebesgue_integral(D, m, X(n), p(n)) for n in nat))
+    show(has_lebesgue_integral(D, m, lambda w: psum(lambda i: X(i, w), N), psum(p, N)))
+    match N:
+        case 0:
+            sc = L.lebesgue_integral_scale(zi, c=real(0))
+            for w in a:
+                e0: real(0) * real(0) == real(0) = arith
+            v0: real(0) * h0 == 0 = arith
+            z0 = L.lint_same(sc, e0, v0)
+            h00: h0 == 0 = L.lebesgue_integral_unique(zi, z0)
+            for w in a:
+                e: 0 == psum(lambda i: X(i, w), 0) = L.psum_def_1
+            p0: psum(p, 0) == 0 = L.psum_def_1
+            v: h0 == psum(p, 0) = linarith(h00, p0)
+            r: has_lebesgue_integral(D, m, lambda w: psum(lambda i: X(i, w), 0), psum(p, 0)) = L.lint_same(zi, e, v)
+            return r
+        case Suc(k):
+            ih = product_integral_psum(D, m, X, p, h0, k)
+            hk: has_lebesgue_integral(D, m, X(k), p(k)) = hp
+            sm: has_lebesgue_integral(D, m, lambda w: psum(lambda i: X(i, w), k) + X(k, w), psum(p, k) + p(k)) = L.lebesgue_integral_add(ih, hk)
+            for w in a:
+                s1: psum(lambda i: X(i, w), Suc(k)) == psum(lambda i: X(i, w), k) + X(k, w) = L.psum_def_2
+                q: psum(lambda i: X(i, w), k) + X(k, w) == psum(lambda i: X(i, w), Suc(k)) = linarith(s1)
+            ps: psum(p, Suc(k)) == psum(p, k) + p(k) = L.psum_def_2
+            ps2: psum(p, k) + p(k) == psum(p, Suc(k)) = linarith(ps)
+            r: has_lebesgue_integral(D, m, lambda w: psum(lambda i: X(i, w), Suc(k)), psum(p, Suc(k))) = L.lint_same(sm, q, ps2)
+            se: Suc(k) == k + 1 = arith
+            z: has_lebesgue_integral(D, m, lambda w: psum(lambda i: X(i, w), k + 1), psum(p, k + 1)) = by(se, r)
+            return z
+
+
+@theorem(theory="product_measures")
+def product_slice_facts(D: Set[Set[a]], E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], B: Set[b], x: a):
+    "A slice inside a set of finite measure has finite measure."
+    g, j, hB = given(is_measure(E, k), joint_event(measurable_sets(D), measurable_sets(E), R), B in E)
+    show(({y for y in b if R(x, y)} & B in E) and (0 <= k({y for y in b if R(x, y)} & B)) and (k({y for y in b if R(x, y)} & B) <= k(B)))
+    sl: {y for y in b if R(x, y)} in measurable_sets(E) = L.product_slice_in(j)
+    al: all(implies(G in E, {y for y in b if R(x, y)} & G in E) for G in psetsb) = L.measure_measurable_in(sl)
+    m1: {y for y in b if R(x, y)} & B in E = by(al, hB)
+    for y in b:
+        i1: (y in {y for y in b if R(x, y)} & B) == ((y in {y for y in b if R(x, y)}) & (y in B)) = L.member_inter_iff
+        i2: implies(y in {y for y in b if R(x, y)} & B, y in B) = by(auto, i1)
+    l1: k({y for y in b if R(x, y)} & B) <= k(B) = L.measure_mono(g, m1, hB, i2)
+    l2: 0 <= k({y for y in b if R(x, y)} & B) = L.measure_nonneg(g, m1)
+    return L.conjI(m1, L.conjI(l2, l1))
+
+
+@theorem(theory="product_measures")
+def product_inner_le(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], T: Fn[a, b, bool], A: Set[a], B: Set[b], C: Set[a], F: Set[b], s: real, t: real):
+    "The rectangle integrals grow with the relation and with the sides."
+    g, j, jt, hB, hF, sub, sa, sb, hs, ht = given(is_measure(E, k), joint_event(measurable_sets(D), measurable_sets(E), R), joint_event(measurable_sets(D), measurable_sets(E), T), B in E, F in E,
+                                                  all(all(implies(R(x, y), T(x, y)) for y in b) for x in a),
+                                                  all(implies(x in A, x in C) for x in a), all(implies(y in B, y in F) for y in b),
+                                                  has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, s),
+                                                  has_lebesgue_integral(D, m, lambda x: k({y for y in b if T(x, y)} & F) if x in C else 0, t))
+    show(s <= t)
+    for x in a:
+        f1 = L.product_slice_facts(g, j, hB, x=x)
+        f2 = L.product_slice_facts(g, jt, hF, x=x)
+        m1 = L.conjD1(f1)
+        m2 = L.conjD1(f2)
+        n2: 0 <= k({y for y in b if T(x, y)} & F) = L.conjD1(L.conjD2(f2))
+        sx = sub(x)
+        for y in b:
+            i1: (y in {y for y in b if R(x, y)} & B) == ((y in {y for y in b if R(x, y)}) & (y in B)) = L.member_inter_iff
+            i2: (y in {y for y in b if T(x, y)} & F) == ((y in {y for y in b if T(x, y)}) & (y in F)) = L.member_inter_iff
+            i3: (y in {y for y in b if R(x, y)}) == R(x, y) = L.member_collect
+            i4: (y in {y for y in b if T(x, y)}) == T(x, y) = L.member_collect
+            i5: implies(R(x, y), T(x, y)) = sx(y)
+            i7: implies(y in B, y in F) = sb(y)
+            i6: implies(y in {y for y in b if R(x, y)} & B, y in {y for y in b if T(x, y)} & F) = by(auto, i1, i2, i3, i4, i5, i7)
+        l1: k({y for y in b if R(x, y)} & B) <= k({y for y in b if T(x, y)} & F) = L.measure_mono(g, m1, m2, i6)
+        if x in A:
+            u: x in A
+            v: x in C = by(sa, u)
+            e1: (k({y for y in b if R(x, y)} & B) if x in A else 0) == k({y for y in b if R(x, y)} & B) = L.if_P1(u)
+            e2: (k({y for y in b if T(x, y)} & F) if x in C else 0) == k({y for y in b if T(x, y)} & F) = L.if_P1(v)
+            le: (k({y for y in b if R(x, y)} & B) if x in A else 0) <= (k({y for y in b if T(x, y)} & F) if x in C else 0) = linarith(e1, e2, l1)
+        else:
+            u: ~(x in A)
+            e1: (k({y for y in b if R(x, y)} & B) if x in A else 0) == 0 = L.if_not_P1(u)
+            if x in C:
+                v: x in C
+                e2: (k({y for y in b if T(x, y)} & F) if x in C else 0) == k({y for y in b if T(x, y)} & F) = L.if_P1(v)
+                le: (k({y for y in b if R(x, y)} & B) if x in A else 0) <= (k({y for y in b if T(x, y)} & F) if x in C else 0) = linarith(e1, e2, n2)
+            else:
+                v: ~(x in C)
+                e2: (k({y for y in b if T(x, y)} & F) if x in C else 0) == 0 = L.if_not_P1(v)
+                le: (k({y for y in b if R(x, y)} & B) if x in A else 0) <= (k({y for y in b if T(x, y)} & F) if x in C else 0) = linarith(e1, e2)
+    return L.lebesgue_integral_mono(hs, ht, le)
+
+
+@theorem(theory="product_measures")
+def product_inner_two(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], T: Fn[a, b, bool], V: Fn[a, b, bool], A: Set[a], B: Set[b], C: Set[a], F: Set[b], r: real, s: real):
+    "The rectangle integrals of two disjoint parts of a relation add up to at most its product measure."
+    h, g, j, jt, hA, hB, hC, hF, sr, st, dj, hr, hs = given(is_measure(D, m), is_measure(E, k), joint_event(measurable_sets(D), measurable_sets(E), R), joint_event(measurable_sets(D), measurable_sets(E), T),
+                                                            A in D, B in E, C in D, F in E,
+                                                            all(all(implies(R(x, y), V(x, y)) for y in b) for x in a), all(all(implies(T(x, y), V(x, y)) for y in b) for x in a),
+                                                            all(all(~(R(x, y) and T(x, y)) for y in b) for x in a),
+                                                            has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, r),
+                                                            has_lebesgue_integral(D, m, lambda x: k({y for y in b if T(x, y)} & F) if x in C else 0, s))
+    show(all(implies(has_product(D, m, E, k, V, t), r + s <= t) for t in real))
+    for t in real:
+        if has_product(D, m, E, k, V, t):
+            hv: has_product(D, m, E, k, V, t)
+            jv: joint_event(measurable_sets(D), measurable_sets(E), V) = L.conjD1(L.has_product_def(hv))
+            G = A | C
+            H = B | F
+            for w in a:
+                ug: (w in A | C) == ((w in A) | (w in C)) = L.member_union_iff
+                ac: implies(w in A, w in A | C) = by(auto, ug)
+                cc: implies(w in C, w in A | C) = by(auto, ug)
+            for y in b:
+                uh: (y in B | F) == ((y in B) | (y in F)) = L.member_union_iff
+                bh: implies(y in B, y in B | F) = by(auto, uh)
+                fh: implies(y in F, y in B | F) = by(auto, uh)
+            gd: A | C in D = L.conjD1(L.measure_union(h, hA, hC, ug))
+            he: B | F in E = L.conjD1(L.measure_union(g, hB, hF, uh))
+            ex1 = L.product_inner(h, g, j, gd, he)
+            r1, p1 = choose(ex1)
+            ex2 = L.product_inner(h, g, jt, gd, he)
+            s1, p2 = choose(ex2)
+            ex3 = L.product_inner(h, g, jv, gd, he)
+            t1, p3 = choose(ex3)
+            i1 = L.conjD1(p1)
+            i2 = L.conjD1(p2)
+            i3 = L.conjD1(p3)
+            for x in a:
+                for y in b:
+                    rr: implies(R(x, y), R(x, y)) = auto
+                    tt: implies(T(x, y), T(x, y)) = auto
+            a1: r <= r1 = L.product_inner_le(g, j, j, hB, he, rr, ac, bh, hr, i1)
+            a2: s <= s1 = L.product_inner_le(g, jt, jt, hF, he, tt, cc, fh, hs, i2)
+            sm = L.lebesgue_integral_add(i1, i2)
+            for x in a:
+                q1 = L.product_slice_facts(g, j, he, x=x)
+                q2 = L.product_slice_facts(g, jt, he, x=x)
+                q3 = L.product_slice_facts(g, jv, he, x=x)
+                m1 = L.conjD1(q1)
+                m2 = L.conjD1(q2)
+                m3 = L.conjD1(q3)
+                srx = sr(x)
+                stx = st(x)
+                djx = dj(x)
+                for y in b:
+                    z1: (y in {y for y in b if R(x, y)} & (B | F)) == ((y in {y for y in b if R(x, y)}) & (y in B | F)) = L.member_inter_iff
+                    z2: (y in {y for y in b if T(x, y)} & (B | F)) == ((y in {y for y in b if T(x, y)}) & (y in B | F)) = L.member_inter_iff
+                    z3: (y in {y for y in b if V(x, y)} & (B | F)) == ((y in {y for y in b if V(x, y)}) & (y in B | F)) = L.member_inter_iff
+                    c1: (y in {y for y in b if R(x, y)}) == R(x, y) = L.member_collect
+                    c2: (y in {y for y in b if T(x, y)}) == T(x, y) = L.member_collect
+                    c3: (y in {y for y in b if V(x, y)}) == V(x, y) = L.member_collect
+                    x1: implies(R(x, y), V(x, y)) = srx(y)
+                    x2: implies(T(x, y), V(x, y)) = stx(y)
+                    x3: ~(R(x, y) and T(x, y)) = djx(y)
+                    ap: ~((y in {y for y in b if R(x, y)} & (B | F)) and (y in {y for y in b if T(x, y)} & (B | F))) = by(auto, z1, z2, c1, c2, x3)
+                    sub: implies((y in {y for y in b if R(x, y)} & (B | F)) or (y in {y for y in b if T(x, y)} & (B | F)), y in {y for y in b if V(x, y)} & (B | F)) = by(auto, z1, z2, z3, c1, c2, c3, x1, x2)
+                    un: (y in ({y for y in b if R(x, y)} & (B | F)) | ({y for y in b if T(x, y)} & (B | F))) == ((y in {y for y in b if R(x, y)} & (B | F)) | (y in {y for y in b if T(x, y)} & (B | F))) = L.member_union_iff
+                    us: implies(y in ({y for y in b if R(x, y)} & (B | F)) | ({y for y in b if T(x, y)} & (B | F)), y in {y for y in b if V(x, y)} & (B | F)) = by(auto, un, sub)
+                two = L.measure_two(g, m1, m2, ap, un)
+                ud: ({y for y in b if R(x, y)} & (B | F)) | ({y for y in b if T(x, y)} & (B | F)) in E = L.conjD1(two)
+                uv: k(({y for y in b if R(x, y)} & (B | F)) | ({y for y in b if T(x, y)} & (B | F))) == k({y for y in b if R(x, y)} & (B | F)) + k({y for y in b if T(x, y)} & (B | F)) = L.conjD2(two)
+                le0: k(({y for y in b if R(x, y)} & (B | F)) | ({y for y in b if T(x, y)} & (B | F))) <= k({y for y in b if V(x, y)} & (B | F)) = L.measure_mono(g, ud, m3, us)
+                if x in A | C:
+                    u: x in A | C
+                    e1: (k({y for y in b if R(x, y)} & (B | F)) if x in A | C else 0) == k({y for y in b if R(x, y)} & (B | F)) = L.if_P1(u)
+                    e2: (k({y for y in b if T(x, y)} & (B | F)) if x in A | C else 0) == k({y for y in b if T(x, y)} & (B | F)) = L.if_P1(u)
+                    e3: (k({y for y in b if V(x, y)} & (B | F)) if x in A | C else 0) == k({y for y in b if V(x, y)} & (B | F)) = L.if_P1(u)
+                    le: (k({y for y in b if R(x, y)} & (B | F)) if x in A | C else 0) + (k({y for y in b if T(x, y)} & (B | F)) if x in A | C else 0) <= (k({y for y in b if V(x, y)} & (B | F)) if x in A | C else 0) = linarith(e1, e2, e3, uv, le0)
+                else:
+                    u: ~(x in A | C)
+                    e1: (k({y for y in b if R(x, y)} & (B | F)) if x in A | C else 0) == 0 = L.if_not_P1(u)
+                    e2: (k({y for y in b if T(x, y)} & (B | F)) if x in A | C else 0) == 0 = L.if_not_P1(u)
+                    e3: (k({y for y in b if V(x, y)} & (B | F)) if x in A | C else 0) == 0 = L.if_not_P1(u)
+                    le: (k({y for y in b if R(x, y)} & (B | F)) if x in A | C else 0) + (k({y for y in b if T(x, y)} & (B | F)) if x in A | C else 0) <= (k({y for y in b if V(x, y)} & (B | F)) if x in A | C else 0) = linarith(e1, e2, e3)
+            a3: r1 + s1 <= t1 = L.lebesgue_integral_mono(sm, i3, le)
+            a4: t1 <= t = L.product_le(hv, gd, he, i3)
+            res: r + s <= t = linarith(a1, a2, a3, a4)
+    return auto
+
+
+@theorem(theory="product_measures")
+def product_super(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], T: Fn[a, b, bool], V: Fn[a, b, bool], r: real, s: real, t: real):
+    "The product measures of two disjoint parts add up to at most that of the whole."
+    h, g, hr, hs, ht, sr, st, dj = given(is_measure(D, m), is_measure(E, k), has_product(D, m, E, k, R, r), has_product(D, m, E, k, T, s), has_product(D, m, E, k, V, t),
+                                         all(all(implies(R(x, y), V(x, y)) for y in b) for x in a), all(all(implies(T(x, y), V(x, y)) for y in b) for x in a),
+                                         all(all(~(R(x, y) and T(x, y)) for y in b) for x in a))
+    show(r + s <= t)
+    jr: joint_event(measurable_sets(D), measurable_sets(E), R) = L.conjD1(L.has_product_def(hr))
+    js: joint_event(measurable_sets(D), measurable_sets(E), T) = L.conjD1(L.has_product_def(hs))
+    ur = L.conjD2(L.conjD2(L.has_product_def(hr)))
+    us = L.conjD2(L.conjD2(L.has_product_def(hs)))
+    for C in psetsa:
+        for F in psetsb:
+            for v in real:
+                if C in D:
+                    cc: C in D
+                    if F in E:
+                        ff: F in E
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if T(x, y)} & F) if x in C else 0, v):
+                            vv: has_lebesgue_integral(D, m, lambda x: k({y for y in b if T(x, y)} & F) if x in C else 0, v)
+                            for A in psetsa:
+                                for B in psetsb:
+                                    for u in real:
+                                        if A in D:
+                                            aa: A in D
+                                            if B in E:
+                                                bb: B in E
+                                                if has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, u):
+                                                    uu: has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, u)
+                                                    two = L.product_inner_two(h, g, jr, js, aa, bb, cc, ff, sr, st, dj, uu, vv)
+                                                    w: u + v <= t = by(two, ht)
+                                                    q: u <= t - v = linarith(w)
+                            c1: all(implies(A in D, implies(B in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if R(x, y)} & B) if x in A else 0, u), u <= t - v))) for A in psetsa for B in psetsb for u in real) = auto
+                            x1: r <= t - v = by(ur, c1)
+                            x2: v <= t - r = linarith(x1)
+    c2: all(implies(C in D, implies(F in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if T(x, y)} & F) if x in C else 0, v), v <= t - r))) for C in psetsa for F in psetsb for v in real) = auto
+    y1: s <= t - r = by(us, c2)
+    return linarith(y1)
+
+
+@theorem(theory="product_measures")
+def product_inner_union(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", S: Fn[nat, a, b, bool], A: Set[a], B: Set[b], p: Fn[nat, real]):
+    "The rectangle integral of a disjoint union is the sum of the rectangle integrals."
+    h, g, js, hA, hB, dj, hp = given(is_measure(D, m), is_measure(E, k), all(joint_event(measurable_sets(D), measurable_sets(E), S(n)) for n in nat), A in D, B in E,
+                                     all(all(all(all(implies(S(i, x, y) and S(j, x, y), i == j) for y in b) for x in a) for j in nat) for i in nat),
+                                     all(has_lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0, p(n)) for n in nat))
+    show(any(has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, z) and seq_lim(psum(p), z) for z in real))
+    ju: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any(S(n, x, y) for n in nat)) = L.joint_event_union(js)
+
+    def F(n: nat, x: a):
+        return k({y for y in b if S(n, x, y)} & B) if x in A else 0
+
+    for n in nat:
+        hn: has_lebesgue_integral(D, m, F(n), p(n)) = hp
+    k0: 0 <= k(B) = L.measure_nonneg(g, hB)
+    z0: real(0) <= real(0) = auto
+    zi0 = L.lebesgue_integral_indicator(h, hA, z0)
+    for x in a:
+        if x in A:
+            y9: x in A
+            e1: (real(0) if x in A else 0) == real(0) = L.if_P1(y9)
+        else:
+            y9: ~(x in A)
+            e1: (real(0) if x in A else 0) == real(0) = L.if_not_P1(y9)
+    h0: real(0) * m(A) == 0 = arith
+    zi: has_lebesgue_integral(D, m, lambda x: real(0), 0) = L.lint_same(zi0, e1, h0)
+    for N in nat:
+        zs1: has_lebesgue_integral(D, m, lambda x: psum(lambda i: F(i, x), N), psum(p, N)) = L.product_integral_psum(D, m, F, p, real(0), zi, hn, N=N)
+    zs: all(has_lebesgue_integral(D, m, lambda x: psum(lambda i: F(i, x), N), psum(p, N)) for N in nat) = auto
+    top = L.lebesgue_integral_indicator(h, hA, k0)
+    for x in a:
+        for n in nat:
+            jn: joint_event(measurable_sets(D), measurable_sets(E), S(n)) = js
+            ft = L.product_slice_facts(g, jn, hB, x=x)
+            tn: ({y for y in b if S(n, x, y)} & B) in E = L.conjD1(ft)
+            pos: 0 <= k(({y for y in b if S(n, x, y)} & B)) = L.conjD1(L.conjD2(ft))
+            for y in b:
+                t1: (y in ({y for y in b if S(n, x, y)} & B)) == ((y in {y for y in b if S(n, x, y)}) & (y in B)) = L.member_inter_iff
+                t2: (y in {y for y in b if S(n, x, y)}) == S(n, x, y) = L.member_collect
+                t3: implies(y in ({y for y in b if S(n, x, y)} & B), y in B) = by(auto, t1)
+        for n in nat:
+            for i in nat:
+                for y in b:
+                    u1: (y in ({y for y in b if S(n, x, y)} & B)) == ((y in {y for y in b if S(n, x, y)}) & (y in B)) = L.member_inter_iff
+                    u2: (y in {y for y in b if S(n, x, y)}) == S(n, x, y) = L.member_collect
+                    v1: (y in ({y for y in b if S(i, x, y)} & B)) == ((y in {y for y in b if S(i, x, y)}) & (y in B)) = L.member_inter_iff
+                    v2: (y in {y for y in b if S(i, x, y)}) == S(i, x, y) = L.member_collect
+                    if (y in ({y for y in b if S(n, x, y)} & B)) and (y in ({y for y in b if S(i, x, y)} & B)):
+                        both: (y in ({y for y in b if S(n, x, y)} & B)) and (y in ({y for y in b if S(i, x, y)} & B))
+                        s1: S(n, x, y) = by(auto, u1, u2, both)
+                        s2: S(i, x, y) = by(auto, v1, v2, both)
+                        dd = dj(n, i, x, y)
+                        cj: S(n, x, y) and S(i, x, y) = L.conjI(s1, s2)
+                        ni: n == i = by(dd, cj)
+                    ap: implies((y in ({y for y in b if S(n, x, y)} & B)) and (y in ({y for y in b if S(i, x, y)} & B)), n == i) = auto
+        sl = L.measure_count_in(g, tn, ap, hB, t3)
+        for y in b:
+            w1: (y in {w for w in b if any(w in ({y for y in b if S(n, x, y)} & B) for n in nat)}) == any(y in ({y for y in b if S(n, x, y)} & B) for n in nat) = L.member_collect
+            w2: (y in ({y for y in b if any(S(n, x, y) for n in nat)} & B)) == ((y in {y for y in b if any(S(n, x, y) for n in nat)}) & (y in B)) = L.member_inter_iff
+            w3: (y in {y for y in b if any(S(n, x, y) for n in nat)}) == any(S(n, x, y) for n in nat) = L.member_collect
+            for n in nat:
+                t1: (y in ({y for y in b if S(n, x, y)} & B)) == ((y in {y for y in b if S(n, x, y)}) & (y in B)) = L.member_inter_iff
+                t2: (y in {y for y in b if S(n, x, y)}) == S(n, x, y) = L.member_collect
+                t4: (y in ({y for y in b if S(n, x, y)} & B)) == (S(n, x, y) & (y in B)) = by(auto, t1, t2)
+            if any(y in ({y for y in b if S(n, x, y)} & B) for n in nat):
+                n, hn2 = choose(any(y in ({y for y in b if S(n, x, y)} & B) for n in nat))
+                t5 = t4(n)
+                sb: S(n, x, y) & (y in B) = by(t5, hn2)
+                ex: any(S(n, x, y) for n in nat) = by(L.conjD1(sb), witness=n)
+                yu: y in ({y for y in b if any(S(n, x, y) for n in nat)} & B) = by(auto, w2, w3, ex, L.conjD2(sb))
+            if y in ({y for y in b if any(S(n, x, y) for n in nat)} & B):
+                yu2: y in ({y for y in b if any(S(n, x, y) for n in nat)} & B)
+                pr: any(S(n, x, y) for n in nat) & (y in B) = by(auto, w2, w3, yu2)
+                n, hn3 = choose(L.conjD1(pr))
+                t5 = t4(n)
+                yt: y in ({y for y in b if S(n, x, y)} & B) = by(t5, L.conjI(hn3, L.conjD2(pr)))
+                ex2: any(y in ({y for y in b if S(n, x, y)} & B) for n in nat) = by(yt, witness=n)
+            f1: implies(any(y in ({y for y in b if S(n, x, y)} & B) for n in nat), y in ({y for y in b if any(S(n, x, y) for n in nat)} & B)) = auto
+            f2: implies(y in ({y for y in b if any(S(n, x, y) for n in nat)} & B), any(y in ({y for y in b if S(n, x, y)} & B) for n in nat)) = auto
+            me: (y in {w for w in b if any(w in ({y for y in b if S(n, x, y)} & B) for n in nat)}) == (y in ({y for y in b if any(S(n, x, y) for n in nat)} & B)) = by(auto, w1, f1, f2)
+        ue: {w for w in b if any(w in ({y for y in b if S(n, x, y)} & B) for n in nat)} == ({y for y in b if any(S(n, x, y) for n in nat)} & B) = L.member_ext(me)
+        sl2: seq_lim(psum(lambda n: k(({y for y in b if S(n, x, y)} & B))), k(({y for y in b if any(S(n, x, y) for n in nat)} & B))) = by(ue, sl)
+        fu = L.product_slice_facts(g, ju, hB, x=x)
+        um2: ({y for y in b if any(S(n, x, y) for n in nat)} & B) in E = L.conjD1(fu)
+        ub0: 0 <= k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) = L.conjD1(L.conjD2(fu))
+        ub: k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) <= k(B) = L.conjD2(L.conjD2(fu))
+        for n in nat:
+            st: psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), Suc(n)) == psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), n) + k(({y for y in b if S(n, x, y)} & B)) = L.psum_def_2
+            pos1: 0 <= k(({y for y in b if S(n, x, y)} & B)) = by(pos)
+            inc: psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), n) <= psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), Suc(n)) = linarith(st, pos1)
+        for N in nat:
+            le1: psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), N) <= k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) = L.increasing_le_limit(sl2, inc)
+        if x in A:
+            y1: x in A
+            for i in nat:
+                e: F(i, x) == k(({y for y in b if S(i, x, y)} & B)) = L.if_P1(y1)
+            fe: (lambda i: F(i, x)) == (lambda i: k(({y for y in b if S(i, x, y)} & B))) = L.extension(e)
+            lim0: seq_lim(psum(lambda i: F(i, x)), k(({y for y in b if any(S(n, x, y) for n in nat)} & B))) = by(fe, sl2)
+            v: (k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) == k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) = L.if_P1(y1)
+            v1: k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) == (k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) = linarith(v)
+            ev1: seq_lim(psum(lambda i: F(i, x)), k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) = L.seq_lim_value(lim0, v1)
+            for N in nat:
+                same: psum(lambda i: F(i, x), N) == psum(lambda i: F(i, x), N) = L.eq_refl
+            ev: seq_lim(lambda N: psum(lambda i: F(i, x), N), k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) = L.seq_lim_same(ev1, same)
+            v2: (k(B) if x in A else 0) == k(B) = L.if_P1(y1)
+            for N in nat:
+                q1: psum(lambda i: F(i, x), N) == psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), N) = by(fe)
+                pn: 0 <= psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), N) = L.psum_nonneg(pos1)
+                le3: psum(lambda i: k(({y for y in b if S(i, x, y)} & B)), N) <= k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) = by(le1)
+                lo: -(k(B) if x in A else 0) <= psum(lambda i: F(i, x), N) = linarith(q1, v2, pn, k0)
+                hi: psum(lambda i: F(i, x), N) <= (k(B) if x in A else 0) = linarith(q1, v2, le3, ub)
+                ab: abs(psum(lambda i: F(i, x), N)) <= (k(B) if x in A else 0) = by(L.real_abs_bounds, L.conjI(lo, hi))
+        else:
+            y1: ~(x in A)
+            for i in nat:
+                e: F(i, x) == 0 = L.if_not_P1(y1)
+            v: (k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) == 0 = L.if_not_P1(y1)
+            for N in nat:
+                z: psum(lambda i: F(i, x), N) == 0 = L.psum_zero(e)
+                if 0 <= N:
+                    zz: psum(lambda i: F(i, x), N) == (k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) = by(z, v)
+            ev: seq_lim(lambda N: psum(lambda i: F(i, x), N), k(({y for y in b if any(S(n, x, y) for n in nat)} & B)) if x in A else 0) = L.seq_lim_eventually(zz)
+            v2: (k(B) if x in A else 0) == 0 = L.if_not_P1(y1)
+            for N in nat:
+                z2: psum(lambda i: F(i, x), N) == 0 = L.psum_zero(e)
+                lo: -(k(B) if x in A else 0) <= psum(lambda i: F(i, x), N) = linarith(z2, v2)
+                hi: psum(lambda i: F(i, x), N) <= (k(B) if x in A else 0) = linarith(z2, v2)
+                ab: abs(psum(lambda i: F(i, x), N)) <= (k(B) if x in A else 0) = by(L.real_abs_bounds, L.conjI(lo, hi))
+    return L.lebesgue_integral_dominated_convergence(zs, top, ab, ev)
+
+
+@theorem(theory="product_measures")
+def product_nonneg(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", R: Fn[a, b, bool], r: real):
+    "A product measure is not negative."
+    h, g, hr = given(is_measure(D, m), is_measure(E, k), has_product(D, m, E, k, R, r))
+    show(0 <= r)
+    j: joint_event(measurable_sets(D), measurable_sets(E), R) = L.conjD1(L.has_product_def(hr))
+    e0: Set[a]() in D = L.conjD1(L.measure_empty(h))
+    f0: Set[b]() in E = L.conjD1(L.measure_empty(g))
+    ex = L.product_inner(h, g, j, e0, f0)
+    s, hs = choose(ex)
+    lw = L.conjD1(L.conjD2(hs))
+    up = L.product_le(hr, e0, f0, L.conjD1(hs))
+    return linarith(lw, up)
+
+
+@theorem(theory="product_measures")
+def product_finite_parts(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", S: Fn[nat, a, b, bool], r: Fn[nat, real], V: Fn[a, b, bool], t: real, N: nat):
+    "Finitely many disjoint parts of a relation: their product measures add up to at most that of the whole."
+    h, g, hp, hv, sub, dj = given(is_measure(D, m), is_measure(E, k), all(has_product(D, m, E, k, S(n), r(n)) for n in nat), has_product(D, m, E, k, V, t),
+                                  all(all(all(implies(S(n, x, y), V(x, y)) for y in b) for x in a) for n in nat),
+                                  all(all(all(all(implies(S(i, x, y) and S(j, x, y), i == j) for y in b) for x in a) for j in nat) for i in nat))
+    show(any(has_product(D, m, E, k, lambda x, y: any((i < N) and S(i, x, y) for i in nat), u) and psum(r, N) <= u for u in real))
+    match N:
+        case 0:
+            for x in a:
+                for y in b:
+                    if any((i < 0) and S(i, x, y) for i in nat):
+                        i, hi = choose(any((i < 0) and S(i, x, y) for i in nat))
+                        l0 = L.conjD1(hi)
+                        bad: False = linarith(l0)
+                        no: ~any((i < 0) and S(i, x, y) for i in nat) = auto
+                    else:
+                        no: ~any((i < 0) and S(i, x, y) for i in nat)
+                    im: implies(any((i < 0) and S(i, x, y) for i in nat), V(x, y)) = by(auto, no)
+            sm: sigma_algebra(measurable_sets(D)) = L.sigma_algebra_measurable_sets(h)
+            sn: sigma_algebra(measurable_sets(E)) = L.sigma_algebra_measurable_sets(g)
+            jr = L.joint_event_rectangle(sm, sn, L.cond_empty_in(sm), L.cond_empty_in(sn))
+            for x in a:
+                for y in b:
+                    n1: ~(x in Set[a]()) = L.member_empty
+                    n2: ~any((i < 0) and S(i, x, y) for i in nat) = by(no)
+                    e9: ((x in Set[a]()) and (y in Set[b]())) == any((i < 0) and S(i, x, y) for i in nat) = by(auto, n1, n2)
+            jf2: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any((i < 0) and S(i, x, y) for i in nat)) = L.product_joint_same(jr, e9)
+            ex = L.product_below(h, g, jf2, hv, im)
+            v, hv0 = choose(ex)
+            hp0 = L.conjD1(hv0)
+            p0: psum(r, 0) == 0 = L.psum_def_1
+            pos = L.product_nonneg(h, g, hp0)
+            le: psum(r, 0) <= v = linarith(p0, pos)
+            res: any(has_product(D, m, E, k, lambda x, y: any((i < 0) and S(i, x, y) for i in nat), u2) and psum(r, 0) <= u2 for u2 in real) = by(L.conjI(hp0, le), witness=v)
+            return res
+        case Suc(j):
+            ih = product_finite_parts(D, m, E, k, S, r, V, t, j)
+            u, hu = choose(ih)
+            hw = L.conjD1(hu)
+            le = L.conjD2(hu)
+            jw: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any((i < j) and S(i, x, y) for i in nat)) = L.conjD1(L.has_product_def(hw))
+            hsj: has_product(D, m, E, k, S(j), r(j)) = hp
+            js: joint_event(measurable_sets(D), measurable_sets(E), S(j)) = L.conjD1(L.has_product_def(hsj))
+            for x in a:
+                for y in b:
+                    if S(j, x, y):
+                        yj: S(j, x, y)
+                        lt: j < Suc(j) = arith
+                        w: any((i < Suc(j)) and S(i, x, y) for i in nat) = by(L.conjI(lt, yj), witness=j)
+                        up: implies(S(j, x, y), any((i < Suc(j)) and S(i, x, y) for i in nat)) = auto
+                    else:
+                        nj: ~S(j, x, y)
+                        up: implies(S(j, x, y), any((i < Suc(j)) and S(i, x, y) for i in nat)) = auto
+                    if any((i < j) and S(i, x, y) for i in nat):
+                        i, hi = choose(any((i < j) and S(i, x, y) for i in nat))
+                        l1 = L.conjD1(hi)
+                        l2 = L.conjD2(hi)
+                        lt: i < Suc(j) = linarith(l1)
+                        w: any((i < Suc(j)) and S(i, x, y) for i in nat) = by(L.conjI(lt, l2), witness=i)
+                        up2: implies(any((i < j) and S(i, x, y) for i in nat), any((i < Suc(j)) and S(i, x, y) for i in nat)) = auto
+                        if S(j, x, y):
+                            yj2: S(j, x, y)
+                            dd = dj(i, j, x, y)
+                            cj: S(i, x, y) and S(j, x, y) = L.conjI(l2, yj2)
+                            eq: i == j = by(dd, cj)
+                            bad: False = linarith(eq, l1)
+                        ap: ~(any((i < j) and S(i, x, y) for i in nat) and S(j, x, y)) = auto
+                    else:
+                        nn: ~any((i < j) and S(i, x, y) for i in nat)
+                        up2: implies(any((i < j) and S(i, x, y) for i in nat), any((i < Suc(j)) and S(i, x, y) for i in nat)) = auto
+                        ap: ~(any((i < j) and S(i, x, y) for i in nat) and S(j, x, y)) = auto
+                    if any((i < Suc(j)) and S(i, x, y) for i in nat):
+                        i, hi = choose(any((i < Suc(j)) and S(i, x, y) for i in nat))
+                        l1 = L.conjD1(hi)
+                        l2 = L.conjD2(hi)
+                        if i == j:
+                            ie: i == j
+                            yj3: S(j, x, y) = by(ie, l2)
+                            d1: any((i < j) and S(i, x, y) for i in nat) or S(j, x, y) = auto
+                        else:
+                            ne: ~(i == j)
+                            lt: i < j = linarith(l1, ne)
+                            d2: any((i < j) and S(i, x, y) for i in nat) = by(L.conjI(lt, l2), witness=i)
+                            d1: any((i < j) and S(i, x, y) for i in nat) or S(j, x, y) = auto
+                        vv: V(x, y) = by(sub, l2)
+                        both: V(x, y) and (any((i < j) and S(i, x, y) for i in nat) or S(j, x, y)) = L.conjI(vv, d1)
+                    dn: implies(any((i < Suc(j)) and S(i, x, y) for i in nat), V(x, y)) = auto
+                    dn2: implies(any((i < Suc(j)) and S(i, x, y) for i in nat), any((i < j) and S(i, x, y) for i in nat) or S(j, x, y)) = auto
+                    eqv: (any((i < j) and S(i, x, y) for i in nat) or S(j, x, y)) == any((i < Suc(j)) and S(i, x, y) for i in nat) = by(auto, up, up2, dn2)
+            jo: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any((i < j) and S(i, x, y) for i in nat) or S(j, x, y)) = L.product_joint_or(jw, js)
+            jn: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any((i < Suc(j)) and S(i, x, y) for i in nat)) = L.product_joint_same(jo, eqv)
+            ex = L.product_below(h, g, jn, hv, dn)
+            v, hv1 = choose(ex)
+            hn = L.conjD1(hv1)
+            su = L.product_super(h, g, hw, hsj, hn, up2, up, ap)
+            ps: psum(r, Suc(j)) == psum(r, j) + r(j) = L.psum_def_2
+            le2: psum(r, Suc(j)) <= v = linarith(ps, le, su)
+            res: any(has_product(D, m, E, k, lambda x, y: any((i < Suc(j)) and S(i, x, y) for i in nat), u2) and psum(r, Suc(j)) <= u2 for u2 in real) = by(L.conjI(hn, le2), witness=v)
+            se: Suc(j) == j + 1 = arith
+            z: any(has_product(D, m, E, k, lambda x, y: any((i < j + 1) and S(i, x, y) for i in nat), u2) and psum(r, j + 1) <= u2 for u2 in real) = by(se, res)
+            return z
+
+
+
+
+@theorem(theory="product_measures")
+def product_count(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", S: Fn[nat, a, b, bool], r: Fn[nat, real], c: real):
+    "A disjoint union of relations with bounded product measures has the sum as product measure."
+    h, g, hp, dj, bd = given(is_measure(D, m), is_measure(E, k), all(has_product(D, m, E, k, S(n), r(n)) for n in nat),
+                             all(all(all(all(implies(S(i, x, y) and S(j, x, y), i == j) for y in b) for x in a) for j in nat) for i in nat),
+                             all(psum(r, n) <= c for n in nat))
+    show(any(has_product(D, m, E, k, lambda x, y: any(S(n, x, y) for n in nat), t) and seq_lim(psum(r), t) for t in real))
+    for n in nat:
+        hn: has_product(D, m, E, k, S(n), r(n)) = hp
+        jn: joint_event(measurable_sets(D), measurable_sets(E), S(n)) = L.conjD1(L.has_product_def(hn))
+        rp: 0 <= r(n) = L.product_nonneg(h, g, hn)
+    ju: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any(S(n, x, y) for n in nat)) = L.joint_event_union(jn)
+    for n in nat:
+        st: psum(r, Suc(n)) == psum(r, n) + r(n) = L.psum_def_2
+        rn: 0 <= r(n) = by(rp)
+        inc: psum(r, n) <= psum(r, Suc(n)) = linarith(st, rn)
+    lex = L.seq_lim_increasing(inc, bd)
+    Lm, hL = choose(lex)
+    lim = L.conjD1(hL)
+    lc = L.conjD2(hL)
+
+    for A in psetsa:
+        for B in psetsb:
+            for s in real:
+                if A in D:
+                    aa: A in D
+                    if B in E:
+                        bb: B in E
+                        if has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, s):
+                            ss: has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, s)
+
+                            def p(n: nat):
+                                return lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0)
+
+                            for n in nat:
+                                jj: joint_event(measurable_sets(D), measurable_sets(E), S(n)) = by(jn)
+                                ex1 = L.product_inner(h, g, jj, aa, bb)
+                                v, hv = choose(ex1)
+                                iv = L.conjD1(hv)
+                                ev: lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0) == v = L.lebesgue_integral_eq(iv)
+                                pn: p(n) == v = by(ev)
+                                xn: has_lebesgue_integral(D, m, lambda x: k({y for y in b if S(n, x, y)} & B) if x in A else 0, p(n)) = by(pn, iv)
+                                hn: has_product(D, m, E, k, S(n), r(n)) = hp
+                                le: p(n) <= r(n) = L.product_le(hn, aa, bb, xn)
+                            un = L.product_inner_union(h, g, jn, aa, bb, dj, xn)
+                            z, hz = choose(un)
+                            zi = L.conjD1(hz)
+                            zl = L.conjD2(hz)
+                            sz: s == z = L.lebesgue_integral_unique(ss, zi)
+                            for N in nat:
+                                pm: psum(p, N) <= psum(r, N) = L.psum_mono(le)
+                            zL: z <= Lm = L.seq_lim_le(zl, lim, pm)
+                            fin: s <= Lm = linarith(zL, sz)
+    ub: all(implies(A in D, implies(B in E, implies(has_lebesgue_integral(D, m, lambda x: k({y for y in b if any(S(n, x, y) for n in nat)} & B) if x in A else 0, s), s <= Lm))) for A in psetsa for B in psetsb for s in real) = auto
+    ex = L.product_intro(h, g, ju, ub)
+    t, ht = choose(ex)
+    hu = L.conjD1(ht)
+    tl: t <= Lm = L.conjD2(ht)
+    for N in nat:
+        for n in nat:
+            for x in a:
+                for y in b:
+                    if S(n, x, y):
+                        yn: S(n, x, y)
+                        w: any(S(n, x, y) for n in nat) = by(yn, witness=n)
+                    up: implies(S(n, x, y), any(S(n, x, y) for n in nat)) = auto
+        fp = L.product_finite_parts(h, g, hp, hu, up, dj, N=N)
+        u, hu1 = choose(fp)
+        hw = L.conjD1(hu1)
+        le1 = L.conjD2(hu1)
+        for x in a:
+            for y in b:
+                if any((i < N) and S(i, x, y) for i in nat):
+                    i, hi = choose(any((i < N) and S(i, x, y) for i in nat))
+                    wi: any(S(n, x, y) for n in nat) = by(L.conjD2(hi), witness=i)
+                dn: implies(any((i < N) and S(i, x, y) for i in nat), any(S(n, x, y) for n in nat)) = auto
+        jw: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: any((i < N) and S(i, x, y) for i in nat)) = L.conjD1(L.has_product_def(hw))
+        bl = L.product_below(h, g, jw, hu, dn)
+        v2, hv2 = choose(bl)
+        uv: u == v2 = L.has_product_unique(hw, L.conjD1(hv2))
+        v2t: v2 <= t = L.conjD2(hv2)
+        big: psum(r, N) <= t = linarith(le1, uv, v2t)
+    cl: seq_lim(lambda n: t, t) = L.seq_lim_const
+    for N in nat:
+        bb1: psum(r, N) <= t = by(big)
+    Lt: Lm <= t = L.seq_lim_le(lim, cl, bb1)
+    eq: Lm == t = linarith(Lt, tl)
+    fin: seq_lim(psum(r), t) = by(eq, lim)
+    return by(L.conjI(hu, fin), witness=t)
+
+
+@theorem(theory="product_measures")
+def is_measure_product(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real"):
+    "The product of two measures is a measure."
+    h, g = given(is_measure(D, m), is_measure(E, k))
+    show(is_measure(prod_sets(D, m, E, k), lambda S: prod_measure(D, m, E, k, S)))
+    sm: sigma_algebra(measurable_sets(D)) = L.sigma_algebra_measurable_sets(h)
+    sn: sigma_algebra(measurable_sets(E)) = L.sigma_algebra_measurable_sets(g)
+    e0: Set[a]() in D = L.conjD1(L.measure_empty(h))
+    f0: Set[b]() in E = L.conjD1(L.measure_empty(g))
+    m0: m(Set[a]()) == 0 = L.conjD2(L.measure_empty(h))
+    k0: k(Set[b]()) == 0 = L.conjD2(L.measure_empty(g))
+    P = prod_sets(D, m, E, k)
+
+    # the empty set
+    jr = L.joint_event_rectangle(sm, sn, L.cond_empty_in(sm), L.cond_empty_in(sn))
+    for x in a:
+        for y in b:
+            n1: ~(x in Set[a]()) = L.member_empty
+            n2: ~(Pair(x, y) in Set["('a, 'b) prod"]()) = L.member_empty
+            e9: ((x in Set[a]()) and (y in Set[b]())) == (Pair(x, y) in Set["('a, 'b) prod"]()) = by(auto, n1, n2)
+    je: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in Set["('a, 'b) prod"]()) = L.product_joint_same(jr, e9)
+    for x in a:
+        for y in b:
+            n2: ~(Pair(x, y) in Set["('a, 'b) prod"]()) = L.member_empty
+            sub0: implies(Pair(x, y) in Set["('a, 'b) prod"](), (x in Set[a]()) and (y in Set[b]())) = by(auto, n2)
+    ex = L.product_finite_rect(h, g, je, e0, f0, sub0)
+    r0, hr = choose(ex)
+    hr0 = L.conjD1(hr)
+    up: r0 <= k(Set[b]()) * m(Set[a]()) = L.conjD2(hr)
+    lw = L.product_nonneg(h, g, hr0)
+    z1: k(Set[b]()) * 0 == 0 = L.real_mul_rzero
+    zz: k(Set[b]()) * m(Set[a]()) == 0 = by(m0, z1)
+    rz: r0 == 0 = linarith(up, lw, zz)
+    ev = L.prod_measure_value(hr0)
+    c1: Set["('a, 'b) prod"]() in prod_sets(D, m, E, k) = L.conjD1(ev)
+    c2a: prod_measure(D, m, E, k, Set["('a, 'b) prod"]()) == r0 = L.conjD2(ev)
+    c2: prod_measure(D, m, E, k, Set["('a, 'b) prod"]()) == 0 = by(c2a, rz)
+
+    # nonnegative
+    for S in ppsets:
+        if S in prod_sets(D, m, E, k):
+            sp: S in prod_sets(D, m, E, k)
+            hs = L.prod_measure_has(sp)
+            pos: 0 <= prod_measure(D, m, E, k, S) = L.product_nonneg(h, g, hs)
+        c3: implies(S in prod_sets(D, m, E, k), 0 <= prod_measure(D, m, E, k, S)) = auto
+
+    # differences
+    for S in ppsets:
+        for T in ppsets:
+            if S in prod_sets(D, m, E, k):
+                sp: S in prod_sets(D, m, E, k)
+                if T in prod_sets(D, m, E, k):
+                    tp: T in prod_sets(D, m, E, k)
+                    hs = L.prod_measure_has(sp)
+                    ht = L.prod_measure_has(tp)
+                    js = L.conjD1(L.has_product_def(hs))
+                    jt = L.conjD1(L.has_product_def(ht))
+                    jd = L.product_joint_diff(js, jt)
+                    for x in a:
+                        for y in b:
+                            d1: (Pair(x, y) in diff(S, T)) == ((Pair(x, y) in S) & ~(Pair(x, y) in T)) = L.member_diff
+                            d2: ((Pair(x, y) in S) and ~(Pair(x, y) in T)) == (Pair(x, y) in diff(S, T)) = by(auto, d1)
+                    jd2: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in diff(S, T)) = L.product_joint_same(jd, d2)
+                    for x in a:
+                        for y in b:
+                            d1: (Pair(x, y) in diff(S, T)) == ((Pair(x, y) in S) & ~(Pair(x, y) in T)) = L.member_diff
+                            sb: implies(Pair(x, y) in diff(S, T), Pair(x, y) in S) = by(auto, d1)
+                    ex2 = L.product_below(h, g, jd2, hs, sb)
+                    s2, hs2 = choose(ex2)
+                    vv = L.prod_measure_value(L.conjD1(hs2))
+                    in2: diff(S, T) in prod_sets(D, m, E, k) = L.conjD1(vv)
+            c4: implies(S in prod_sets(D, m, E, k), implies(T in prod_sets(D, m, E, k), diff(S, T) in prod_sets(D, m, E, k))) = auto
+
+    # countable unions
+    for S in psetseqs2:
+        if all(S(n) in prod_sets(D, m, E, k) for n in nat):
+            hin: all(S(n) in prod_sets(D, m, E, k) for n in nat)
+            if all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in pairs) for j in nat) for i in nat):
+                hdj: all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in pairs) for j in nat) for i in nat)
+                if any(all(psum(lambda n: prod_measure(D, m, E, k, S(n)), n) <= c for n in nat) for c in real):
+                    hbd: any(all(psum(lambda n: prod_measure(D, m, E, k, S(n)), n) <= c for n in nat) for c in real)
+                    c, hc = choose(hbd)
+
+                    def rs(n: nat):
+                        return prod_measure(D, m, E, k, S(n))
+
+                    for n in nat:
+                        sp: S(n) in prod_sets(D, m, E, k) = hin
+                        hh = L.prod_measure_has(sp)
+                        rr: has_product(D, m, E, k, lambda x, y: Pair(x, y) in S(n), rs(n)) = hh
+                    for i in nat:
+                        for j in nat:
+                            for x in a:
+                                for y in b:
+                                    if (Pair(x, y) in S(i)) and (Pair(x, y) in S(j)):
+                                        both: (Pair(x, y) in S(i)) and (Pair(x, y) in S(j))
+                                        dd = hdj(i, j, Pair(x, y))
+                                        eq: i == j = by(dd, both)
+                                    dj2: implies((Pair(x, y) in S(i)) and (Pair(x, y) in S(j)), i == j) = auto
+                    cnt = L.product_count(h, g, rr, dj2, hc)
+                    t, ht = choose(cnt)
+                    hu = L.conjD1(ht)
+                    lim = L.conjD2(ht)
+                    for x in a:
+                        for y in b:
+                            m1: (Pair(x, y) in {w for w in pairs if any(w in S(n) for n in nat)}) == any(Pair(x, y) in S(n) for n in nat) = L.member_collect
+                            m2: any(Pair(x, y) in S(n) for n in nat) == (Pair(x, y) in {w for w in pairs if any(w in S(n) for n in nat)}) = by(auto, m1)
+                    hu2: has_product(D, m, E, k, lambda x, y: Pair(x, y) in {w for w in pairs if any(w in S(n) for n in nat)}, t) = by(m2, hu)
+                    vv = L.prod_measure_value(hu2)
+                    in3 = L.conjD1(vv)
+                    val = L.conjD2(vv)
+                    q: seq_lim(psum(lambda n: prod_measure(D, m, E, k, S(n))), prod_measure(D, m, E, k, {w for w in pairs if any(w in S(n) for n in nat)})) = by(val, lim)
+                    res: ({w for w in pairs if any(w in S(n) for n in nat)} in prod_sets(D, m, E, k)) and seq_lim(psum(lambda n: prod_measure(D, m, E, k, S(n))), prod_measure(D, m, E, k, {w for w in pairs if any(w in S(n) for n in nat)})) = L.conjI(in3, q)
+        c5: implies(all(S(n) in prod_sets(D, m, E, k) for n in nat), implies(all(all(all(implies((w in S(i)) and (w in S(j)), i == j) for w in pairs) for j in nat) for i in nat), implies(any(all(psum(lambda n: prod_measure(D, m, E, k, S(n)), n) <= c for n in nat) for c in real), ({w for w in pairs if any(w in S(n) for n in nat)} in prod_sets(D, m, E, k)) and seq_lim(psum(lambda n: prod_measure(D, m, E, k, S(n))), prod_measure(D, m, E, k, {w for w in pairs if any(w in S(n) for n in nat)}))))) = auto
+    all5 = L.conjI(c1, L.conjI(c2, L.conjI(c3, L.conjI(c4, c5))))
+    return by(L.is_measure_def, all5)
+
+
+@theorem(theory="product_measures")
+def prod_measure_rectangle(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", A: Set[a], B: Set[b], S: "('a, 'b) prod set"):
+    "A rectangle has the product of the measures of its sides."
+    h, g, hA, hB, hS = given(is_measure(D, m), is_measure(E, k), A in D, B in E, all(all((Pair(x, y) in S) == ((x in A) and (y in B)) for y in b) for x in a))
+    show((S in prod_sets(D, m, E, k)) and (prod_measure(D, m, E, k, S) == k(B) * m(A)))
+    r = L.measure_product_rectangle(h, g, hA, hB)
+    j: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: (x in A) and (y in B)) = L.conjD1(L.has_product_def(r))
+    for x in a:
+        for y in b:
+            e: ((x in A) and (y in B)) == (Pair(x, y) in S) = by(hS)
+    for x in a:
+        for y in b:
+            ex: ((x in A) and (y in B)) == (Pair(x, y) in S) = e
+        rx: Fn[b, bool](lambda y: (x in A) and (y in B)) == Fn[b, bool](lambda y: Pair(x, y) in S) = L.extension(ex)
+    q: Fn[a, b, bool](lambda x, y: (x in A) and (y in B)) == Fn[a, b, bool](lambda x, y: Pair(x, y) in S) = L.extension(rx)
+    r2: has_product(D, m, E, k, lambda x, y: Pair(x, y) in S, k(B) * m(A)) = by(q, r)
+    return L.prod_measure_value(r2)
+
+
+@theorem(theory="product_measures")
+def product_measurable(D: Set[Set[a]], m: "'a set ⇒ real", E: Set[Set[b]], k: "'b set ⇒ real", S: "('a, 'b) prod set"):
+    "Every jointly measurable set is measurable for the product measure."
+    h, g, j = given(is_measure(D, m), is_measure(E, k), joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in S))
+    show(S in measurable_sets(prod_sets(D, m, E, k)))
+    for T in ppsets:
+        if T in prod_sets(D, m, E, k):
+            tp: T in prod_sets(D, m, E, k)
+            ht = L.prod_measure_has(tp)
+            jt = L.conjD1(L.has_product_def(ht))
+            u1: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in S) = by(j)
+            jd1 = L.product_joint_diff(u1, jt)
+            jd2 = L.product_joint_diff(u1, jd1)
+            for x in a:
+                for y in b:
+                    i1: (Pair(x, y) in S & T) == ((Pair(x, y) in S) & (Pair(x, y) in T)) = L.member_inter_iff
+                    i2: ((Pair(x, y) in S) and ~((Pair(x, y) in S) and ~(Pair(x, y) in T))) == (Pair(x, y) in S & T) = by(auto, i1)
+            jc: joint_event(measurable_sets(D), measurable_sets(E), lambda x, y: Pair(x, y) in S & T) = L.product_joint_same(jd2, i2)
+            for x in a:
+                for y in b:
+                    i1: (Pair(x, y) in S & T) == ((Pair(x, y) in S) & (Pair(x, y) in T)) = L.member_inter_iff
+                    sb: implies(Pair(x, y) in S & T, Pair(x, y) in T) = by(auto, i1)
+            ex = L.product_below(h, g, jc, ht, sb)
+            s2, hs2 = choose(ex)
+            vv = L.prod_measure_value(L.conjD1(hs2))
+            in2: S & T in prod_sets(D, m, E, k) = L.conjD1(vv)
+        c: implies(T in prod_sets(D, m, E, k), S & T in prod_sets(D, m, E, k)) = auto
+    return by(L.measure_measurable_in, c)
