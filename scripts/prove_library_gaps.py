@@ -883,6 +883,7 @@ PYPROOF_THEORIES = [
     "concentration",
     "cramer",
     "ergodic",
+    "cond_expectation",
 ]
 
 
