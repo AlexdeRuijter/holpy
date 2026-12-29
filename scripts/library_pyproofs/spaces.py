@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TypeVar
 
 from holpy.data.set import setT
-from holpy.kernel.type import TConst, TVar
+from holpy.kernel.type import RealType, TConst, TVar
 from holpy.pyproof import (
     Domain, L, auto, blast, by, choose, given, implies, induct, register_domain, show, theorem)
 
@@ -1718,6 +1718,323 @@ def _bc_sets(_compiler, _node):
     return Domain(setT(TConst("prod", TVar("b"), TVar("c"))))
 
 
+# Continuity of real functions.
+
+@theorem(theory="spaces")
+def continuous_map_euclideanreal(top: "'a topology", f: "'a ⇒ real"):
+    show(continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points))
+    te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    cp: continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), f(x) in topspace(euclideanreal) and all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets)) for x in points) = L.continuous_map_pointwise
+    if continuous_map(top, euclideanreal, f):
+        h: continuous_map(top, euclideanreal, f) = auto
+        al: all(implies(x in topspace(top), f(x) in topspace(euclideanreal) and all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets)) for x in points) = by(cp, h)
+        for x in points:
+            if x in topspace(top):
+                q: f(x) in topspace(euclideanreal) and all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets) = al(x)
+                qa: all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets) = auto
+                for e in real:
+                    if 0 < e:
+                        B = real_open_interval(f(x) - e, f(x) + e)
+                        ob: real_open(B) = L.real_open_real_interval
+                        oE: open_in(euclideanreal, B) = by(L.open_in_euclideanreal, ob)
+                        bd: B == {p for p in real if f(x) - e < p and p < f(x) + e} = L.real_open_interval_def
+                        mb: (f(x) in {p for p in real if f(x) - e < p and p < f(x) + e}) == (f(x) - e < f(x) and f(x) < f(x) + e) = L.member_collect
+                        l1: f(x) - e < f(x) = linarith
+                        l2: f(x) < f(x) + e = linarith
+                        cj: f(x) - e < f(x) and f(x) < f(x) + e = auto
+                        s1: f(x) in {p for p in real if f(x) - e < p and p < f(x) + e} = by(mb, cj)
+                        fin: f(x) in B = by(bd, s1)
+                        ex: any(open_in(top, v) and x in v and all(implies(z in v, f(z) in B) for z in points) for v in subsets) = qa(B)
+                        v, hv = choose(ex)
+                        ov: open_in(top, v) = auto
+                        xv: x in v = auto
+                        av: all(implies(z in v, f(z) in B) for z in points) = auto
+                        for z in points:
+                            if z in v:
+                                zb: f(z) in B = av(z)
+                                mz: (f(z) in {p for p in real if f(x) - e < p and p < f(x) + e}) == (f(x) - e < f(z) and f(z) < f(x) + e) = L.member_collect
+                                s2: f(z) in {p for p in real if f(x) - e < p and p < f(x) + e} = by(bd, zb)
+                                zb2: f(x) - e < f(z) and f(z) < f(x) + e = by(mz, s2)
+                                z1: f(x) - e < f(z) = auto
+                                z2: f(z) < f(x) + e = auto
+                                d1: f(z) - f(x) < e = linarith
+                                d2: -e < f(z) - f(x) = linarith
+                                both_: -e < f(z) - f(x) and f(z) - f(x) < e = auto
+                                r: abs(f(z) - f(x)) < e = by(L.real_abs_lt, both_)
+                        pr: open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) = auto
+                        r2: any(open_in(top, w) and x in w and all(implies(z in w, abs(f(z) - f(x)) < e) for z in points) for w in subsets) = by(witness=v)
+        r3: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = auto
+    if all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points):
+        h2: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = auto
+        for x in points:
+            if x in topspace(top):
+                u1: f(x) in Set[real].univ = L.member_univ
+                fe: f(x) in topspace(euclideanreal) = by(te, u1)
+                for u in rsubsets:
+                    if open_in(euclideanreal, u):
+                        if f(x) in u:
+                            ro: real_open(u) = by(L.open_in_euclideanreal, auto)
+                            ro2: all(implies(y in u, any(0 < e and all(implies(abs(w - y) < e, w in u) for w in real) for e in real)) for y in real) = by(L.real_open_def, ro)
+                            fu: f(x) in u = auto
+                            ex: any(0 < e and all(implies(abs(w - f(x)) < e, w in u) for w in real) for e in real) = ro2(f(x))
+                            e, he = choose(ex)
+                            ep: 0 < e = auto
+                            bl: all(implies(abs(w - f(x)) < e, w in u) for w in real) = auto
+                            qx: all(implies(0 < d, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < d) for z in points) for v in subsets)) for d in real) = h2(x)
+                            ex2: any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets) = qx(e)
+                            v, hv = choose(ex2)
+                            ov: open_in(top, v) = auto
+                            xv: x in v = auto
+                            av: all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) = auto
+                            for z in points:
+                                if z in v:
+                                    c1: abs(f(z) - f(x)) < e = av(z)
+                                    r: f(z) in u = bl(f(z))
+                            pr: open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) = auto
+                            r4: any(open_in(top, w) and x in w and all(implies(z in w, f(z) in u) for z in points) for w in subsets) = by(witness=v)
+                al: f(x) in topspace(euclideanreal) and all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets) = auto
+        al2: all(implies(x in topspace(top), f(x) in topspace(euclideanreal) and all(implies(open_in(euclideanreal, u), implies(f(x) in u, any(open_in(top, v) and x in v and all(implies(z in v, f(z) in u) for z in points) for v in subsets))) for u in rsubsets)) for x in points) = auto
+        r5: continuous_map(top, euclideanreal, f) = by(cp, al2)
+    return auto
+
+
+@register_domain("rsubsets")
+def _rsubsets(_compiler, _node):
+    """``u in rsubsets``: the sets of reals."""
+    return Domain(setT(RealType))
+
+
+@theorem(theory="spaces")
+def continuous_map_real_at(top: "'a topology", f: "'a ⇒ real"):
+    show(continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points))
+    ce: continuous_map(top, euclideanreal, f) == all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = L.continuous_map_euclideanreal
+    for x in points:
+        if x in topspace(top):
+            xt: x in topspace(top) = auto
+            nl: netlimit(atpointof(top, x)) == x = L.netlimit_atpointof
+            rc: real_continuous(f, atpointof(top, x)) == tendsto_real(f, f(netlimit(atpointof(top, x))), atpointof(top, x)) = L.real_continuous_def
+            td: tendsto_real(f, f(x), atpointof(top, x)) == all(implies(0 < e, eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x))) for e in real) = L.tendsto_real_def
+            rc2: real_continuous(f, atpointof(top, x)) == all(implies(0 < e, eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x))) for e in real) = by(rc, nl, td)
+            for e in real:
+                if 0 < e:
+                    ep: 0 < e = auto
+                    A = any(open_in(top, u) and x in u and all(implies(z in u, implies(~(z == x), abs(f(z) - f(x)) < e)) for z in points) for u in subsets)
+                    B = any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)
+                    ev: eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) == implies(x in topspace(top), A) = L.eventually_atpointof
+                    if A:
+                        h: A = auto
+                        u, hu = choose(h)
+                        ou: open_in(top, u) = auto
+                        xu: x in u = auto
+                        au: all(implies(z in u, implies(~(z == x), abs(f(z) - f(x)) < e)) for z in points) = auto
+                        for z in points:
+                            if z in u:
+                                if z == x:
+                                    e1: f(z) == f(x) = auto
+                                    zx: f(z) - f(x) == 0 = by(linarith, e1)
+                                    az: (abs(f(z) - f(x)) == 0) == (f(z) - f(x) == 0) = L.real_abs_zero
+                                    a0: abs(f(z) - f(x)) == 0 = by(az, zx)
+                                    r1: abs(f(z) - f(x)) < e = linarith
+                                if ~(z == x):
+                                    r2: abs(f(z) - f(x)) < e = au(z)
+                                r: abs(f(z) - f(x)) < e = auto
+                        pr: open_in(top, u) and x in u and all(implies(z in u, abs(f(z) - f(x)) < e) for z in points) = auto
+                        rb: B = by(witness=u)
+                    if B:
+                        h2: B = auto
+                        v, hv = choose(h2)
+                        ov: open_in(top, v) = auto
+                        xv: x in v = auto
+                        av: all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) = auto
+                        for z in points:
+                            if z in v:
+                                if ~(z == x):
+                                    r3: abs(f(z) - f(x)) < e = av(z)
+                        pr2: open_in(top, v) and x in v and all(implies(z in v, implies(~(z == x), abs(f(z) - f(x)) < e)) for z in points) = auto
+                        ra: A = by(witness=v)
+                    final: eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) == B = by(blast, ev, xt, ra, rb)
+            fin: all(implies(0 < e, eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) == any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = auto
+            if real_continuous(f, atpointof(top, x)):
+                hrc: real_continuous(f, atpointof(top, x)) = auto
+                ev1: all(implies(0 < e, eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x))) for e in real) = by(rc2, hrc)
+                for e in real:
+                    if 0 < e:
+                        i1: eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) == any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets) = fin(e)
+                        i2: eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) = ev1(e)
+                        i3: any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets) = by(i1, i2)
+                rB: all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = auto
+            if all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real):
+                al: all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = auto
+                for e in real:
+                    if 0 < e:
+                        j1: eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) == any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets) = fin(e)
+                        j2: any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets) = al(e)
+                        j3: eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x)) = by(j1, j2)
+                ev2: all(implies(0 < e, eventually(lambda z: abs(f(z) - f(x)) < e, atpointof(top, x))) for e in real) = auto
+                rC: real_continuous(f, atpointof(top, x)) = by(rc2, ev2)
+            eq: real_continuous(f, atpointof(top, x)) == all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = auto
+    eqs: all(implies(x in topspace(top), real_continuous(f, atpointof(top, x)) == all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = auto
+    if continuous_map(top, euclideanreal, f):
+        c1: continuous_map(top, euclideanreal, f) = auto
+        c2: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = by(ce, c1)
+        for x in points:
+            if x in topspace(top):
+                k1: real_continuous(f, atpointof(top, x)) == all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = eqs(x)
+                k2: all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = c2(x)
+                k3: real_continuous(f, atpointof(top, x)) = by(k1, k2)
+        cr: all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points) = auto
+    if all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points):
+        d1: all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points) = auto
+        for x in points:
+            if x in topspace(top):
+                m1: real_continuous(f, atpointof(top, x)) == all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = eqs(x)
+                m2: real_continuous(f, atpointof(top, x)) = d1(x)
+                m3: all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real) = by(m1, m2)
+        d2: all(implies(x in topspace(top), all(implies(0 < e, any(open_in(top, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in points) for v in subsets)) for e in real)) for x in points) = auto
+        rc3: continuous_map(top, euclideanreal, f) = by(ce, d2)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_real_const(top: "'a topology", c: real):
+    show(continuous_map(top, euclideanreal, lambda x: c))
+    te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    u1: c in Set[real].univ = L.member_univ
+    ct: c in topspace(euclideanreal) = by(te, u1)
+    return L.continuous_map_const
+
+
+@theorem(theory="spaces")
+def continuous_map_real_add(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    given(hf=continuous_map(top, euclideanreal, f), hg=continuous_map(top, euclideanreal, g))
+    show(continuous_map(top, euclideanreal, lambda x: f(x) + g(x)))
+    h = Fn[a, real](lambda x: f(x) + g(x))
+    cf: all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points) = by(L.continuous_map_real_at, hf)
+    cg: all(implies(x in topspace(top), real_continuous(g, atpointof(top, x))) for x in points) = by(L.continuous_map_real_at, hg)
+    for x in points:
+        if x in topspace(top):
+            rf: real_continuous(f, atpointof(top, x)) = cf(x)
+            rg: real_continuous(g, atpointof(top, x)) = cg(x)
+            rh: real_continuous(h, atpointof(top, x)) = L.real_continuous_add
+    al: all(implies(x in topspace(top), real_continuous(h, atpointof(top, x))) for x in points) = auto
+    r: continuous_map(top, euclideanreal, h) = by(L.continuous_map_real_at, al)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_real_mul(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    given(hf=continuous_map(top, euclideanreal, f), hg=continuous_map(top, euclideanreal, g))
+    show(continuous_map(top, euclideanreal, lambda x: f(x) * g(x)))
+    h = Fn[a, real](lambda x: f(x) * g(x))
+    cf: all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points) = by(L.continuous_map_real_at, hf)
+    cg: all(implies(x in topspace(top), real_continuous(g, atpointof(top, x))) for x in points) = by(L.continuous_map_real_at, hg)
+    for x in points:
+        if x in topspace(top):
+            rf: real_continuous(f, atpointof(top, x)) = cf(x)
+            rg: real_continuous(g, atpointof(top, x)) = cg(x)
+            rh: real_continuous(h, atpointof(top, x)) = L.real_continuous_mul
+    al: all(implies(x in topspace(top), real_continuous(h, atpointof(top, x))) for x in points) = auto
+    r: continuous_map(top, euclideanreal, h) = by(L.continuous_map_real_at, al)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_real_max(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real"):
+    given(hf=continuous_map(top, euclideanreal, f), hg=continuous_map(top, euclideanreal, g))
+    show(continuous_map(top, euclideanreal, lambda x: max(f(x), g(x))))
+    h = Fn[a, real](lambda x: max(f(x), g(x)))
+    cf: all(implies(x in topspace(top), real_continuous(f, atpointof(top, x))) for x in points) = by(L.continuous_map_real_at, hf)
+    cg: all(implies(x in topspace(top), real_continuous(g, atpointof(top, x))) for x in points) = by(L.continuous_map_real_at, hg)
+    for x in points:
+        if x in topspace(top):
+            rf: real_continuous(f, atpointof(top, x)) = cf(x)
+            rg: real_continuous(g, atpointof(top, x)) = cg(x)
+            rh: real_continuous(h, atpointof(top, x)) = L.real_continuous_max
+    al: all(implies(x in topspace(top), real_continuous(h, atpointof(top, x))) for x in points) = auto
+    r: continuous_map(top, euclideanreal, h) = by(L.continuous_map_real_at, al)
+    return auto
+
+
+@theorem(theory="spaces")
+def continuous_map_real_line(f: "real ⇒ real"):
+    show(continuous_map(euclideanreal, euclideanreal, f) == real_continuous_on(f, Set[real].univ))
+    te: topspace(euclideanreal) == Set[real].univ = L.topspace_euclideanreal
+    ce: continuous_map(euclideanreal, euclideanreal, f) == all(implies(x in topspace(euclideanreal), all(implies(0 < e, any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets)) for e in real)) for x in real) = L.continuous_map_euclideanreal
+    co: real_continuous_on(f, Set[real].univ) == all(implies(x in Set[real].univ, all(implies(0 < e, any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real)) for x in real) = L.real_continuous_on_def
+    if continuous_map(euclideanreal, euclideanreal, f):
+        h: continuous_map(euclideanreal, euclideanreal, f) = auto
+        h1: all(implies(x in topspace(euclideanreal), all(implies(0 < e, any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets)) for e in real)) for x in real) = by(ce, h)
+        for x in real:
+            if x in Set[real].univ:
+                xt: x in topspace(euclideanreal) = by(te, L.member_univ)
+                q: all(implies(0 < e, any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets)) for e in real) = h1(x)
+                for e in real:
+                    if 0 < e:
+                        ex: any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets) = q(e)
+                        v, hv = choose(ex)
+                        ov: open_in(euclideanreal, v) = auto
+                        ro: real_open(v) = by(L.open_in_euclideanreal, ov)
+                        ro2: all(implies(y in v, any(0 < d and all(implies(abs(w - y) < d, w in v) for w in real) for d in real)) for y in real) = by(L.real_open_def, ro)
+                        xv: x in v = auto
+                        av: all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) = auto
+                        ex2: any(0 < d and all(implies(abs(w - x) < d, w in v) for w in real) for d in real) = ro2(x)
+                        d, hd = choose(ex2)
+                        dp: 0 < d = auto
+                        bl: all(implies(abs(w - x) < d, w in v) for w in real) = auto
+                        for x1 in real:
+                            if x1 in Set[real].univ and abs(x1 - x) < d:
+                                a1: abs(x1 - x) < d = auto
+                                m: x1 in v = bl(x1)
+                                r: abs(f(x1) - f(x)) < e = av(x1)
+                        pr: 0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) = auto
+                        r2: any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real) = by(witness=d)
+        r3: all(implies(x in Set[real].univ, all(implies(0 < e, any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real)) for x in real) = auto
+        r4: real_continuous_on(f, Set[real].univ) = by(co, r3)
+    if real_continuous_on(f, Set[real].univ):
+        g: real_continuous_on(f, Set[real].univ) = auto
+        g1: all(implies(x in Set[real].univ, all(implies(0 < e, any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real)) for x in real) = by(co, g)
+        for x in real:
+            if x in topspace(euclideanreal):
+                xu: x in Set[real].univ = L.member_univ
+                q2: all(implies(0 < e, any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real)) for e in real) = g1(x)
+                for e in real:
+                    if 0 < e:
+                        ex3: any(0 < d and all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) for d in real) = q2(e)
+                        d, hd = choose(ex3)
+                        dp: 0 < d = auto
+                        aa: all(implies(x1 in Set[real].univ and abs(x1 - x) < d, abs(f(x1) - f(x)) < e) for x1 in real) = auto
+                        B = real_open_interval(x - d, x + d)
+                        ob: real_open(B) = L.real_open_real_interval
+                        oB: open_in(euclideanreal, B) = by(L.open_in_euclideanreal, ob)
+                        bd: B == {p for p in real if x - d < p and p < x + d} = L.real_open_interval_def
+                        mx: (x in {p for p in real if x - d < p and p < x + d}) == (x - d < x and x < x + d) = L.member_collect
+                        l1: x - d < x = linarith
+                        l2: x < x + d = linarith
+                        cj: x - d < x and x < x + d = auto
+                        s1: x in {p for p in real if x - d < p and p < x + d} = by(mx, cj)
+                        xB: x in B = by(bd, s1)
+                        for z in real:
+                            if z in B:
+                                mz: (z in {p for p in real if x - d < p and p < x + d}) == (x - d < z and z < x + d) = L.member_collect
+                                zin: z in B = auto
+                                s2: z in {p for p in real if x - d < p and p < x + d} = by(bd, zin)
+                                z0: x - d < z and z < x + d = by(mz, s2)
+                                z1: x - d < z = auto
+                                z2: z < x + d = auto
+                                d1: z - x < d = linarith
+                                d2: -d < z - x = linarith
+                                both_: -d < z - x and z - x < d = auto
+                                ab: abs(z - x) < d = by(L.real_abs_lt, both_)
+                                zu: z in Set[real].univ = L.member_univ
+                                pz: z in Set[real].univ and abs(z - x) < d = auto
+                                r: abs(f(z) - f(x)) < e = aa(z)
+                        pr3: open_in(euclideanreal, B) and x in B and all(implies(z in B, abs(f(z) - f(x)) < e) for z in real) = auto
+                        r5: any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets) = by(witness=B)
+        g2: all(implies(x in topspace(euclideanreal), all(implies(0 < e, any(open_in(euclideanreal, v) and x in v and all(implies(z in v, abs(f(z) - f(x)) < e) for z in real) for v in rsubsets)) for e in real)) for x in real) = auto
+        g3: continuous_map(euclideanreal, euclideanreal, f) = by(ce, g2)
+    return auto
+
+
 # Statements of the theorems above (generated).
 NEW += [
     ('prod_topology', {'name': 'open_in_subopen', 'ty': 'thm', 'vars': {'top': "'a topology", 's': "'a set"}, 'prop': 'open_in top s ⟷ (∀x. x ∈ s ⟶ (∃t. open_in top t ∧ x ∈ t ∧ t ⊆ s))'}),
@@ -1774,4 +2091,11 @@ NEW += [
     ('continuous_map_snd', {'name': 'continuous_map_pair', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'top3': "'c topology", 'f': "'a ⇒ 'b", 'g': "'a ⇒ 'c"}, 'prop': 'continuous_map top (prod_topology top2 top3) (λx. Pair (f x) (g x)) ⟷ continuous_map top top2 f ∧ continuous_map top top3 g'}),
     ('continuous_map_pair', {'name': 'closed_in_closed_subtopology', 'ty': 'thm', 'vars': {'top': "'a topology", 'c': "'a set", 'd': "'a set"}, 'prop': 'closed_in top c ⟶ closed_in (subtopology top c) d ⟶ closed_in top d'}),
     ('closed_in_closed_subtopology', {'name': 'continuous_map_pasting_closed', 'ty': 'thm', 'vars': {'top': "'a topology", 'top2': "'b topology", 'f': "'a ⇒ 'b", 'c1': "'a set", 'c2': "'a set"}, 'prop': 'closed_in top c1 ⟶ closed_in top c2 ⟶ topspace top ⊆ c1 ∪ c2 ⟶ continuous_map (subtopology top c1) top2 f ⟶ continuous_map (subtopology top c2) top2 f ⟶ continuous_map top top2 f'}),
+    ('continuous_map_pasting_closed', {'name': 'continuous_map_euclideanreal', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ (∀e. 0 < e ⟶ (∃v. open_in top v ∧ x ∈ v ∧ (∀z. z ∈ v ⟶ abs (f z - f x) < e))))'}),
+    ('continuous_map_euclideanreal', {'name': 'continuous_map_real_at', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟷ (∀x. x ∈ topspace top ⟶ real_continuous f (atpointof top x))'}),
+    ('continuous_map_real_at', {'name': 'continuous_map_real_const', 'ty': 'thm', 'vars': {'top': "'a topology", 'c': 'real'}, 'prop': 'continuous_map top euclideanreal (λx. c)'}),
+    ('continuous_map_real_const', {'name': 'continuous_map_real_add', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x + g x)'}),
+    ('continuous_map_real_add', {'name': 'continuous_map_real_mul', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. f x * g x)'}),
+    ('continuous_map_real_mul', {'name': 'continuous_map_real_max', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': 'continuous_map top euclideanreal f ⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (λx. max (f x) (g x))'}),
+    ('continuous_map_real_max', {'name': 'continuous_map_real_line', 'ty': 'thm', 'vars': {'f': 'real ⇒ real'}, 'prop': 'continuous_map euclideanreal euclideanreal f ⟷ real_continuous_on f univ'}),
 ]
