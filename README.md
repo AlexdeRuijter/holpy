@@ -199,12 +199,11 @@ To check a theorem without holpy, `python -m holpy.replay export ergodic.birkhof
 writes it to a folder with all it rests on and a checker in one file, which needs only Python. See
 [`docs/replay.md`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/docs/replay.md).
 
-## Experimental
+## Symbolic integration
 
-`holpy.integral` (symbolic integration) is experimental in 0.5.1. Its API
-may change, and three of its tests are marked as expected failures because the feature they
-test is missing (`docs/integral_test_triage.md`, which also lists what its rules do not
-check yet).
+`holpy.integral` checks calculations of integrals step by step. It is separate from the proof
+kernel: its results are not theorems. `docs/integral_test_triage.md` lists the conditions that its
+rules check, and what they do not check yet.
 
 ## Development
 
@@ -232,7 +231,7 @@ python -m unittest discover -s holpy -t . -p "*_test.py"
 * `holpy/syntax`: parsing, type inference, and printing.
 * `holpy/server`: proof states, tactics, and methods.
 * `holpy/prover`: proof reconstruction, SMT/SAT bridges, simplex, omega.
-* `holpy/integral`: symbolic integration (experimental; see above).
+* `holpy/integral`: symbolic integration (see above).
 * `holpy/geometry`, `holpy/paraverifier`, `holpy/imperative`: additional
   application modules.
 * `holpy/library`: bundled JSON theory library.

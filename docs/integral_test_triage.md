@@ -3,15 +3,11 @@
 A test keeps `@unittest.expectedFailure` only where the feature it tests is missing. The reason
 after the mark names that feature. A test that fails for another reason is repaired, or the code is.
 
-## Marked tests
+No test is marked at the moment. The last three marks were for polynomial division
+(`rules.PolynomialDivision`), for splitting an integral where the argument of `abs` changes sign
+(`rules.ElimAbs`), and for `Expr.replace`, which now sees `x ^ 4` as a power of `x ^ 2`.
 
-| Test | Missing feature |
-|---|---|
-| `slagle_test.testDividePolynomial` | `rules.PolynomialDivision`: divide a polynomial by a polynomial. The search in `slagle.py` calls it for every quotient, so the search stops with an `AttributeError` there. |
-| `slagle_test.testElimAbs` | `rules.ElimAbs`: find where the argument of `abs` changes sign and split the integral there. `rules.SplitRegion` does the split at a point given by the user (`testElimAbsSplit`). |
-| `expr_test.testReplace1` | `Expr.replace` does not see `x ^ 4` as a power of `x ^ 2`. `rules.Substitution` handles such cases by solving for x. |
-
-## How the others were repaired
+## How the tests were repaired
 
 There were 59 marks (58 in `holpy/integral/tests`, one in `holpy/util/tests/poly_test.py`).
 
@@ -43,26 +39,54 @@ These rules once gave a false value. They now leave the expression as it is, or 
   one has.
 - A goal proved by rewriting an earlier equation must imply the conditions of that equation.
 - A finite limit is replaced by the value at the point only if the expression has a value there.
+- `DerivIntExchange`, `IntSumExchange`, `FullSimplify`: an integral changes places with a derivative,
+  a sum or a limit only if a sufficient condition is found (next section).
+- `SplitRegion`: at a point where its body has no finite limit, an integral is split only if it converges
+  there. The principal value has a notation of its own (below).
+- `ElimAbs`: all sign changes between the bounds must be known.
+- A condition on a free variable is not used for an integration variable with the same name. The
+  integration variable lies between the bounds only if it is known which bound is the smaller one.
+- `c ^ n` for `n -> oo` goes to `oo` only if `c > 1`, and to 0 if `0 < c < 1`.
 - `solve_equation`: `a / x = b` gives `x = a / b` only if `a != 0` or `b != 0`.
 
-## Results that hold only as principal values
+## Exchanging an integral with a limit, a derivative or a sum
 
-At a singularity, `SplitRegion` cuts out an interval that is symmetric around the point and lets it
-shrink. That gives the Cauchy principal value. If the integral converges, this is its value. These
-four calculations have an integral that does not converge, so their results are principal values, as
-in the book they follow:
+`holpy/integral/convergence.py` looks for a reason, from bounds on how fast the body grows or decays
+near the bounds of the integral:
+
+- **Derivative:** the integral of the derivative converges uniformly in the parameter (a bound that
+  does not depend on it, or Dirichlet's test for an oscillating body).
+- **Limit:** the same for the body, or a bound for all large values of the parameter.
+- **Sum:** finite; or terms of one sign; or an alternating or exponential series with a bound for its
+  partial sums.
+
+The conditions are sufficient, not necessary. A refusal says that no reason was found, not that the
+exchange is wrong. The usual remedy is a condition on the parameter, such as `a > 0`.
+
+These checks found two statements among the worked examples that needed a stronger condition: the
+Bernoulli series identity is false for `a = 0` (now `a > 0`), and the derivative in the Frullani
+integral needs `b > 0`.
+
+## Principal values
+
+`PV INT x:[a,b]. f` is the Cauchy principal value: an interval symmetric around each singularity is
+cut out and shrinks. `INT` stands for a convergent integral. `SplitRegion` on a `PV INT` gives the
+limit over the symmetric cut. A `PV INT` whose body has a value everywhere between the bounds
+becomes an ordinary `INT`. Only linear substitutions are allowed in it, because others make the cut asymmetric.
+
+Four worked examples do not converge and are stated with `PV INT`:
 
 | Test | Goal |
 |---|---|
-| `testChapter1Practice0101` | `(INT x:[0,8]. 1/(x-2)) = log(3)` |
-| `testChapter3Practice02` | `(INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)` |
-| `testChapter3Practice03` | `(INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)` |
-| `testChapter3Practice04` | `(INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)` |
+| `testChapter1Practice0101` | `(PV INT x:[0,8]. 1/(x-2)) = log(3)` |
+| `testChapter3Practice02` | `(PV INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)` |
+| `testChapter3Practice03` | `(PV INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)` |
+| `testChapter3Practice04` | `(PV INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)` |
 
 ## What is still not checked
 
-- `SplitRegion` does not say when its result is only a principal value (see above).
-- Exchanging an integral with a limit, a derivative or a sum is always accepted.
+- A goal about an `INT` that does not converge is not refused as such. Only the rules above notice it.
+- An integral or a sum of `f + g` is split into two parts without a check that each part converges.
 - A function given by a definition is taken to be continuous when a limit is simplified, and
   `ExpandDefinition` does not check the conditions of the definition.
 - `LHopital` assumes that the limit of the quotient of the derivatives exists.

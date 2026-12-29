@@ -16,6 +16,31 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`scripts/replace_z3.py --rule RULE`** replaces the steps of another oracle than `z3`, such as
   `real_norm`.
 - **`holpy.imperative.parser.process_file` takes the folder to write to**.
+- **Exchanging an integral with a limit, a derivative or a sum is checked** (`holpy.integral`).
+  `DerivIntExchange` and `IntSumExchange` raise an `AssertionError` with the reason if no sufficient
+  condition is found, and `FullSimplify` keeps the limit. A calculation may need a condition such
+  as `a > 0` that was not stated before. `docs/integral_test_triage.md` describes the conditions.
+- **`INT` stands for a convergent integral only** (`holpy.integral`). `SplitRegion` refuses to split
+  an integral at a point where it is not known to converge. Use `PV INT` for the principal value.
+- **`holpy.integral` is no longer called experimental** in the README, and none of its tests is
+  marked as an expected failure.
+
+### Added
+
+- **Principal values** (`holpy.integral`): `PV INT x:[0,8]. 1 / (x - 2)`. Four worked examples that hold
+  only as principal values now say so.
+- **`rules.PolynomialDivision` and `rules.ElimAbs`** (`holpy.integral`): divide a polynomial by a
+  polynomial, and split an integral where the argument of `abs` changes sign. The search in
+  `slagle.py` uses both. `Expr.replace` sees `x ^ 4` as a power of `x ^ 2`.
+
+### Fixed
+
+- **False simplifications in `holpy.integral`**. `(1/2) ^ n` went to `oo` for `n -> oo`. A condition on
+  a free variable `x`, such as `x > 0`, was also used for an integration variable `x`. In
+  `INT x:[0,b]`, `x` was taken to be positive without knowing `b > 0`. An odd function had the
+  integral 0 also if the integral diverges.
+- **Two worked examples without a condition they need** (`holpy.integral`). The Bernoulli series
+  identity is false for `a = 0`, and the Frullani integral needs `b > 0` for its derivative.
 
 ## [0.5.1] - 2026-12-29
 
