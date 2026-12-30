@@ -15,7 +15,7 @@ from typing import Any, Iterable, Sequence
 from holpy.kernel.term import Const, Var
 from holpy.kernel.type import TConst, TVar
 from holpy.logic import basic
-from holpy.reader.latex import (Notation, Statement, constant_name, statement, type_latex)
+from holpy.reader.latex import Entry, Notation, Statement, statement, term_latex, type_latex
 from holpy.syntax import printer
 from holpy.syntax.settings import global_setting
 
@@ -58,7 +58,8 @@ class Shown:
 class Meaning:
     """What a constant or a type means.
 
-    ``symbol`` is how it is written, ``kind`` one of the phrases above, and ``lines`` the
+    ``symbol`` is how it is written, with the variables of its definition, ``says`` what it means
+    in words that a person wrote, ``kind`` one of the phrases above, and ``lines`` the
     definition: an equation, the rules of a recursion, or the constructors of a datatype.
     ``note`` says what a reader could get wrong, and ``by`` which theorems show that.
     """
@@ -72,6 +73,7 @@ class Meaning:
     uses: tuple[str, ...]
     note: str = ""
     by: tuple[str, ...] = ()
+    says: str = ""
 
 
 def _source(item: Any) -> str:
@@ -167,15 +169,25 @@ class Reader:
         if key in self.glossary:
             return key
         entry = self.notation.find(name, resolved)
-        symbol = constant_name(name) if entry is None else \
-            re.sub(r"#[\dT]", r"{\\square}", entry.tex).replace("#x", "x")
-        note, by = (entry.note, entry.by) if entry is not None else ("", ())
+        symbol = self._symbol(item, name, entry)
+        note, by, says = (entry.note, entry.by, entry.says) if entry is not None else \
+            ("", (), self.notation.says.get(name, ""))
         # in the glossary before its lines are read: a definition can come back to it
-        self.glossary[key] = Meaning(key, resolved, where, symbol, "", (), (), note, by)
+        self.glossary[key] = Meaning(key, resolved, where, symbol, "", (), (), note, by, says)
         kind, lines = self._definition(item, name)
         self.glossary[key] = Meaning(key, resolved, where, symbol, kind, tuple(lines),
-                                     self._uses(lines, key), note, by)
+                                     self._uses(lines, key), note, by, says)
         return key
+
+    def _symbol(self, item: Any, name: str, entry: Entry | None) -> str:
+        """How a constant is written, applied to the variables of its definition."""
+        if entry is None:
+            return self.notation.name(name)
+        if item is not None and item.ty == "def" and not entry.binds and "#T" not in entry.tex:
+            head, args = item.prop.strip_implies()[1].lhs.strip_comb()
+            if len(args) >= entry.arity and all(a.is_var() for a in args):
+                return term_latex(head(*args[:entry.arity]), self.notation)
+        return re.sub(r"#[\dT]", r"{\\square}", entry.tex).replace("#x", "x")
 
     def _type(self, name: str) -> str:
         where, item = self._types[name]
@@ -189,7 +201,7 @@ class Reader:
         note = "" if item.ty != "type.def" else (
             "$%s$ gives the value of an element, and $%s$ the element of a value; that is "
             "unspecified for a value that does not satisfy this" % (
-                constant_name(item.rep_name), constant_name(item.abs_name)))
+                self.notation.name(item.rep_name), self.notation.name(item.abs_name)))
         self.glossary[key] = Meaning(key, "type " + name, where, symbol, kind, tuple(lines),
                                      self._uses(lines, key), note)
         return key
@@ -211,8 +223,8 @@ class Reader:
                     *(Var(a, U) for a, U in zip(constr["args"], types)))
                 st = statement(value, self.notation)
                 tex = st.conclusion
-                if constant_name(constr["name"]) not in tex:  # a notation hides the name
-                    tex += r"\quad (%s)" % constant_name(constr["name"])
+                if self.notation.name(constr["name"]) not in tex:  # a notation hides the name
+                    tex += r"\quad (%s)" % self.notation.name(constr["name"])
                 # the constants of the line are the constructors that it shows
                 lines.append(Statement(st.variables, (), tex, (), st.types))
             return DATATYPE, lines

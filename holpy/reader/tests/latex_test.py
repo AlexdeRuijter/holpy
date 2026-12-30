@@ -10,7 +10,7 @@ from dataclasses import replace
 from holpy._paths import library_dir
 from holpy.kernel.term import Term
 from holpy.logic import basic, context
-from holpy.reader.latex import Notation, Statement, statement, term_latex
+from holpy.reader.latex import Entry, Notation, Statement, statement, term_latex
 from holpy.reader.tests.changes import changes, normal, visible
 from holpy.syntax import parser
 
@@ -71,6 +71,19 @@ class LatexTest(unittest.TestCase):
             "p --> q --> p": r"p \Rightarrow q \Rightarrow p",
             "~(p & q)": r"\neg (p \land q)",
         })
+
+    def test_a_notation_in_words(self) -> None:
+        notation = Notation.load()
+        notation.constants["finite"] = Entry(r"#1 \text{ is finite}", 50, (51,), says="no more")
+        notation.constants["image"] = Entry("#1[#2]", partial=r"#1[\cdot]")
+        notation.prefixes, notation.whole = {"seq", "has"}, {"has_sup"}
+        context.set_context("real", vars={"A": "nat set", "f": "nat => nat"})
+        for text, tex in {"finite A & ~finite (image f A)":
+                          r"A \text{ is finite} \land \neg (f[A] \text{ is finite})",
+                          "image f = image f": r"f[\cdot] = f[\cdot]"}.items():
+            self.assertEqual(visible(term_latex(parser.parse_term(text), notation)), visible(tex))
+        self.assertEqual(notation.name("seq_lim"), r"\operatorname{lim}")
+        self.assertEqual(notation.name("has_sup"), r"\operatorname{has-sup}")
 
     def test_the_whole_library_is_written(self) -> None:
         notation, count = Notation.load(), 0

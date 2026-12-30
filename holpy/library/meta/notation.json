@@ -36,7 +36,7 @@
   "Union": {"tex": "\\bigcup #1", "prec": 90, "args": [95]},
   "Inter": {"tex": "\\bigcap #1", "prec": 90, "args": [95]},
   "comp_fun": {"tex": "#1 \\circ #2", "prec": 60, "args": [61, 60]},
-  "image": "\\operatorname{image}(#1, #2)",
+  "image": {"tex": "#1[#2]", "prec": 97, "args": [97], "says": "the set of the values of $f$ on $s$"},
   "Suc": {"tex": "#1{+}1", "prec": 65, "args": [65], "standard": true},
   "real_of_nat": {"tex": "#1_{\\mathbb{R}}", "prec": 98, "args": [96], "standard": true},
   "int_of_nat": {"tex": "#1_{\\mathbb{Z}}", "prec": 98, "args": [96], "standard": true},

@@ -6,8 +6,9 @@ import re
 from typing import Iterator, Mapping, Sequence
 
 from holpy.data import nat
-from holpy.kernel.term import Abs, Bound, Comb, Const, Term, Var
+from holpy.kernel.term import Abs, And, Bound, Comb, Const, Term, Var
 from holpy.kernel.type import BoolType, TFun, Type
+from holpy.reader.latex import conjuncts
 
 _NEG = TFun(BoolType, BoolType)
 
@@ -43,7 +44,7 @@ def visible(tex: str) -> str:
     for i, c in enumerate(tex):
         escaped = tex[i - 1:i] == "\\"
         if c == "{" and not escaped:
-            keep.append(bool(re.search(r"([_^}]|\\(frac|sqrt|operatorname|math\w+|text|dot|begin|end))$", tex[:i])))
+            keep.append(bool(re.search(r"([_^}]|\\(frac|sqrt|operatorname|wide\w+|overline|math\w+|text|dot|begin|end))$", tex[:i])))
             out += c if keep[-1] else ""
         elif c == "}" and not escaped:
             out += c if keep.pop() else ""
@@ -53,10 +54,12 @@ def visible(tex: str) -> str:
 
 
 def normal(t: Term) -> Term:
-    """``t`` with ``f`` for every ``x ↦ f x`` and ``n + 1`` for the successor of ``n``, the two
-    pairs that the reader writes alike. Names of bound variables do not count for ``==``."""
+    """``t`` with ``f`` for every ``x ↦ f x``, ``n + 1`` for the successor of ``n``, and one way to
+    bracket ``A ∧ B ∧ C``: the pairs that the reader writes alike. Names of bound variables do not count for ``==``."""
     if t.is_comb("Suc", 1):
         return nat.plus(normal(t.arg), nat.one)
+    if t.is_conj():
+        return And(*(normal(p) for p in conjuncts(t)))
     if t.is_comb():
         return Comb(normal(t.fun), normal(t.arg))
     if t.is_abs():

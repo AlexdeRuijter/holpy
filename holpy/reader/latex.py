@@ -13,8 +13,11 @@ So everything that a printed formula usually leaves out is written:
 * subtraction of natural numbers, which stops at 0, as a minus with a dot.
 
 Terms are written the same way only if they differ in the names of bound variables, in ``f`` for
-``x ↦ f x``, or in ``n + 1`` for the successor of ``n``. ``tests/latex_test.py`` changes
-statements in one place and looks for changes that do not show.
+``x ↦ f x``, in ``n + 1`` for the successor of ``n``, or in how ``A ∧ B ∧ C`` is bracketed.
+``tests/latex_test.py`` changes statements in one place and looks for changes that do not show.
+
+A notation can also be words, for a concept that no formula names: ``f is convex on K``. The words
+stand for the definition and do not replace it: :mod:`holpy.reader.library` gives that with them.
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from __future__ import annotations
 import json
 import re
 from copy import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -98,6 +101,11 @@ class Entry:
         What a reader could get wrong, such as the value of a division by 0.
     by : tuple of str
         The theorems that show what the note says, as ``theory.name``.
+    says : str
+        What the constant means, in words, with the names of variables of its definition.
+    partial : str
+        The LaTeX for fewer arguments, such as ``\\langle\\cdot,\\cdot\\rangle_{#1}`` for an
+        inner product of which only the dimension is given.
     """
 
     tex: str
@@ -107,6 +115,8 @@ class Entry:
     standard: bool = False
     note: str = ""
     by: tuple[str, ...] = ()
+    says: str = ""
+    partial: str = ""
 
     @property
     def arity(self) -> int:
@@ -123,6 +133,12 @@ class Notation:
 
     constants: dict[str, Entry] = field(default_factory=dict)
     types: dict[str, str] = field(default_factory=dict)
+    #: what a library puts before the names of its constants, left out of the LaTeX
+    prefixes: set[str] = field(default_factory=set)
+    #: constants whose prefix stays, because another one has the same name after it
+    whole: set[str] = field(default_factory=set)
+    #: what a constant without an entry means, in words
+    says: dict[str, str] = field(default_factory=dict)
 
     @classmethod
     def load(cls, files: Iterable[Path] = ()) -> Notation:
@@ -135,11 +151,27 @@ class Notation:
                 out.constants[name] = Entry(**{k: tuple(v) if isinstance(v, list) else v
                                                for k, v in raw.items()})
             out.types.update(data.get("types", {}))
+            out.prefixes.update(data.get("prefixes", ()))
+            out.whole.update(data.get("whole", ()))
+            out.says.update(data.get("says", {}))
         return out
 
     def find(self, name: str, resolved: str) -> Entry | None:
         """The entry for a constant with its plain name and its name at its type."""
         return self.constants.get(resolved) or self.constants.get(name)
+
+    def name(self, name: str) -> str:
+        """A constant without an entry: its name, upright, without the prefix of its library and
+        with hyphens, so ``lsc_metric_open`` is ``metric-open``."""
+        prefix, _, rest = name.partition("_")
+        if rest and prefix in self.prefixes and name not in self.whole:
+            name = rest
+        return constant_name(name.replace("_", "-"))
+
+
+def conjuncts(t: Term) -> list[Term]:
+    """The parts of ``A ∧ B ∧ C``, however it is bracketed."""
+    return conjuncts(t.arg1) + conjuncts(t.arg) if t.is_conj() else [t]
 
 
 def resolved_name(const: Term) -> str:
@@ -181,6 +213,8 @@ class Statement:
     conclusion: str
     constants: tuple[tuple[str, str], ...]
     types: tuple[str, ...]
+    #: the parts of a conclusion ``A ∧ B ∧ C``, or the conclusion alone
+    parts: tuple[str, ...] = ()
 
 
 class Writer:
@@ -315,9 +349,11 @@ class Writer:
             name = resolved_name(head)
             entry = None if head.name in QUANTIFIERS else self.notation.find(head.name, name)
             self.constants.setdefault((head.name, name))
+            if entry is not None and len(args) < entry.arity and entry.partial:
+                entry = replace(entry, tex=entry.partial, prec=ATOM, args=(), binds=0)
             if entry is not None and len(args) >= entry.arity:
                 return self._with_entry(head, entry, args, bound)
-            tex, prec = self._typed(head, constant_name(head.name)), ATOM
+            tex, prec = self._typed(head, self.notation.name(head.name)), ATOM
         else:
             tex, prec = self._parts(head, bound)
             if prec < ATOM:
@@ -433,6 +469,9 @@ class Writer:
             symbol, own = (r"\iff", 25) if head.T.args[0] == BoolType else ("=", RELATION)
             return "%s %s %s" % (self._write(args[0], bound, own + 1), symbol,
                                  self._write(args[1], bound, own + 1)), own
+        if head.name == "conj" and len(args) == 2:
+            self.constants.setdefault(("conj", "conj"))
+            return r" \land ".join(self._write(p, bound, 36) for p in conjuncts(t)), 35
         if head.name == "neg" and len(args) == 1:
             inner, inner_args = args[0].strip_comb()
             symbol = {"equals": r"\ne", "member": r"\notin"}.get(
@@ -479,6 +518,7 @@ def statement(prop: Term, notation: Notation) -> Statement:
     parts, end = whole.strip_implies()
     texts = [writer._write(p, [], SLOT) for p in parts]
     final = writer._write(end, [], SLOT)
+    shown = [writer._write(p, [], SLOT) for p in conjuncts(end)]
     groups: dict[Type, list[str]] = {}
     order: dict[tuple[str, Type], None] = {}
     for t in (*assumptions, conclusion):
@@ -487,7 +527,8 @@ def statement(prop: Term, notation: Notation) -> Statement:
     for key in order:
         groups.setdefault(key[1], []).append(writer._names[key])
     return Statement(tuple((tuple(ns), writer.type(T)) for T, ns in groups.items()),
-                     tuple(texts), final, tuple(writer.constants), tuple(writer.types))
+                     tuple(texts), final, tuple(writer.constants), tuple(writer.types),
+                     tuple(shown))
 
 
 def term_latex(t: Term, notation: Notation | None = None) -> str:

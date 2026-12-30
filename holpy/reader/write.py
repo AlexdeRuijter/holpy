@@ -45,6 +45,11 @@ def _words(source: str) -> str:
     return f", {source}" if source else ""
 
 
+def _math(words: str) -> str:
+    """``$x$`` in a text as GitHub writes it."""
+    return re.sub(r"\$([^$]+)\$", r"$`\1`$", words)
+
+
 def markdown(entries: Sequence[Entry], reader: Reader, title: str) -> str:
     """A Markdown document for GitHub, whose formulas are written ``$`…`$``."""
     def m(tex: str) -> str:
@@ -53,8 +58,12 @@ def markdown(entries: Sequence[Entry], reader: Reader, title: str) -> str:
     def lines(st: Statement) -> list[str]:
         out = [f"Let {m(let(st))}.", ""] if st.variables else []
         if st.assumptions:
-            out += ["Assume", "", *(f"{i}. {m(a)}" for i, a in enumerate(st.assumptions, 1)), "",
-                    f"Then {m(st.conclusion)}.", ""]
+            out += ["Assume", "", *(f"{i}. {m(a)}" for i, a in enumerate(st.assumptions, 1)), ""]
+        if len(st.parts) > 1:
+            out += ["Then" if st.assumptions else "Together", "",
+                    *(f"- {m(p)}" for p in st.parts), ""]
+        elif st.assumptions:
+            out += [f"Then {m(st.conclusion)}.", ""]
         else:
             out += [f"{m(st.conclusion)}", ""]
         return out
@@ -70,16 +79,20 @@ def markdown(entries: Sequence[Entry], reader: Reader, title: str) -> str:
             if not shown.proof:
                 out += ["Stored without a proof.", ""]
             out += lines(shown.statement)
+            says = [reader.glossary[k] for k in shown.uses if reader.glossary[k].says]
+            if says:
+                out += ["Here", "", *(f"- {m(x.symbol)}: {_math(x.says)}" for x in says), ""]
     used = after(reader.glossary, dict.fromkeys(
         k for e in entries for s in e.theorems for k in s.uses))
     if used:
         out += ["## What the names and symbols mean", ""]
     for meaning in used:
-        out += [f"### `{meaning.key}`", "", f"{m(meaning.symbol)}, {meaning.kind}", ""]
+        out += [f"### `{meaning.key}`", "", f"{m(meaning.symbol)}, "
+                + (f"{_math(meaning.says)}, " if meaning.says else "") + meaning.kind, ""]
         for st in meaning.lines:
             out += lines(st)
         if meaning.note:
-            out += ["Mind: " + re.sub(r"\$([^$]+)\$", r"$`\1`$", meaning.note) + "."
+            out += ["Mind: " + _math(meaning.note) + "."
                     + (" See " + ", ".join(f"`{b}`" for b in meaning.by) + "."
                        if meaning.by else ""), ""]
     return "\n".join(out)
@@ -96,7 +109,12 @@ def latex(entries: Sequence[Entry], reader: Reader, title: str) -> str:
         out = [f"Let ${let(st)}$."] if st.variables else []
         if st.assumptions:
             out += ["Assume", r"\begin{enumerate}", *(rf"\item ${a}$" for a in st.assumptions),
-                    r"\end{enumerate}", f"Then ${st.conclusion}$."]
+                    r"\end{enumerate}"]
+        if len(st.parts) > 1:
+            out += ["Then" if st.assumptions else "Together", r"\begin{itemize}",
+                    *(rf"\item ${p}$" for p in st.parts), r"\end{itemize}"]
+        elif st.assumptions:
+            out.append(f"Then ${st.conclusion}$.")
         else:
             out.append(f"${st.conclusion}$.")
         return out + [""]
@@ -115,13 +133,18 @@ def latex(entries: Sequence[Entry], reader: Reader, title: str) -> str:
             if not shown.proof:
                 out += ["Stored without a proof.", ""]
             out += lines(shown.statement)
+            says = [reader.glossary[k] for k in shown.uses if reader.glossary[k].says]
+            if says:
+                out += ["Here", r"\begin{itemize}",
+                        *(rf"\item ${x.symbol}$: {x.says}" for x in says), r"\end{itemize}", ""]
     used = after(reader.glossary, dict.fromkeys(
         k for e in entries for s in e.theorems for k in s.uses))
     if used:
         out += [r"\section*{What the names and symbols mean}", ""]
     for meaning in used:
         out += [rf"\subsection*{{\texttt{{{escape(meaning.key)}}}}}",
-                f"${meaning.symbol}$, {meaning.kind}", ""]
+                f"${meaning.symbol}$, "
+                + (f"{meaning.says}, " if meaning.says else "") + meaning.kind, ""]
         for st in meaning.lines:
             out += lines(st)
         if meaning.note:
@@ -133,7 +156,7 @@ def data(entries: Sequence[Entry], reader: Reader) -> dict:
     """What the web page shows, as plain JSON."""
     def st(s: Statement) -> dict:
         return {"let": [", ".join(names) + " : " + T for names, T in s.variables],
-                "assume": list(s.assumptions), "then": s.conclusion}
+                "assume": list(s.assumptions), "then": list(s.parts) or [s.conclusion]}
 
     used = after(reader.glossary, dict.fromkeys(
         k for e in entries for s in e.theorems for k in s.uses))
@@ -141,7 +164,7 @@ def data(entries: Sequence[Entry], reader: Reader) -> dict:
         "entries": [{"title": e.title, "text": e.text, "label": e.label, "theorems": [
             {"key": s.key, "source": s.source, "proof": s.proof, "hol": s.hol,
              "uses": list(s.uses), **st(s.statement)} for s in e.theorems]} for e in entries],
-        "meanings": {m.key: {"symbol": m.symbol, "kind": m.kind, "note": m.note,
+        "meanings": {m.key: {"symbol": m.symbol, "kind": m.kind, "says": m.says, "note": m.note,
                              "by": list(m.by), "uses": list(m.uses),
                              "lines": [st(line) for line in m.lines]} for m in used}}
 

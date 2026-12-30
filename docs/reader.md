@@ -35,14 +35,15 @@ comment. What notation usually leaves out is written:
 | a natural number used as a real | $`{n}_{\mathbb{R}}`$ |
 | subtraction of natural numbers, which stops at 0 | $`m \mathbin{\dot{-}} n`$ |
 | the type of a number or constant that nothing else fixes | $`{0}_{:\,\mathbb{R}}`$ |
-| a constant without a notation | its name, $`\operatorname{seq\_lim}(u, l)`$ |
+| a constant without a notation | its name, $`\operatorname{seq-lim}(u, l)`$ |
 
 Conventions that a formula can't show, such as $`x / 0 = 0`$, are notes in the list of definitions, with the
 theorem that proves them. A name without a definition and a statement without a proof are marked.
 
 Two different statements should not look the same. The tests change statements in one place (another
 constant, arguments swapped, parentheses moved, an assumption left out, another variable) and compare what is
-seen. They only treat as equal: other names of bound variables, `f` and `x ↦ f x`, and `Suc n` and `n + 1`.
+seen. They only treat as equal: other names of bound variables, `f` and `x ↦ f x`, `Suc n` and
+`n + 1`, and the ways to bracket `A ∧ B ∧ C`.
 
 This is a test, not a proof: the reader is not part of the kernel. The LaTeX does not say whether the
 assumptions can hold together, or whether a definition is the one you have in mind. `As stored` on the page
@@ -75,5 +76,20 @@ A constant without a notation is written by its name. For another notation, writ
 
 `#1` and `#2` are the arguments, `prec` is the priority of the whole, and `args` the least priority that an
 argument needs to go without parentheses. The other fields are those of `Entry` in `holpy/reader/latex.py`.
+
+A concept that no formula names can be words, and `says` explains a symbol or a concept under each statement
+that uses it:
+
+```json
+{"prefixes": ["my"],
+ "constants": {"my_convex": {"tex": "#2 \\text{ is convex on } #1", "prec": 50, "args": [51, 51]},
+               "my_ball": {"tex": "B_{#1}(#2)", "prec": 97, "says": "the open ball around $0$"}}}
+```
+
+These words are a summary that nothing checks, so the exact definition is always listed with them. Say what
+the definition says: a distance that can be $`0`$ between different points is a pseudometric, not a metric.
+`prefixes` are left out of names, so `my_open_set` is written $`\operatorname{open-set}`$; list a name under
+`whole` if it would then be the same as another one.
+
 Do not give two constants of the same type the same notation. A name in the list of definitions always says
 which constant it is.
