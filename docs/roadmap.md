@@ -37,7 +37,7 @@ There is no date. 1.0 follows from these points.
 | Is it clear what a theorem rests on? | Yes. `python -m holpy.trust` lists axioms, imports and oracles ([trust.md](trust.md)). |
 | Can a definition add a contradiction? | The separate checker refuses the forms that can. The argument for this is on paper, not machine-checked. |
 | Does the library use steps taken on trust? | Not on the main branch, since #321. In 0.5.1, 114 theorems still rest on one. 151 statements are imported from HOL Light and Lean, and 3,716 of the 4,866 theorems rest on at least one. |
-| Can an answer of another program be checked? | For small instances. The first example, a train network, is still a pull request (#295). |
+| Can an answer of another program be checked? | For small instances: the train network in [`examples/timetable`](../examples/timetable/README.md). Its proof can be checked without holpy, for the network of the receiver. |
 | What does a change cost? | Measured for definitions and for statements ([measurements.md](measurements.md)). |
 | Is holpy tested? | On Linux with Python 3.10 to 3.13, and on Windows. The tests on macOS rarely run: GitHub cancels most of them. |
 

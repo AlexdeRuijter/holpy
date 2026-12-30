@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `examples/timetable`: a first practical example. A plain Python solver finds the smallest period
+  of a train network, with a certificate, and holpy checks the certificate. `check.py --package`
+  writes the proof for somebody without holpy. Their tools, one file that `make_receiver.py` makes,
+  compare the definitions, the tables and the imports with their own network and their own choice, so
+  a valid proof about another network does not count.
+
 ### Changed
 
 - **No library theorem rests on an oracle** (library), also not when every macro is expanded. In
@@ -40,11 +48,6 @@ When upgrading from 0.5.0:
   proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. The
   checker also checks the form of every definition and makes its rules itself, so that a definition
   cannot add a contradiction, also through overloaded constants. See `docs/replay.md`.
-- `examples/timetable`: a first practical example. A plain Python solver finds the smallest period
-  of a train network, with a certificate, and holpy checks the certificate. `check.py --package`
-  writes the proof for somebody without holpy. Their tools, one file that `make_receiver.py` makes,
-  compare the definitions, the tables and the imports with their own network and their own choice, so
-  a valid proof about another network does not count.
 - **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.
