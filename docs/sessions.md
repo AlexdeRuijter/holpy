@@ -1,6 +1,6 @@
 # Sessions: design
 
-Status: proposed, no code yet. This is item C1 of the [roadmap](roadmap.md) (#342). It settles how holpy stops keeping the loaded theory in one place for the whole
+Status: approved on 2026-12-30, no code yet. This is item C1 of the [roadmap](roadmap.md) (#342). It settles how holpy stops keeping the loaded theory in one place for the whole
 Python process.
 
 ## What a user should be able to write
@@ -126,7 +126,7 @@ After each step the library replays, all tests pass, old code works, and loading
 3. **C4.** The old names warn, for at least one release. A test refuses new uses inside holpy.
 4. **C5.** Two sessions that disagree: the example above, the three rules, oracles, both orders, two threads, and an export from each.
 
-## To approve
+## What was decided
 
 1. Inside holpy there is a current session, not a parameter on every function.
 2. The kernel's `Thm` does not change; the session is recorded in an object around it.
