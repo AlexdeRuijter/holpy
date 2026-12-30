@@ -888,11 +888,16 @@ PYPROOF_THEORIES = [
     "concentration",
     "cramer",
     "ergodic",
+    "stopping_times",
+    "cond_expectation",
     "convergence_theorems",
     "convergence_modes",
     "l2_spaces",
     "measure_extension",
     "product_measures",
+    "martingale_l2",
+    "martingale_l1",
+    "martingale_limits",
 ]
 
 
