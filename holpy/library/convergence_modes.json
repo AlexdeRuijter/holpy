@@ -1259,10 +1259,10 @@
         {"args": "(k::nat)", "id": "70", "prevs": ["69"], "rule": "forall_intr", "th": "⊢ ∀k. abs (psum u k) ≤ psum (λj. abs (u j)) k ⟶ abs (psum u (Suc k)) ≤ psum (λj. abs (u j)) (Suc k)"},
         {"args": "nat_induct, n, abs (psum u n) ≤ psum (λj. abs (u j)) n", "id": "71", "prevs": ["7", "70"], "rule": "induct", "th": "⊢ abs (psum u n) ≤ psum (λj. abs (u j)) n"}
       ], "prop": "abs (psum u n) ≤ psum (λj. abs (u j)) n", "source": {"function": "modes_abs_psum", "line": 953, "module": "scripts.library_pyproofs.convergence_modes"}, "ty": "thm", "vars": {"n": "nat", "u": "nat ⇒ real"}},
-    {"name": "is_banach_l1_space", "num_gaps": 0, "proof": [
+    {"name": "is_semi_banach_l1_space", "num_gaps": 0, "proof": [
         {"args": "is_measure D m", "id": "0", "prevs": [], "rule": "assume", "th": "is_measure D m ⊢ is_measure D m"},
-        {"args": "is_nspace_l1_space, {'a: 'a, D: D, m: m}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_measure D m ⊢ is_nspace (l1_space D m)"},
-        {"args": "banach_of_series, {'a: 'a ⇒ real, V: l1_space D m}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "is_measure D m ⊢ is_banach (l1_space D m) ⟷ (∀u. (∀i. u i ∈ nset (l1_space D m)) ⟶ (∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B) ⟶ (∃l. l ∈ nset (l1_space D m) ∧ nlimit (l1_space D m) (vec_psum u) l sequentially))"},
+        {"args": "is_semi_nspace_l1_space, {'a: 'a, D: D, m: m}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "is_measure D m ⊢ is_semi_nspace (l1_space D m)"},
+        {"args": "banach_of_series, {'a: 'a ⇒ real, V: l1_space D m}", "id": "2", "prevs": ["1"], "rule": "apply_theorem_for", "th": "is_measure D m ⊢ is_semi_banach (l1_space D m) ⟷ (∀u. (∀i. u i ∈ nset (l1_space D m)) ⟶ (∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B) ⟶ (∃l. l ∈ nset (l1_space D m) ∧ nlimit (l1_space D m) (vec_psum u) l sequentially))"},
         {"args": "u, nat ⇒ 'a ⇒ real", "id": "3", "prevs": [], "rule": "variable", "th": "⊢ _VAR (u::nat ⇒ 'a ⇒ real)"},
         {"args": "∀i::nat. u i ∈ nset (l1_space D m)", "id": "4", "prevs": [], "rule": "assume", "th": "∀i::nat. u i ∈ nset (l1_space D m) ⊢ ∀i::nat. u i ∈ nset (l1_space D m)"},
         {"args": "∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B", "id": "5", "prevs": [], "rule": "assume", "th": "∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B ⊢ ∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B"},
@@ -1416,9 +1416,9 @@
         {"args": "(B::real)", "id": "153", "prevs": ["152"], "rule": "forall_intr", "th": "∀i::nat. u i ∈ nset (l1_space D m), is_measure D m ⊢ ∀B. (∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B) ⟶ (∃l. l ∈ nset (l1_space D m) ∧ nlimit (l1_space D m) (vec_psum u) l sequentially)"},
         {"args": "exE", "id": "154", "prevs": ["5", "153"], "rule": "apply_theorem", "th": "∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B, ∀i::nat. u i ∈ nset (l1_space D m), is_measure D m ⊢ ∃l. l ∈ nset (l1_space D m) ∧ nlimit (l1_space D m) (vec_psum u) l sequentially"},
         {"args": "", "id": "155", "prevs": ["3", "4", "5", "154"], "rule": "intros", "th": "is_measure D m ⊢ ∀u. (∀i. u i ∈ nset (l1_space D m)) ⟶ (∃B. ∀n. vec_psum (λj. nnorm (l1_space D m) (u j)) n ≤ B) ⟶ (∃l. l ∈ nset (l1_space D m) ∧ nlimit (l1_space D m) (vec_psum u) l sequentially)"},
-        {"args": "is_banach (l1_space D m)", "id": "156", "prevs": ["2", "155"], "rule": "congruence", "th": "is_measure D m ⊢ is_banach (l1_space D m)"},
-        {"args": "is_measure D m", "id": "157", "prevs": ["156"], "rule": "implies_intr", "th": "⊢ is_measure D m ⟶ is_banach (l1_space D m)"}
-      ], "prop": "is_measure D m ⟶ is_banach (l1_space D m)", "source": {"function": "is_banach_l1_space", "line": 972, "module": "scripts.library_pyproofs.convergence_modes"}, "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real"}},
+        {"args": "is_semi_banach (l1_space D m)", "id": "156", "prevs": ["2", "155"], "rule": "congruence", "th": "is_measure D m ⊢ is_semi_banach (l1_space D m)"},
+        {"args": "is_measure D m", "id": "157", "prevs": ["156"], "rule": "implies_intr", "th": "⊢ is_measure D m ⟶ is_semi_banach (l1_space D m)"}
+      ], "prop": "is_measure D m ⟶ is_semi_banach (l1_space D m)", "source": {"function": "is_semi_banach_l1_space", "line": 972, "module": "scripts.library_pyproofs.convergence_modes"}, "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real"}},
     {"name": "modes_l1_ae_subsequence", "num_gaps": 0, "proof": [
         {"args": "is_measure D m", "id": "0", "prevs": [], "rule": "assume", "th": "is_measure D m ⊢ is_measure D m"},
         {"args": "converges_in_l1 D m X Z", "id": "1", "prevs": [], "rule": "assume", "th": "converges_in_l1 D m X Z ⊢ converges_in_l1 D m X Z"},

@@ -132,10 +132,10 @@ def l2_scale_in(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], c: real):
 
 
 @theorem(theory='l2_spaces')
-def is_ispace_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
+def is_semi_ispace_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     "The square integrable functions with the integral of the product are an inner product space."
     h = given(is_measure(D, m))
-    show(is_ispace(l2_space(D, m)))
+    show(is_semi_ispace(l2_space(D, m)))
     H = l2_space(D, m)
     r0: is_vset(Set[real].univ) = L.is_vset_real
     f0: is_vset(Set[Fn[a, real]].univ) = L.is_vset_fun(r0)
@@ -219,7 +219,7 @@ def is_ispace_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     a_: all(implies(X in iset(H), implies(Y in iset(H), implies(Z in iset(H), inner(H, X + Y, Z) == inner(H, X, Z) + inner(H, Y, Z)))) for X in l2funs for Y in l2funs for Z in l2funs) = auto(adds)
     s_: all(implies(X in iset(H), implies(Y in iset(H), inner(H, scale(k, X), Y) == k * inner(H, X, Y))) for k in real for X in l2funs for Y in l2funs) = auto(sms)
     p_: all(implies(X in iset(H), 0 <= inner(H, X, X)) for X in l2funs) = auto(pos)
-    return by(L.is_ispace_def, L.conjI(vs, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
+    return by(L.is_semi_ispace_def, L.conjI(vs, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
 
 
 # --- completeness --------------------------------------------------------------------------------
@@ -236,7 +236,7 @@ def l2_diff_square(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real], Y: Fn[a
     g = L.lint_measure(hp)
     sg = L.sigma_algebra_measurable_sets(g)
     rv: random_var(measurable_sets(D), lambda w: X(w) - Y(w)) = L.rv_sub(sg, L.conjD1(px), L.conjD1(py))
-    isp = is_ispace_l2_space(g)
+    isp = is_semi_ispace_l2_space(g)
     d: X - Y in iset(l2_space(D, m)) = L.hilbert_sub_in(isp, hx, hy)
     at = L.conjD2(l2_product_integrable(d, d))
     for w in a:
@@ -457,7 +457,7 @@ def l2_cauchy_integrals(D: Set[Set[a]], m: "'a set ⇒ real", u: "nat ⇒ 'a ⇒
     show(all(u(n) in iset(l2_space(D, m)) for n in nat) and all(implies(0 < ep, any(all(implies(N <= i, implies(N <= j, any(has_lebesgue_integral(D, m, lambda w: (u(i, w) - u(j, w)) * (u(i, w) - u(j, w)), d) and d < ep for d in real))) for i in nat for j in nat) for N in nat)) for ep in real))
     H = l2_space(D, m)
     V = inner_nspace(H)
-    isp: is_ispace(H) = is_ispace_l2_space(h)
+    isp: is_semi_ispace(H) = is_semi_ispace_l2_space(h)
     nv: nset(V) == iset(H) = L.hilbert_nset(H)
     cd = L.ncauchy_def(cu)
     inV: all(u(n) in nset(V) for n in nat) = L.conjD1(cd)
@@ -510,8 +510,8 @@ def l2_nlimit_integrals(D: Set[Set[a]], m: "'a set ⇒ real", u: "nat ⇒ 'a ⇒
     show(nlimit(inner_nspace(l2_space(D, m)), u, Z, sequentially))
     H = l2_space(D, m)
     V = inner_nspace(H)
-    isp: is_ispace(H) = is_ispace_l2_space(h)
-    sv: is_nspace(V) = L.is_nspace_inner_nspace(isp)
+    isp: is_semi_ispace(H) = is_semi_ispace_l2_space(h)
+    sv: is_semi_nspace(V) = L.is_semi_nspace_inner_nspace(isp)
     nv: nset(V) == iset(H) = L.hilbert_nset(H)
     for n in nat:
         i0: u(n) in iset(H) = mem
@@ -561,14 +561,14 @@ def l2_nlimit_integrals(D: Set[Set[a]], m: "'a set ⇒ real", u: "nat ⇒ 'a ⇒
 
 
 @theorem(theory='l2_spaces')
-def is_hilbert_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
+def is_semi_hilbert_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     "The square integrable functions of a measure are a Hilbert space (Riesz-Fischer)."
     h = given(is_measure(D, m))
-    show(is_hilbert(l2_space(D, m)))
+    show(is_semi_hilbert(l2_space(D, m)))
     H = l2_space(D, m)
     V = inner_nspace(H)
-    isp: is_ispace(H) = is_ispace_l2_space(h)
-    sv: is_nspace(V) = L.is_nspace_inner_nspace(isp)
+    isp: is_semi_ispace(H) = is_semi_ispace_l2_space(h)
+    sv: is_semi_nspace(V) = L.is_semi_nspace_inner_nspace(isp)
     nv: nset(V) == iset(H) = L.hilbert_nset(H)
     for u in l2seqs:
         if ncauchy(V, u):
@@ -583,8 +583,8 @@ def is_hilbert_l2_space(D: Set[Set[a]], m: "'a set ⇒ real"):
             fin2: any((l in nset(V)) and nlimit(V, u, l, sequentially) for l in l2funs) = by(L.conjI(zV, nl), witness=Z)
         imp: implies(ncauchy(V, u), any((l in nset(V)) and nlimit(V, u, l, sequentially) for l in l2funs)) = auto(fin2)
     all_: all(implies(ncauchy(V, u), any((l in nset(V)) and nlimit(V, u, l, sequentially) for l in l2funs)) for u in l2seqs) = auto(imp)
-    bn: is_banach(V) = by(L.is_banach_def, L.conjI(sv, all_))
-    return by(L.is_hilbert_def, L.conjI(isp, bn))
+    bn: is_semi_banach(V) = by(L.is_semi_banach_def, L.conjI(sv, all_))
+    return by(L.is_semi_hilbert_def, L.conjI(isp, bn))
 
 
 # --- the functions of a smaller sigma algebra ------------------------------------------------------
@@ -881,7 +881,7 @@ def l2_measurable_complete(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]])
     C = {X for X in l2funs if (X in iset(l2_space(D, m))) and random_var(F, X)}
     H = l2_space(D, m)
     V = inner_nspace(H)
-    isp: is_ispace(H) = is_ispace_l2_space(h)
+    isp: is_semi_ispace(H) = is_semi_ispace_l2_space(h)
     nv: nset(V) == iset(H) = L.hilbert_nset(H)
     q = l2_sub_measure(h, sg, sub)
     g: is_measure(F & D, m) = L.conjD1(L.conjD2(q))
@@ -1096,7 +1096,7 @@ def l2_projection(D: Set[Set[a]], m: "'a set ⇒ real", F: Set[Set[a]], X: Fn[a,
     show(any((Y in iset(l2_space(D, m))) and random_var(F, Y) and all(implies(Z in iset(l2_space(D, m)), implies(random_var(F, Z), inner(l2_space(D, m), X - Y, Z) == 0)) for Z in l2funs) for Y in l2funs))
     C = {Z for Z in l2funs if (Z in iset(l2_space(D, m))) and random_var(F, Z)}
     H = l2_space(D, m)
-    isp: is_ispace(H) = is_ispace_l2_space(h)
+    isp: is_semi_ispace(H) = is_semi_ispace_l2_space(h)
     sp = l2_measurable_subspace(h, sg)
     adds = L.conjD1(sp)
     scls = L.conjD1(L.conjD2(sp))
@@ -1170,7 +1170,7 @@ def l2_cond_expect(M: Set[Set[a]], P: Fn[Set[a], real], F: Set[Set[a]], X: Fn[a,
     ix: has_integral_on(M, M, P, X, p) = L.has_integral_on_intro(mo, rx, hp)
     ry: random_var(M, Y) = L.cond_rv_larger(yf, sub)
     iy: has_integral_on(M, M, P, Y, q) = L.has_integral_on_intro(mo, ry, hq)
-    isp: is_ispace(l2_space(M, P)) = is_ispace_l2_space(g)
+    isp: is_semi_ispace(l2_space(M, P)) = is_semi_ispace_l2_space(g)
     for A in l2sets:
         for r in real:
             if A in F:
@@ -1271,9 +1271,9 @@ def is_measure_counting():
 
 
 @theorem(theory='l2_spaces')
-def is_hilbert_l2_sequences():
+def is_semi_hilbert_l2_sequences():
     "The square summable sequences are a Hilbert space: the case of the counting measure on the naturals."
-    show(is_hilbert(l2_space({A for A in l2nsets if finite(A)}, lambda A: real(card(A)))))
+    show(is_semi_hilbert(l2_space({A for A in l2nsets if finite(A)}, lambda A: real(card(A)))))
     D = {A for A in l2nsets if finite(A)}
 
     def m(A: Set[nat]):
@@ -1281,7 +1281,7 @@ def is_hilbert_l2_sequences():
 
     c = is_measure_counting()
     g: is_measure(D, m) = L.conjD1(c)
-    return is_hilbert_l2_space(g)
+    return is_semi_hilbert_l2_space(g)
 
 
 @theorem(theory='l2_spaces')
@@ -1511,6 +1511,57 @@ def l2_sequences_mem(x: "nat ⇒ real"):
     return by(blast, fwd, bwd)
 
 
+@theorem(theory='l2_spaces')
+def is_hilbert_l2_sequences():
+    "The square summable sequences are a Hilbert space with a definite inner product: no point has measure 0."
+    show(is_hilbert(l2_space({A for A in l2nsets if finite(A)}, lambda A: real(card(A)))))
+    D = {A for A in l2nsets if finite(A)}
+
+    def m(A: Set[nat]):
+        return real(card(A))
+
+    H = l2_space(D, m)
+    sh: is_semi_hilbert(H) = L.is_semi_hilbert_l2_sequences
+    si: is_semi_ispace(H) = L.conjD1(L.is_semi_hilbert_def(sh))
+    for x in Fn[nat, real]:
+        if x in iset(H):
+            hx: x in iset(H)
+            mem: (x in iset(H)) == (random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real)) = l2_mem(D=D, m=m, X=x)
+            px: random_var(measurable_sets(D), x) and any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real) = by(mem, hx)
+            ex: any(has_lebesgue_integral(D, m, lambda w: x(w) * x(w), r) for r in real) = L.conjD2(px)
+            if inner(H, x, x) == 0:
+                z: inner(H, x, x) == 0
+                r, hr = choose(ex)
+                iv: inner(H, x, x) == r = l2_inner_value(hr)
+                r0: r == 0 = linarith(iv, z)
+                for k in nat:
+                    one: has_lebesgue_integral(D, m, lambda w: x(k) * x(k) if w == k else 0, x(k) * x(k)) = l2_single_integral(x=x, k=k)
+                    for w in nat:
+                        sq: 0 <= x(w) * x(w) = L.real_le_square
+                        if w == k:
+                            wk: w == k
+                            e1: (x(k) * x(k) if w == k else 0) == x(k) * x(k) = L.if_P1(wk)
+                            e2: x(w) * x(w) == x(k) * x(k) = by(wk)
+                            c1: (x(k) * x(k) if w == k else 0) <= x(w) * x(w) = linarith(e1, e2)
+                        else:
+                            nk: ~(w == k)
+                            e3: (x(k) * x(k) if w == k else 0) == 0 = L.if_not_P1(nk)
+                            c2: (x(k) * x(k) if w == k else 0) <= x(w) * x(w) = linarith(e3, sq)
+                        le: (x(k) * x(k) if w == k else 0) <= x(w) * x(w) = by(blast, c1, c2)
+                    les: all((x(k) * x(k) if w == k else 0) <= x(w) * x(w) for w in nat) = auto(le)
+                    b: x(k) * x(k) <= r = L.lebesgue_integral_mono(one, hr, les)
+                    p: 0 <= x(k) * x(k) = L.real_le_square
+                    q: x(k) * x(k) == 0 = linarith(b, p, r0)
+                    en: (x(k) * x(k) == 0) == ((x(k) == 0) or (x(k) == 0)) = L.real_entire
+                    xk: x(k) == 0 = by(blast, en, q)
+                    s0: scale(0, x)(k) == 0 = L.vec_zero_at
+                    e: x(k) == scale(0, x)(k) = by(xk, s0)
+                res: x == scale(0, x) = L.extension(e)
+    c: all(implies(x in iset(H), implies(inner(H, x, x) == 0, x == scale(0, x))) for x in Fn[nat, real]) = auto(res)
+    i: is_ispace(H) = by(L.is_ispace_def, L.conjI(si, c))
+    return L.hilbert_intro(sh, i)
+
+
 NEW = [
     ('l2_space',
      {'name': 'l2_mem', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real"}, 'prop': 'X ∈ iset (l2_space D m) ⟷ random_var (measurable_sets D) X ∧ (∃r. has_lebesgue_integral D m (λw. X w * X w) r)'}),
@@ -1527,8 +1578,8 @@ NEW = [
     ('l2_add_in',
      {'name': 'l2_scale_in', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'c': 'real'}, 'prop': 'X ∈ iset (l2_space D m) ⟶ scale c X ∈ iset (l2_space D m)'}),
     ('l2_scale_in',
-     {'name': 'is_ispace_l2_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_ispace (l2_space D m)'}),
-    ('is_ispace_l2_space',
+     {'name': 'is_semi_ispace_l2_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_semi_ispace (l2_space D m)'}),
+    ('is_semi_ispace_l2_space',
      {'name': 'l2_diff_square', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "'a ⇒ real", 'Y': "'a ⇒ real"}, 'prop': 'X ∈ iset (l2_space D m) ⟶ Y ∈ iset (l2_space D m) ⟶ random_var (measurable_sets D) (λw. X w - Y w) ∧ has_lebesgue_integral D m (λw. (X w - Y w) * (X w - Y w)) (inner (l2_space D m) (X - Y) (X - Y))'}),
     ('l2_diff_square',
      {'name': 'l2_square_level', 'ty': 'thm', 'vars': {'e': 'real', 't': 'real'}, 'prop': '0 < e ⟶ e * e ≤ abs (t * t) ⟷ e ≤ abs t'}),
@@ -1541,8 +1592,8 @@ NEW = [
     ('l2_cauchy_integrals',
      {'name': 'l2_nlimit_integrals', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'u': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': 'is_measure D m ⟶ (∀n. u n ∈ iset (l2_space D m)) ⟶ Z ∈ iset (l2_space D m) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ (∃d. has_lebesgue_integral D m (λw. (u n w - Z w) * (u n w - Z w)) d ∧ d ≤ ep))) ⟶ nlimit (inner_nspace (l2_space D m)) u Z sequentially'}),
     ('l2_nlimit_integrals',
-     {'name': 'is_hilbert_l2_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_hilbert (l2_space D m)'}),
-    ('is_hilbert_l2_space',
+     {'name': 'is_semi_hilbert_l2_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_semi_hilbert (l2_space D m)'}),
+    ('is_semi_hilbert_l2_space',
      {'name': 'l2_le_abs', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ≤ abs x'}),
     ('l2_le_abs',
      {'name': 'l2_quotient_le', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': '0 < x ⟶ 1 ≤ x * y ⟶ 1 / x ≤ y'}),
@@ -1573,8 +1624,8 @@ NEW = [
     ('l2_cond_expect',
      {'name': 'is_measure_counting', 'ty': 'thm', 'vars': {}, 'prop': 'is_measure ({A::nat set. finite A}) (λA. of_nat (card A)) ∧ (∀A::nat set. A ∈ measurable_sets ({A1. finite A1}))'}),
     ('is_measure_counting',
-     {'name': 'is_hilbert_l2_sequences', 'ty': 'thm', 'vars': {}, 'prop': 'is_hilbert (l2_space ({A::nat set. finite A}) (λA. of_nat (card A)))'}),
-    ('is_hilbert_l2_sequences',
+     {'name': 'is_semi_hilbert_l2_sequences', 'ty': 'thm', 'vars': {}, 'prop': 'is_semi_hilbert (l2_space ({A::nat set. finite A}) (λA. of_nat (card A)))'}),
+    ('is_semi_hilbert_l2_sequences',
      {'name': 'l2_single_integral', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real', 'k': 'nat'}, 'prop': 'has_lebesgue_integral ({A. finite A}) (λA. of_nat (card A)) (λw. if w = k then x k * x k else 0) (x k * x k)'}),
     ('l2_single_integral',
      {'name': 'l2_psum_single', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real', 'n': 'nat', 'w': 'nat'}, 'prop': 'psum (λk. if w = k then x k * x k else 0) n = (if w < n then x w * x w else 0)'}),
@@ -1582,4 +1633,5 @@ NEW = [
      {'name': 'l2_first_integral', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real', 'n': 'nat'}, 'prop': 'has_lebesgue_integral ({A. finite A}) (λA. of_nat (card A)) (λw. if w < n then x w * x w else 0) (psum (λk. x k * x k) n)'}),
     ('l2_first_integral',
      {'name': 'l2_sequences_mem', 'ty': 'thm', 'vars': {'x': 'nat ⇒ real'}, 'prop': 'x ∈ iset (l2_space ({A. finite A}) (λA. of_nat (card A))) ⟷ (∃b. ∀n. psum (λk. x k * x k) n ≤ b)'}),
+    ('l2_sequences_mem', {'name': 'is_hilbert_l2_sequences', 'ty': 'thm', 'vars': {}, 'prop': 'is_hilbert (l2_space ({A::nat set. finite A}) (λA. of_nat (card A)))'}),
 ]

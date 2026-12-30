@@ -6,6 +6,23 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **`is_norm` and `is_nspace` now mean a norm and a normed space** (library, `vectors`). Until now
+  they described a seminorm: the value could be 0 on a vector that is not 0. That notion is kept
+  under the names `is_seminorm` and `is_semi_nspace`, and theorems named after it are renamed in
+  the same way (what `is_nspace_vec_space` stated is now `is_semi_nspace_vec_space`). To update a proof,
+  replace `is_norm` by `is_seminorm` and `is_nspace` by `is_semi_nspace`; `nspace_semi` turns a
+  normed space into a seminormed one. The zero function shows that the notions differ
+  (`zero_seminorm_not_norm`).
+- In the same way `banach_spaces` has `is_banach` next to `is_semi_banach`, and `hilbert_spaces`
+  has `is_ispace` and `is_hilbert` next to `is_semi_ispace` and `is_semi_hilbert`. The real line,
+  `R^J` and the square summable sequences are shown to be spaces in the strict sense; L¹ and L² of
+  a measure are seminormed, since a function that is 0 almost everywhere has norm 0. The open
+  mapping and closed graph theorems, the extension of a bounded linear map, the Neumann series and
+  the uniqueness of the derivative now ask for a normed or Banach space instead of a separate
+  condition.
+
 ### Added
 
 - Theory `martingale_limits`: Kronecker's lemma and the law of large numbers for independent
@@ -47,11 +64,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   functions in L¹.
 - **Square integrable functions as a Hilbert space** (library, `l2_spaces`, 35 theorems). For every
   measure the square integrable functions with the integral of the product are a Hilbert space
-  (`is_hilbert_l2_space`). A Cauchy sequence has a square integrable limit and a subsequence
+  (`is_semi_hilbert_l2_space`). A Cauchy sequence has a square integrable limit and a subsequence
   converges to it almost everywhere (`l2_cauchy_limit`). The functions measurable for a smaller
   sigma algebra are a complete set, the projection onto them is orthogonal (`l2_projection`), and on a
   probability it is the conditional expectation (`l2_cond_expect`). Square summable sequences are
-  the case of the counting measure (`is_hilbert_l2_sequences`, `l2_sequences_mem`).
+  the case of the counting measure (`is_semi_hilbert_l2_sequences`, `l2_sequences_mem`).
 - **Basic facts of topological spaces** (library, `spaces`, 113 theorems). Subspaces, closure and
   interior, continuity (composition, products, pasting, real-valued functions), Hausdorff spaces,
   compactness (images, products, the finite intersection property, attained bounds, Heine-Borel),
@@ -60,8 +77,9 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
   closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
   totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
-  spaces and inner products, where a norm may be 0 on a nonzero vector, so that L¹ is one without
-  classes of functions. `convergence_theorems`, `convergence_modes`: almost everywhere, images and
+  spaces and inner products, each in two forms: with a norm that is 0 only on the zero vector
+  (`is_banach`, `is_hilbert`), and with a seminorm (`is_semi_banach`, `is_semi_hilbert`), so that
+  L¹ and L² are covered without classes of functions. `convergence_theorems`, `convergence_modes`: almost everywhere, images and
   completions of measures, convergence in measure and in L¹, uniform integrability.
   `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
   `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.

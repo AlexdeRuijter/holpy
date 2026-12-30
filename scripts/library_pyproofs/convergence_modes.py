@@ -969,11 +969,11 @@ def modes_abs_psum(u: "nat ⇒ real", n: nat):
 
 
 @theorem(theory='convergence_modes')
-def is_banach_l1_space(D: Set[Set[a]], m: "'a set ⇒ real"):
+def is_semi_banach_l1_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     "The integrable functions with the integral of the absolute value form a Banach space."
     h = given(is_measure(D, m))
-    show(is_banach(l1_space(D, m)))
-    sv = L.is_nspace_l1_space(h)
+    show(is_semi_banach(l1_space(D, m)))
+    sv = L.is_semi_nspace_l1_space(h)
     for u in seqs:
         if all(u(i) in nset(l1_space(D, m)) for i in nat):
             um: all(u(i) in nset(l1_space(D, m)) for i in nat)
@@ -4558,8 +4558,8 @@ NEW = [
     ('modes_ae_in_measure', {'name': 'modes_vec_psum_at', 'ty': 'thm', 'vars': {'u': "nat ⇒ 'a ⇒ real", 'n': 'nat', 'w': "'a"}, 'prop': 'vec_psum u n w = psum (λj. u j w) n'}),
     ('modes_vec_psum_at', {'name': 'modes_vec_psum_real', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'n': 'nat'}, 'prop': 'vec_psum u n = psum u n'}),
     ('modes_vec_psum_real', {'name': 'modes_abs_psum', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'n': 'nat'}, 'prop': 'abs (psum u n) ≤ psum (λj. abs (u j)) n'}),
-    ('modes_abs_psum', {'name': 'is_banach_l1_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_banach (l1_space D m)'}),
-    ('is_banach_l1_space', {'name': 'modes_l1_ae_subsequence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_l1 D m X Z ', '   ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ ', '         converges_almost_uniformly D m (λk. X (r k)) Z ∧ ', '         almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))']}),
+    ('modes_abs_psum', {'name': 'is_semi_banach_l1_space', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real"}, 'prop': 'is_measure D m ⟶ is_semi_banach (l1_space D m)'}),
+    ('is_semi_banach_l1_space', {'name': 'modes_l1_ae_subsequence', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'X': "nat ⇒ 'a ⇒ real", 'Z': "'a ⇒ real"}, 'prop': ['is_measure D m ', '⟶ converges_in_l1 D m X Z ', '   ⟶ (∃r. (∀k. r k < r (Suc k)) ∧ ', '         converges_almost_uniformly D m (λk. X (r k)) Z ∧ ', '         almost_everywhere D m (λw. seq_lim (λk. X (r k) w) (Z w)))']}),
     ('modes_l1_ae_subsequence', {'name': 'modes_tail_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'r': 'real', 'c': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (Y w)) r ', '⟶ (∃s. has_lebesgue_integral D m (λw. if c ≤ abs (Y w) then abs (Y w) else 0) s) ∧ ', '   (∃s. has_lebesgue_integral D m (λw. if abs (Y w) ≤ c then abs (Y w) else 0) s)']}),
     ('modes_tail_integral', {'name': 'modes_min_integral', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'Y': "'a ⇒ real", 'r': 'real', 'c': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (Y w)) r ', '⟶ 0 ≤ c ⟶ (∃s. has_lebesgue_integral D m (λw. min (abs (Y w)) c) s)']}),
     ('modes_min_integral', {'name': 'modes_one_tail', 'ty': 'thm', 'vars': {'D': "'a set set", 'm': "'a set ⇒ real", 'G': "'a ⇒ real", 'r': 'real', 'e': 'real'}, 'prop': ['has_lebesgue_integral D m (λw. abs (G w)) r ', '⟶ 0 < e ', '   ⟶ (∃c. 0 < c ∧ ', '         (∀s. has_lebesgue_integral D m (λw. if c ≤ abs (G w) then abs (G w) else 0) s ⟶ s ≤ e))']}),

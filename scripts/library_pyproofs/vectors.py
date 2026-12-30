@@ -1,8 +1,11 @@
 """Proofs of the ``vectors`` theorems: vector spaces, norms, linear maps and the Frechet derivative.
 
 A vector is any function, ``+`` and ``-`` are pointwise and a space ``V`` is a pair of a set and
-a norm (``nset V``, ``nnorm V``).  The first part takes the laws of ``is_vset`` and ``is_norm`` apart,
+a norm (``nset V``, ``nnorm V``).  The first part takes the laws of ``is_vset`` and ``is_seminorm`` apart,
 so that later proofs never unfold them again.
+
+A seminorm (``is_seminorm``, ``is_semi_nspace``) may be 0 on a nonzero vector; a norm (``is_norm``,
+``is_nspace``) may not.  Most theorems need only a seminorm.
 """
 # ruff: noqa: F821, F722, F841, F842
 
@@ -338,9 +341,9 @@ def vs_regroup(S: Set[a], u: a, w: a, g: a):
 
 @theorem(theory="vectors")
 def nm_nonneg(S: Set[a], N: "'a ⇒ real", x: a):
-    h, hx = given(is_norm(S, N), x in S)
+    h, hx = given(is_seminorm(S, N), x in S)
     show(0 <= N(x))
-    d = L.is_norm_def(h)
+    d = L.is_seminorm_def(h)
     k = L.conjD1(d)
     imp = k(x)
     return by(blast, imp, hx)
@@ -348,9 +351,9 @@ def nm_nonneg(S: Set[a], N: "'a ⇒ real", x: a):
 
 @theorem(theory="vectors")
 def nm_triangle(S: Set[a], N: "'a ⇒ real", x: a, y: a):
-    h, hx, hy = given(is_norm(S, N), x in S, y in S)
+    h, hx, hy = given(is_seminorm(S, N), x in S, y in S)
     show(N(x + y) <= N(x) + N(y))
-    d = L.is_norm_def(h)
+    d = L.is_seminorm_def(h)
     r = L.conjD2(d)
     k = L.conjD1(r)
     imp = k(x, y)
@@ -359,9 +362,9 @@ def nm_triangle(S: Set[a], N: "'a ⇒ real", x: a, y: a):
 
 @theorem(theory="vectors")
 def nm_scale(S: Set[a], N: "'a ⇒ real", s: real, x: a):
-    h, hx = given(is_norm(S, N), x in S)
+    h, hx = given(is_seminorm(S, N), x in S)
     show(N(scale(s, x)) == abs(s) * N(x))
-    d = L.is_norm_def(h)
+    d = L.is_seminorm_def(h)
     r = L.conjD2(d)
     k = L.conjD2(r)
     imp = k(s, x)
@@ -370,23 +373,23 @@ def nm_scale(S: Set[a], N: "'a ⇒ real", s: real, x: a):
 
 @theorem(theory="vectors")
 def ns_vset(V: "('a set, 'a ⇒ real) prod"):
-    h = given(is_nspace(V))
+    h = given(is_semi_nspace(V))
     show(is_vset(nset(V)))
-    d = L.is_nspace_def(h)
+    d = L.is_semi_nspace_def(h)
     return L.conjD1(d)
 
 
 @theorem(theory="vectors")
 def ns_norm(V: "('a set, 'a ⇒ real) prod"):
-    h = given(is_nspace(V))
-    show(is_norm(nset(V), nnorm(V)))
-    d = L.is_nspace_def(h)
+    h = given(is_semi_nspace(V))
+    show(is_seminorm(nset(V), nnorm(V)))
+    d = L.is_semi_nspace_def(h)
     return L.conjD2(d)
 
 
 @theorem(theory="vectors")
 def ns_nonneg(V: "('a set, 'a ⇒ real) prod", x: a):
-    h, hx = given(is_nspace(V), x in nset(V))
+    h, hx = given(is_semi_nspace(V), x in nset(V))
     show(0 <= nnorm(V, x))
     nm = ns_norm(h)
     return nm_nonneg(nm, hx)
@@ -394,7 +397,7 @@ def ns_nonneg(V: "('a set, 'a ⇒ real) prod", x: a):
 
 @theorem(theory="vectors")
 def ns_triangle(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_nspace(V), x in nset(V), y in nset(V))
+    h, hx, hy = given(is_semi_nspace(V), x in nset(V), y in nset(V))
     show(nnorm(V, x + y) <= nnorm(V, x) + nnorm(V, y))
     nm = ns_norm(h)
     return nm_triangle(nm, hx, hy)
@@ -402,7 +405,7 @@ def ns_triangle(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="vectors")
 def ns_scale_norm(V: "('a set, 'a ⇒ real) prod", s: real, x: a):
-    h, hx = given(is_nspace(V), x in nset(V))
+    h, hx = given(is_semi_nspace(V), x in nset(V))
     show(nnorm(V, scale(s, x)) == abs(s) * nnorm(V, x))
     nm = ns_norm(h)
     return nm_scale(nm, hx)
@@ -410,7 +413,7 @@ def ns_scale_norm(V: "('a set, 'a ⇒ real) prod", s: real, x: a):
 
 @theorem(theory="vectors")
 def ns_add(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_nspace(V), x in nset(V), y in nset(V))
+    h, hx, hy = given(is_semi_nspace(V), x in nset(V), y in nset(V))
     show(x + y in nset(V))
     vs = ns_vset(h)
     return vs_add(vs, hx, hy)
@@ -418,7 +421,7 @@ def ns_add(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="vectors")
 def ns_sub(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_nspace(V), x in nset(V), y in nset(V))
+    h, hx, hy = given(is_semi_nspace(V), x in nset(V), y in nset(V))
     show(x - y in nset(V))
     vs = ns_vset(h)
     return vs_sub_in(vs, hx, hy)
@@ -426,7 +429,7 @@ def ns_sub(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="vectors")
 def ns_scale(V: "('a set, 'a ⇒ real) prod", s: real, x: a):
-    h, hx = given(is_nspace(V), x in nset(V))
+    h, hx = given(is_semi_nspace(V), x in nset(V))
     show(scale(s, x) in nset(V))
     vs = ns_vset(h)
     return vs_scale(vs, hx)
@@ -434,7 +437,7 @@ def ns_scale(V: "('a set, 'a ⇒ real) prod", s: real, x: a):
 
 @theorem(theory="vectors")
 def ns_zero_in(V: "('a set, 'a ⇒ real) prod", x: a):
-    h = given(is_nspace(V))
+    h = given(is_semi_nspace(V))
     show(scale(0, x) in nset(V))
     vs = ns_vset(h)
     return vs_zero_in(vs)
@@ -443,7 +446,7 @@ def ns_zero_in(V: "('a set, 'a ⇒ real) prod", x: a):
 @theorem(theory="vectors")
 def ns_zero_norm(V: "('a set, 'a ⇒ real) prod", x: a):
     """The norm of the zero vector is zero."""
-    h = given(is_nspace(V))
+    h = given(is_semi_nspace(V))
     show(nnorm(V, scale(0, x)) == 0)
     vs = ns_vset(h)
     z: scale(0, x) in nset(V) = ns_zero_in(h)
@@ -456,7 +459,7 @@ def ns_zero_norm(V: "('a set, 'a ⇒ real) prod", x: a):
 
 @theorem(theory="vectors")
 def ns_norm_sub_self(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
-    h = given(is_nspace(V))
+    h = given(is_semi_nspace(V))
     show(nnorm(V, x - x - scale(0, y)) == 0)
     vs = ns_vset(h)
     e: x - x == scale(0, y) = vs_sub_self(vs)
@@ -469,7 +472,7 @@ def ns_norm_sub_self(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="vectors")
 def ns_norm_diff_zero(V: "('a set, 'a ⇒ real) prod", p: a, q: a):
     """If ``p = q`` then the norm of ``p - q`` is zero."""
-    h, e = given(is_nspace(V), p == q)
+    h, e = given(is_semi_nspace(V), p == q)
     show(nnorm(V, p - q) == 0)
     vs = ns_vset(h)
     s: q - q == scale(0, q) = vs_sub_self(vs)
@@ -542,7 +545,7 @@ def bl_intro(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h
 
 @theorem(theory="vectors")
 def bl_sub(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b", x: a, y: a):
-    sv, sw, bl, hx, hy = given(is_nspace(V), is_nspace(W), bounded_linear(V, W, h), x in nset(V), y in nset(V))
+    sv, sw, bl, hx, hy = given(is_semi_nspace(V), is_semi_nspace(W), bounded_linear(V, W, h), x in nset(V), y in nset(V))
     show(h(x - y) == h(x) - h(y))
     vv = ns_vset(sv)
     vw = ns_vset(sw)
@@ -556,7 +559,7 @@ def bl_sub(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: 
 
 @theorem(theory="vectors")
 def bl_map_zero(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b", x: a):
-    sv, bl = given(is_nspace(V), bounded_linear(V, W, h))
+    sv, bl = given(is_semi_nspace(V), bounded_linear(V, W, h))
     show(h(scale(0, x)) == scale(0, h(scale(0, x))))
     vv = ns_vset(sv)
     z: scale(0, x) in nset(V) = ns_zero_in(sv)
@@ -567,7 +570,7 @@ def bl_map_zero(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod"
 
 @theorem(theory="vectors")
 def bounded_linear_id(V: "('a set, 'a ⇒ real) prod"):
-    sv = given(is_nspace(V))
+    sv = given(is_semi_nspace(V))
     show(bounded_linear(V, V, lambda x: x))
     for x in va:
         if x in nset(V):
@@ -583,7 +586,7 @@ def bounded_linear_id(V: "('a set, 'a ⇒ real) prod"):
 @theorem(theory="vectors")
 def bounded_linear_zero(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b"):
     """The zero map; ``h`` only says which values lie in ``W``."""
-    sw, hin = given(is_nspace(W), all(implies(x in nset(V), h(x) in nset(W)) for x in va))
+    sw, hin = given(is_semi_nspace(W), all(implies(x in nset(V), h(x) in nset(W)) for x in va))
     show(bounded_linear(V, W, lambda x: scale(0, h(x))))
     vw = ns_vset(sw)
     for x in va:
@@ -649,7 +652,7 @@ def bounded_linear_comp(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ rea
 
 @theorem(theory="vectors")
 def bounded_linear_add(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b", k: "'a ⇒ 'b"):
-    sw, bh, bk = given(is_nspace(W), bounded_linear(V, W, h), bounded_linear(V, W, k))
+    sw, bh, bk = given(is_semi_nspace(W), bounded_linear(V, W, h), bounded_linear(V, W, k))
     show(bounded_linear(V, W, lambda x: h(x) + k(x)))
     vw = ns_vset(sw)
     Bh = bl_bound(bh)
@@ -691,7 +694,7 @@ def bounded_linear_add(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real
 
 @theorem(theory="vectors")
 def bounded_linear_scale(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", t: real, h: "'a ⇒ 'b"):
-    sw, bh = given(is_nspace(W), bounded_linear(V, W, h))
+    sw, bh = given(is_semi_nspace(W), bounded_linear(V, W, h))
     show(bounded_linear(V, W, lambda x: scale(t, h(x))))
     vw = ns_vset(sw)
     Bh = bl_bound(bh)
@@ -762,7 +765,7 @@ def df_intro(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", f
 def has_frechet_affine(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", f: "'a ⇒ 'b", h: "'a ⇒ 'b", x: a, D: "'a set"):
     """A map that moves exactly as a linear map does has that map as derivative."""
     sv, sw, hx, bl, eq = given(
-        is_nspace(V), is_nspace(W), x in nset(V), bounded_linear(V, W, h),
+        is_semi_nspace(V), is_semi_nspace(W), x in nset(V), bounded_linear(V, W, h),
         all(implies(y in nset(V), implies(y in D, f(y) - f(x) == h(y - x))) for y in va))
     show(has_frechet(V, W, f, h, x, D))
     for e in real:
@@ -788,7 +791,7 @@ def has_frechet_affine(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real
 
 @theorem(theory="vectors")
 def has_frechet_const(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", k: b, x: a, D: "'a set"):
-    sv, sw, hx = given(is_nspace(V), is_nspace(W), x in nset(V))
+    sv, sw, hx = given(is_semi_nspace(V), is_semi_nspace(W), x in nset(V))
     show(has_frechet(V, W, lambda y: k, lambda u: scale(0, k), x, D))
     vw = ns_vset(sw)
     zin: all(implies(u in nset(V), k0 == k0) for u in va for k0 in vb) = auto
@@ -811,7 +814,7 @@ def has_frechet_const(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real)
 
 @theorem(theory="vectors")
 def has_frechet_linear(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b", x: a, D: "'a set"):
-    sv, sw, hx, bl = given(is_nspace(V), is_nspace(W), x in nset(V), bounded_linear(V, W, h))
+    sv, sw, hx, bl = given(is_semi_nspace(V), is_semi_nspace(W), x in nset(V), bounded_linear(V, W, h))
     show(has_frechet(V, W, h, h, x, D))
     for y in va:
         if y in nset(V):
@@ -824,7 +827,7 @@ def has_frechet_linear(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real
 
 @theorem(theory="vectors")
 def has_frechet_id(V: "('a set, 'a ⇒ real) prod", x: a, D: "'a set"):
-    sv, hx = given(is_nspace(V), x in nset(V))
+    sv, hx = given(is_semi_nspace(V), x in nset(V))
     show(has_frechet(V, V, lambda y: y, lambda u: u, x, D))
     bl: bounded_linear(V, V, lambda u: u) = bounded_linear_id(sv)
     return has_frechet_linear(sv, sv, hx, bl)
@@ -905,7 +908,7 @@ def chain_bound(n: real, m: real, r: real, s: real, t: real, K: real, H: real, p
 def has_frechet_chain(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", U: "('c set, 'c ⇒ real) prod",
                       f: "'a ⇒ 'b", h: "'a ⇒ 'b", g: "'b ⇒ 'c", k: "'b ⇒ 'c", x: a, D: "'a set", E: "'b set"):
     sv, sw, su, fW, fE, gU, hx, fx, df, dg = given(
-        is_nspace(V), is_nspace(W), is_nspace(U),
+        is_semi_nspace(V), is_semi_nspace(W), is_semi_nspace(U),
         all(implies(y in nset(V), implies(y in D, f(y) in nset(W))) for y in va),
         all(implies(y in nset(V), implies(y in D, f(y) in E)) for y in va),
         all(implies(z in nset(W), g(z) in nset(U)) for z in vb),
@@ -1003,7 +1006,7 @@ def has_frechet_chain(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real)
 def has_frechet_add(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", f: "'a ⇒ 'b", h: "'a ⇒ 'b",
                     g: "'a ⇒ 'b", k: "'a ⇒ 'b", x: a, D: "'a set"):
     sv, sw, fW, gW, hx, fx, gx, df, dg = given(
-        is_nspace(V), is_nspace(W),
+        is_semi_nspace(V), is_semi_nspace(W),
         all(implies(y in nset(V), implies(y in D, f(y) in nset(W))) for y in va),
         all(implies(y in nset(V), implies(y in D, g(y) in nset(W))) for y in va),
         x in nset(V), f(x) in nset(W), g(x) in nset(W),
@@ -1063,7 +1066,7 @@ def has_frechet_add(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) p
 def has_frechet_scale(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", t: real, f: "'a ⇒ 'b", h: "'a ⇒ 'b",
                       x: a, D: "'a set"):
     sv, sw, fW, hx, fx, df = given(
-        is_nspace(V), is_nspace(W),
+        is_semi_nspace(V), is_semi_nspace(W),
         all(implies(y in nset(V), implies(y in D, f(y) in nset(W))) for y in va),
         x in nset(V), f(x) in nset(W), has_frechet(V, W, f, h, x, D))
     show(has_frechet(V, W, lambda y: scale(t, f(y)), lambda u: scale(t, h(u)), x, D))
@@ -1118,7 +1121,7 @@ def has_frechet_scale(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real)
 
 @theorem(theory="vectors")
 def vs_norm_swap(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
-    sv, hx, hy = given(is_nspace(V), x in nset(V), y in nset(V))
+    sv, hx, hy = given(is_semi_nspace(V), x in nset(V), y in nset(V))
     show(nnorm(V, x - y) == nnorm(V, y - x))
     vv = ns_vset(sv)
     d: y - x in nset(V) = ns_sub(sv, hy, hx)
@@ -1175,7 +1178,7 @@ def cancel_le(t: real, p: real, q: real):
 @theorem(theory="vectors")
 def vs_definite_eq(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
     """In a definite space, vectors at distance zero are equal."""
-    sv, dv, hx, hy, z = given(is_nspace(V), is_definite(V), x in nset(V), y in nset(V), nnorm(V, x - y) == 0)
+    sv, dv, hx, hy, z = given(is_semi_nspace(V), is_definite(V), x in nset(V), y in nset(V), nnorm(V, x - y) == 0)
     show(x == y)
     vv = ns_vset(sv)
     d: x - y in nset(V) = ns_sub(sv, hx, hy)
@@ -1191,14 +1194,51 @@ def vs_definite_eq(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 
 
 @theorem(theory="vectors")
+def nspace_semi(V: "('a set, 'a ⇒ real) prod"):
+    """A normed space is a seminormed space."""
+    h = given(is_nspace(V))
+    show(is_semi_nspace(V))
+    d = L.is_nspace_def(h)
+    vs: is_vset(nset(V)) = L.conjD1(d)
+    nm: is_norm(nset(V), nnorm(V)) = L.conjD2(d)
+    sn: is_seminorm(nset(V), nnorm(V)) = L.conjD1(L.is_norm_def(nm))
+    return by(L.is_semi_nspace_def, L.conjI(vs, sn))
+
+
+@theorem(theory="vectors")
+def nspace_definite(V: "('a set, 'a ⇒ real) prod"):
+    """In a normed space only the zero vector has norm 0."""
+    h = given(is_nspace(V))
+    show(is_definite(V))
+    nm: is_norm(nset(V), nnorm(V)) = L.conjD2(L.is_nspace_def(h))
+    z = L.conjD2(L.is_norm_def(nm))
+    return by(L.is_definite_def, z)
+
+
+@theorem(theory="vectors")
+def nspace_intro(V: "('a set, 'a ⇒ real) prod"):
+    """A seminormed space in which only the zero vector has norm 0 is a normed space."""
+    h, d = given(is_semi_nspace(V), is_definite(V))
+    show(is_nspace(V))
+    p = L.is_semi_nspace_def(h)
+    vs: is_vset(nset(V)) = L.conjD1(p)
+    sn: is_seminorm(nset(V), nnorm(V)) = L.conjD2(p)
+    z = L.is_definite_def(d)
+    nm: is_norm(nset(V), nnorm(V)) = by(L.is_norm_def, L.conjI(sn, z))
+    return by(L.is_nspace_def, L.conjI(vs, nm))
+
+
+@theorem(theory="vectors")
 def has_frechet_unique(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", f: "'a ⇒ 'b", h: "'a ⇒ 'b",
                        k: "'a ⇒ 'b", x: a, D: "'a set", r: real):
-    sv, sw, dw, hx, fx, fW, r0, around, df, dg = given(
-        is_nspace(V), is_nspace(W), is_definite(W), x in nset(V), f(x) in nset(W),
+    sv, nw, hx, fx, fW, r0, around, df, dg = given(
+        is_semi_nspace(V), is_nspace(W), x in nset(V), f(x) in nset(W),
         all(implies(y in nset(V), implies(y in D, f(y) in nset(W))) for y in va),
         0 < r, all(implies(y in nset(V), implies(nnorm(V, y - x) < r, y in D)) for y in va),
         has_frechet(V, W, f, h, x, D), has_frechet(V, W, f, k, x, D))
     show(all(implies(u in nset(V), h(u) == k(u)) for u in va))
+    sw: is_semi_nspace(W) = nspace_semi(nw)
+    dw: is_definite(W) = nspace_definite(nw)
     vv = ns_vset(sv)
     vw = ns_vset(sw)
     bf: bounded_linear(V, W, h) = df_blin(df)
@@ -1496,18 +1536,18 @@ def nm_intro(S: Set[a], N: "'a ⇒ real"):
         all(implies(x in S, 0 <= N(x)) for x in va),
         all(implies(x in S, implies(y in S, N(x + y) <= N(x) + N(y))) for x in va for y in va),
         all(implies(x in S, N(scale(s, x)) == abs(s) * N(x)) for s in real for x in va))
-    show(is_norm(S, N))
+    show(is_seminorm(S, N))
     c1 = L.conjI(l2, l3)
     c2 = L.conjI(l1, c1)
-    return by(L.is_norm_def, c2)
+    return by(L.is_seminorm_def, c2)
 
 
 @theorem(theory="vectors")
 def ns_intro(V: "('a set, 'a ⇒ real) prod"):
-    vs, nm = given(is_vset(nset(V)), is_norm(nset(V), nnorm(V)))
-    show(is_nspace(V))
+    vs, nm = given(is_vset(nset(V)), is_seminorm(nset(V), nnorm(V)))
+    show(is_semi_nspace(V))
     c1 = L.conjI(vs, nm)
-    return by(L.is_nspace_def, c1)
+    return by(L.is_semi_nspace_def, c1)
 
 
 @theorem(theory="vectors")
@@ -1523,8 +1563,8 @@ def rl_norm(x: real):
 
 
 @theorem(theory="vectors")
-def is_nspace_real_line():
-    show(is_nspace(real_line))
+def is_semi_nspace_real_line():
+    show(is_semi_nspace(real_line))
     sn: nset(real_line) == Set[real].univ = rl_nset
     for x in real:
         if x in Set[real].univ:
@@ -1545,10 +1585,10 @@ def is_nspace_real_line():
     l1: all(implies(x in Set[real].univ, 0 <= nnorm(real_line, x)) for x in real) = auto(p1)
     l2: all(implies(x in Set[real].univ, implies(y in Set[real].univ, nnorm(real_line, x + y) <= nnorm(real_line, x) + nnorm(real_line, y))) for x in real for y in real) = auto(p2)
     l3: all(implies(x in Set[real].univ, nnorm(real_line, scale(s, x)) == abs(s) * nnorm(real_line, x)) for s in real for x in real) = auto(p3)
-    nm: is_norm(Set[real].univ, nnorm(real_line)) = nm_intro(l1, l2, l3)
+    nm: is_seminorm(Set[real].univ, nnorm(real_line)) = nm_intro(l1, l2, l3)
     vs: is_vset(Set[real].univ) = is_vset_real
     vs2: is_vset(nset(real_line)) = by(sn, vs)
-    nm2: is_norm(nset(real_line), nnorm(real_line)) = by(sn, nm)
+    nm2: is_seminorm(nset(real_line), nnorm(real_line)) = by(sn, nm)
     return ns_intro(vs2, nm2)
 
 
@@ -2032,9 +2072,9 @@ def is_vset_vec(J: Set[a]):
 
 
 @theorem(theory="vectors")
-def is_norm_vec(J: Set[a], S: "('a ⇒ real) set"):
+def is_seminorm_vec(J: Set[a], S: "('a ⇒ real) set"):
     fin = given(finite(J))
-    show(is_norm(S, lambda x: vec_norm(J, x)))
+    show(is_seminorm(S, lambda x: vec_norm(J, x)))
     for x in vecsA:
         if x in S:
             p1: 0 <= vec_norm(J, x) = vec_norm_nonneg
@@ -2066,29 +2106,29 @@ def coord_norm_fun(J: Set[a]):
 
 
 @theorem(theory="vectors")
-def is_nspace_vec_space(J: Set[a]):
+def is_semi_nspace_vec_space(J: Set[a]):
     fin = given(finite(J))
-    show(is_nspace(vec_space(J)))
+    show(is_semi_nspace(vec_space(J)))
     sn: nset(vec_space(J)) == vecs(J) = vec_space_nset
     nf: nnorm(vec_space(J)) == Fn[Fn[a, real], real](lambda x: vec_norm(J, x)) = vec_norm_fun
     v: is_vset(vecs(J)) = is_vset_vec
-    n: is_norm(vecs(J), lambda x: vec_norm(J, x)) = is_norm_vec(fin)
+    n: is_seminorm(vecs(J), lambda x: vec_norm(J, x)) = is_seminorm_vec(fin)
     v2: is_vset(nset(vec_space(J))) = by(sn, v)
-    n2: is_norm(nset(vec_space(J)), nnorm(vec_space(J))) = by(sn, nf, n)
+    n2: is_seminorm(nset(vec_space(J)), nnorm(vec_space(J))) = by(sn, nf, n)
     return ns_intro(v2, n2)
 
 
 @theorem(theory="vectors")
-def is_nspace_coord_space(J: Set[a]):
+def is_semi_nspace_coord_space(J: Set[a]):
     fin = given(finite(J))
-    show(is_nspace(coord_space(J)))
+    show(is_semi_nspace(coord_space(J)))
     sn: nset(coord_space(J)) == Set[Fn[a, real]].univ = coord_space_nset
     nf: nnorm(coord_space(J)) == Fn[Fn[a, real], real](lambda x: vec_norm(J, x)) = coord_norm_fun
     r: is_vset(Set[real].univ) = is_vset_real
     v: is_vset(Set[Fn[a, real]].univ) = is_vset_fun(r)
-    n: is_norm(Set[Fn[a, real]].univ, lambda x: vec_norm(J, x)) = is_norm_vec(fin)
+    n: is_seminorm(Set[Fn[a, real]].univ, lambda x: vec_norm(J, x)) = is_seminorm_vec(fin)
     v2: is_vset(nset(coord_space(J))) = by(sn, v)
-    n2: is_norm(nset(coord_space(J)), nnorm(coord_space(J))) = by(sn, nf, n)
+    n2: is_seminorm(nset(coord_space(J)), nnorm(coord_space(J))) = by(sn, nf, n)
     return ns_intro(v2, n2)
 
 
@@ -2125,8 +2165,82 @@ def is_definite_vec_space(J: Set[a]):
 
 
 @theorem(theory="vectors")
+def is_nspace_real_line():
+    show(is_nspace(real_line))
+    s: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
+    d: is_definite(real_line) = L.is_definite_real_line
+    return nspace_intro(s, d)
+
+
+@theorem(theory="vectors")
+def is_nspace_vec_space(J: Set[a]):
+    fin = given(finite(J))
+    show(is_nspace(vec_space(J)))
+    s: is_semi_nspace(vec_space(J)) = is_semi_nspace_vec_space(fin)
+    d: is_definite(vec_space(J)) = is_definite_vec_space(fin)
+    return nspace_intro(s, d)
+
+
+@theorem(theory="vectors")
+def zero_seminorm(S: Set[a]):
+    """The function 0 is a seminorm on every vector space."""
+    vs = given(is_vset(S))
+    show(is_semi_nspace(Pair(S, Fn[a, real](lambda x: real(0)))))
+    N = Fn[a, real](lambda x: real(0))
+    V = Pair(S, N)
+    es: nset(V) == S = by((L.nset_def, L.pair_fst_def_1))
+    en: nnorm(V) == N = by((L.nnorm_def, L.pair_snd_def_1))
+    for x in va:
+        n0: N(x) == 0 = auto
+        g: nnorm(V, x) == 0 = by(en, n0)
+    ga: all(nnorm(V, x) == 0 for x in va) = auto(g)
+    for x in va:
+        if x in nset(V):
+            z: nnorm(V, x) == 0 = ga
+            p1: 0 <= nnorm(V, x) = linarith(z)
+            for y in va:
+                if y in nset(V):
+                    zy: nnorm(V, y) == 0 = ga
+                    zz: nnorm(V, x + y) == 0 = ga
+                    p2: nnorm(V, x + y) <= nnorm(V, x) + nnorm(V, y) = linarith(z, zy, zz)
+            for s in real:
+                zs: nnorm(V, scale(s, x)) == 0 = ga
+                m0: abs(s) * nnorm(V, x) == abs(s) * 0 = by(z)
+                m: abs(s) * 0 == 0 = ring
+                p3: nnorm(V, scale(s, x)) == abs(s) * nnorm(V, x) = linarith(zs, m0, m)
+    l1: all(implies(x in nset(V), 0 <= nnorm(V, x)) for x in va) = auto(p1)
+    l2: all(implies(x in nset(V), implies(y in nset(V), nnorm(V, x + y) <= nnorm(V, x) + nnorm(V, y))) for x in va for y in va) = auto(p2)
+    l3: all(implies(x in nset(V), nnorm(V, scale(s, x)) == abs(s) * nnorm(V, x)) for s in real for x in va) = auto(p3)
+    nm: is_seminorm(nset(V), nnorm(V)) = nm_intro(l1, l2, l3)
+    vs2: is_vset(nset(V)) = by(es, vs)
+    return ns_intro(vs2, nm)
+
+
+@theorem(theory="vectors")
+def zero_seminorm_not_norm():
+    """The function 0 on the reals is a seminorm and not a norm: it is 0 at 1."""
+    show(is_semi_nspace(Pair(Set[real].univ, Fn[real, real](lambda x: real(0)))) and ~is_nspace(Pair(Set[real].univ, Fn[real, real](lambda x: real(0)))))
+    N = Fn[real, real](lambda x: real(0))
+    V = Pair(Set[real].univ, N)
+    r: is_vset(Set[real].univ) = is_vset_real
+    s: is_semi_nspace(V) = zero_seminorm(r)
+    if is_nspace(V):
+        h: is_nspace(V)
+        d = L.is_definite_def(nspace_definite(h))
+        es: nset(V) == Set[real].univ = by((L.nset_def, L.pair_fst_def_1))
+        en: nnorm(V) == N = by((L.nnorm_def, L.pair_snd_def_1))
+        m: real(1) in nset(V) = by(es, L.member_univ)
+        z0: N(1) == 0 = auto
+        z: nnorm(V, 1) == 0 = by(en, z0)
+        e: real(1) == scale(0, real(1)) = by(d, m, z)
+        e2: scale(0, real(1)) == 0 * real(1) = L.real_scale_def
+        no: False = linarith(e, e2)
+    return L.conjI(s, L.negI(no))
+
+
+@theorem(theory="vectors")
 def ns_dist_metric(V: "('a set, 'a ⇒ real) prod"):
-    sv, dv = given(is_nspace(V), is_definite(V))
+    sv, dv = given(is_semi_nspace(V), is_definite(V))
     show(is_metric_space(Pair(nset(V), Fn["('a, 'a) prod", real](lambda p: nnorm(V, pair_fst(p) - pair_snd(p))))))
     vv = ns_vset(sv)
     for x in va:
@@ -2194,7 +2308,7 @@ def ns_dist_metric(V: "('a set, 'a ⇒ real) prod"):
 
 @theorem(theory="vectors")
 def nmetric_mspace(V: "('a set, 'a ⇒ real) prod"):
-    sv, dv = given(is_nspace(V), is_definite(V))
+    sv, dv = given(is_semi_nspace(V), is_definite(V))
     show(mspace(nmetric(V)) == nset(V))
     m: is_metric_space(Pair(nset(V), Fn["('a, 'a) prod", real](lambda p: nnorm(V, pair_fst(p) - pair_snd(p))))) = ns_dist_metric(sv, dv)
     k: mspace(mk_metric(Pair(nset(V), Fn["('a, 'a) prod", real](lambda p: nnorm(V, pair_fst(p) - pair_snd(p)))))) == nset(V) = L.mspace_mk_metric(m)
@@ -2204,7 +2318,7 @@ def nmetric_mspace(V: "('a set, 'a ⇒ real) prod"):
 
 @theorem(theory="vectors")
 def nmetric_mdist(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
-    sv, dv = given(is_nspace(V), is_definite(V))
+    sv, dv = given(is_semi_nspace(V), is_definite(V))
     show(mdist(nmetric(V), Pair(x, y)) == nnorm(V, x - y))
     m: is_metric_space(Pair(nset(V), Fn["('a, 'a) prod", real](lambda p: nnorm(V, pair_fst(p) - pair_snd(p))))) = ns_dist_metric(sv, dv)
     k: mdist(mk_metric(Pair(nset(V), Fn["('a, 'a) prod", real](lambda p: nnorm(V, pair_fst(p) - pair_snd(p)))))) == Fn["('a, 'a) prod", real](lambda p: nnorm(V, pair_fst(p) - pair_snd(p))) = L.mdist_mk_metric(m)
@@ -2219,7 +2333,7 @@ def nmetric_mdist(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="vectors")
 def nlimit_limitin(V: "('a set, 'a ⇒ real) prod", f: "'b ⇒ 'a", l: a, net: "'b net"):
-    sv, dv, lv, fv = given(is_nspace(V), is_definite(V), l in nset(V), all(f(t) in nset(V) for t in vb))
+    sv, dv, lv, fv = given(is_semi_nspace(V), is_definite(V), l in nset(V), all(f(t) in nset(V) for t in vb))
     show(nlimit(V, f, l, net) == limitin(mtopology(nmetric(V)), f, l, net))
     ms: mspace(nmetric(V)) == nset(V) = nmetric_mspace(sv, dv)
     lm: l in mspace(nmetric(V)) = by(ms, lv)
@@ -2336,7 +2450,7 @@ def nlimit_vec_space(J: Set[a], f: "'b ⇒ 'a ⇒ real", l: Fn[a, real], net: "'
 @theorem(theory="vectors")
 def bounded_linear_mult(c0: real):
     show(bounded_linear(real_line, real_line, lambda u: c0 * u))
-    rl: is_nspace(real_line) = is_nspace_real_line
+    rl: is_semi_nspace(real_line) = is_semi_nspace_real_line
     sn: nset(real_line) == Set[real].univ = rl_nset
     for x in real:
         if x in nset(real_line):
@@ -2634,11 +2748,11 @@ def bounded_linear_cut(J: Set[a]):
 def has_frechet_cut(J: Set[a], W: "('b set, 'b ⇒ real) prod", f: "('a ⇒ real) ⇒ 'b", h: "('a ⇒ real) ⇒ 'b", x: Fn[a, real]):
     """A derivative on ``vecs J`` gives one on all functions, with the entries outside ``J`` ignored."""
     fin, sw, fW, df = given(
-        finite(J), is_nspace(W), all(implies(y in vecs(J), f(y) in nset(W)) for y in vecsA),
+        finite(J), is_semi_nspace(W), all(implies(y in vecs(J), f(y) in nset(W)) for y in vecsA),
         has_frechet(vec_space(J), W, f, h, vec_cut(J, x), Set[Fn[a, real]].univ))
     show(has_frechet(coord_space(J), W, lambda y: f(vec_cut(J, y)), lambda u: h(vec_cut(J, u)), x, Set[Fn[a, real]].univ))
-    sc: is_nspace(coord_space(J)) = is_nspace_coord_space(fin)
-    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(fin)
+    sc: is_semi_nspace(coord_space(J)) = is_semi_nspace_coord_space(fin)
+    sv: is_semi_nspace(vec_space(J)) = is_semi_nspace_vec_space(fin)
     sn: nset(coord_space(J)) == Set[Fn[a, real]].univ = coord_space_nset
     vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
     xu: x in Set[Fn[a, real]].univ = L.member_univ
@@ -2827,7 +2941,7 @@ def gradient_square(J: Set[a], c0: Fn[a, real], D: "('a ⇒ real) set"):
     """
     fin, av = given(finite(J), c0 in vecs(J))
     show(has_gradient(J, lambda x: vec_dot(J, x, x), scale(2, c0), c0, D))
-    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(fin)
+    sv: is_semi_nspace(vec_space(J)) = is_semi_nspace_vec_space(fin)
     bl: bounded_linear(vec_space(J), real_line, vec_dot(J, scale(2, c0))) = bounded_linear_dot(fin)
     vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
     for e in real:
@@ -2882,9 +2996,9 @@ def gradient_least_squares(J: Set[a], K: Set[b], A: "'b ⇒ 'a ⇒ real", c0: Fn
     show(has_frechet(vec_space(J), real_line, lambda x: vec_dot(K, matrix_map(J, K, A, x), matrix_map(J, K, A, x)),
                      lambda u: 2 * vec_dot(K, matrix_map(J, K, A, c0), matrix_map(J, K, A, u)), c0, Set[Fn[a, real]].univ))
     M = matrix_map(J, K, A, c0)
-    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(finJ)
-    sw: is_nspace(vec_space(K)) = is_nspace_vec_space(finK)
-    su: is_nspace(real_line) = is_nspace_real_line
+    sv: is_semi_nspace(vec_space(J)) = is_semi_nspace_vec_space(finJ)
+    sw: is_semi_nspace(vec_space(K)) = is_semi_nspace_vec_space(finK)
+    su: is_semi_nspace(real_line) = is_semi_nspace_real_line
     vJ: nset(vec_space(J)) == vecs(J) = vec_space_nset
     vK: nset(vec_space(K)) == vecs(K) = vec_space_nset
     sn: nset(real_line) == Set[real].univ = rl_nset
@@ -2973,8 +3087,8 @@ def gradient_along(J: Set[a], f: "('a ⇒ real) ⇒ real", g: Fn[a, real], x: Fn
                 z2: path(t)(j) == 0 = by(w2, v2, x0)
         pk: all(implies(~(j in J), path(t)(j) == 0) for j in va) = auto(z2)
         pv: path(t) in vecs(J) = by(L.vecs_mem, pk)
-    sv: is_nspace(vec_space(J)) = is_nspace_vec_space(fin)
-    su: is_nspace(real_line) = is_nspace_real_line
+    sv: is_semi_nspace(vec_space(J)) = is_semi_nspace_vec_space(fin)
+    su: is_semi_nspace(real_line) = is_semi_nspace_real_line
     vv: is_vset(nset(vec_space(J))) = ns_vset(sv)
     vn: nset(vec_space(J)) == vecs(J) = vec_space_nset
     sn: nset(real_line) == Set[real].univ = rl_nset
@@ -3171,35 +3285,35 @@ NEW = [
     ('vs_scale_zero', {"name": 'vs_regroup', "ty": "thm", "vars": {'S': "'a set", 'u': "'a", 'g': "'a", 'w': "'a"},
       "prop": 'is_vset S ⟶ u - g = u - w + (w - g)'}),
     ('vs_regroup', {"name": 'nm_nonneg', "ty": "thm", "vars": {'S': "'a set", 'N': "'a ⇒ real", 'x': "'a"},
-      "prop": 'is_norm S N ⟶ x ∈ S ⟶ 0 ≤ N x'}),
+      "prop": 'is_seminorm S N ⟶ x ∈ S ⟶ 0 ≤ N x'}),
     ('nm_nonneg', {"name": 'nm_triangle', "ty": "thm", "vars": {'S': "'a set", 'N': "'a ⇒ real", 'x': "'a", 'y': "'a"},
-      "prop": 'is_norm S N ⟶ x ∈ S ⟶ y ∈ S ⟶ N (x + y) ≤ N x + N y'}),
+      "prop": 'is_seminorm S N ⟶ x ∈ S ⟶ y ∈ S ⟶ N (x + y) ≤ N x + N y'}),
     ('nm_triangle', {"name": 'nm_scale', "ty": "thm", "vars": {'S': "'a set", 'N': "'a ⇒ real", 'x': "'a", 's': 'real'},
-      "prop": 'is_norm S N ⟶ x ∈ S ⟶ N (scale s x) = abs s * N x'}),
+      "prop": 'is_seminorm S N ⟶ x ∈ S ⟶ N (scale s x) = abs s * N x'}),
     ('nm_scale', {"name": 'ns_vset', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
-      "prop": 'is_nspace V ⟶ is_vset (nset V)'}),
+      "prop": 'is_semi_nspace V ⟶ is_vset (nset V)'}),
     ('ns_vset', {"name": 'ns_norm', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
-      "prop": 'is_nspace V ⟶ is_norm (nset V) (nnorm V)'}),
+      "prop": 'is_semi_nspace V ⟶ is_seminorm (nset V) (nnorm V)'}),
     ('ns_norm', {"name": 'ns_nonneg', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a"},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ 0 ≤ nnorm V x'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ 0 ≤ nnorm V x'}),
     ('ns_nonneg', {"name": 'ns_triangle', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x + y) ≤ nnorm V x + nnorm V y'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x + y) ≤ nnorm V x + nnorm V y'}),
     ('ns_triangle', {"name": 'ns_scale_norm', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 's': 'real'},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ nnorm V (scale s x) = abs s * nnorm V x'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ nnorm V (scale s x) = abs s * nnorm V x'}),
     ('ns_scale_norm', {"name": 'ns_add', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ x + y ∈ nset V'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ x + y ∈ nset V'}),
     ('ns_add', {"name": 'ns_sub', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ x - y ∈ nset V'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ x - y ∈ nset V'}),
     ('ns_sub', {"name": 'ns_scale', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 's': 'real'},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ scale s x ∈ nset V'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ scale s x ∈ nset V'}),
     ('ns_scale', {"name": 'ns_zero_in', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a"},
-      "prop": 'is_nspace V ⟶ scale 0 x ∈ nset V'}),
+      "prop": 'is_semi_nspace V ⟶ scale 0 x ∈ nset V'}),
     ('ns_zero_in', {"name": 'ns_zero_norm', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a"},
-      "prop": 'is_nspace V ⟶ nnorm V (scale 0 x) = 0'}),
+      "prop": 'is_semi_nspace V ⟶ nnorm V (scale 0 x) = 0'}),
     ('ns_zero_norm', {"name": 'ns_norm_sub_self', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ nnorm V (x - x - scale 0 y) = 0'}),
+      "prop": 'is_semi_nspace V ⟶ nnorm V (x - x - scale 0 y) = 0'}),
     ('ns_norm_sub_self', {"name": 'ns_norm_diff_zero', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'p': "'a", 'q': "'a"},
-      "prop": 'is_nspace V ⟶ p = q ⟶ nnorm V (p - q) = 0'}),
+      "prop": 'is_semi_nspace V ⟶ p = q ⟶ nnorm V (p - q) = 0'}),
     ('ns_norm_diff_zero', {"name": 'bl_in', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'x': "'a"},
       "prop": 'bounded_linear V W h ⟶ x ∈ nset V ⟶ h x ∈ nset W'}),
     ('bl_in', {"name": 'bl_map_add', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'x': "'a", 'y': "'a"},
@@ -3211,19 +3325,19 @@ NEW = [
     ('bl_bound', {"name": 'bl_intro', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'h': "'a ⇒ 'b", 'W': "('b set, 'b ⇒ real) prod", 'B': 'real'},
       "prop": '(∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ⟶ (∀s. ∀x. x ∈ nset V ⟶ h (scale s x) = scale s (h x)) ⟶ 0 ≤ B ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ B * nnorm V x) ⟶ bounded_linear V W h'}),
     ('bl_intro', {"name": 'bl_sub', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ bounded_linear V W h ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ h (x - y) = h x - h y'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ bounded_linear V W h ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ h (x - y) = h x - h y'}),
     ('bl_sub', {"name": 'bl_map_zero', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'x': "'a"},
-      "prop": 'is_nspace V ⟶ bounded_linear V W h ⟶ h (scale 0 x) = scale 0 (h (scale 0 x))'}),
+      "prop": 'is_semi_nspace V ⟶ bounded_linear V W h ⟶ h (scale 0 x) = scale 0 (h (scale 0 x))'}),
     ('bl_map_zero', {"name": 'bounded_linear_id', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
-      "prop": 'is_nspace V ⟶ bounded_linear V V (λx. x)'}),
+      "prop": 'is_semi_nspace V ⟶ bounded_linear V V (λx. x)'}),
     ('bounded_linear_id', {"name": 'bounded_linear_zero', "ty": "thm", "vars": {'W': "('b set, 'b ⇒ real) prod", 'V': "('a set, 'a ⇒ real) prod", 'h': "'a ⇒ 'b"},
-      "prop": 'is_nspace W ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ bounded_linear V W (λx. scale 0 (h x))'}),
+      "prop": 'is_semi_nspace W ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ⟶ bounded_linear V W (λx. scale 0 (h x))'}),
     ('bounded_linear_zero', {"name": 'bounded_linear_comp', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'U': "('c set, 'c ⇒ real) prod", 'k': "'b ⇒ 'c"},
       "prop": 'bounded_linear V W h ⟶ bounded_linear W U k ⟶ bounded_linear V U (λx. k (h x))'}),
     ('bounded_linear_comp', {"name": 'bounded_linear_add', "ty": "thm", "vars": {'W': "('b set, 'b ⇒ real) prod", 'V': "('a set, 'a ⇒ real) prod", 'h': "'a ⇒ 'b", 'k': "'a ⇒ 'b"},
-      "prop": 'is_nspace W ⟶ bounded_linear V W h ⟶ bounded_linear V W k ⟶ bounded_linear V W (λx. h x + k x)'}),
+      "prop": 'is_semi_nspace W ⟶ bounded_linear V W h ⟶ bounded_linear V W k ⟶ bounded_linear V W (λx. h x + k x)'}),
     ('bounded_linear_add', {"name": 'bounded_linear_scale', "ty": "thm", "vars": {'W': "('b set, 'b ⇒ real) prod", 'V': "('a set, 'a ⇒ real) prod", 'h': "'a ⇒ 'b", 't': 'real'},
-      "prop": 'is_nspace W ⟶ bounded_linear V W h ⟶ bounded_linear V W (λx. scale t (h x))'}),
+      "prop": 'is_semi_nspace W ⟶ bounded_linear V W h ⟶ bounded_linear V W (λx. scale t (h x))'}),
     ('bounded_linear_scale', {"name": 'df_blin', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'f': "'a ⇒ 'b", 'h': "'a ⇒ 'b", 'x': "'a", 'D': "'a set"},
       "prop": 'has_frechet V W f h x D ⟶ bounded_linear V W h'}),
     ('df_blin', {"name": 'df_eps', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'f': "'a ⇒ 'b", 'h': "'a ⇒ 'b", 'x': "'a", 'D': "'a set", 'e': 'real'},
@@ -3231,13 +3345,13 @@ NEW = [
     ('df_eps', {"name": 'df_intro', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'D': "'a set", 'x': "'a", 'f': "'a ⇒ 'b"},
       "prop": 'bounded_linear V W h ⟶ (∀e. 0 < e ⟶ (∃d. 0 < d ∧ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ nnorm V (y - x) < d ⟶ nnorm W (f y - f x - h (y - x)) ≤ e * nnorm V (y - x)))) ⟶ has_frechet V W f h x D'}),
     ('df_intro', {"name": 'has_frechet_affine', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'x': "'a", 'h': "'a ⇒ 'b", 'D': "'a set", 'f': "'a ⇒ 'b"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ bounded_linear V W h ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y - f x = h (y - x)) ⟶ has_frechet V W f h x D'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ x ∈ nset V ⟶ bounded_linear V W h ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y - f x = h (y - x)) ⟶ has_frechet V W f h x D'}),
     ('has_frechet_affine', {"name": 'has_frechet_const', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'x': "'a", 'k': "'b", 'D': "'a set"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ has_frechet V W (λy. k) (λu. scale 0 k) x D'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ x ∈ nset V ⟶ has_frechet V W (λy. k) (λu. scale 0 k) x D'}),
     ('has_frechet_const', {"name": 'has_frechet_linear', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'x': "'a", 'h': "'a ⇒ 'b", 'D': "'a set"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ bounded_linear V W h ⟶ has_frechet V W h h x D'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ x ∈ nset V ⟶ bounded_linear V W h ⟶ has_frechet V W h h x D'}),
     ('has_frechet_linear', {"name": 'has_frechet_id', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'D': "'a set"},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ has_frechet V V (λy. y) (λy. y) x D'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ has_frechet V V (λy. y) (λy. y) x D'}),
     ('has_frechet_id', {"name": 'has_frechet_within_subset', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'f': "'a ⇒ 'b", 'h': "'a ⇒ 'b", 'x': "'a", 'D': "'a set", 'E': "'a set"},
       "prop": 'has_frechet V W f h x D ⟶ (∀y. y ∈ E ⟶ y ∈ D) ⟶ has_frechet V W f h x E'}),
     ('has_frechet_within_subset', {"name": 'chain_choose', "ty": "thm", "vars": {'e': 'real', 'K': 'real', 'H': 'real'},
@@ -3245,21 +3359,24 @@ NEW = [
     ('chain_choose', {"name": 'chain_bound', "ty": "thm", "vars": {'n': 'real', 'p': 'real', 'q': 'real', 'H': 'real', 'm': 'real', 'K': 'real', 'r': 'real', 's': 'real', 't': 'real', 'e': 'real'},
       "prop": '0 ≤ n ⟶ p ≤ 1 ⟶ 0 < q ⟶ 0 ≤ H ⟶ m ≤ K * n + r ⟶ r ≤ p * n ⟶ s ≤ q * m ⟶ t ≤ H * r ⟶ q * (K + 1) + H * p ≤ e ⟶ s + t ≤ e * n'}),
     ('chain_bound', {"name": 'has_frechet_chain', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'U': "('c set, 'c ⇒ real) prod", 'D': "'a set", 'f': "'a ⇒ 'b", 'E': "'b set", 'g': "'b ⇒ 'c", 'x': "'a", 'h': "'a ⇒ 'b", 'k': "'b ⇒ 'c"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ is_nspace U ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ E) ⟶ (∀z. z ∈ nset W ⟶ g z ∈ nset U) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet W U g k (f x) E ⟶ has_frechet V U (λy. g (f y)) (λu. k (h u)) x D'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ is_semi_nspace U ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ E) ⟶ (∀z. z ∈ nset W ⟶ g z ∈ nset U) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet W U g k (f x) E ⟶ has_frechet V U (λy. g (f y)) (λu. k (h u)) x D'}),
     ('has_frechet_chain', {"name": 'has_frechet_add', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'D': "'a set", 'f': "'a ⇒ 'b", 'g': "'a ⇒ 'b", 'x': "'a", 'h': "'a ⇒ 'b", 'k': "'a ⇒ 'b"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ g y ∈ nset W) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ g x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet V W g k x D ⟶ has_frechet V W (λy. f y + g y) (λu. h u + k u) x D'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ g y ∈ nset W) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ g x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet V W g k x D ⟶ has_frechet V W (λy. f y + g y) (λu. h u + k u) x D'}),
     ('has_frechet_add', {"name": 'has_frechet_scale', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'D': "'a set", 'f': "'a ⇒ 'b", 'x': "'a", 'h': "'a ⇒ 'b", 't': 'real'},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet V W (λy. scale t (f y)) (λu. scale t (h u)) x D'}),
+      "prop": 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ has_frechet V W f h x D ⟶ has_frechet V W (λy. scale t (f y)) (λu. scale t (h u)) x D'}),
     ('has_frechet_scale', {"name": 'vs_norm_swap', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x - y) = nnorm V (y - x)'}),
+      "prop": 'is_semi_nspace V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x - y) = nnorm V (y - x)'}),
     ('vs_norm_swap', {"name": 'small_zero', "ty": "thm", "vars": {'p': 'real', 'm': 'real'},
       "prop": '0 ≤ p ⟶ 0 ≤ m ⟶ (∀e. 0 < e ⟶ p ≤ e * m) ⟶ p = 0'}),
     ('small_zero', {"name": 'cancel_le', "ty": "thm", "vars": {'t': 'real', 'p': 'real', 'q': 'real'},
       "prop": '0 < t ⟶ t * p ≤ t * q ⟶ p ≤ q'}),
     ('cancel_le', {"name": 'vs_definite_eq', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ is_definite V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x - y) = 0 ⟶ x = y'}),
-    ('vs_definite_eq', {"name": 'has_frechet_unique', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'x': "'a", 'f': "'a ⇒ 'b", 'D': "'a set", 'r': 'real', 'h': "'a ⇒ 'b", 'k': "'a ⇒ 'b"},
-      "prop": 'is_nspace V ⟶ is_nspace W ⟶ is_definite W ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ 0 < r ⟶ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ D) ⟶ has_frechet V W f h x D ⟶ has_frechet V W f k x D ⟶ (∀u. u ∈ nset V ⟶ h u = k u)'}),
+      "prop": 'is_semi_nspace V ⟶ is_definite V ⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ nnorm V (x - y) = 0 ⟶ x = y'}),
+    ('vs_definite_eq', {'name': 'nspace_semi', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_semi_nspace V'}),
+    ('nspace_semi', {'name': 'nspace_definite', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_definite V'}),
+    ('nspace_definite', {'name': 'nspace_intro', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_semi_nspace V ⟶ is_definite V ⟶ is_nspace V'}),
+    ('nspace_intro', {"name": 'has_frechet_unique', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'x': "'a", 'f': "'a ⇒ 'b", 'D': "'a set", 'r': 'real', 'h': "'a ⇒ 'b", 'k': "'a ⇒ 'b"},
+      "prop": 'is_semi_nspace V ⟶ is_nspace W ⟶ x ∈ nset V ⟶ f x ∈ nset W ⟶ (∀y. y ∈ nset V ⟶ y ∈ D ⟶ f y ∈ nset W) ⟶ 0 < r ⟶ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ D) ⟶ has_frechet V W f h x D ⟶ has_frechet V W f k x D ⟶ (∀u. u ∈ nset V ⟶ h u = k u)'}),
     ('has_frechet_unique', {"name": 'vs_intro', "ty": "thm", "vars": {'S': "'a set"},
       "prop": "(∀x::'a. ∀y. x + y = y + x) ⟶ (∀x::'a. ∀y. ∀z. x + y + z = x + (y + z)) ⟶ (∀x::'a. ∀y. x + scale 0 y = x) ⟶ (∀x::'a. ∀y. x - y = x + scale (-1) y) ⟶ (∀x::'a. scale 1 x = x) ⟶ (∀s. ∀t. ∀x::'a. scale s (scale t x) = scale (s * t) x) ⟶ (∀s. ∀t. ∀x::'a. scale (s + t) x = scale s x + scale t x) ⟶ (∀s. ∀x::'a. ∀y. scale s (x + y) = scale s x + scale s y) ⟶ (∃x. x ∈ S) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_vset S"}),
     ('vs_intro', {"name": 'vs_subset', "ty": "thm", "vars": {'S': "'a set", 'T': "'a set"},
@@ -3269,16 +3386,16 @@ NEW = [
     ('is_vset_real', {"name": 'is_vset_fun', "ty": "thm", "vars": {},
       "prop": "is_vset (univ::'b set) ⟶ is_vset (univ::('a ⇒ 'b) set)"}),
     ('is_vset_fun', {"name": 'nm_intro', "ty": "thm", "vars": {'S': "'a set", 'N': "'a ⇒ real"},
-      "prop": '(∀x. x ∈ S ⟶ 0 ≤ N x) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ N (x + y) ≤ N x + N y) ⟶ (∀s. ∀x. x ∈ S ⟶ N (scale s x) = abs s * N x) ⟶ is_norm S N'}),
+      "prop": '(∀x. x ∈ S ⟶ 0 ≤ N x) ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ N (x + y) ≤ N x + N y) ⟶ (∀s. ∀x. x ∈ S ⟶ N (scale s x) = abs s * N x) ⟶ is_seminorm S N'}),
     ('nm_intro', {"name": 'ns_intro', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
-      "prop": 'is_vset (nset V) ⟶ is_norm (nset V) (nnorm V) ⟶ is_nspace V'}),
+      "prop": 'is_vset (nset V) ⟶ is_seminorm (nset V) (nnorm V) ⟶ is_semi_nspace V'}),
     ('ns_intro', {"name": 'rl_nset', "ty": "thm", "vars": {},
       "prop": 'nset real_line = univ'}),
     ('rl_nset', {"name": 'rl_norm', "ty": "thm", "vars": {'x': 'real'},
       "prop": 'nnorm real_line x = abs x'}),
-    ('rl_norm', {"name": 'is_nspace_real_line', "ty": "thm", "vars": {},
-      "prop": 'is_nspace real_line'}),
-    ('is_nspace_real_line', {"name": 'is_definite_real_line', "ty": "thm", "vars": {},
+    ('rl_norm', {"name": 'is_semi_nspace_real_line', "ty": "thm", "vars": {},
+      "prop": 'is_semi_nspace real_line'}),
+    ('is_semi_nspace_real_line', {"name": 'is_definite_real_line', "ty": "thm", "vars": {},
       "prop": 'is_definite real_line'}),
     ('is_definite_real_line', {"name": 'vec_scale_at', "ty": "thm", "vars": {'s': 'real', 'x': "'a ⇒ real", 'i': "'a"},
       "prop": 'scale s x i = s * x i'}),
@@ -3346,26 +3463,30 @@ NEW = [
       "prop": 'x ∈ vecs J ⟶ scale s x ∈ vecs J'}),
     ('vecs_scale', {"name": 'is_vset_vec', "ty": "thm", "vars": {'J': "'a set"},
       "prop": 'is_vset (vecs J)'}),
-    ('is_vset_vec', {"name": 'is_norm_vec', "ty": "thm", "vars": {'J': "'a set", 'S': "('a ⇒ real) set"},
-      "prop": 'finite J ⟶ is_norm S (λx. vec_norm J x)'}),
-    ('is_norm_vec', {"name": 'vec_norm_fun', "ty": "thm", "vars": {'J': "'a set"},
+    ('is_vset_vec', {"name": 'is_seminorm_vec', "ty": "thm", "vars": {'J': "'a set", 'S': "('a ⇒ real) set"},
+      "prop": 'finite J ⟶ is_seminorm S (λx. vec_norm J x)'}),
+    ('is_seminorm_vec', {"name": 'vec_norm_fun', "ty": "thm", "vars": {'J': "'a set"},
       "prop": 'nnorm (vec_space J) = (λx. vec_norm J x)'}),
     ('vec_norm_fun', {"name": 'coord_norm_fun', "ty": "thm", "vars": {'J': "'a set"},
       "prop": 'nnorm (coord_space J) = (λx. vec_norm J x)'}),
-    ('coord_norm_fun', {"name": 'is_nspace_vec_space', "ty": "thm", "vars": {'J': "'a set"},
-      "prop": 'finite J ⟶ is_nspace (vec_space J)'}),
-    ('is_nspace_vec_space', {"name": 'is_nspace_coord_space', "ty": "thm", "vars": {'J': "'a set"},
-      "prop": 'finite J ⟶ is_nspace (coord_space J)'}),
-    ('is_nspace_coord_space', {"name": 'is_definite_vec_space', "ty": "thm", "vars": {'J': "'a set"},
+    ('coord_norm_fun', {"name": 'is_semi_nspace_vec_space', "ty": "thm", "vars": {'J': "'a set"},
+      "prop": 'finite J ⟶ is_semi_nspace (vec_space J)'}),
+    ('is_semi_nspace_vec_space', {"name": 'is_semi_nspace_coord_space', "ty": "thm", "vars": {'J': "'a set"},
+      "prop": 'finite J ⟶ is_semi_nspace (coord_space J)'}),
+    ('is_semi_nspace_coord_space', {"name": 'is_definite_vec_space', "ty": "thm", "vars": {'J': "'a set"},
       "prop": 'finite J ⟶ is_definite (vec_space J)'}),
-    ('is_definite_vec_space', {"name": 'ns_dist_metric', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
-      "prop": 'is_nspace V ⟶ is_definite V ⟶ is_metric_space (Pair (nset V) (λp. nnorm V (pair_fst p - pair_snd p)))'}),
+    ('is_definite_vec_space', {'name': 'is_nspace_real_line', 'ty': 'thm', 'vars': {}, 'prop': 'is_nspace real_line'}),
+    ('is_nspace_real_line', {'name': 'is_nspace_vec_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_nspace (vec_space J)'}),
+    ('is_nspace_vec_space', {'name': 'zero_seminorm', 'ty': 'thm', 'vars': {'S': "'a set"}, 'prop': 'is_vset S ⟶ is_semi_nspace (Pair S (λx. 0))'}),
+    ('zero_seminorm', {'name': 'zero_seminorm_not_norm', 'ty': 'thm', 'vars': {}, 'prop': 'is_semi_nspace (Pair univ (λx::real. 0)) ∧ ¬(is_nspace (Pair univ (λx::real. 0)))'}),
+    ('zero_seminorm_not_norm', {"name": 'ns_dist_metric', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
+      "prop": 'is_semi_nspace V ⟶ is_definite V ⟶ is_metric_space (Pair (nset V) (λp. nnorm V (pair_fst p - pair_snd p)))'}),
     ('ns_dist_metric', {"name": 'nmetric_mspace', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod"},
-      "prop": 'is_nspace V ⟶ is_definite V ⟶ mspace (nmetric V) = nset V'}),
+      "prop": 'is_semi_nspace V ⟶ is_definite V ⟶ mspace (nmetric V) = nset V'}),
     ('nmetric_mspace', {"name": 'nmetric_mdist', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"},
-      "prop": 'is_nspace V ⟶ is_definite V ⟶ mdist (nmetric V) (Pair x y) = nnorm V (x - y)'}),
+      "prop": 'is_semi_nspace V ⟶ is_definite V ⟶ mdist (nmetric V) (Pair x y) = nnorm V (x - y)'}),
     ('nmetric_mdist', {"name": 'nlimit_limitin', "ty": "thm", "vars": {'V': "('a set, 'a ⇒ real) prod", 'l': "'a", 'f': "'b ⇒ 'a", 'net': "'b net"},
-      "prop": 'is_nspace V ⟶ is_definite V ⟶ l ∈ nset V ⟶ (∀t. f t ∈ nset V) ⟶ nlimit V f l net ⟷ limitin (mtopology (nmetric V)) f l net'}),
+      "prop": 'is_semi_nspace V ⟶ is_definite V ⟶ l ∈ nset V ⟶ (∀t. f t ∈ nset V) ⟶ nlimit V f l net ⟷ limitin (mtopology (nmetric V)) f l net'}),
     ('nlimit_limitin', {"name": 'reallim_shift', "ty": "thm", "vars": {'f': "'b ⇒ real", 'l': 'real', 'net': "'b net"},
       "prop": 'tendsto_real (λt. f t - l) 0 net ⟷ tendsto_real f l net'}),
     ('reallim_shift', {"name": 'nlimit_real_line', "ty": "thm", "vars": {'f': "'b ⇒ real", 'l': 'real', 'net': "'b net"},
@@ -3397,7 +3518,7 @@ NEW = [
     ('vec_cut_scale', {"name": 'bounded_linear_cut', "ty": "thm", "vars": {'J': "'a set"},
       "prop": 'finite J ⟶ bounded_linear (coord_space J) (vec_space J) (vec_cut J)'}),
     ('bounded_linear_cut', {"name": 'has_frechet_cut', "ty": "thm", "vars": {'J': "'a set", 'W': "('b set, 'b ⇒ real) prod", 'f': "('a ⇒ real) ⇒ 'b", 'h': "('a ⇒ real) ⇒ 'b", 'x': "'a ⇒ real"},
-      "prop": 'finite J ⟶ is_nspace W ⟶ (∀y. y ∈ vecs J ⟶ f y ∈ nset W) ⟶ has_frechet (vec_space J) W f h (vec_cut J x) univ ⟶ has_frechet (coord_space J) W (λy. f (vec_cut J y)) (λu. h (vec_cut J u)) x univ'}),
+      "prop": 'finite J ⟶ is_semi_nspace W ⟶ (∀y. y ∈ vecs J ⟶ f y ∈ nset W) ⟶ has_frechet (vec_space J) W f h (vec_cut J x) univ ⟶ has_frechet (coord_space J) W (λy. f (vec_cut J y)) (λu. h (vec_cut J u)) x univ'}),
     ('has_frechet_cut', {"name": 'matrix_map_at', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real", 'k': "'b"},
       "prop": 'matrix_map J K A x k = vec_cut K (λk1. vec_dot J (A k1) x) k'}),
     ('matrix_map_at', {"name": 'matrix_map_in', "ty": "thm", "vars": {'J': "'a set", 'K': "'b set", 'A': "'b ⇒ 'a ⇒ real", 'x': "'a ⇒ real"},

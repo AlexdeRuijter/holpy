@@ -7872,7 +7872,7 @@
         {"args": "∀w. X w ≤ Y w", "id": "57", "prevs": ["56"], "rule": "implies_intr", "th": "has_lebesgue_integral D m Y s, has_lebesgue_integral D m X r ⊢ (∀w. X w ≤ Y w) ⟶ r ≤ s"},
         {"args": "", "id": "58", "prevs": ["0", "1", "57"], "rule": "intros", "th": "⊢ has_lebesgue_integral D m X r ⟶ has_lebesgue_integral D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s"}
       ], "prop": ["has_lebesgue_integral D m X r ", "⟶ has_lebesgue_integral D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s"], "source": {"function": "lebesgue_integral_mono", "line": 2728, "module": "scripts.library_pyproofs.measures"}, "ty": "thm", "vars": {"D": "'a set set", "X": "'a ⇒ real", "Y": "'a ⇒ real", "m": "'a set ⇒ real", "r": "real", "s": "real"}},
-    {"name": "is_nspace_l1_space", "num_gaps": 0, "proof": [
+    {"name": "is_semi_nspace_l1_space", "num_gaps": 0, "proof": [
         {"args": "is_vset_real", "id": "0", "prevs": [], "rule": "theorem", "th": ""},
         {"args": "is_vset_fun, {'a: 'a, 'b: real}", "id": "1", "prevs": ["0"], "rule": "apply_theorem_for", "th": "⊢ is_vset (univ::('a ⇒ real) set)"},
         {"args": "is_measure D m", "id": "2", "prevs": [], "rule": "assume", "th": "is_measure D m ⊢ is_measure D m"},
@@ -8049,10 +8049,10 @@
         {"args": "conjD2", "id": "173", "prevs": ["164"], "rule": "apply_theorem", "th": "X ∈ nset (l1_space D m) ⊢ nnorm (l1_space D m) (scale c X) = abs c * nnorm (l1_space D m) X"},
         {"args": "X ∈ nset (l1_space D m)", "id": "174", "prevs": ["173"], "rule": "implies_intr", "th": "⊢ X ∈ nset (l1_space D m) ⟶ nnorm (l1_space D m) (scale c X) = abs c * nnorm (l1_space D m) X"},
         {"args": "", "id": "175", "prevs": ["162", "10", "174"], "rule": "intros", "th": "⊢ ∀c. ∀X. X ∈ nset (l1_space D m) ⟶ nnorm (l1_space D m) (scale c X) = abs c * nnorm (l1_space D m) X"},
-        {"args": "nm_intro, {'a: 'a ⇒ real, N: nnorm (l1_space D m), S: nset (l1_space D m)}", "id": "176", "prevs": ["169", "172", "175"], "rule": "apply_theorem_for", "th": "⊢ is_norm (nset (l1_space D m)) (nnorm (l1_space D m))"},
-        {"args": "ns_intro, {'a: 'a ⇒ real, V: l1_space D m}", "id": "177", "prevs": ["167", "176"], "rule": "apply_theorem_for", "th": "is_measure D m ⊢ is_nspace (l1_space D m)"},
-        {"args": "is_measure D m", "id": "178", "prevs": ["177"], "rule": "implies_intr", "th": "⊢ is_measure D m ⟶ is_nspace (l1_space D m)"}
-      ], "prop": "is_measure D m ⟶ is_nspace (l1_space D m)", "source": {"function": "is_nspace_l1_space", "line": 2743, "module": "scripts.library_pyproofs.measures"}, "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real"}},
+        {"args": "nm_intro, {'a: 'a ⇒ real, N: nnorm (l1_space D m), S: nset (l1_space D m)}", "id": "176", "prevs": ["169", "172", "175"], "rule": "apply_theorem_for", "th": "⊢ is_seminorm (nset (l1_space D m)) (nnorm (l1_space D m))"},
+        {"args": "ns_intro, {'a: 'a ⇒ real, V: l1_space D m}", "id": "177", "prevs": ["167", "176"], "rule": "apply_theorem_for", "th": "is_measure D m ⊢ is_semi_nspace (l1_space D m)"},
+        {"args": "is_measure D m", "id": "178", "prevs": ["177"], "rule": "implies_intr", "th": "⊢ is_measure D m ⟶ is_semi_nspace (l1_space D m)"}
+      ], "prop": "is_measure D m ⟶ is_semi_nspace (l1_space D m)", "source": {"function": "is_semi_nspace_l1_space", "line": 2743, "module": "scripts.library_pyproofs.measures"}, "ty": "thm", "vars": {"D": "'a set set", "m": "'a set ⇒ real"}},
     {"name": "measure_measurable_in", "num_gaps": 0, "proof": [
         {"args": "member_collect, {'a: 'a set, P: λA. ∀B. B ∈ D ⟶ A ∩ B ∈ D, x: A}", "id": "0", "prevs": [], "rule": "apply_theorem_for", "th": "⊢ A ∈ {A1. ∀B. B ∈ D ⟶ A1 ∩ B ∈ D} ⟷ (∀B. B ∈ D ⟶ A ∩ B ∈ D)"},
         {"args": "measurable_sets_def", "id": "1", "prevs": ["0"], "rule": "rewrite_fact_sym", "th": "⊢ A ∈ measurable_sets D ⟷ (∀B. B ∈ D ⟶ A ∩ B ∈ D)"}
