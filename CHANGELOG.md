@@ -14,6 +14,31 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`le_cam_test`, `le_cam_sharp`, `le_cam_minimax`), seeing only a function of the observation
   cannot lower a minimax bound (`minimax_image`), and each of n adaptively chosen rounds adds at
   most the total variation of one round (`adaptive_gap`, `adaptive_rounds`), with examples.
+- Theory `martingale_limits`: Kronecker's lemma and the law of large numbers for independent
+  variables with bounded variances (almost surely and in L²); convergence of reversed martingales,
+  `E(Z | G n)` for decreasing `G n`, almost surely and in L¹, and in L² for a square integrable
+  `Z`; Kolmogorov's zero-one law, and that a tail variable is almost surely constant.
+- The theory `martingale_l1`: the conditional expectations of an integrable variable are
+  uniformly integrable; a martingale is uniformly integrable exactly when it converges in L¹,
+  and then its limit closes it; uniformly integrable submartingales converge almost surely and
+  in L¹; Lévy's theorem and zero-one law; and a martingale on [0, 1] with mean 1 that tends to 0
+  everywhere.
+- `probability`: `submartingale_convergence`, until now the one statement imported from Lean, has a
+  proof. With it come the maximal inequality over the event (`kolmogorov_doob`), upcrossings
+  (`upcross_held`, `upcrossings`) and the bound on their expected number (`upcross_expect`,
+  `upcross_total`), the limit as an integrable random variable (`submartingale_limit`), and
+  convergence of martingales and of supermartingales bounded below.
+- The theory `stopping_times`: stopping times in discrete time and the events up to a stopping
+  time, the first hitting time, the martingale transform, stopped martingales and submartingales,
+  Doob's optional sampling theorem (for a closed martingale at any finite stopping time, and at
+  bounded stopping times), its converse, and the gambler's ruin probability.
+- Theory `cond_expectation`: conditional expectation for a probability. It has taking out what is known, the
+  conditional convergence theorems, Jensen, Hölder, Minkowski, orthogonality and the conditional variance,
+  and the formula for a countable partition.
+- Theory `martingale_l2`: the basic properties of martingales, orthogonality of the increments,
+  convergence of martingales bounded in L², the maximal inequalities for p = 2 and every p > 1, the
+  relations between convergence in L², L¹, in probability and almost surely for a probability, the
+  second Borel-Cantelli lemma, and examples of martingales.
 - **Complete and Polish spaces** (library, `polish_spaces`, 123 theorems). Subspaces, products and
   countable products of metric spaces; completeness, with Banach's fixed point theorem
   (`contraction_fixpoint`) and Baire's theorem (`baire_category`); compact, sequentially compact and
