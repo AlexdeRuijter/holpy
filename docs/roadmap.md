@@ -1,7 +1,7 @@
 # Roadmap to 1.0
 
-What holpy 1.0 should be, what is there, and what is missing. This is a draft, and
-some choices are still open (see the end). State: the main branch on 2026-12-29, a little after version 0.5.1.
+What holpy 1.0 should be, what is there, and what is missing. The direction and the
+order are decided; details can change while the work goes on. State: the main branch on 2026-12-29, a little after version 0.5.1.
 
 **The aim.** Mathematics can be developed in Python, and its proofs can be handed over as files that anyone can check
 without holpy.
@@ -53,11 +53,11 @@ Each item is meant to become one issue.
 | D. A stable interface | A few names that stay the same, and the `holpy` command | C |
 | E. From an answer to a checked package | The main demonstration of 1.0. One trial of the whole route comes before C3 | D1 for the final command |
 | F. The front door | README, documentation site, browser for the library, examples | D, E |
-| G. An identity of its own | An address that belongs to the project | F |
+| G. An identity of its own | An address that belongs to the project. No release waits for it | |
 
 **What can go on beside C:** the rest of A once A1 to A3 are done, all of B, the speed and the input of a certificate (E1 to E3), the first trial (E5), Z3 and SymPy as optional packages (D5), the browser for the library (F6), and new theorems.
-**What waits for C:** the public interface and the command (D1, D2), extensions (D3), the one command of E4, and the README and the
-documentation site, which would otherwise show an interface that is about to change.
+**What waits for C:** the public interface and the command (D1, D2), extensions (D3), the one command of E4, and the README and most of the
+documentation site, which would otherwise show an interface that is about to change. The pages on trust and on checking a package do not wait.
 
 ### A. A green check means something
 
@@ -223,7 +223,7 @@ network to a package, and to a newcomer who checks it with tools that they obtai
 - *The tools for the receiver* are one file set of a named release: the checker and the reader of a timetable. Now only the source archive has the reader. The trial uses
   exactly those files, with nothing but Python.
 - *Done when* the newcomer has checked the result for the intended network, a wrong package was refused, and what we learned is in the design of C1 and D1.
-- *Depends on* #295 and E3. C3 waits for this.
+- *Depends on* #295 and E3, of which #327 has a first version. C3 waits for this.
 
 ### F. The front door
 
@@ -233,7 +233,10 @@ that holpy is not a complete library of mathematics. The trust notice stays, sho
 - *Done when* the first example is a checked answer. *Depends on* D1.
 
 **F2. A documentation site.** Three routes, *verify an answer*, *prove your own theorem* and *check a proof of somebody else*, with getting started, a pyproof tutorial, trust and replay, what the imports say and where they come from, and a reference made from the code.
-- *Done when* all three routes can be followed from start to end with only the site. *Depends on* D1.
+- *Early:* the pages on what is trusted and on how to check a package. They do not depend on the interface.
+- *Preview:* CI makes the pages for each pull request and keeps them as a file to download and open. That needs no domain and no organization, and nothing
+  else waits for it.
+- *Done when* all three routes can be followed from start to end with only the site. The rest *depends on* D1.
 
 **F3. Five examples that CI runs.** The first is the train network.
 - *Done when* each starts from a question that a reader understands, and shows a right and a wrong answer. At least two check answers of a different kind, for example
@@ -258,7 +261,7 @@ plain layout and the search of the SciPy documentation.
 
 **G1. A home that does not depend on one account.** An organization on GitHub first; a logo and a domain once there is a site to put them on.
 - *Done when* the repository has moved, the right to publish on PyPI and the links follow it, and `pip install holpy` works as before. A transfer keeps issues and pull requests; leaving the fork network would lose them.
-- *Depends on* the agreement of the author of the original HolPy.
+- *Depends on* the agreement of the author of the original HolPy. No release waits for this, also not 1.0.
 
 ## Not planned for 1.0
 
@@ -275,8 +278,3 @@ plain layout and the search of the SciPy documentation.
 - Editor support, commands such as `init` and `doctor`, a longer charter for governance, enhancement proposals, more repositories, a file
   with settings per project, a fixed schedule for releases, and rules on docstrings and types for all existing code. These wait until more people
   work on holpy.
-
-## Open choices
-
-1. **When does the project get an address of its own (G1)?** Proposed: outside the way to 1.0, so that no release waits for it.
-2. **When does the documentation site start (F2)?** Proposed: the pages on what is trusted and on how to check a package come early, and the rest after the interface.
