@@ -8,6 +8,64 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Complete and Polish spaces** (library, `polish_spaces`, 123 theorems). Subspaces, products and
+  countable products of metric spaces; completeness, with Banach's fixed point theorem
+  (`contraction_fixpoint`) and Baire's theorem (`baire_category`); compact, sequentially compact and
+  totally bounded complete sets agree, with Lebesgue's number lemma and uniform continuity on compact
+  spaces; a metric space is separable exactly when it is second countable; closed and open subsets,
+  products, countable products and homeomorphic images of Polish spaces are Polish.
+- **Convergence in measure and in L¹** (library, `convergence_modes`): the implications between
+  the modes of convergence with examples that the others fail, Egorov's theorem, Riesz's
+  subsequence theorem, uniqueness of limits, sums and multiples, completeness of L¹, Cauchy in
+  measure implies convergence in measure, uniform integrability with its criteria on a
+  probability space, Vitali's convergence theorem, Scheffé's lemma and density of simple
+  functions in L¹.
+- **Square integrable functions as a Hilbert space** (library, `l2_spaces`, 35 theorems). For every
+  measure the square integrable functions with the integral of the product are a Hilbert space
+  (`is_hilbert_l2_space`). A Cauchy sequence has a square integrable limit and a subsequence
+  converges to it almost everywhere (`l2_cauchy_limit`). The functions measurable for a smaller
+  sigma algebra are a complete set, the projection onto them is orthogonal (`l2_projection`), and on a
+  probability it is the conditional expectation (`l2_cond_expect`). Square summable sequences are
+  the case of the counting measure (`is_hilbert_l2_sequences`, `l2_sequences_mem`).
+- **Basic facts of topological spaces** (library, `spaces`, 113 theorems). Subspaces, closure and
+  interior, continuity (composition, products, pasting, real-valued functions), Hausdorff spaces,
+  compactness (images, products, the finite intersection property, attained bounds, Heine-Borel),
+  second countable and separable spaces, and some facts on local compactness. `spaces` now imports
+  `realanalysis`.
+- **Definitions of spaces and for measure theory** (library, nine new theories). `spaces`:
+  closure, continuity, Hausdorff, compact, separable, products. `polish_spaces`: complete and
+  totally bounded metric spaces, Polish spaces. `banach_spaces`, `hilbert_spaces`: complete normed
+  spaces and inner products, where a norm may be 0 on a nonzero vector, so that L¹ is one without
+  classes of functions. `convergence_theorems`, `convergence_modes`: almost everywhere, images and
+  completions of measures, convergence in measure and in L¹, uniform integrability.
+  `measure_extension`: outer measures, the extension of a premeasure, Lebesgue-Stieltjes measures.
+  `product_measures`: the product as a measure on pairs. `l2_spaces`: square integrable functions.
+- **Hilbert spaces** (library, `hilbert_spaces`): the Cauchy-Schwarz inequality, the projection
+  onto complete convex sets and closed subspaces, the Riesz representation theorem, weak limits
+  with Mazur's theorem and the compactness of bounded sequences, finite-dimensional Euclidean space
+  and complete subspaces as examples, and Bessel's inequality and Parseval's identity for
+  orthonormal sequences.
+- **Banach spaces** (library, `banach_spaces`). Limits and Cauchy sequences in a normed space, the
+  series test for completeness, the reals, R^J, closed subspaces and bounded continuous functions as
+  Banach spaces, the operator norm and the space of bounded linear maps, continuity of linear maps,
+  extension from a dense subspace, the uniform boundedness principle of Banach and Steinhaus, the
+  open mapping theorem, the closed graph theorem and the Neumann series.
+- **Extension of measures** (library, `measure_extension`, 112 theorems). Carathéodory's theorem,
+  the Hahn-Kolmogorov extension of a premeasure on a semiring, uniqueness of the extension, and the
+  Lebesgue-Stieltjes measure of an increasing right continuous function: its values on points and
+  intervals, Borel sets are measurable, every measure on the line that is finite on bounded intervals
+  arises this way, and for F x = x each set of the extension has that real measure.
+- **Product measures, Tonelli and Fubini** (library, `product_measures`). The product of two
+  measures is a measure on the pairs, with the expected value on rectangles, unique on the
+  generated sigma-algebra, and the same in either order. For sigma-finite measures the integral of
+  a nonnegative or of an integrable function on the product is the integral of its integrals over
+  the slices (Tao, Theorems 1.7.15 and 1.7.21), in either order. Conversely, a function with
+  measurable level sets whose iterated integral of the absolute value is finite is integrable on
+  the product (Corollary 1.7.19).
+- **Limits under the integral almost everywhere** (library, `convergence_theorems`, 72 theorems).
+  Dominated convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
+  everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
+  variables under an image measure, the completion of a measure, and sigma finite measures.
 - `examples/timetable`: a first practical example. A plain Python solver finds the smallest period
   of a train network, with a certificate, and holpy checks the certificate. `check.py --package`
   writes the proof for somebody without holpy. Their tools, one file that `make_receiver.py` makes,
