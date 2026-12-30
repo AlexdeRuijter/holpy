@@ -1070,64 +1070,64 @@ def le_cam_losses(M: Set[Set[a]], P: "'a set ⇒ real", Q: "'a set ⇒ real", p:
 
 
 @theorem(theory='experiments')
-def le_cam_minimax(M: Set[Set[a]], s: real, T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", L_: "'t ⇒ 'd ⇒ real", t: "'t", u: "'t"):
+def le_cam_minimax(M: Set[Set[a]], s: real, T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", loss: "'t ⇒ 'd ⇒ real", t: "'t", u: "'t"):
     "Le Cam's lower bound: two parameters that are hard to tell apart and whose losses cannot both be small."
-    tT, uT, n0, n1, sum_, s0 = given(t in T, u in T, all(0 <= L_(t, z) for z in dpts), all(0 <= L_(u, z) for z in dpts),
-        all(s <= L_(t, z) + L_(u, z) for z in dpts), 0 <= s)
-    show(minimax_at_least(T, M, Pt, L_, s * (1 - total_variation(M, Pt(t), Pt(u))) / 2))
+    tT, uT, n0, n1, sum_, s0 = given(t in T, u in T, all(0 <= loss(t, z) for z in dpts), all(0 <= loss(u, z) for z in dpts),
+        all(s <= loss(t, z) + loss(u, z) for z in dpts), 0 <= s)
+    show(minimax_at_least(T, M, Pt, loss, s * (1 - total_variation(M, Pt(t), Pt(u))) / 2))
     c = s * (1 - total_variation(M, Pt(t), Pt(u))) / 2
     for d in rules:
         for b_ in real:
-            if risk_bound(T, M, Pt, L_, d, b_):
-                rb: risk_bound(T, M, Pt, L_, d, b_)
-                al: all(implies(v in T, any(has_expect(M, Pt(v), lambda x: L_(v, d(x)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
-                e1: any(has_expect(M, Pt(t), lambda x: L_(t, d(x)), r) and r <= b_ for r in real) = by(al, tT)
-                e2: any(has_expect(M, Pt(u), lambda x: L_(u, d(x)), r) and r <= b_ for r in real) = by(al, uT)
+            if risk_bound(T, M, Pt, loss, d, b_):
+                rb: risk_bound(T, M, Pt, loss, d, b_)
+                al: all(implies(v in T, any(has_expect(M, Pt(v), lambda x: loss(v, d(x)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
+                e1: any(has_expect(M, Pt(t), lambda x: loss(t, d(x)), r) and r <= b_ for r in real) = by(al, tT)
+                e2: any(has_expect(M, Pt(u), lambda x: loss(u, d(x)), r) and r <= b_ for r in real) = by(al, uT)
                 r1, h1 = choose(e1)
                 r2, h2 = choose(e2)
-                x1: has_expect(M, Pt(t), lambda x: L_(t, d(x)), r1) = L.conjD1(h1)
-                x2: has_expect(M, Pt(u), lambda x: L_(u, d(x)), r2) = L.conjD1(h2)
+                x1: has_expect(M, Pt(t), lambda x: loss(t, d(x)), r1) = L.conjD1(h1)
+                x2: has_expect(M, Pt(u), lambda x: loss(u, d(x)), r2) = L.conjD1(h2)
                 b1: r1 <= b_ = L.conjD2(h1)
                 b2: r2 <= b_ = L.conjD2(h2)
                 for x in a:
-                    m0: 0 <= L_(t, d(x)) = n0
-                    m1: 0 <= L_(u, d(x)) = n1
-                    sm: s <= L_(t, d(x)) + L_(u, d(x)) = sum_
-                lc = L.le_cam_losses(m0, m1, sm, s0, x1, x2, l0=lambda x: L_(t, d(x)), l1=lambda x: L_(u, d(x)))
+                    m0: 0 <= loss(t, d(x)) = n0
+                    m1: 0 <= loss(u, d(x)) = n1
+                    sm: s <= loss(t, d(x)) + loss(u, d(x)) = sum_
+                lc = L.le_cam_losses(m0, m1, sm, s0, x1, x2, l0=lambda x: loss(t, d(x)), l1=lambda x: loss(u, d(x)))
                 half: c == s * (1 - total_variation(M, Pt(t), Pt(u))) / 2 = L.eq_refl
                 fin: c <= b_ = linarith(lc, b1, b2)
-            g: implies(risk_bound(T, M, Pt, L_, d, b_), c <= b_) = fin
+            g: implies(risk_bound(T, M, Pt, loss, d, b_), c <= b_) = fin
     return by(L.minimax_at_least_def, g)
 
 
 @theorem(theory='experiments')
-def minimax_subset(M: Set[Set[a]], c: real, T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", L_: "'t ⇒ 'd ⇒ real", t: "'t", S: "'t set"):
+def minimax_subset(M: Set[Set[a]], c: real, T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", loss: "'t ⇒ 'd ⇒ real", t: "'t", S: "'t set"):
     "A lower bound for a smaller set of parameters holds for a larger one."
-    sub, mm = given(all(implies(t in S, t in T) for t in tpts), minimax_at_least(S, M, Pt, L_, c))
-    show(minimax_at_least(T, M, Pt, L_, c))
-    al: all(implies(risk_bound(S, M, Pt, L_, d, b_), c <= b_) for d in rules for b_ in real) = L.minimax_at_least_def(mm)
+    sub, mm = given(all(implies(t in S, t in T) for t in tpts), minimax_at_least(S, M, Pt, loss, c))
+    show(minimax_at_least(T, M, Pt, loss, c))
+    al: all(implies(risk_bound(S, M, Pt, loss, d, b_), c <= b_) for d in rules for b_ in real) = L.minimax_at_least_def(mm)
     for d in rules:
         for b_ in real:
-            if risk_bound(T, M, Pt, L_, d, b_):
-                rb: risk_bound(T, M, Pt, L_, d, b_)
-                ar: all(implies(v in T, any(has_expect(M, Pt(v), lambda x: L_(v, d(x)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
+            if risk_bound(T, M, Pt, loss, d, b_):
+                rb: risk_bound(T, M, Pt, loss, d, b_)
+                ar: all(implies(v in T, any(has_expect(M, Pt(v), lambda x: loss(v, d(x)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
                 for v in tpts:
                     if v in S:
                         vs: v in S
                         vt: v in T = by(sub, vs)
-                        w: any(has_expect(M, Pt(v), lambda x: L_(v, d(x)), r) and r <= b_ for r in real) = by(ar, vt)
-                    k: implies(v in S, any(has_expect(M, Pt(v), lambda x: L_(v, d(x)), r) and r <= b_ for r in real)) = w
-                rs: risk_bound(S, M, Pt, L_, d, b_) = by(L.risk_bound_def, k)
+                        w: any(has_expect(M, Pt(v), lambda x: loss(v, d(x)), r) and r <= b_ for r in real) = by(ar, vt)
+                    k: implies(v in S, any(has_expect(M, Pt(v), lambda x: loss(v, d(x)), r) and r <= b_ for r in real)) = w
+                rs: risk_bound(S, M, Pt, loss, d, b_) = by(L.risk_bound_def, k)
                 fin: c <= b_ = by(al, rs)
-            g: implies(risk_bound(T, M, Pt, L_, d, b_), c <= b_) = fin
+            g: implies(risk_bound(T, M, Pt, loss, d, b_), c <= b_) = fin
     return by(L.minimax_at_least_def, g)
 
 
 @theorem(theory='experiments')
-def minimax_image(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b], c: real, T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", L_: "'t ⇒ 'd ⇒ real", t: "'t"):
+def minimax_image(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b], c: real, T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", loss: "'t ⇒ 'd ⇒ real", t: "'t"):
     "Seeing only a function of the observation cannot lower a minimax bound."
-    he, hm, mm = given(is_experiment(T, M, Pt), measurable_map(M, N, f), minimax_at_least(T, M, Pt, L_, c))
-    show(minimax_at_least(T, N, lambda t: image_measure(f, Pt(t)), L_, c))
+    he, hm, mm = given(is_experiment(T, M, Pt), measurable_map(M, N, f), minimax_at_least(T, M, Pt, loss, c))
+    show(minimax_at_least(T, N, lambda t: image_measure(f, Pt(t)), loss, c))
     ex = L.is_experiment_def(he)
     ps: all(implies(v in T, prob_space(M, Pt(v))) for v in tpts) = by(auto, ex)
     md = L.measurable_map_def(hm)
@@ -1142,12 +1142,12 @@ def minimax_image(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b], c: real, T: "'t s
     for B in tsets:
         pre: implies(B in I, {w for w in a if f(w) in B} in M) = by(auto, i1)
     mi: measurable_map(M, I, f) = by(L.measurable_map_def, L.conjI(sm, L.conjI(si, pre)))
-    old: all(implies(risk_bound(T, M, Pt, L_, d, b_), c <= b_) for d in rules for b_ in real) = L.minimax_at_least_def(mm)
+    old: all(implies(risk_bound(T, M, Pt, loss, d, b_), c <= b_) for d in rules for b_ in real) = L.minimax_at_least_def(mm)
     for d in brules:
         for b_ in real:
-            if risk_bound(T, N, lambda t: image_measure(f, Pt(t)), L_, d, b_):
-                rb: risk_bound(T, N, lambda t: image_measure(f, Pt(t)), L_, d, b_)
-                ar: all(implies(v in T, any(has_expect(N, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
+            if risk_bound(T, N, lambda t: image_measure(f, Pt(t)), loss, d, b_):
+                rb: risk_bound(T, N, lambda t: image_measure(f, Pt(t)), loss, d, b_)
+                ar: all(implies(v in T, any(has_expect(N, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
 
                 def e(x: a):
                     return d(f(x))
@@ -1156,29 +1156,29 @@ def minimax_image(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b], c: real, T: "'t s
                     if v in T:
                         vt: v in T
                         pv: prob_space(M, Pt(v)) = by(ps, vt)
-                        w: any(has_expect(N, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) and r <= b_ for r in real) = by(ar, vt)
+                        w: any(has_expect(N, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) and r <= b_ for r in real) = by(ar, vt)
                         r, hr = choose(w)
-                        hx: has_expect(N, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) = L.conjD1(hr)
+                        hx: has_expect(N, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) = L.conjD1(hr)
                         rb_: r <= b_ = L.conjD2(hr)
                         pi = L.prob_space_image(pv, mi)
                         rvn = L.expect_rv(hx)
-                        cse: has_expect(N, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) == has_expect(I, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) = L.cond_sub_expect(pi, sn, sub, rvn)
-                        big: has_expect(I, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) = by(cse, hx)
+                        cse: has_expect(N, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) == has_expect(I, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) = L.cond_sub_expect(pi, sn, sub, rvn)
+                        big: has_expect(I, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) = by(cse, hx)
                         lb = L.has_expect_lebesgue(big)
-                        hl: has_lebesgue_integral(I, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) = L.conjD1(lb)
+                        hl: has_lebesgue_integral(I, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) = L.conjD1(lb)
                         im = L.is_measure_prob_space(pv)
                         meas: is_measure(M, Pt(v)) = L.conjD1(L.conjD1(im))
                         un: Set[a].univ in M = L.conjD2(L.conjD1(im))
                         one: Pt(v, Set[a].univ) == 1 = L.conjD2(im)
-                        li: has_lebesgue_integral(I, image_measure(f, Pt(v)), lambda y: L_(v, d(y)), r) == has_lebesgue_integral(M, Pt(v), lambda x: L_(v, e(x)), r) = L.lebesgue_integral_image(meas)
-                        back: has_lebesgue_integral(M, Pt(v), lambda x: L_(v, e(x)), r) = by(li, hl)
-                        he2: has_expect(M, Pt(v), lambda x: L_(v, e(x)), r) = by(L.has_expect_lebesgue, L.conjI(back, L.conjI(un, one)))
-                        k0: has_expect(M, Pt(v), lambda x: L_(v, e(x)), r) and r <= b_ = L.conjI(he2, rb_)
-                        k1: any(has_expect(M, Pt(v), lambda x: L_(v, e(x)), r) and r <= b_ for r in real) = by(k0, witness=r)
-                    kk: implies(v in T, any(has_expect(M, Pt(v), lambda x: L_(v, e(x)), r) and r <= b_ for r in real)) = k1
-                rm: risk_bound(T, M, Pt, L_, lambda x: e(x), b_) = by(L.risk_bound_def, kk)
+                        li: has_lebesgue_integral(I, image_measure(f, Pt(v)), lambda y: loss(v, d(y)), r) == has_lebesgue_integral(M, Pt(v), lambda x: loss(v, e(x)), r) = L.lebesgue_integral_image(meas)
+                        back: has_lebesgue_integral(M, Pt(v), lambda x: loss(v, e(x)), r) = by(li, hl)
+                        he2: has_expect(M, Pt(v), lambda x: loss(v, e(x)), r) = by(L.has_expect_lebesgue, L.conjI(back, L.conjI(un, one)))
+                        k0: has_expect(M, Pt(v), lambda x: loss(v, e(x)), r) and r <= b_ = L.conjI(he2, rb_)
+                        k1: any(has_expect(M, Pt(v), lambda x: loss(v, e(x)), r) and r <= b_ for r in real) = by(k0, witness=r)
+                    kk: implies(v in T, any(has_expect(M, Pt(v), lambda x: loss(v, e(x)), r) and r <= b_ for r in real)) = k1
+                rm: risk_bound(T, M, Pt, loss, lambda x: e(x), b_) = by(L.risk_bound_def, kk)
                 fin: c <= b_ = by(old, rm)
-            g: implies(risk_bound(T, N, lambda t: image_measure(f, Pt(t)), L_, d, b_), c <= b_) = fin
+            g: implies(risk_bound(T, N, lambda t: image_measure(f, Pt(t)), loss, d, b_), c <= b_) = fin
     return by(L.minimax_at_least_def, g)
 
 
@@ -1234,9 +1234,9 @@ NEW = [
     ('le_cam_sharp',
      {'name': 'le_cam_losses', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'Q': "('a set ⇒ real)", 'p': 'real', 'q': 'real', 's': 'real', 'l0': "'a ⇒ real", 'l1': "'a ⇒ real"}, 'prop': '(∀x. 0 ≤ l0 x) ⟶ (∀x. 0 ≤ l1 x) ⟶ (∀x. s ≤ l0 x + l1 x) ⟶ 0 ≤ s ⟶ has_expect M P l0 p ⟶ has_expect M Q l1 q ⟶ s * (1 - total_variation M P Q) ≤ p + q'}),
     ('le_cam_losses',
-     {'name': 'le_cam_minimax', 'ty': 'thm', 'vars': {'M': "'a set set", 's': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'L': "'t ⇒ 'd ⇒ real", 't': "'t", 'u': "'t"}, 'prop': 't ∈ T ⟶ u ∈ T ⟶ (∀a. 0 ≤ L t a) ⟶ (∀a. 0 ≤ L u a) ⟶ (∀a. s ≤ L t a + L u a) ⟶ 0 ≤ s ⟶ minimax_at_least T M Pt L (s * (1 - total_variation M (Pt t) (Pt u)) / 2)'}),
+     {'name': 'le_cam_minimax', 'ty': 'thm', 'vars': {'M': "'a set set", 's': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ 'd ⇒ real", 't': "'t", 'u': "'t"}, 'prop': 't ∈ T ⟶ u ∈ T ⟶ (∀a. 0 ≤ loss t a) ⟶ (∀a. 0 ≤ loss u a) ⟶ (∀a. s ≤ loss t a + loss u a) ⟶ 0 ≤ s ⟶ minimax_at_least T M Pt loss (s * (1 - total_variation M (Pt t) (Pt u)) / 2)'}),
     ('le_cam_minimax',
-     {'name': 'minimax_subset', 'ty': 'thm', 'vars': {'M': "'a set set", 'c': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'L': "'t ⇒ 'd ⇒ real", 't': "'t", 'S': "'t set"}, 'prop': '(∀t. t ∈ S ⟶ t ∈ T) ⟶ minimax_at_least S M Pt L c ⟶ minimax_at_least T M Pt L c'}),
+     {'name': 'minimax_subset', 'ty': 'thm', 'vars': {'M': "'a set set", 'c': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ 'd ⇒ real", 't': "'t", 'S': "'t set"}, 'prop': '(∀t. t ∈ S ⟶ t ∈ T) ⟶ minimax_at_least S M Pt loss c ⟶ minimax_at_least T M Pt loss c'}),
     ('minimax_subset',
-     {'name': 'minimax_image', 'ty': 'thm', 'vars': {'M': "'a set set", 'N': "'b set set", 'f': "'a ⇒ 'b", 'c': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'L': "'t ⇒ 'd ⇒ real", 't': "'t"}, 'prop': 'is_experiment T M Pt ⟶ measurable_map M N f ⟶ minimax_at_least T M Pt L c ⟶ minimax_at_least T N (λt. image_measure f (Pt t)) L c'}),
+     {'name': 'minimax_image', 'ty': 'thm', 'vars': {'M': "'a set set", 'N': "'b set set", 'f': "'a ⇒ 'b", 'c': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ 'd ⇒ real", 't': "'t"}, 'prop': 'is_experiment T M Pt ⟶ measurable_map M N f ⟶ minimax_at_least T M Pt loss c ⟶ minimax_at_least T N (λt. image_measure f (Pt t)) loss c'}),
 ]
