@@ -15,6 +15,9 @@ SET = TConst('set', TVar('a'))
 register_domain('sets')(lambda _c, _e: Domain(SET))
 register_domain('setseqs')(lambda _c, _e: Domain(TFun(NatType, SET)))
 register_domain('rsets')(lambda _c, _e: Domain(TConst('set', RealType)))
+register_domain('tpts')(lambda _c, _e: Domain(TVar('t')))
+register_domain('bs')(lambda _c, _e: Domain(TVar('b')))
+register_domain('cpts')(lambda _c, _e: Domain(TVar('c')))
 register_domain('tsets')(lambda _c, _e: Domain(TConst('set', TVar('b'))))
 register_domain('wpts')(lambda _c, _e: Domain(TVar('w')))
 register_domain('tsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', TVar('b')))))
@@ -541,6 +544,353 @@ def tv_image(M: Set[Set[a]], P: "'a set ⇒ real", Q: "'a set ⇒ real", N: Set[
     return L.tv_least(ip, iq, bd)
 
 
+# ---------------------------------------------------------------- channels
+
+@theorem(theory='experiments')
+def channel_value(M: Set[Set[a]], P: "'a set ⇒ real", N: Set[Set[b]], K: "'a ⇒ 'b set ⇒ real", B: Set[b]):
+    "The probability of seeing an outcome in B after a channel is the expectation of K x B."
+    hp, hc, bn = given(prob_space(M, P), is_channel(M, N, K), B in N)
+    show(has_expect(M, P, lambda x: K(x, B), channel_law(M, P, K, B)))
+    c = L.is_channel_def(hc)
+    pk: all(prob_space(N, K(x)) for x in a) = by(auto, c)
+    rvs: all(implies(C in N, random_var(M, lambda x: K(x, C))) for C in tsets) = by(auto, c)
+    rv: random_var(M, lambda x: K(x, B)) = by(rvs, bn)
+    for x in a:
+        px: prob_space(N, K(x)) = pk
+        p0 = L.prob_nonneg(px, bn)
+        p1 = L.prob_le_1(px, bn)
+        lo: -1 <= K(x, B) = linarith(p0)
+        hi: K(x, B) <= 1 = p1
+    ex: any(has_expect(M, P, lambda x: K(x, B), r) for r in real) = L.expect_bounded(hp, rv, lo, hi)
+    r, hr = choose(ex)
+    hl: has_lebesgue_integral(M, P, lambda x: K(x, B), r) = by(auto, L.has_expect_lebesgue, hr)
+    e: lebesgue_integral(M, P, lambda x: K(x, B)) == r = L.lebesgue_integral_eq(hl)
+    d: channel_law(M, P, K, B) == lebesgue_integral(M, P, lambda x: K(x, B)) = L.channel_law_def
+    q: r == channel_law(M, P, K, B) = linarith(d, e)
+    for x in a:
+        rf: K(x, B) == K(x, B) = L.eq_refl
+    return L.expect_same(hr, rf, q)
+
+
+@theorem(theory='experiments')
+def channel_law_prob(M: Set[Set[a]], P: "'a set ⇒ real", N: Set[Set[b]], K: "'a ⇒ 'b set ⇒ real"):
+    "The law of what one sees through a channel is a probability."
+    hp, hc = given(prob_space(M, P), is_channel(M, N, K))
+    show(prob_space(N, channel_law(M, P, K)))
+    c = L.is_channel_def(hc)
+    sn: sigma_algebra(N) = by(auto, c)
+    pk: all(prob_space(N, K(x)) for x in a) = by(auto, c)
+    sd = L.sigma_algebra_def(sn)
+    for B in tsets:
+        if B in N:
+            bn: B in N
+            v = L.channel_value(hp, hc, bn)
+            for x in a:
+                px: prob_space(N, K(x)) = pk
+                p0: 0 <= K(x, B) = L.prob_nonneg(px, bn)
+            x: 0 <= channel_law(M, P, K, B) = L.expect_nonneg(v, p0)
+        nn: implies(B in N, 0 <= channel_law(M, P, K, B)) = x
+    W = {y for y in b if True}
+    wn: W in N = L.event_const(sn)
+    vw = L.channel_value(hp, hc, wn)
+    for x in a:
+        px: prob_space(N, K(x)) = pk
+        for y in bs:
+            mw: (y in W) == True = L.member_collect
+            m: y in W = by(auto, mw)
+        one: K(x, W) == real(1) = L.prob_all(px, m)
+    cst: has_expect(M, P, lambda x: real(1), real(1)) = L.expect_const(hp)
+    vw1: has_expect(M, P, lambda x: real(1), channel_law(M, P, K, W)) = L.expect_same(vw, one, L.eq_refl(x=channel_law(M, P, K, W)))
+    u0: channel_law(M, P, K, W) == 1 = L.expect_unique(vw1, cst)
+    for y in bs:
+        mw1: (y in W) == True = L.member_collect
+        mu: y in Set[b].univ = L.member_univ
+        sm: (y in W) == (y in Set[b].univ) = by(auto, mw1, mu)
+    wu: W == Set[b].univ = L.set_equal_iff(sm)
+    u1: channel_law(M, P, K, Set[b].univ) == 1 = by(wu, u0)
+    for A in tsetseqs:
+        if all(A(n) in N for n in nat):
+            an: all(A(n) in N for n in nat)
+            if all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat):
+                ap: all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat)
+                U = {y for y in b if any(y in A(n) for n in nat)}
+                un: {y for y in b if any(y in A(n) for n in nat)} in N = by(auto, sd, an)
+                uv = L.channel_value(hp, hc, un)
+                for n in nat:
+                    bn: A(n) in N = an
+                    vn = L.channel_value(hp, hc, bn)
+                for m in nat:
+                    for n in nat:
+                        for y in bs:
+                            if (y in A(m)) & (y in A(n)):
+                                both: (y in A(m)) & (y in A(n))
+                                if ~(m == n):
+                                    ne: ~(m == n)
+                                    em: A(m) & A(n) == Set[b]() = by(ap, ne)
+                                    mi: y in A(m) & A(n) = by(auto, L.member_inter_iff, both)
+                                    me: y in Set[b]() = by(em, mi)
+                                    nm: ~(y in Set[b]()) = L.member_empty
+                                    ff: False = by(taut, me, nm)
+                                eq: m == n = by(auto, ff)
+                            dj: implies(y in A(m), implies(y in A(n), m == n)) = by(auto, eq)
+
+                def S(k: nat, x: a):
+                    return psum(lambda n: K(x, A(n)), k)
+
+                for k in nat:
+                    ep = L.expect_psum(hp, vn, n=k)
+                    s1: has_expect(M, P, lambda x: S(k, x), psum(lambda n: channel_law(M, P, K, A(n)), k)) = by(auto, ep)
+                for x in a:
+                    px: prob_space(N, K(x)) = pk
+                    for y in bs:
+                        cc: (y in U) == any(y in A(n) for n in nat) = L.member_collect
+                    pc: seq_lim(psum(lambda n: K(x, A(n))), K(x, U)) = L.prob_countable(px, an, dj, cc)
+                    lim: seq_lim(lambda k: S(k, x), K(x, U)) = by(pc)
+                    for k in nat:
+                        bk: A(k) in N = an
+                        p0: 0 <= K(x, A(k)) = L.prob_nonneg(px, bk)
+                        e: psum(lambda n: K(x, A(n)), Suc(k)) == psum(lambda n: K(x, A(n)), k) + K(x, A(k)) = L.psum_def_2
+                        inc: S(k, x) <= S(Suc(k), x) = linarith(e, p0)
+                res: seq_lim(psum(lambda n: channel_law(M, P, K, A(n))), channel_law(M, P, K, U)) = L.expect_increasing_lim(s1, inc, lim, uv, p=psum(lambda n: channel_law(M, P, K, A(n))))
+            r: implies(all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat), seq_lim(psum(lambda n: channel_law(M, P, K, A(n))), channel_law(M, P, K, {y for y in b if any(y in A(n) for n in nat)}))) = by(auto, res)
+        ca: implies(all(A(n) in N for n in nat), implies(all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat), seq_lim(psum(lambda n: channel_law(M, P, K, A(n))), channel_law(M, P, K, {y for y in b if any(y in A(n) for n in nat)})))) = r
+    return by(auto, L.prob_space_def(M=N, P=channel_law(M, P, K)), sd, nn, u1, ca)
+
+
+@theorem(theory='experiments')
+def experiments_point_mass(N: Set[Set[b]], y: b, Q: "'b set ⇒ real"):
+    "A point mass is a probability."
+    sn, q = given(sigma_algebra(N), all(Q(B) == (real(1) if y in B else real(0)) for B in tsets))
+    show(prob_space(N, Q))
+    sd = L.sigma_algebra_def(sn)
+    W = {z for z in b if True}
+    mw: (y in W) == True = L.member_collect
+    wm: y in W = by(auto, mw)
+    qw: Q(W) == (real(1) if y in W else real(0)) = q
+    vw: (real(1) if y in W else real(0)) == real(1) = L.if_P1(wm)
+    u0: Q(W) == 1 = linarith(qw, vw)
+    for z in bs:
+        mw1: (z in W) == True = L.member_collect
+        mu: z in Set[b].univ = L.member_univ
+        sm: (z in W) == (z in Set[b].univ) = by(auto, mw1, mu)
+    wu: W == Set[b].univ = L.set_equal_iff(sm)
+    u1: Q(Set[b].univ) == 1 = by(wu, u0)
+    for B in tsets:
+        eq: Q(B) == (real(1) if y in B else real(0)) = q
+        if y in B:
+            c: y in B
+            v: (real(1) if y in B else real(0)) == real(1) = L.if_P1(c)
+            x: 0 <= Q(B) = linarith(eq, v)
+        else:
+            c: ~(y in B)
+            v: (real(1) if y in B else real(0)) == real(0) = L.if_not_P1(c)
+            x: 0 <= Q(B) = linarith(eq, v)
+        nn: implies(B in N, 0 <= Q(B)) = by(auto, x)
+    for A in tsetseqs:
+        if all(A(n) in N for n in nat):
+            if all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat):
+                ap: all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat)
+                U = {z for z in b if any(z in A(n) for n in nat)}
+                cc: (y in U) == any(y in A(n) for n in nat) = L.member_collect
+                for k in nat:
+                    if y in A(k):
+                        yk: y in A(k)
+                        if any((m < k) and (y in A(m)) for m in nat):
+                            ex: any((m < k) and (y in A(m)) for m in nat)
+                            m, hm = choose(ex)
+                            lt: m < k = L.conjD1(hm)
+                            ym: y in A(m) = L.conjD2(hm)
+                            ne: ~(m == k) = by(arith, lt)
+                            em: A(m) & A(k) == Set[b]() = by(ap, ne)
+                            mi: y in A(m) & A(k) = by(auto, L.member_inter_iff, ym, yk)
+                            me: y in Set[b]() = by(em, mi)
+                            nm: ~(y in Set[b]()) = L.member_empty
+                            ff: False = by(taut, me, nm)
+                        first: ~any((m < k) and (y in A(m)) for m in nat) = by(auto, ff)
+                    same: (y in A(k)) == ((y in A(k)) and ~any((m < k) and (y in A(m)) for m in nat)) = by(auto, first)
+                for k in nat:
+                    eq: Q(A(k)) == (real(1) if y in A(k) else real(0)) = q
+                    cg: (real(1) if y in A(k) else real(0)) == (real(1) if (y in A(k)) and ~any((m < k) and (y in A(m)) for m in nat) else real(0)) = by(same)
+                    term: Q(A(k)) == (real(1) if (y in A(k)) and ~any((m < k) and (y in A(m)) for m in nat) else real(0)) = by(eq, cg)
+                for n in nat:
+                    for i in nat:
+                        ti: implies(i < n, Q(A(i)) == (real(1) if (y in A(i)) and ~any((m < i) and (y in A(m)) for m in nat) else real(0))) = by(auto, term)
+                    ps: psum(lambda k: Q(A(k)), n) == psum(lambda k: real(1) if (y in A(k)) and ~any((m < k) and (y in A(m)) for m in nat) else real(0), n) = L.psum_cong(ti)
+                    pf: psum(lambda k: real(1) if (y in A(k)) and ~any((m < k) and (y in A(m)) for m in nat) else real(0), n) == (real(1) if any((m < n) and (y in A(m)) for m in nat) else real(0)) = L.psum_first
+                    sm: psum(lambda k: Q(A(k)), n) == (real(1) if any((m < n) and (y in A(m)) for m in nat) else real(0)) = by(ps, pf)
+                uq: Q(U) == (real(1) if y in U else real(0)) = q
+                if any(y in A(n) for n in nat):
+                    ex: any(y in A(n) for n in nat)
+                    K0, hK = choose(ex)
+                    yu: y in U = by(auto, cc, ex)
+                    v1: (real(1) if y in U else real(0)) == real(1) = L.if_P1(yu)
+                    u2: Q(U) == 1 = linarith(uq, v1)
+                    for n in nat:
+                        if Suc(K0) <= n:
+                            g: Suc(K0) <= n
+                            lt: K0 < n = by(arith, g)
+                            ex2: any((m < n) and (y in A(m)) for m in nat) = by(L.conjI(lt, hK), witness=K0)
+                            v2: (real(1) if any((m < n) and (y in A(m)) for m in nat) else real(0)) == real(1) = L.if_P1(ex2)
+                            z1: psum(lambda k: Q(A(k)), n) == real(1) = by(sm, v2)
+                            z: psum(lambda k: Q(A(k)), n) == Q(U) = by(z1, u2)
+                        ev: implies(Suc(K0) <= n, psum(lambda k: Q(A(k)), n) == Q(U)) = z
+                    lim1: seq_lim(lambda n: psum(lambda k: Q(A(k)), n), Q(U)) = L.seq_lim_eventually(ev)
+                    lim: seq_lim(psum(lambda n: Q(A(n))), Q(U)) = by(lim1)
+                else:
+                    none: ~any(y in A(n) for n in nat)
+                    nu: ~(y in U) = by(auto, cc, none)
+                    v1: (real(1) if y in U else real(0)) == real(0) = L.if_not_P1(nu)
+                    u0: Q(U) == 0 = linarith(uq, v1)
+                    for n in nat:
+                        if any((m < n) and (y in A(m)) for m in nat):
+                            ex3: any((m < n) and (y in A(m)) for m in nat)
+                            m, hm = choose(ex3)
+                            ym: y in A(m) = L.conjD2(hm)
+                            ex4: any(y in A(n) for n in nat) = by(ym, witness=m)
+                            ff2: False = by(taut, ex4, none)
+                        ne: ~any((m < n) and (y in A(m)) for m in nat) = by(auto, ff2)
+                        v2: (real(1) if any((m < n) and (y in A(m)) for m in nat) else real(0)) == real(0) = L.if_not_P1(ne)
+                        z1: psum(lambda k: Q(A(k)), n) == real(0) = by(sm, v2)
+                        z0: psum(lambda k: Q(A(k)), n) == Q(U) = by(z1, u0)
+                    for n in nat:
+                        ev0: implies(0 <= n, psum(lambda k: Q(A(k)), n) == Q(U)) = by(auto, z0)
+                    lim1: seq_lim(lambda n: psum(lambda k: Q(A(k)), n), Q(U)) = L.seq_lim_eventually(ev0)
+                    lim: seq_lim(psum(lambda n: Q(A(n))), Q(U)) = by(lim1)
+            r: implies(all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat), seq_lim(psum(lambda n: Q(A(n))), Q({z for z in b if any(z in A(n) for n in nat)}))) = by(auto, lim)
+        ca: implies(all(A(n) in N for n in nat), implies(all(all(implies(~(m == n), A(m) & A(n) == Set[b]()) for n in nat) for m in nat), seq_lim(psum(lambda n: Q(A(n))), Q({z for z in b if any(z in A(n) for n in nat)})))) = r
+    return by(auto, L.prob_space_def(M=N, P=Q), sd, nn, u1, ca)
+
+
+@theorem(theory='experiments')
+def is_channel_map(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b]):
+    "A measurable function is a channel."
+    hm = given(measurable_map(M, N, f))
+    show(is_channel(M, N, map_channel(f)))
+    d = L.measurable_map_def(hm)
+    sm: sigma_algebra(M) = by(auto, d)
+    sn: sigma_algebra(N) = by(auto, d)
+    al: all(implies(B in N, {w for w in a if f(w) in B} in M) for B in tsets) = by(auto, d)
+    for x in a:
+        for B in tsets:
+            e: map_channel(f, x, B) == (real(1) if f(x) in B else real(0)) = L.map_channel_def
+        pm: prob_space(N, map_channel(f, x)) = L.experiments_point_mass(sn, e)
+    for B in tsets:
+        if B in N:
+            bn: B in N
+            pre: {w for w in a if f(w) in B} in M = by(al, bn)
+            ind: random_var(M, lambda x: real(1) if x in {w for w in a if f(w) in B} else real(0)) = L.rv_indicator(sm, pre)
+            for x in a:
+                m: (x in {w for w in a if f(w) in B}) == (f(x) in B) = L.member_collect
+                e: map_channel(f, x, B) == (real(1) if f(x) in B else real(0)) = L.map_channel_def
+                q: (real(1) if x in {w for w in a if f(w) in B} else real(0)) == map_channel(f, x, B) = by(m, e)
+            rv: random_var(M, lambda x: map_channel(f, x, B)) = L.rv_same(ind, q)
+        r: implies(B in N, random_var(M, lambda x: map_channel(f, x, B))) = rv
+    return by(auto, L.is_channel_def(M=M, N=N, K=map_channel(f)), sm, sn, pm, r)
+
+
+@theorem(theory='experiments')
+def channel_law_map(M: Set[Set[a]], P: "'a set ⇒ real", N: Set[Set[b]], B: Set[b], f: Fn[a, b]):
+    "The law seen through a deterministic channel is the image of the law."
+    hp, hm, bn = given(prob_space(M, P), measurable_map(M, N, f), B in N)
+    show(channel_law(M, P, map_channel(f), B) == image_measure(f, P, B))
+    d = L.measurable_map_def(hm)
+    al: all(implies(C in N, {w for w in a if f(w) in C} in M) for C in tsets) = by(auto, d)
+    pre: {w for w in a if f(w) in B} in M = by(al, bn)
+    hc = L.is_channel_map(hm)
+    v = L.channel_value(hp, hc, bn)
+    ind = L.expect_indicator(hp, pre)
+    for x in a:
+        m: (x in {w for w in a if f(w) in B}) == (f(x) in B) = L.member_collect
+        e: map_channel(f, x, B) == (real(1) if f(x) in B else real(0)) = L.map_channel_def
+        q: (real(1) if x in {w for w in a if f(w) in B} else real(0)) == map_channel(f, x, B) = by(m, e)
+    v2: has_expect(M, P, lambda x: map_channel(f, x, B), P({w for w in a if f(w) in B})) = L.expect_same(ind, q, L.eq_refl(x=P({w for w in a if f(w) in B})))
+    u: channel_law(M, P, map_channel(f), B) == P({w for w in a if f(w) in B}) = L.expect_unique(v, v2)
+    i: image_measure(f, P, B) == P({w for w in a if f(w) in B}) = L.image_measure_def
+    return linarith(u, i)
+
+
+@theorem(theory='experiments')
+def is_channel_noise(M: Set[Set[a]], N: Set[Set[b]], B: Set[b], D: "'c set set", m: "'c set ⇒ real", g: "'a ⇒ 'c ⇒ 'b"):
+    "A measurable function of the input and independent noise is a channel."
+    sm, pm, sn, je = given(sigma_algebra(M), prob_space(D, m), sigma_algebra(N),
+        all(implies(C in N, joint_event(M, D, lambda x, y: g(x, y) in C)) for C in tsets))
+    show(is_channel(M, N, lambda x: image_measure(g(x), m)))
+    sd = L.prob_space_sigma(pm)
+    for C in tsets:
+        if C in N:
+            cn: C in N
+            j: joint_event(M, D, lambda x, y: g(x, y) in C) = by(je, cn)
+            t = L.tonelli_event(pm, j)
+            x1: all({y for y in cpts if g(x, y) in C} in D for x in a) = L.conjD1(t)
+            x2: random_var(M, lambda x: m({y for y in cpts if g(x, y) in C})) = L.conjD2(t)
+        sl: implies(C in N, all({y for y in cpts if g(x, y) in C} in D for x in a)) = x1
+        rvc: implies(C in N, random_var(M, lambda x: m({y for y in cpts if g(x, y) in C}))) = x2
+    for x in a:
+        for C in tsets:
+            if C in N:
+                cn: C in N
+                s1: all({y for y in cpts if g(z, y) in C} in D for z in a) = by(sl, cn)
+                s2: {y for y in cpts if g(x, y) in C} in D = s1
+            al: implies(C in N, {y for y in cpts if g(x, y) in C} in D) = s2
+        mm: measurable_map(D, N, g(x)) = by(L.measurable_map_def, L.conjI(sd, L.conjI(sn, al)))
+        pr: prob_space(N, image_measure(g(x), m)) = L.prob_space_image(pm, mm)
+    for C in tsets:
+        if C in N:
+            cn: C in N
+            r2: random_var(M, lambda x: m({y for y in cpts if g(x, y) in C})) = by(rvc, cn)
+            for x in a:
+                e: image_measure(g(x), m, C) == m({y for y in cpts if g(x, y) in C}) = L.image_measure_def
+                q: m({y for y in cpts if g(x, y) in C}) == image_measure(g(x), m, C) = by(e)
+            rv: random_var(M, lambda x: image_measure(g(x), m, C)) = L.rv_same(r2, q)
+        r: implies(C in N, random_var(M, lambda x: image_measure(g(x), m, C))) = rv
+    return by(auto, L.is_channel_def(M=M, N=N, K=lambda x: image_measure(g(x), m)), sm, sn, pr, r)
+
+
+@theorem(theory='experiments')
+def experiment_channel(M: Set[Set[a]], N: Set[Set[b]], K: "'a ⇒ 'b set ⇒ real", T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", t: "'t"):
+    "Looking at an experiment through a channel gives an experiment."
+    he, hc = given(is_experiment(T, M, Pt), is_channel(M, N, K))
+    show(is_experiment(T, N, lambda t: channel_law(M, Pt(t), K)))
+    e = L.is_experiment_def(he)
+    ps: all(implies(t in T, prob_space(M, Pt(t))) for t in tpts) = by(auto, e)
+    c = L.is_channel_def(hc)
+    sn: sigma_algebra(N) = by(auto, c)
+    for u in tpts:
+        if u in T:
+            ut: u in T
+            pu: prob_space(M, Pt(u)) = by(ps, ut)
+            x: prob_space(N, channel_law(M, Pt(u), K)) = L.channel_law_prob(pu, hc)
+        r: implies(u in T, prob_space(N, channel_law(M, Pt(u), K))) = x
+    return by(auto, L.is_experiment_def(T=T, M=N, P=lambda t: channel_law(M, Pt(t), K)), sn, r)
+
+
+@theorem(theory='experiments')
+def tv_channel(M: Set[Set[a]], P: "'a set ⇒ real", Q: "'a set ⇒ real", N: Set[Set[b]], K: "'a ⇒ 'b set ⇒ real"):
+    "No channel increases the total variation."
+    hp, hq, hc = given(prob_space(M, P), prob_space(M, Q), is_channel(M, N, K))
+    show(total_variation(N, channel_law(M, P, K), channel_law(M, Q, K)) <= total_variation(M, P, Q))
+    ip = L.channel_law_prob(hp, hc)
+    iq = L.channel_law_prob(hq, hc)
+    c = L.is_channel_def(hc)
+    pk: all(prob_space(N, K(x)) for x in a) = by(auto, c)
+    rvs: all(implies(C in N, random_var(M, lambda x: K(x, C))) for C in tsets) = by(auto, c)
+    for B in tsets:
+        if B in N:
+            bn: B in N
+            rv: random_var(M, lambda x: K(x, B)) = by(rvs, bn)
+            for x in a:
+                px: prob_space(N, K(x)) = pk
+                p0: 0 <= K(x, B) = L.prob_nonneg(px, bn)
+                p1: K(x, B) <= 1 = L.prob_le_1(px, bn)
+                both: (0 <= K(x, B)) & (K(x, B) <= 1) = L.conjI(p0, p1)
+            tst: is_test(M, lambda x: K(x, B)) = by(L.is_test_def, L.conjI(rv, both))
+            vp = L.channel_value(hp, hc, bn)
+            vq = L.channel_value(hq, hc, bn)
+            x: abs(channel_law(M, P, K, B) - channel_law(M, Q, K, B)) <= total_variation(M, P, Q) = L.tv_test(tst, vp, vq)
+        bd: implies(B in N, abs(channel_law(M, P, K, B) - channel_law(M, Q, K, B)) <= total_variation(M, P, Q)) = x
+    return L.tv_least(ip, iq, bd)
+
+
 NEW = [
     ('adaptive_test',
      {'name': 'tv_upper', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'Q': "('a set ⇒ real)", 'A': "'a set"}, 'prop': 'prob_space M P ⟶ prob_space M Q ⟶ A ∈ M ⟶ abs (P A - Q A) ≤ total_variation M P Q'}),
@@ -570,4 +920,20 @@ NEW = [
      {'name': 'tv_coupling', 'ty': 'thm', 'vars': {'M': "'a set set", 'E': "'w set", 'W': "'w set set", 'U': "'w set ⇒ real", 'X': "'w ⇒ 'a", 'Y': "'w ⇒ 'a"}, 'prop': 'prob_space W U ⟶ measurable_map W M X ⟶ measurable_map W M Y ⟶ E ∈ W ⟶ (∀w. ¬(w ∈ E) ⟶ X w = Y w) ⟶ total_variation M (image_measure X U) (image_measure Y U) ≤ U E'}),
     ('tv_coupling',
      {'name': 'tv_image', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'Q': "('a set ⇒ real)", 'N': "'b set set", 'f': "'a ⇒ 'b"}, 'prop': 'prob_space M P ⟶ prob_space M Q ⟶ measurable_map M N f ⟶ total_variation N (image_measure f P) (image_measure f Q) ≤ total_variation M P Q'}),
+    ('tv_image',
+     {'name': 'channel_value', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'N': "'b set set", 'K': "'a ⇒ 'b set ⇒ real", 'B': "'b set"}, 'prop': 'prob_space M P ⟶ is_channel M N K ⟶ B ∈ N ⟶ has_expect M P (λx. K x B) (channel_law M P K B)'}),
+    ('channel_value',
+     {'name': 'channel_law_prob', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'N': "'b set set", 'K': "'a ⇒ 'b set ⇒ real"}, 'prop': 'prob_space M P ⟶ is_channel M N K ⟶ prob_space N (channel_law M P K)'}),
+    ('channel_law_prob',
+     {'name': 'experiments_point_mass', 'ty': 'thm', 'vars': {'N': "'b set set", 'y': "'b", 'Q': "'b set ⇒ real"}, 'prop': 'sigma_algebra N ⟶ (∀B. Q B = (if y ∈ B then 1 else 0)) ⟶ prob_space N Q'}),
+    ('experiments_point_mass',
+     {'name': 'is_channel_map', 'ty': 'thm', 'vars': {'M': "'a set set", 'N': "'b set set", 'f': "'a ⇒ 'b"}, 'prop': 'measurable_map M N f ⟶ is_channel M N (map_channel f)'}),
+    ('is_channel_map',
+     {'name': 'channel_law_map', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'N': "'b set set", 'B': "'b set", 'f': "'a ⇒ 'b"}, 'prop': 'prob_space M P ⟶ measurable_map M N f ⟶ B ∈ N ⟶ channel_law M P (map_channel f) B = image_measure f P B'}),
+    ('channel_law_map',
+     {'name': 'is_channel_noise', 'ty': 'thm', 'vars': {'M': "'a set set", 'N': "'b set set", 'B': "'b set", 'D': "'c set set", 'm': "'c set ⇒ real", 'g': "'a ⇒ 'c ⇒ 'b"}, 'prop': 'sigma_algebra M ⟶ prob_space D m ⟶ sigma_algebra N ⟶ (∀B. B ∈ N ⟶ joint_event M D (λx. λy. g x y ∈ B)) ⟶ is_channel M N (λx. image_measure (g x) m)'}),
+    ('is_channel_noise',
+     {'name': 'experiment_channel', 'ty': 'thm', 'vars': {'M': "'a set set", 'N': "'b set set", 'K': "'a ⇒ 'b set ⇒ real", 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 't': "'t"}, 'prop': 'is_experiment T M Pt ⟶ is_channel M N K ⟶ is_experiment T N (λt. channel_law M (Pt t) K)'}),
+    ('experiment_channel',
+     {'name': 'tv_channel', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'Q': "('a set ⇒ real)", 'N': "'b set set", 'K': "'a ⇒ 'b set ⇒ real"}, 'prop': 'prob_space M P ⟶ prob_space M Q ⟶ is_channel M N K ⟶ total_variation N (channel_law M P K) (channel_law M Q K) ≤ total_variation M P Q'}),
 ]
