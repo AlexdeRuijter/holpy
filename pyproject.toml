@@ -66,6 +66,7 @@ exclude = [
 include = [
     "holpy",
     "docs",
+    "examples",
     "scripts",
     "README.md",
     "README_cn.md",

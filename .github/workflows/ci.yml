@@ -51,7 +51,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: python -m pytest scripts/tests -q -p no:cacheprovider -rfE
+      - run: python -m pytest scripts/tests examples -q -p no:cacheprovider -rfE
 
   test-windows:
     runs-on: windows-latest
@@ -93,6 +93,16 @@ jobs:
               raise SystemExit("holpy was not imported from the wheel's environment")
           basic.load_theory("real")
           EOF
+      # The tools for a receiver, made from the two archives and not from the checkout, and run by a
+      # Python that sees no package at all.
+      - run: |
+          mkdir "$RUNNER_TEMP/source" && tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP/source" --strip-components=1
+          cd "$RUNNER_TEMP/source/examples/timetable"
+          "$RUNNER_TEMP/venv/bin/python" make_receiver.py "$RUNNER_TEMP/receiver.pyz"
+          "$RUNNER_TEMP/venv/bin/python" solve.py network.json certificate.json
+          "$RUNNER_TEMP/venv/bin/python" check.py network.json certificate.json --package "$RUNNER_TEMP/proof.txt"
+          cp network.json "$RUNNER_TEMP" && cd "$RUNNER_TEMP"
+          python -I -S receiver.pyz network.json proof.txt --accept hol_light
 
   # Library check at both ends of the supported z3-solver range.  docs/library_check.tsv was
   # generated with 5.3.2.0; theorems in scripts/z3_brittle.txt may differ (see docs/z3.md).
