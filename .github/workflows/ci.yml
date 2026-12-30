@@ -43,6 +43,8 @@ jobs:
 
   # The tests of the scripts, among them the replay of every library proof that was compiled
   # from scripts/library_pyproofs. Slow, so one Python version only.
+  # A worker that runs out of tests takes some from another (worksteal): one theory can take
+  # longer than ten others.
   test-scripts:
     runs-on: ubuntu-latest
     steps:
@@ -51,7 +53,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: python -m pytest scripts/tests examples -q -p no:cacheprovider -rfE
+      - run: python -m pytest scripts/tests examples -n auto --dist worksteal -q -p no:cacheprovider -rfE
 
   test-windows:
     runs-on: windows-latest
