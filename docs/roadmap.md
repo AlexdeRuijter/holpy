@@ -37,13 +37,13 @@ There is no date. 1.0 follows from these points.
 | Is it clear what a theorem rests on? | Yes. `python -m holpy.trust` lists axioms, imports and oracles ([trust.md](trust.md)). |
 | Can a definition add a contradiction? | The separate checker refuses the forms that can. The argument for this is on paper, not machine-checked. |
 | Does the library use steps taken on trust? | Not on the main branch, since #321. In 0.5.1, 114 theorems still rest on one. 151 statements are imported from HOL Light and Lean, and 3,716 of the 4,866 theorems rest on at least one. |
-| Can an answer of another program be checked? | For small instances. The first example, a train network, is still a pull request (#295). |
+| Can an answer of another program be checked? | For small instances: the train network in [`examples/timetable`](../examples/timetable/README.md). Its proof can be checked without holpy, for the network of the receiver. |
 | What does a change cost? | Measured for definitions and for statements ([measurements.md](measurements.md)). |
 | Is holpy tested? | On Linux with Python 3.10 to 3.13, and on Windows. The tests on macOS rarely run: GitHub cancels most of them. |
 
 ## The timeline
 
-Each item is meant to become one issue.
+Each item is an issue. [#365](https://github.com/AlexdeRuijter/holpy/issues/365) lists them in this order and shows what is done.
 
 | Phase | What it gives | Depends on |
 |---|---|---|
@@ -264,6 +264,8 @@ plain layout and the search of the SciPy documentation.
 - *Depends on* the agreement of the author of the original HolPy. No release waits for this, also not 1.0.
 
 ## Not planned for 1.0
+
+What we want later has an issue with the label [later](https://github.com/AlexdeRuijter/holpy/issues?q=is%3Aissue%20label%3Alater).
 
 - **Construct the real numbers.** `real` is a declared type, and its laws are imports. If the reals were built from the rationals and
   their laws proved, we expect that about 3,400 of the 4,866 theorems (70%) would rest on definitions and axioms alone, against 1,150 (24%) now.
