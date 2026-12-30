@@ -91,6 +91,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Dominated convergence, Beppo Levi, Fatou and Markov's inequality with hypotheses that hold almost
   everywhere, series, Borel-Cantelli, absolute continuity of the integral, densities, change of
   variables under an image measure, the completion of a measure, and sigma finite measures.
+- `examples/timetable`: a first practical example. A plain Python solver finds the smallest period
+  of a train network, with a certificate, and holpy checks the certificate. `check.py --package`
+  writes the proof for somebody without holpy. Their tools, one file that `make_receiver.py` makes,
+  compare the definitions, the tables and the imports with their own network and their own choice, so
+  a valid proof about another network does not count.
 
 ### Changed
 
