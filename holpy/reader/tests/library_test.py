@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from holpy.reader.__main__ import main
-from holpy.reader.latex import Notation
+from holpy.reader.latex import Link, Notation
 from holpy.reader.library import DATATYPE, DEFINED, RECURSIVE, SMALLEST, UNDEFINED, Reader
 from holpy.reader.write import after
 
@@ -28,6 +28,17 @@ class LibraryTest(unittest.TestCase):
         behind = {m.key: m for m in after(self.reader.glossary, shown.uses)}
         self.assertIn("ergodic.measure_map", behind)  # only in the definition of the other
         self.assertEqual(behind["ergodic.measure_map"].kind, DEFINED)
+
+    def test_definitions_go_from_simple_to_complex(self) -> None:
+        shown = self.reader.theorem("ergodic", "birkhoff")
+        steps = after(self.reader.glossary, shown.uses)
+        self.assertEqual(list(steps.values()), sorted(steps.values()))
+        done: set[str] = set()
+        for meaning, step in steps.items():
+            with self.subTest(meaning.key):
+                self.assertLessEqual(set(meaning.uses) - {meaning.key}, done)
+                self.assertEqual(step == 1, not set(meaning.uses) - {meaning.key})
+            done.add(meaning.key)
 
     def test_the_kinds_of_definition(self) -> None:
         self.reader.load("transcendentals")
@@ -47,6 +58,16 @@ class LibraryTest(unittest.TestCase):
             for key in entry.by:
                 with self.subTest(name, by=key):
                     self.reader.theorem(*key.split("."))
+
+
+    def test_a_link_says_how_the_definition_differs(self) -> None:
+        self.reader.load("set")
+        image, finite = (self.reader.glossary[self.reader._constant(name, name)].link
+                         for name in ("image", "finite"))
+        self.assertEqual(image.words, "the same definition")
+        self.assertTrue(finite.words.startswith("here: "))
+        with self.assertRaises(ValueError):
+            Link("a page", "javascript:alert(1)")
 
 
 class CommandTest(unittest.TestCase):

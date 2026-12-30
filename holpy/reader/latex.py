@@ -123,6 +123,28 @@ class Entry:
         return max((int(n) for n in re.findall(r"#(\d)", self.tex)), default=0)
 
 
+@dataclass(frozen=True)
+class Link:
+    """A page of an encyclopedia on the notion that a constant is meant to be.
+
+    ``here`` says how the definition differs from the one on that page, and is empty when a person
+    found them the same. Nothing checks this.
+    """
+
+    title: str
+    url: str
+    here: str = ""
+
+    def __post_init__(self) -> None:
+        if not re.fullmatch(r"https://[^\s\"<>\\{}]+", self.url):
+            raise ValueError(f"not an https address: {self.url!r}")
+
+    @property
+    def words(self) -> str:
+        """What follows the title."""
+        return "here: " + self.here if self.here else "the same definition"
+
+
 @dataclass
 class Notation:
     """How constants and types are written.
@@ -139,6 +161,8 @@ class Notation:
     whole: set[str] = field(default_factory=set)
     #: what a constant without an entry means, in words
     says: dict[str, str] = field(default_factory=dict)
+    #: where a constant or, as ``type name``, a type is explained
+    links: dict[str, Link] = field(default_factory=dict)
 
     @classmethod
     def load(cls, files: Iterable[Path] = ()) -> Notation:
@@ -154,6 +178,7 @@ class Notation:
             out.prefixes.update(data.get("prefixes", ()))
             out.whole.update(data.get("whole", ()))
             out.says.update(data.get("says", {}))
+            out.links.update({k: Link(**v) for k, v in data.get("links", {}).items()})
         return out
 
     def find(self, name: str, resolved: str) -> Entry | None:
@@ -179,16 +204,33 @@ def resolved_name(const: Term) -> str:
     return theory.thy.get_overload_const_name(const.name, const.T)
 
 
-def type_latex(T: Type, notation: Notation, prec: int = SLOT) -> str:
-    """LaTeX for a type. A type variable ``'a`` is a Greek letter, any other is a ``τ`` with the
-    name of the variable."""
+def type_latex(T: Type, notation: Notation, prec: int = SLOT,
+               letters: frozenset[str] = frozenset()) -> str:
+    """LaTeX for a type.
+
+    A type variable ``'a`` is a Greek letter; ``'X`` is ``X`` when it is in ``letters``, and any
+    other is a ``τ`` with the name of the variable.
+
+    A function of several arguments, ``X ⇒ X ⇒ real``, is written ``X × X → ℝ``. A function of one
+    pair has the pair in parentheses, ``(X × X) → ℝ``. A map from functions to functions stays
+    one: ``(X → ℝ) → (X → ℝ)``.
+    """
+    def write(U: Type, prec: int = SLOT) -> str:
+        return type_latex(U, notation, prec, letters)
+
     if T.is_tvar() or T.is_stvar():
         letter = {"a": r"\alpha", "b": r"\beta", "c": r"\gamma", "d": r"\delta"}.get(T.name)
+        if T.name in letters:
+            return T.name
         return letter or r"\tau_{\mathrm{%s}}" % escape(T.name)
     if T.is_fun():
-        out = "%s \\to %s" % (type_latex(T.args[0], notation, 21), type_latex(T.args[1], notation, 20))
+        domain, rest = [T.args[0]], T.args[1]
+        while rest.is_fun() and (rest.args[0].is_fun() or not domain[-1].is_fun()):
+            domain.append(rest.args[0])
+            rest = rest.args[1]
+        out = r"%s \to %s" % (r" \times ".join(write(A, 21) for A in domain), write(rest, 21))
         return "(%s)" % out if prec > 20 else out
-    args = [type_latex(A, notation) for A in T.args]
+    args = [write(A) for A in T.args]
     template = notation.types.get(T.name)
     if template is None:
         name = r"\mathsf{%s}" % escape(T.name)
@@ -227,6 +269,8 @@ class Writer:
         self.types: dict[str, None] = {}
         self._names: dict[tuple[str, Type], str] = {}
         self._used: list[str] = []
+        #: the type variables that are written as they are, because nothing else has that letter
+        self._letters: frozenset[str] = frozenset()
 
     # names
 
@@ -239,15 +283,37 @@ class Writer:
                 if entry is not None:
                     self._used.append(entry.tex)
                     self._see(c.T)
+        self._letters = self._free_letters(terms)
+        self._used += sorted(self._letters)
         for t in terms:
             for v in t.get_vars():
                 self._see(v.T)
                 for T in v.T.get_tvars():
-                    self._used.append(type_latex(T, self.notation))
+                    self._used.append(type_latex(T, self.notation, letters=self._letters))
         for t in terms:
             for v in t.get_vars():
                 if (v.name, v.T) not in self._names:
                     self._names[v.name, v.T] = self._fresh(v.name)
+
+    def _free_letters(self, terms: Sequence[Term]) -> frozenset[str]:
+        """The type variables with a capital as name that no variable and no notation has."""
+        taken = " ".join(self._used)
+        names = {v.name for t in terms for v in t.get_vars()}
+        types: list[Type] = []
+        stack = list(terms)
+        while stack:
+            t = stack.pop()
+            if t.is_abs():
+                names.add(t.var_name)
+                types.append(t.var_T)
+                stack.append(t.body)
+            elif t.is_comb():
+                stack += [t.fun, t.arg]
+            elif t.is_const() or t.is_var():
+                types.append(t.T)
+        letters = {A.name for T in types for A in T.get_tvars()}
+        return frozenset(a for a in letters if re.fullmatch("[A-Z]", a) and a not in names
+                         and not re.search(r"(?<![A-Za-z\\])%s(?![A-Za-z])" % a, taken))
 
     def _fresh(self, name: str) -> str:
         """A LaTeX name for a variable that is not in use, and put it in use."""
@@ -271,7 +337,7 @@ class Writer:
 
     def type(self, T: Type, prec: int = SLOT) -> str:
         self._see(T)
-        return type_latex(T, self.notation, prec)
+        return type_latex(T, self.notation, prec, self._letters)
 
     # terms
 

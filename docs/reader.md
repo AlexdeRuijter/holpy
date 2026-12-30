@@ -21,7 +21,9 @@ For example, `nat.sub_add` is stored as `y ≤ x ⟶ x - y + y = x` and written 
 > Then $`x \mathbin{\dot{-}} y + y = x`$.
 
 The web page has a button for each definition, which opens it in its place, and keeps in your browser what
-you marked as read. An entry is unread again when a statement or a definition behind it changes. The page
+you marked as read. Its list of definitions goes from simple to complex: the first ones use no other
+definition, and each later one uses only those before it. You can mark each as read there, and a result says
+how many of the definitions behind it you have read. An entry is unread again when a statement or a definition behind it changes. The page
 loads [KaTeX](https://katex.org) from cdnjs.cloudflare.com.
 
 ## What you can rely on
@@ -35,6 +37,8 @@ comment. What notation usually leaves out is written:
 | a natural number used as a real | $`{n}_{\mathbb{R}}`$ |
 | subtraction of natural numbers, which stops at 0 | $`m \mathbin{\dot{-}} n`$ |
 | the type of a number or constant that nothing else fixes | $`{0}_{:\,\mathbb{R}}`$ |
+| a function of two arguments | $`d : X \times X \to \mathbb{R}`$ |
+| a function of one pair | $`f : (X \times X) \to \mathbb{R}`$ |
 | a constant without a notation | its name, $`\operatorname{seq-lim}(u, l)`$ |
 
 Conventions that a formula can't show, such as $`x / 0 = 0`$, are notes in the list of definitions, with the
@@ -90,6 +94,15 @@ These words are a summary that nothing checks, so the exact definition is always
 the definition says: a distance that can be $`0`$ between different points is a pseudometric, not a metric.
 `prefixes` are left out of names, so `my_open_set` is written $`\operatorname{open-set}`$; list a name under
 `whole` if it would then be the same as another one.
+
+`links` name a page of an encyclopedia for a notion, and `here` says how the definition differs from it.
+Leave `here` out only if you compared the two; the page then says "the same definition":
+
+```json
+{"links": {"my_convex": {"title": "Convex function (Wikipedia)",
+                         "url": "https://en.wikipedia.org/wiki/Convex_function",
+                         "here": "the set does not have to be convex"}}}
+```
 
 Do not give two constants of the same type the same notation. A name in the list of definitions always says
 which constant it is.

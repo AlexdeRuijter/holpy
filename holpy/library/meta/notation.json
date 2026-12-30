@@ -1,6 +1,10 @@
 {
 "_about": "How holpy.reader writes constants and types in LaTeX. The keys are explained at holpy.reader.latex.Entry; docs/reader.md shows how to add a file for your own theories.",
 "types": {"nat": "\\mathbb{N}", "int": "\\mathbb{Z}", "rat": "\\mathbb{Q}", "real": "\\mathbb{R}", "bool": "\\mathrm{Prop}", "set": "\\mathcal{P}(#1)", "prod": "(#1 \\times #2)"},
+"links": {
+  "image": {"title": "Image (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Image_(mathematics)"},
+  "finite": {"title": "Finite set (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Finite_set", "here": "the smallest property that the empty set has and that adding one element keeps"}
+},
 "constants": {
   "The": {"tex": "\\operatorname{the}\\, x.\\; P(x)", "note": "the only $x$ with $P(x)$; unspecified when there is none or more than one"},
   "Some": {"tex": "\\operatorname{some}\\, x.\\; P(x)", "note": "a fixed choice of an $x$ with $P(x)$; unspecified when there is none"},

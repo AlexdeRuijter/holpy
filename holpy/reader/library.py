@@ -15,7 +15,7 @@ from typing import Any, Iterable, Sequence
 from holpy.kernel.term import Const, Var
 from holpy.kernel.type import TConst, TVar
 from holpy.logic import basic
-from holpy.reader.latex import Entry, Notation, Statement, statement, term_latex, type_latex
+from holpy.reader.latex import Entry, Link, Notation, Statement, statement, term_latex, type_latex
 from holpy.syntax import printer
 from holpy.syntax.settings import global_setting
 
@@ -59,8 +59,9 @@ class Meaning:
     """What a constant or a type means.
 
     ``symbol`` is how it is written, with the variables of its definition, ``says`` what it means
-    in words that a person wrote, ``kind`` one of the phrases above, and ``lines`` the
-    definition: an equation, the rules of a recursion, or the constructors of a datatype.
+    in words that a person wrote, ``link`` a page on the same notion, ``kind`` one of the phrases
+    above, and ``lines`` the definition: an equation, the rules of a recursion, or the constructors
+    of a datatype.
     ``note`` says what a reader could get wrong, and ``by`` which theorems show that.
     """
 
@@ -74,6 +75,7 @@ class Meaning:
     note: str = ""
     by: tuple[str, ...] = ()
     says: str = ""
+    link: Link | None = None
 
 
 def _source(item: Any) -> str:
@@ -172,11 +174,12 @@ class Reader:
         symbol = self._symbol(item, name, entry)
         note, by, says = (entry.note, entry.by, entry.says) if entry is not None else \
             ("", (), self.notation.says.get(name, ""))
+        link = self.notation.links.get(resolved) or self.notation.links.get(name)
         # in the glossary before its lines are read: a definition can come back to it
-        self.glossary[key] = Meaning(key, resolved, where, symbol, "", (), (), note, by, says)
+        self.glossary[key] = Meaning(key, resolved, where, symbol, "", (), (), note, by, says, link)
         kind, lines = self._definition(item, name)
         self.glossary[key] = Meaning(key, resolved, where, symbol, kind, tuple(lines),
-                                     self._uses(lines, key), note, by, says)
+                                     self._uses(lines, key), note, by, says, link)
         return key
 
     def _symbol(self, item: Any, name: str, entry: Entry | None) -> str:
@@ -203,7 +206,8 @@ class Reader:
             "unspecified for a value that does not satisfy this" % (
                 self.notation.name(item.rep_name), self.notation.name(item.abs_name)))
         self.glossary[key] = Meaning(key, "type " + name, where, symbol, kind, tuple(lines),
-                                     self._uses(lines, key), note)
+                                     self._uses(lines, key), note,
+                                     link=self.notation.links.get("type " + name))
         return key
 
     def _definition(self, item: Any, name: str) -> tuple[str, list[Statement]]:

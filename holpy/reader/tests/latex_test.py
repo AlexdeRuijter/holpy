@@ -8,9 +8,10 @@ from collections import defaultdict
 from dataclasses import replace
 
 from holpy._paths import library_dir
-from holpy.kernel.term import Term
+from holpy.kernel.term import Eq, Term, Var
+from holpy.kernel.type import TVar
 from holpy.logic import basic, context
-from holpy.reader.latex import Entry, Notation, Statement, statement, term_latex
+from holpy.reader.latex import Entry, Notation, Statement, statement, term_latex, type_latex
 from holpy.reader.tests.changes import changes, normal, visible
 from holpy.syntax import parser
 
@@ -61,6 +62,24 @@ class LatexTest(unittest.TestCase):
             "Suc n": "n + 1",
             "!k. k < n": r"\forall k : \mathbb{N}.\; k < n",
         })
+
+    def test_types(self) -> None:
+        context.set_context("pair")
+        for text, tex in {
+                "'X => 'X => bool": r"X \times X \to \mathrm{Prop}",
+                "('X, 'X) prod => bool": r"(X \times X) \to \mathrm{Prop}",
+                "nat => 'X => nat": r"\mathbb{N} \times X \to \mathbb{N}",
+                "('X => nat) => nat": r"(X \to \mathbb{N}) \to \mathbb{N}",
+                "('X => nat) => ('X => nat)": r"(X \to \mathbb{N}) \to (X \to \mathbb{N})",
+                "('X => nat) => ('X => nat) => bool":
+                    r"(X \to \mathbb{N}) \times (X \to \mathbb{N}) \to \mathrm{Prop}"}.items():
+            with self.subTest(text):
+                T = parser.parse_type(text)
+                self.assertEqual(type_latex(T, Notation.load(), letters=frozenset("X")), tex)
+        # a variable of the same name keeps the letter
+        x = Var("X", TVar("X"))
+        self.assertEqual(statement(Eq(x, x), Notation.load()).variables,
+                         ((("X",), r"\tau_{\mathrm{X}}"),))
 
     def test_parentheses(self) -> None:
         self.check("real", {"x": "real", "y": "real", "z": "real", "p": "bool", "q": "bool"}, {

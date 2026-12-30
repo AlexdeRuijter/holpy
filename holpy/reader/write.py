@@ -24,16 +24,25 @@ class Entry:
     label: str = ""
 
 
-def after(meanings: dict[str, Meaning], keys: Iterable[str]) -> list[Meaning]:
-    """``keys`` and all that their definitions use, each once."""
-    seen = dict.fromkeys(keys)
-    todo = list(seen)
-    for key in todo:  # grows while we read it
-        for used in meanings[key].uses:
-            if used not in seen:
-                seen[used] = None
-                todo.append(used)
-    return [meanings[key] for key in seen]
+def after(meanings: dict[str, Meaning], keys: Iterable[str]) -> dict[Meaning, int]:
+    """``keys`` and all that their definitions use, each after the ones that it is built from.
+
+    The number is the step at which a reader can take it: 1 for a definition that uses no other
+    one here, else one more than the highest step of those that it uses.
+    """
+    steps: dict[str, int] = {}
+
+    def visit(key: str, path: frozenset[str]) -> int:
+        if key not in steps:
+            path |= {key}  # two definitions can use each other, through a type
+            step = 1 + max((visit(u, path) for u in meanings[key].uses if u not in path),
+                           default=0)
+            steps[key] = step
+        return steps[key]
+
+    for key in keys:
+        visit(key, frozenset())
+    return {meanings[key]: steps[key] for key in sorted(steps, key=steps.__getitem__)}
 
 
 def let(st: Statement) -> str:
@@ -85,10 +94,13 @@ def markdown(entries: Sequence[Entry], reader: Reader, title: str) -> str:
     used = after(reader.glossary, dict.fromkeys(
         k for e in entries for s in e.theorems for k in s.uses))
     if used:
-        out += ["## What the names and symbols mean", ""]
+        out += ["## What the names and symbols mean, from simple to complex", ""]
     for meaning in used:
         out += [f"### `{meaning.key}`", "", f"{m(meaning.symbol)}, "
                 + (f"{_math(meaning.says)}, " if meaning.says else "") + meaning.kind, ""]
+        if meaning.link:
+            out += [f"See [{meaning.link.title}](<{meaning.link.url}>), "
+                    f"{_math(meaning.link.words)}.", ""]
         for st in meaning.lines:
             out += lines(st)
         if meaning.note:
@@ -120,7 +132,7 @@ def latex(entries: Sequence[Entry], reader: Reader, title: str) -> str:
         return out + [""]
 
     out = [r"\documentclass{article}", r"\usepackage{amsmath,amssymb}",
-           r"\usepackage[margin=25mm]{geometry}", r"\setlength{\parindent}{0pt}",
+           r"\usepackage[margin=25mm]{geometry}", r"\usepackage{hyperref}", r"\setlength{\parindent}{0pt}",
            r"\sloppy\emergencystretch=5em", rf"\title{{{text(title)}}}", r"\date{}",
            r"\begin{document}", r"\maketitle", ""]
     for entry in entries:
@@ -140,11 +152,14 @@ def latex(entries: Sequence[Entry], reader: Reader, title: str) -> str:
     used = after(reader.glossary, dict.fromkeys(
         k for e in entries for s in e.theorems for k in s.uses))
     if used:
-        out += [r"\section*{What the names and symbols mean}", ""]
+        out += [r"\section*{What the names and symbols mean, from simple to complex}", ""]
     for meaning in used:
         out += [rf"\subsection*{{\texttt{{{escape(meaning.key)}}}}}",
                 f"${meaning.symbol}$, "
                 + (f"{meaning.says}, " if meaning.says else "") + meaning.kind, ""]
+        if meaning.link:
+            url = re.sub(r"([%#])", r"\\\1", meaning.link.url)
+            out += [rf"See \href{{{url}}}{{{text(meaning.link.title)}}}, {meaning.link.words}.", ""]
         for st in meaning.lines:
             out += lines(st)
         if meaning.note:
@@ -165,8 +180,10 @@ def data(entries: Sequence[Entry], reader: Reader) -> dict:
             {"key": s.key, "source": s.source, "proof": s.proof, "hol": s.hol,
              "uses": list(s.uses), **st(s.statement)} for s in e.theorems]} for e in entries],
         "meanings": {m.key: {"symbol": m.symbol, "kind": m.kind, "says": m.says, "note": m.note,
-                             "by": list(m.by), "uses": list(m.uses),
-                             "lines": [st(line) for line in m.lines]} for m in used}}
+                             "by": list(m.by), "link": m.link and
+                             {"title": m.link.title, "url": m.link.url, "words": m.link.words},
+                             "uses": list(m.uses), "step": step,
+                             "lines": [st(line) for line in m.lines]} for m, step in used.items()}}
 
 
 def page(entries: Sequence[Entry], reader: Reader, title: str, about: str = "") -> str:

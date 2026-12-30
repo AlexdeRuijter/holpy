@@ -15,6 +15,7 @@ header,main{max-width:1160px;margin:auto;padding:0 max(16px,4vw)}
 header{padding-top:28px}h1{font-size:32px;line-height:1.1;margin:0 0 8px}header p{max-width:70ch;margin:6px 0;color:var(--soft)}
 .bar{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0}
 .bar input[type=search]{flex:1 1 200px;height:44px;padding:0 12px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px}
+.tabs{display:flex}.tabs button{height:44px;padding:0 14px;font:inherit;color:inherit;background:none;border:1px solid var(--line);cursor:pointer}.tabs button:first-child{border-radius:6px 0 0 6px}.tabs button:last-child{border-radius:0 6px 6px 0;border-left:0}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#defs h2{padding-top:26px;margin:0}#defs .def{background:none;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;margin:0}#defs .def .def{background:var(--field);border:0;border-radius:6px;padding:10px 14px;margin:8px 0}.link{font:inherit;font-size:14px;color:var(--link);background:none;border:0;padding:0;min-height:32px;text-align:left;cursor:pointer;text-decoration:underline}
 .bar label{display:flex;gap:6px;align-items:center;min-height:44px}.bar select{height:44px;font:inherit;max-width:100%;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px}
 article{border-bottom:1px solid var(--line);padding:24px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 36px}
 article.plain{grid-template-columns:minmax(0,1fr)}
@@ -29,17 +30,19 @@ section{margin-bottom:22px}h3{font:600 14px/1.4 ui-monospace,monospace;margin:0 
 .def{background:var(--field);border-radius:6px;padding:10px 14px;margin:8px 0}.def .def{background:var(--bg)}
 .mind{color:var(--mark)}details summary{cursor:pointer;min-height:32px;font-size:14px;color:var(--soft)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:4px 0}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}[hidden]{display:none!important}
+a{color:var(--link)}
 </style>
 </head>
 <body>
 <header>
 <h1>@@TITLE@@</h1>
 <p>@@ABOUT@@</p>
-<p>The formulas are made from the statements that the kernel checks. Under a statement is what its words and symbols mean. The words are a summary that nothing checks: press one to see the exact definition. Orange marks a name without a definition, and what is easy to misread.</p>
+<p>The formulas are made from the statements that the kernel checks. Under a statement is what its words and symbols mean. The words are a summary that nothing checks: press one to see the exact definition. Definitions has all of them from simple to complex, each after the ones that it is built from. The results are in the same order: those that need the fewest definitions first. Orange marks a name without a definition, and what is easy to misread.</p>
 </header>
 <main>
-<div class="bar"><input type="search" id="find" placeholder="Search names, titles and text" aria-label="Search"><select id="label" aria-label="Kind"></select><label><input type="checkbox" id="unread"> Only unread</label><span id="count" class="soft" role="status"></span></div>
+<div class="bar"><div class="tabs"><button type="button" id="tab-results" aria-pressed="true">Results</button><button type="button" id="tab-defs" aria-pressed="false">Definitions</button></div><input type="search" id="find" placeholder="Search names, titles and text" aria-label="Search"><select id="label" aria-label="Kind"></select><label><input type="checkbox" id="unread"> Only unread</label><span id="count" class="soft" role="status"></span></div>
 <div id="list"></div>
+<div id="defs" hidden></div>
 </main>
 <script type="application/json" id="data">@@DATA@@</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -77,7 +80,7 @@ function statement(s) {
 }
 function uses(keys) {
   const row = el('div', 'uses'), box = el('div'), open = {};
-  for (const k of [...keys.filter(k => D.meanings[k].says), ...keys.filter(k => !D.meanings[k].says)]) {
+  for (const k of keys.slice().sort((a, b) => D.meanings[a].step - D.meanings[b].step)) {
     const m = D.meanings[k], b = el('button', m.kind.startsWith('not defined') ? 'open' : '', line(m.symbol), m.says ? el('span', 'says', ...words(m.says)) : '');
     if (m.says) b.classList.add('row');
     b.type = 'button'; b.title = k; b.setAttribute('aria-expanded', 'false');
@@ -90,47 +93,101 @@ function uses(keys) {
   return keys.length ? el('div', '', row, box) : '';
 }
 function meaning(k) {
-  const m = D.meanings[k], out = el('div', 'def', el('h3', '', k), el('p', '', line(m.symbol), m.says ? ' \u2002' : '', ...words(m.says)), el('p', 'soft', m.kind));
-  out.append(...m.lines.map(statement));
+  const m = D.meanings[k], out = el('div', 'def', el('h3', '', k), el('p', '', line(m.symbol)), m.says ? el('p', '', ...words(m.says)) : '');
+  if (m.link) {
+    const a = el('a', '', m.link.title); a.href = m.link.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    out.append(el('p', '', 'See ', a, ', ', ...words(m.link.words)));
+  }
+  out.append(el('p', 'soft', m.kind), ...m.lines.map(statement));
   if (m.note) out.append(el('p', 'mind', ...words(m.note), m.by.length ? ' (' + m.by.join(', ') + ')' : ''));
   out.append(uses(m.uses));
   return out;
 }
-// What is marked as read is the theorems with all definitions behind them: after a change of one
-// of these the entry is unread again.
-const id = e => {
-  const keys = new Set(e.theorems.flatMap(t => t.uses)); for (const k of keys) D.meanings[k].uses.forEach(u => keys.add(u));
-  const all = JSON.stringify([e.theorems.map(t => [t.key, t.hol, t.proof]), [...keys].sort().map(k => [k, D.meanings[k].kind, D.meanings[k].lines])]);
+const hash = x => {
+  const all = JSON.stringify(x);
   let h = 5381n; for (let i = 0; i < all.length; i++) h = (h * 33n ^ BigInt(all.charCodeAt(i))) & 0xffffffffffffffn;
-  return (e.theorems[0]?.key || e.title) + '#' + h.toString(36);
+  return h.toString(36);
 };
+const step = k => D.meanings[k].step;
+// all definitions behind some names, simple ones first
+const behind = keys => {
+  const all = new Set(keys); for (const k of all) D.meanings[k].uses.forEach(u => all.add(u));
+  return [...all].sort((a, b) => step(a) - step(b));
+};
+// What is marked as read is one definition, or the theorems of a result with all definitions behind
+// them. After a change of any of these it is unread again.
+const defKey = {}; for (const k in D.meanings) { const m = D.meanings[k]; defKey[k] = 'def ' + k + '#' + hash([m.kind, m.lines]); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(read)); } catch {} };
+const watchers = []; // what to draw again when a mark changes
+function readButton(key) {
+  const b = el('button', 'read'); b.type = 'button';
+  const show = () => { b.setAttribute('aria-pressed', String(!!read[key])); b.textContent = read[key] ? 'Read' : 'Mark as read'; };
+  b.onclick = () => { if (read[key]) delete read[key]; else read[key] = 1; save(); show(); watchers.forEach(f => f()); count(); };
+  show(); return b;
+}
 const cards = D.entries.map(e => {
+  const all = behind(e.theorems.flatMap(t => t.uses));
+  const key = (e.theorems[0]?.key || e.title) + '#' + hash([e.theorems.map(t => [t.key, t.hol, t.proof]), [...all].sort().map(k => defKey[k])]);
   const art = el('article', e.title || e.text ? '' : 'plain'), about = el('div', 'about'), right = el('div');
   if (e.title) about.append(el('h2', '', e.title));
   if (e.label) about.append(el('p', 'soft', e.label));
   if (e.text) about.append(...e.text.split('\n').map(t => el('p', '', t)));
-  const key = id(e), b = el('button', 'read'); b.type = 'button';
-  const show = () => { b.setAttribute('aria-pressed', String(!!read[key])); b.textContent = read[key] ? 'Read' : 'Mark as read'; };
-  b.onclick = () => { if (read[key]) delete read[key]; else read[key] = 1; try { localStorage.setItem(KEY, JSON.stringify(read)); } catch {} show(); count(); };
-  show();
+  const link = el('button', 'link'); link.type = 'button'; link.onclick = () => definitions(all, e.title || e.theorems[0].key);
+  const known = () => { link.textContent = 'You have read ' + all.filter(k => read[defKey[k]]).length + ' of the ' + all.length + ' definitions behind this. Read them from simple to complex'; };
+  known(); watchers.push(known);
+  (e.title || e.text ? about : right).append(...(all.length ? [el('p', '', link)] : []), readButton(key)); art.append(...(e.title || e.text ? [about] : []), right);
   const draw = () => {
     for (const t of e.theorems) {
       const h = el('h3', '', t.key, ' ', el('span', '', t.source)), d = el('details', '', el('summary', '', 'As stored'), el('pre', '', t.hol));
       right.append(el('section', '', h, t.proof ? '' : el('p', 'mind', 'Stored without a proof.'), statement(t), uses(t.uses), d));
     }
   };
-  (e.title || e.text ? about : right).append(b); art.append(...(e.title || e.text ? [about] : []), right);
   const text = [e.title, e.text, ...e.theorems.flatMap(t => [t.key, t.source, t.hol])].join(' ').toLowerCase();
-  return {e, key, art, draw, text, drawn: false};
-});
-const seen = new IntersectionObserver(all => { for (const x of all) if (x.isIntersecting) { const c = cards.find(c => c.art === x.target); if (!c.drawn) { c.drawn = true; c.draw(); } seen.unobserve(x.target); } }, {rootMargin: '1500px'});
-$('list').append(...cards.map(c => c.art)); cards.forEach((c, i) => { if (i < 12) { c.drawn = true; c.draw(); } else { c.art.style.minHeight = '220px'; seen.observe(c.art); } });
+  return {e, key, art, draw, text, all, drawn: false};
+}).sort((a, b) => !a.e.theorems.length - !b.e.theorems.length || a.all.length - b.all.length);
+// draw a part of the page when it comes near the window
+const pending = new Map(), seen = new IntersectionObserver(all => { for (const x of all) if (x.isIntersecting) { pending.get(x.target)?.(); pending.delete(x.target); seen.unobserve(x.target); x.target.style.minHeight = ''; } }, {rootMargin: '1500px'});
+const later = (node, height, draw) => { node.style.minHeight = height; pending.set(node, draw); seen.observe(node); };
+$('list').append(...cards.map(c => c.art)); cards.forEach(c => later(c.art, '220px', c.draw));
+
+const used = {}; for (const c of cards) for (const k of c.all) used[k] = (used[k] || 0) + 1;
+let rows = [], only = null;
+function definitions(keys, title) {
+  only = title || null; $('defs').replaceChildren(); rows = [];
+  if (title) {
+    const all = el('button', 'link', 'Show all definitions'); all.type = 'button'; all.onclick = () => definitions();
+    $('defs').append(el('h2', '', 'Behind \u201c' + title + '\u201d'), all);
+  }
+  const order = (keys || Object.keys(D.meanings)).slice().sort((a, b) => step(a) - step(b) || (used[b] || 0) - (used[a] || 0));
+  let head = null;
+  for (const k of order) {
+    if (!head || head.step !== step(k)) {
+      head = el('h2', '', 'Step ' + step(k) + (step(k) === 1 ? ': built from no other definition here' : '')); head.step = step(k); $('defs').append(head);
+    }
+    const node = el('div'), m = D.meanings[k];
+    later(node, '150px', () => { const d = meaning(k); d.append(el('p', 'soft', 'Behind ' + used[k] + (used[k] === 1 ? ' result' : ' results')), readButton(defKey[k])); node.append(d); });
+    $('defs').append(node); rows.push({k, node, head, text: [k, m.symbol, m.says, m.note, m.link?.title].join(' ').toLowerCase()});
+  }
+  tab(true); scrollTo(0, 0);
+}
+function tab(defs) {
+  $('defs').hidden = !defs; $('list').hidden = defs; $('label').hidden = defs || !labels.length;
+  $('tab-defs').setAttribute('aria-pressed', String(defs)); $('tab-results').setAttribute('aria-pressed', String(!defs));
+  filter();
+}
+$('tab-results').onclick = () => tab(false); $('tab-defs').onclick = () => rows.length && !only ? tab(true) : definitions();
 const labels = [...new Set(D.entries.map(e => e.label).filter(Boolean))].sort();
 $('label').append(el('option', '', 'All kinds'), ...labels.map(l => el('option', '', l))); $('label').hidden = !labels.length;
-function count() { $('count').textContent = cards.filter(c => !c.art.hidden).length + ' shown, ' + cards.filter(c => read[c.key]).length + ' of ' + cards.length + ' read'; }
+function count() {
+  const defs = !$('defs').hidden, all = defs ? rows.map(r => [r.node, defKey[r.k]]) : cards.map(c => [c.art, c.key]);
+  $('count').textContent = all.filter(x => !x[0].hidden).length + ' shown, ' + all.filter(x => read[x[1]]).length + ' of ' + all.length + ' read';
+}
 function filter() {
-  const q = $('find').value.toLowerCase().trim(), l = $('label').selectedIndex ? $('label').value : '';
-  for (const c of cards) c.art.hidden = !(c.text.includes(q) && (!l || c.e.label === l) && (!$('unread').checked || !read[c.key]));
+  const q = $('find').value.toLowerCase().trim(), l = $('label').selectedIndex ? $('label').value : '', fresh = $('unread').checked;
+  for (const c of cards) c.art.hidden = !(c.text.includes(q) && (!l || c.e.label === l) && (!fresh || !read[c.key]));
+  const heads = new Map();
+  for (const r of rows) { r.node.hidden = !(r.text.includes(q) && (!fresh || !read[defKey[r.k]])); heads.set(r.head, heads.get(r.head) || !r.node.hidden); }
+  for (const [h, any] of heads) h.hidden = !any;
   count();
 }
 for (const i of ['find', 'label', 'unread']) $(i).addEventListener('input', filter);
