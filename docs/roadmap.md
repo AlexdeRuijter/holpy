@@ -204,7 +204,8 @@ about an hour. That is an estimate in a straight line from 40 connections, not a
 has in mind. That rests on the script that writes the statement. And `export` puts a copy of the checker in the folder. That is convenient for an archive of your own, but
 whoever sends a package could also have changed the checker in it.
 - *The receiver chooses what to trust.* The package is only data. The checker and the reader of the input come from a named release of holpy, not from the package. The
-  receiver gives their own input and says which axioms and imports they accept. The reader writes the statement again from that input, and the checker compares.
+  receiver gives their own input and says which axioms and imports they accept. The reader writes the statement again from that input, and the checker compares, including the definitions
+  that hold the numbers. The same printed conclusion is not enough: see the test in E5.
 - *Done when* the answer shows the exact statement and what it assumes, and tests show that two valid proofs do not count as a check of the intended result: one for a
   different network, and one that uses an import that the receiver does not accept.
 - *What is still trusted after that:* that checker, that reader and Python; the axioms and imports that the receiver accepted; that the definitions mean what their names
@@ -216,6 +217,11 @@ whoever sends a package could also have changed the checker in it.
 
 **E5. Try the whole route once, before the migration to sessions.** The train network of #295, with its speed as it is and a command that may still change: from the
 network to a package, and to a newcomer who checks it with tools that they obtained separately. What goes wrong there should shape the design, not wait for it.
+- *A first test.* Two networks with one event and two loops, one train on each, and times 3 and 1, or 3 and 2. The example of #295 accepts both, and prints
+  exactly the same for both: the numbers are in the definition of `this_time`, not in the conclusion. A receiver who gives the first network must see its proof accepted and
+  the other one refused. For this test the rows are compared in their order, as exact fractions.
+- *The tools for the receiver* are one file set of a named release: the checker and the reader of a timetable. Now only the source archive has the reader. The trial uses
+  exactly those files, with nothing but Python.
 - *Done when* the newcomer has checked the result for the intended network, a wrong package was refused, and what we learned is in the design of C1 and D1.
 - *Depends on* #295 and E3. C3 waits for this.
 
