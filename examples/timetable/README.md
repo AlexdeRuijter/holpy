@@ -44,6 +44,38 @@ it is set by this closed route:
 and the check ends with `ACCEPTED`. Now change a number in `certificate.json`, for instance the
 period to `"29"`, and check again. The answer is `REJECTED`, with the calculation that fails.
 
+## Give the result to somebody without holpy
+
+`check.py` can write the whole proof to a file, with every theorem that it uses:
+
+```bash
+python check.py network.json certificate.json --package proof.txt
+```
+
+The receiver needs Python 3.10 or later, a file with their **own** network, and one file with tools:
+
+```bash
+python -I timetable-receiver.pyz my-network.json proof.txt --accept hol_light
+```
+
+The tools have to come from a holpy release, not from the sender. (No release has them yet. Until then,
+make them from the source with `python make_receiver.py timetable-receiver.pyz`; the same sources give
+the same file.) What the sender gives is only data.
+
+A valid proof is not enough. Take one event with two loops, one train on each, and times 3 and 1, or 3
+and 2. Both networks have a valid proof, and `check.py` prints exactly the same for both, because the
+times are in the definition of `this_time`. So the receiver's tools make the statement and the tables again from
+`my-network.json`, and answer `VERIFIED` only if
+
+- the separate checker accepts every step;
+- the proof gives the tables, and every other word that the statement depends on, the same meaning as the receiver's side;
+- it takes nothing without proof except the axioms of holpy, which are printed, and imports that the receiver
+  accepts. Statements are compared, not their names. `--accept hol_light` accepts all that this
+  release takes from HOL Light; `--accept real_add_comm` accepts one;
+- its conclusion is the statement about the receiver's network.
+
+The connections must be in the same order in both files. The same network in another order is refused.
+
 ## Why the certificate is enough
 
 The certificate has two parts, and each is easy to check:
@@ -66,6 +98,9 @@ save and read it.
 
 You do not have to trust `solve.py` or the certificate.
 
+A receiver trusts less: not holpy, `check.py` or the sender, but Python, the tools (the checker, `network.py`,
+`receive.py` and the definitions in `reference.txt`), and the statements that the answer lists.
+
 ## Limits
 
 The check takes one to two seconds per connection (measured with 10, 20 and 40 connections), so
@@ -78,4 +113,7 @@ this version suits small networks. Numbers are exact: `28.5` is read as 57/2.
 | `solve.py` | finds the answer and the certificate, without holpy |
 | `theory.py` | the definitions and the general proof |
 | `check.py` | checks a certificate with holpy |
+| `receive.py` | checks a proof about your own network, without holpy |
+| `make_receiver.py` | packs that, the separate checker and the definitions into one file |
+| `receive_test.py` | tests, with valid proofs that must not count |
 | `timetable_test.py` | tests, with wrong certificates that must be rejected |
