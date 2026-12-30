@@ -79,6 +79,16 @@ def test_a_valid_proof_for_another_network_does_not_count(folder: Path) -> None:
         assert "NOT VERIFIED: it is about another network: this_time" in text
 
 
+def test_both_reports_name_the_same_imports(folder: Path) -> None:
+    """check.py asks holpy, and the receiver's tools ask the separate checker."""
+    for name in NETWORKS:
+        listed = {line.split()[0] for line in (folder / f"{name}.verdict").read_text().splitlines()
+                  if "[import:" in line}
+        code, text = run(folder, name, f"{name}.txt")
+        assert code == 1
+        assert listed == set(text.splitlines()[-1].partition("--accept: ")[2].split(", "))
+
+
 def test_the_receiver_accepts_each_import(folder: Path) -> None:
     code, text = run(folder, "one", "one.txt")
     assert code == 1 and "19 imports that you did not accept" in text

@@ -19,10 +19,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
 from holpy.pyproof import PyProofError, compile_module
+from holpy.pyproof.module import CompiledModule, Verdict
 
 from network import Network, natural, number, read_json, read_network
 
@@ -151,12 +153,28 @@ def check(network: Network, certificate: dict, keep: str | None = None,
         item = compiled[THEOREM]
         if item.status != "proved":
             raise PyProofError(item.error or "\n".join(gap.message for gap in item.result.gaps))
-        verdict = compiled.check_item(item)
+        verdict = whole_verdict(compiled)
         if package:
             compiled.save(scratch)
             write_package(Path(scratch), Path(package))
         with compiled.active():
             return f"{item.result.prop}\n{verdict.describe()}"
+
+
+def whole_verdict(compiled: CompiledModule) -> Verdict:
+    """The verdict on the theorem, with what the general theorems of theory.py rest on.
+
+    ``check`` gives each theorem of a module a verdict of its own, which leaves out what it takes
+    from the others.  The proof file imports no theorem that it does not need, so all count."""
+    verdicts = compiled.check()
+    own = verdicts.pop(THEOREM)
+    rests = {d.name: d for d in own.inherited}
+    for name, verdict in verdicts.items():
+        for d in verdict.inherited:
+            rests.setdefault(d.name, replace(d, via=name))
+    return replace(own, inherited=tuple(rests.values()),
+                   oracles=tuple(sorted({o for v in (own, *verdicts.values()) for o in v.oracles})),
+                   macros=tuple(sorted({m for v in (own, *verdicts.values()) for m in v.macros})))
 
 
 def write_package(scratch: Path, package: Path) -> None:
