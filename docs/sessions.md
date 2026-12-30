@@ -49,7 +49,7 @@ name, statement and session. There are three rules.
 
 1. **A theorem enters a session only with a proof, or as a stated assumption.** The public interface has `add`, which checks the proof, and `assume`, which shows up in
    `rests_on`. It takes no bare `Thm`.
-2. **A theorem of one session is refused in another**, with a message that names both. The exception is a theorem that both read from the same library file.
+2. **A theorem of one session is refused in another**, with a message that names both. The exception is a theorem that both read from the same library file, when every theory below that file is the same in both as well. The file alone is not enough: a theory that imports `vectors` and proves `is_nspace real_line` from `is_nspace_real_line` can be the same file over holpy 0.5.1 and over a later version, while `is_norm` below it means something else. Then the theorem is refused, and checking its proof again in the other session is allowed. C5 tests this case.
 3. **A proof may be tried anywhere, because it is checked again there.** The checker looks up each cited theorem by name and compares its statement. So a proof carries
    over exactly when all that it cites also holds there.
 
