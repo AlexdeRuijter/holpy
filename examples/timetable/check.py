@@ -1,12 +1,13 @@
 """Check a certificate with holpy: does the network really have this smallest period?
 
-    python check.py network.json certificate.json [--keep proof.py]
+    python check.py network.json certificate.json [--keep proof.py] [--package proof.txt]
 
 The network and the certificate become a proof file: definitions for the numbers, and a proof
 in which ``certificate_is_enough`` (theory.py) leaves only arithmetic.  The kernel checks every
 step.  A wrong certificate gives an error, never a wrong answer, so it does not matter which
 program made it.  ``--keep`` saves the proof file, to read or to check again with
-``python -m holpy.pyproof check``.
+``python -m holpy.pyproof check``.  ``--package`` writes every step of the proof, for somebody
+who does not have holpy; see receive.py.
 """
 
 from __future__ import annotations
@@ -14,6 +15,8 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 from fractions import Fraction
@@ -32,7 +35,7 @@ from __future__ import annotations
 from holpy.pyproof import L, by, compute, definition, show, theorem
 from holpy.pyproof.library import nat, real
 
-from theory import certificate_is_enough, smallest_period, timetable, total  # noqa: F401
+from theory import along_a_route, certificate_is_enough, smallest_period, timetable, total  # noqa: F401
 '''
 
 PROOF = '''
@@ -131,8 +134,11 @@ def proof_file(network: Network, certificate: dict) -> str:
     ])
 
 
-def check(network: Network, certificate: dict, keep: str | None = None) -> str:
-    """The kernel's verdict on the certificate; an exception if it is not a proof."""
+def check(network: Network, certificate: dict, keep: str | None = None,
+          package: str | None = None) -> str:
+    """The kernel's verdict on the certificate; an exception if it is not a proof.
+
+    ``package`` is a file to write the proof to, with everything that it uses."""
     text = proof_file(network, certificate)
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(keep) if keep else Path(scratch) / "timetable_proof.py"
@@ -146,8 +152,23 @@ def check(network: Network, certificate: dict, keep: str | None = None) -> str:
         if item.status != "proved":
             raise PyProofError(item.error or "\n".join(gap.message for gap in item.result.gaps))
         verdict = compiled.check_item(item)
+        if package:
+            compiled.save(scratch)
+            write_package(Path(scratch), Path(package))
         with compiled.active():
             return f"{item.result.prop}\n{verdict.describe()}"
+
+
+def write_package(scratch: Path, package: Path) -> None:
+    """Export the proof that is stored in ``scratch``.  A new process does it, since this one may
+    have loaded the theory of another network under the same name."""
+    done = subprocess.run(
+        [sys.executable, "-m", "holpy.replay", "export", f"timetable_proof.{THEOREM}",
+         "--path", str(scratch), "-o", str(scratch / "export")],
+        capture_output=True, text=True, check=False)
+    if done.returncode:
+        raise PyProofError(f"the proof cannot be exported: {done.stderr or done.stdout}")
+    shutil.copyfile(scratch / "export" / "proof.txt", package)
 
 
 def main() -> int:
@@ -155,9 +176,12 @@ def main() -> int:
     parser.add_argument("network")
     parser.add_argument("certificate")
     parser.add_argument("--keep", metavar="FILE", help="save the proof file")
+    parser.add_argument("--package", metavar="FILE",
+                        help="write the proof for a receiver without holpy")
     args = parser.parse_args()
     try:
-        print(check(read_network(args.network), read_json(args.certificate), args.keep))
+        print(check(read_network(args.network), read_json(args.certificate), args.keep,
+                    args.package))
     except (PyProofError, ValueError, KeyError, TypeError) as problem:
         print(f"REJECTED: {type(problem).__name__}: {problem}")
         return 1

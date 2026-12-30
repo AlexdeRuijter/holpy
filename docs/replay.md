@@ -27,6 +27,11 @@ python checker.py proof.txt                # 1.4 seconds
 python checker.py proof.txt --statements   # also print what was taken without proof
 ```
 
+If somebody else sends you such a folder, use a `checker.py` from a holpy release, not the copy in the folder. And
+an accepted file shows that *some* statement is proved, with the definitions that the file brings. Whether
+it is the one you mean is a second question. [`examples/timetable`](../examples/timetable/README.md) has tools that
+answer it for one kind of problem: they make the statement again from the receiver's own input.
+
 The checker prints the theorem, the names of the axioms, imports and oracle answers that it rests on, and
 how many rules of definitions it uses.
 
