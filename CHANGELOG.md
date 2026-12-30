@@ -8,6 +8,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Statistical experiments** (library, new theory `experiments`, 40 theorems). Observation
+  channels, total variation, tests, risk, minimax bounds and sequential experiments. Total
+  variation shrinks under every channel (`tv_channel`), Le Cam's two-point bounds
+  (`le_cam_test`, `le_cam_sharp`, `le_cam_minimax`), seeing only a function of the observation
+  cannot lower a minimax bound (`minimax_image`), and each of n adaptively chosen rounds adds at
+  most the total variation of one round (`adaptive_gap`, `adaptive_rounds`), with examples.
 - **Complete and Polish spaces** (library, `polish_spaces`, 123 theorems). Subspaces, products and
   countable products of metric spaces; completeness, with Banach's fixed point theorem
   (`contraction_fixpoint`) and Baire's theorem (`baire_category`); compact, sequentially compact and

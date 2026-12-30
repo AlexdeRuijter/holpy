@@ -1406,6 +1406,305 @@ def adaptive_one(Q: "'q ⇒ 'b set ⇒ real", N: Set[Set[b]], phi: "'s ⇒ real"
     return L.expect_same(h1, z0, L.eq_refl(x=adaptive_value(N, Q, xi, upd, phi, 1, s)))
 
 
+# ---------------------------------------------------------------- examples
+
+@theorem(theory='experiments')
+def experiments_trivial_sigma(G: Set[Set[a]]):
+    "The empty set and the whole space form a sigma algebra."
+    q = given(all((A in G) == ((A == Set[a]()) | (A == Set[a].univ)) for A in sets))
+    show(sigma_algebra(G))
+    e1: (Set[a].univ in G) == ((Set[a].univ == Set[a]()) | (Set[a].univ == Set[a].univ)) = q
+    u: Set[a].univ in G = by(auto, e1)
+    for A in sets:
+        if A in G:
+            ag: A in G
+            eq: (A in G) == ((A == Set[a]()) | (A == Set[a].univ)) = q
+            or_: (A == Set[a]()) | (A == Set[a].univ) = by(eq, ag)
+            D = diff(Set[a].univ, A)
+            ed: (D in G) == ((D == Set[a]()) | (D == Set[a].univ)) = q
+            if A == Set[a]():
+                z: A == Set[a]()
+                for w in a:
+                    m1: (w in diff(Set[a].univ, A)) == ((w in Set[a].univ) and ~(w in A)) = L.member_diff
+                    m2: w in Set[a].univ = L.member_univ
+                    m3: ~(w in Set[a]()) = L.member_empty
+                    k: (w in diff(Set[a].univ, A)) == (w in Set[a].univ) = by(auto, m1, m2, m3, z)
+                s1: diff(Set[a].univ, A) == Set[a].univ = L.set_equal_iff(k)
+                x1: diff(Set[a].univ, A) in G = by(auto, ed, s1)
+            else:
+                nz: ~(A == Set[a]())
+                w1: A == Set[a].univ = by(taut, or_, nz)
+                for w in a:
+                    n1: (w in diff(Set[a].univ, A)) == ((w in Set[a].univ) and ~(w in A)) = L.member_diff
+                    n2: w in Set[a].univ = L.member_univ
+                    n3: ~(w in Set[a]()) = L.member_empty
+                    k2: (w in diff(Set[a].univ, A)) == (w in Set[a]()) = by(auto, n1, n2, n3, w1)
+                s2: diff(Set[a].univ, A) == Set[a]() = L.set_equal_iff(k2)
+                x2: diff(Set[a].univ, A) in G = by(auto, ed, s2)
+            x: diff(Set[a].univ, A) in G = by(auto, x1, x2)
+        n: implies(A in G, diff(Set[a].univ, A) in G) = x
+    for S in setseqs:
+        if all(S(n) in G for n in nat):
+            an: all(S(n) in G for n in nat)
+            U = {w for w in a if any(w in S(n) for n in nat)}
+            eu: (U in G) == ((U == Set[a]()) | (U == Set[a].univ)) = q
+            for n in nat:
+                sg_: S(n) in G = an
+                en: (S(n) in G) == ((S(n) == Set[a]()) | (S(n) == Set[a].univ)) = q
+                or2: (S(n) == Set[a]()) | (S(n) == Set[a].univ) = by(en, sg_)
+            if any(S(n) == Set[a].univ for n in nat):
+                ex: any(S(n) == Set[a].univ for n in nat)
+                k, hk = choose(ex)
+                for w in a:
+                    c1: (w in U) == any(w in S(n) for n in nat) = L.member_collect
+                    wu: w in Set[a].univ = L.member_univ
+                    wk: w in S(k) = by(auto, hk, wu)
+                    got: any(w in S(n) for n in nat) = by(wk, witness=k)
+                    i: (w in U) == (w in Set[a].univ) = by(auto, c1, got, wu)
+                su: U == Set[a].univ = L.set_equal_iff(i)
+                y1: U in G = by(auto, eu, su)
+            else:
+                none: ~any(S(n) == Set[a].univ for n in nat)
+                for n in nat:
+                    if S(n) == Set[a].univ:
+                        su_: S(n) == Set[a].univ
+                        ex2: any(S(n) == Set[a].univ for n in nat) = by(su_, witness=n)
+                        ff: False = by(taut, ex2, none)
+                    nu: ~(S(n) == Set[a].univ) = by(auto, ff)
+                    o_: (S(n) == Set[a]()) | (S(n) == Set[a].univ) = or2
+                    se_: S(n) == Set[a]() = by(taut, o_, nu)
+                for w in a:
+                    c1: (w in U) == any(w in S(n) for n in nat) = L.member_collect
+                    ne: ~(w in Set[a]()) = L.member_empty
+                    if any(w in S(n) for n in nat):
+                        ex3: any(w in S(n) for n in nat)
+                        k, hk = choose(ex3)
+                        sk: S(k) == Set[a]() = se_
+                        we: w in Set[a]() = by(sk, hk)
+                        ff2: False = by(taut, we, ne)
+                    no: ~any(w in S(n) for n in nat) = by(auto, ff2)
+                    i: (w in U) == (w in Set[a]()) = by(auto, c1, no, ne)
+                s0_: U == Set[a]() = L.set_equal_iff(i)
+                y2: U in G = by(auto, eu, s0_)
+            y: U in G = by(auto, y1, y2)
+        cu: implies(all(S(n) in G for n in nat), {w for w in a if any(w in S(n) for n in nat)} in G) = y
+    return by(L.sigma_algebra_def, u, n, cu)
+
+
+@theorem(theory='experiments')
+def experiments_example_point_masses(x: a, y: a, P: "'a set ⇒ real", Q: "'a set ⇒ real", G: Set[Set[a]]):
+    "Two point masses are told apart completely by all events, and not at all by the empty set and the whole space."
+    ne, p, q, tr = given(~(x == y), all(P(A) == (real(1) if x in A else real(0)) for A in sets),
+        all(Q(A) == (real(1) if y in A else real(0)) for A in sets),
+        all((A in G) == ((A == Set[a]()) | (A == Set[a].univ)) for A in sets))
+    show((total_variation(Set[Set[a]].univ, P, Q) == 1) & (total_variation(G, P, Q) == 0))
+    for A in sets:
+        d1: diff(Set[a].univ, A) in Set[Set[a]].univ = L.member_univ
+        d2: implies(A in Set[Set[a]].univ, diff(Set[a].univ, A) in Set[Set[a]].univ) = by(auto, d1)
+    for S in setseqs:
+        uu: {w for w in a if any(w in S(n) for n in nat)} in Set[Set[a]].univ = L.member_univ
+        cu: implies(all(S(n) in Set[Set[a]].univ for n in nat), {w for w in a if any(w in S(n) for n in nat)} in Set[Set[a]].univ) = by(auto, uu)
+    u0: Set[a].univ in Set[Set[a]].univ = L.member_univ
+    sa: sigma_algebra(Set[Set[a]].univ) = by(L.sigma_algebra_def, u0, d2, cu)
+    pa = L.experiments_point_mass(sa, p)
+    qa = L.experiments_point_mass(sa, q)
+    X = {z for z in a if z == x}
+    xa: X in Set[Set[a]].univ = L.member_univ
+    mx: (x in X) == (x == x) = L.member_collect
+    my: (y in X) == (y == x) = L.member_collect
+    xin: x in X = by(auto, mx)
+    yout: ~(y in X) = by(auto, my, ne)
+    px: P(X) == (real(1) if x in X else real(0)) = p
+    qx: Q(X) == (real(1) if y in X else real(0)) = q
+    v1: (real(1) if x in X else real(0)) == real(1) = L.if_P1(xin)
+    v2: (real(1) if y in X else real(0)) == real(0) = L.if_not_P1(yout)
+    d: P(X) - Q(X) == 1 = linarith(px, qx, v1, v2)
+    n0: 0 <= P(X) - Q(X) = linarith(d)
+    ab: abs(P(X) - Q(X)) == P(X) - Q(X) = L.real_abs_pos_eq(n0)
+    up = L.tv_upper(pa, qa, xa)
+    bb = L.tv_bounds(pa, qa)
+    big: total_variation(Set[Set[a]].univ, P, Q) == 1 = linarith(up, ab, d, L.conjD2(bb))
+    sg = L.experiments_trivial_sigma(tr)
+    pg = L.experiments_point_mass(sg, p)
+    qg = L.experiments_point_mass(sg, q)
+    for A in sets:
+        if A in G:
+            ag: A in G
+            eqa: (A in G) == ((A == Set[a]()) | (A == Set[a].univ)) = tr
+            or_: (A == Set[a]()) | (A == Set[a].univ) = by(eqa, ag)
+            pa_: P(A) == (real(1) if x in A else real(0)) = p
+            qa_: Q(A) == (real(1) if y in A else real(0)) = q
+            if A == Set[a]():
+                z: A == Set[a]()
+                nx: ~(x in Set[a]()) = L.member_empty
+                ny: ~(y in Set[a]()) = L.member_empty
+                xo: ~(x in A) = by(auto, z, nx)
+                yo: ~(y in A) = by(auto, z, ny)
+                a1: (real(1) if x in A else real(0)) == real(0) = L.if_not_P1(xo)
+                a2: (real(1) if y in A else real(0)) == real(0) = L.if_not_P1(yo)
+                s1: P(A) - Q(A) == 0 = linarith(pa_, qa_, a1, a2)
+            else:
+                nz: ~(A == Set[a]())
+                w1: A == Set[a].univ = by(taut, or_, nz)
+                ux: x in Set[a].univ = L.member_univ
+                uy: y in Set[a].univ = L.member_univ
+                xi_: x in A = by(auto, w1, ux)
+                yi: y in A = by(auto, w1, uy)
+                b1: (real(1) if x in A else real(0)) == real(1) = L.if_P1(xi_)
+                b2: (real(1) if y in A else real(0)) == real(1) = L.if_P1(yi)
+                s2: P(A) - Q(A) == 0 = linarith(pa_, qa_, b1, b2)
+            s: P(A) - Q(A) == 0 = by(auto, s1, s2)
+            l: -0 <= P(A) - Q(A) = linarith(s)
+            h: P(A) - Q(A) <= 0 = linarith(s)
+            r: abs(P(A) - Q(A)) <= 0 = by(L.real_abs_bounds, L.conjI(l, h))
+        bd: implies(A in G, abs(P(A) - Q(A)) <= 0) = r
+    le: total_variation(G, P, Q) <= 0 = L.tv_least(pg, qg, bd)
+    ge = L.tv_bounds(pg, qg)
+    small: total_variation(G, P, Q) == 0 = linarith(le, L.conjD1(ge))
+    return L.conjI(big, small)
+
+
+@theorem(theory='experiments')
+def experiments_example_ignoring_channel(M: Set[Set[a]], P: "'a set ⇒ real", Q: "'a set ⇒ real", N: Set[Set[b]], R: "'b set ⇒ real"):
+    "After a channel that ignores its input, no two laws can be told apart."
+    hp, hq, hr = given(prob_space(M, P), prob_space(M, Q), prob_space(N, R))
+    show(total_variation(N, channel_law(M, P, lambda x: R), channel_law(M, Q, lambda x: R)) == 0)
+    sm = L.prob_space_sigma(hp)
+    sn = L.prob_space_sigma(hr)
+    for x in a:
+        pk: prob_space(N, R) = hr
+    for B in tsets:
+        rvb: random_var(M, lambda x: R(B)) = L.rv_const(sm)
+        r: implies(B in N, random_var(M, lambda x: R(B))) = by(auto, rvb)
+    hc: is_channel(M, N, lambda x: R) = by(L.is_channel_def, sm, sn, pk, r)
+    ip = L.channel_law_prob(hp, hc)
+    iq = L.channel_law_prob(hq, hc)
+    for B in tsets:
+        if B in N:
+            bn: B in N
+            vp = L.channel_value(hp, hc, bn)
+            vq = L.channel_value(hq, hc, bn)
+            cp: has_expect(M, P, lambda x: R(B), R(B)) = L.expect_const(hp)
+            cq: has_expect(M, Q, lambda x: R(B), R(B)) = L.expect_const(hq)
+            e1: channel_law(M, P, lambda x: R, B) == R(B) = L.expect_unique(vp, cp)
+            e2: channel_law(M, Q, lambda x: R, B) == R(B) = L.expect_unique(vq, cq)
+            e: channel_law(M, P, lambda x: R, B) == channel_law(M, Q, lambda x: R, B) = by(e1, e2)
+        same: implies(B in N, channel_law(M, P, lambda x: R, B) == channel_law(M, Q, lambda x: R, B)) = e
+    z = L.tv_zero(ip, iq)
+    return by(z, same)
+
+
+@theorem(theory='experiments')
+def experiments_example_zero_loss(M: Set[Set[a]], T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", loss: "'t ⇒ 'd ⇒ real", t: "'t", d: "'a ⇒ 'd", c: real):
+    "With one parameter and a rule without loss, the minimax bound is zero."
+    one, hp, pos, zero, c0 = given(all((u in T) == (u == t) for u in tpts), prob_space(M, Pt(t)), all(0 <= loss(t, z) for z in dpts),
+        all(loss(t, d(x)) == 0 for x in a), 0 < c)
+    show(minimax_at_least(T, M, Pt, loss, 0) & ~minimax_at_least(T, M, Pt, loss, c))
+    et: (t in T) == (t == t) = one
+    tt: t in T = by(auto, et)
+    for e in rules:
+        for b_ in real:
+            if risk_bound(T, M, Pt, loss, e, b_):
+                rb: risk_bound(T, M, Pt, loss, e, b_)
+                al: all(implies(v in T, any(has_expect(M, Pt(v), lambda x: loss(v, e(x)), r) and r <= b_ for r in real)) for v in tpts) = L.risk_bound_def(rb)
+                ex: any(has_expect(M, Pt(t), lambda x: loss(t, e(x)), r) and r <= b_ for r in real) = by(al, tt)
+                r, hr = choose(ex)
+                h1: has_expect(M, Pt(t), lambda x: loss(t, e(x)), r) = L.conjD1(hr)
+                h2: r <= b_ = L.conjD2(hr)
+                for x in a:
+                    p0: 0 <= loss(t, e(x)) = pos
+                n0: 0 <= r = L.expect_nonneg(h1, p0)
+                fin: 0 <= b_ = linarith(n0, h2)
+            g: implies(risk_bound(T, M, Pt, loss, e, b_), 0 <= b_) = fin
+    low: minimax_at_least(T, M, Pt, loss, 0) = by(L.minimax_at_least_def, g)
+    cst: has_expect(M, Pt(t), lambda x: real(0), real(0)) = L.expect_const(hp)
+    for x in a:
+        z1: loss(t, d(x)) == 0 = zero
+        z2: real(0) == loss(t, d(x)) = by(z1)
+    z3: real(0) == 0 = L.eq_refl
+    h0: has_expect(M, Pt(t), lambda x: loss(t, d(x)), 0) = L.expect_same(cst, z2, z3)
+    z4: real(0) <= 0 = linarith
+    for v in tpts:
+        if v in T:
+            vt: v in T
+            ev: (v in T) == (v == t) = one
+            vv: v == t = by(ev, vt)
+            h0v: has_expect(M, Pt(v), lambda x: loss(v, d(x)), 0) = by(vv, h0)
+            k0: has_expect(M, Pt(v), lambda x: loss(v, d(x)), 0) and 0 <= real(0) = L.conjI(h0v, z4)
+            k1: any(has_expect(M, Pt(v), lambda x: loss(v, d(x)), r) and r <= real(0) for r in real) = by(k0, witness=0)
+        kk: implies(v in T, any(has_expect(M, Pt(v), lambda x: loss(v, d(x)), r) and r <= real(0) for r in real)) = k1
+    rb0: risk_bound(T, M, Pt, loss, d, 0) = by(L.risk_bound_def, kk)
+    if minimax_at_least(T, M, Pt, loss, c):
+        mc: minimax_at_least(T, M, Pt, loss, c)
+        al2: all(implies(risk_bound(T, M, Pt, loss, e, b_), c <= b_) for e in rules for b_ in real) = L.minimax_at_least_def(mc)
+        cl: c <= 0 = by(al2, rb0)
+        ff: False = linarith(cl, c0)
+    high: ~minimax_at_least(T, M, Pt, loss, c) = by(auto, ff)
+    return L.conjI(low, high)
+
+
+@theorem(theory='experiments')
+def experiments_example_not_measurable(G: Set[Set[a]], A: Set[a], T: "'t set", Pt: "'t ⇒ 'a set ⇒ real", loss: "'t ⇒ real ⇒ real", t: "'t", b: real):
+    "A rule that cannot be decided from the events at hand has no risk bound, although its loss is at most 1."
+    tr, ne, nu, lq, tt = given(all((B in G) == ((B == Set[a]()) | (B == Set[a].univ)) for B in sets), ~(A == Set[a]()), ~(A == Set[a].univ),
+        all(loss(t, r) == r for r in real), t in T)
+    show(~risk_bound(T, G, Pt, loss, lambda x: real(1) if x in A else real(0), b))
+    if risk_bound(T, G, Pt, loss, lambda x: real(1) if x in A else real(0), b):
+        rb: risk_bound(T, G, Pt, loss, lambda x: real(1) if x in A else real(0), b)
+        al: all(implies(v in T, any(has_expect(G, Pt(v), lambda x: loss(v, real(1) if x in A else real(0)), r) and r <= b for r in real)) for v in tpts) = L.risk_bound_def(rb)
+        ex: any(has_expect(G, Pt(t), lambda x: loss(t, real(1) if x in A else real(0)), r) and r <= b for r in real) = by(al, tt)
+        r, hr = choose(ex)
+        h1: has_expect(G, Pt(t), lambda x: loss(t, real(1) if x in A else real(0)), r) = L.conjD1(hr)
+        rv: random_var(G, lambda x: loss(t, real(1) if x in A else real(0))) = L.expect_rv(h1)
+        for x in a:
+            q: loss(t, real(1) if x in A else real(0)) == (real(1) if x in A else real(0)) = lq
+        rv2: random_var(G, lambda x: real(1) if x in A else real(0)) = L.rv_same(rv, q)
+        le: {w for w in a if (real(1) if w in A else real(0)) <= 0} in G = L.rv_le(rv2)
+        L0 = {w for w in a if (real(1) if w in A else real(0)) <= 0}
+        e0: (L0 in G) == ((L0 == Set[a]()) | (L0 == Set[a].univ)) = tr
+        or_: (L0 == Set[a]()) | (L0 == Set[a].univ) = by(e0, le)
+        for w in a:
+            m1: (w in L0) == ((real(1) if w in A else real(0)) <= 0) = L.member_collect
+            if w in A:
+                y: w in A
+                v1: (real(1) if w in A else real(0)) == real(1) = L.if_P1(y)
+                if w in L0:
+                    wl: w in L0
+                    c1: (real(1) if w in A else real(0)) <= 0 = by(m1, wl)
+                    f1: False = linarith(c1, v1)
+                k1: (w in L0) == ~(w in A) = by(auto, f1, y)
+            else:
+                y: ~(w in A)
+                v0: (real(1) if w in A else real(0)) == real(0) = L.if_not_P1(y)
+                c0: (real(1) if w in A else real(0)) <= 0 = linarith(v0)
+                wl2: w in L0 = by(m1, c0)
+                k2: (w in L0) == ~(w in A) = by(auto, wl2, y)
+            cm: (w in L0) == ~(w in A) = by(auto, k1, k2)
+        if L0 == Set[a]():
+            z: L0 == Set[a]()
+            for w in a:
+                em: ~(w in Set[a]()) = L.member_empty
+                uu: w in Set[a].univ = L.member_univ
+                c_: (w in L0) == ~(w in A) = cm
+                m_: (w in L0) == (w in Set[a]()) = by(z)
+                i: (w in A) == (w in Set[a].univ) = by(auto, c_, m_, em, uu)
+            au: A == Set[a].univ = L.set_equal_iff(i)
+            f2: False = by(taut, au, nu)
+        else:
+            nz: ~(L0 == Set[a]())
+            w1: L0 == Set[a].univ = by(taut, or_, nz)
+            for w in a:
+                em: ~(w in Set[a]()) = L.member_empty
+                uu: w in Set[a].univ = L.member_univ
+                c_: (w in L0) == ~(w in A) = cm
+                m_: (w in L0) == (w in Set[a].univ) = by(w1)
+                i2: (w in A) == (w in Set[a]()) = by(auto, c_, m_, uu, em)
+            ae: A == Set[a]() = L.set_equal_iff(i2)
+            f3: False = by(taut, ae, ne)
+        f: False = by(auto, f2, f3)
+    return by(auto, f)
+
+
 NEW = [
     ('adaptive_test',
      {'name': 'tv_upper', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'Q': "('a set ⇒ real)", 'A': "'a set"}, 'prop': 'prob_space M P ⟶ prob_space M Q ⟶ A ∈ M ⟶ abs (P A - Q A) ≤ total_variation M P Q'}),
@@ -1477,4 +1776,14 @@ NEW = [
      {'name': 'adaptive_rounds', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'R': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 'e': 'real', 'c': 'real', 's': "'s", 'n': 'nat', 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'adaptive_test N Q xi upd phi n ⟶ adaptive_test N R xi upd phi n ⟶ (∀s. total_variation N (Q (xi s)) (R (xi s)) ≤ e) ⟶ 1 - c ≤ adaptive_value N Q xi upd phi n s ⟶ adaptive_value N R xi upd phi n s ≤ c ⟶ 1 - 2 * c ≤ of_nat n * e'}),
     ('adaptive_rounds',
      {'name': 'adaptive_one', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 's': "'s", 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'prob_space N (Q (xi s)) ⟶ random_var N (λy. phi (upd s y)) ⟶ (∀s. 0 ≤ phi s ∧ phi s ≤ 1) ⟶ has_expect N (Q (xi s)) (λy. phi (upd s y)) (adaptive_value N Q xi upd phi 1 s)'}),
+    ('adaptive_one',
+     {'name': 'experiments_trivial_sigma', 'ty': 'thm', 'vars': {'G': "'a set set"}, 'prop': "(∀A. A ∈ G ⟷ A = (∅::'a set) ∨ A = (univ::'a set)) ⟶ sigma_algebra G"}),
+    ('experiments_trivial_sigma',
+     {'name': 'experiments_example_point_masses', 'ty': 'thm', 'vars': {'x': "'a", 'y': "'a", 'P': "'a set ⇒ real", 'Q': "'a set ⇒ real", 'G': "'a set set"}, 'prop': "¬(x = y) ⟶ (∀A. P A = (if x ∈ A then 1 else 0)) ⟶ (∀A. Q A = (if y ∈ A then 1 else 0)) ⟶ (∀A. A ∈ G ⟷ A = (∅::'a set) ∨ A = (univ::'a set)) ⟶ total_variation (univ::'a set set) P Q = 1 ∧ total_variation G P Q = 0"}),
+    ('experiments_example_point_masses',
+     {'name': 'experiments_example_ignoring_channel', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'Q': "'a set ⇒ real", 'N': "'b set set", 'R': "'b set ⇒ real"}, 'prop': 'prob_space M P ⟶ prob_space M Q ⟶ prob_space N R ⟶ total_variation N (channel_law M P (λx. R)) (channel_law M Q (λx. R)) = 0'}),
+    ('experiments_example_ignoring_channel',
+     {'name': 'experiments_example_zero_loss', 'ty': 'thm', 'vars': {'M': "'a set set", 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ 'd ⇒ real", 't': "'t", 'd': "'a ⇒ 'd", 'c': 'real'}, 'prop': '(∀u. u ∈ T ⟷ u = t) ⟶ prob_space M (Pt t) ⟶ (∀z. 0 ≤ loss t z) ⟶ (∀x. loss t (d x) = 0) ⟶ 0 < c ⟶ minimax_at_least T M Pt loss 0 ∧ ¬(minimax_at_least T M Pt loss c)'}),
+    ('experiments_example_zero_loss',
+     {'name': 'experiments_example_not_measurable', 'ty': 'thm', 'vars': {'G': "'a set set", 'A': "'a set", 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ real ⇒ real", 't': "'t", 'b': 'real'}, 'prop': "(∀B. B ∈ G ⟷ B = (∅::'a set) ∨ B = (univ::'a set)) ⟶ ¬(A = (∅::'a set)) ⟶ ¬(A = (univ::'a set)) ⟶ (∀r. loss t r = r) ⟶ t ∈ T ⟶ ¬(risk_bound T G Pt loss (λx. if x ∈ A then 1 else 0) b)"}),
 ]
