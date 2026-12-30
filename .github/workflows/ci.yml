@@ -51,7 +51,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: python -m pytest scripts/tests -q -p no:cacheprovider -rfE
+      - run: python -m pytest scripts/tests examples -q -p no:cacheprovider -rfE
 
   test-windows:
     runs-on: windows-latest

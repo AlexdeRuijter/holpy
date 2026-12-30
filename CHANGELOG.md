@@ -40,6 +40,8 @@ When upgrading from 0.5.0:
   proofs of the library are accepted, in 13 seconds once the files are written. CI repeats it. The
   checker also checks the form of every definition and makes its rules itself, so that a definition
   cannot add a contradiction, also through overloaded constants. See `docs/replay.md`.
+- `examples/timetable`: a first practical example. A plain Python solver finds the smallest period
+  of a train network, with a certificate, and holpy checks the certificate.
 - **`python -m holpy.trust` says what a theorem rests on**: axioms, imports from HOL Light and Lean
   with the state of their certificates, oracles, and anything without a proof. It replays the
   proofs and follows the citations, also those that a macro makes when it is expanded.

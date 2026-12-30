@@ -91,6 +91,13 @@ long module, `check <module> --only <theorem>` compiles that proof alone, and
 [`docs/tutorial/pyproof.ipynb`](https://github.com/AlexdeRuijter/holpy/blob/v0.5.1/docs/tutorial/pyproof.ipynb) walks through the
 language, and the docstring of `holpy.pyproof` holds its syntax table.
 
+## Checking the answer of another program
+
+[`examples/timetable`](https://github.com/AlexdeRuijter/holpy/tree/main/examples/timetable) is a
+small complete example. An ordinary solver computes the smallest period at which a train network
+can run, and also gives a certificate. holpy turns the certificate into a proof that the kernel
+checks, so the solver need not be trusted: a wrong answer is rejected, with the reason.
+
 ## Your own theories
 
 holpy searches for `<name>.json` theory files in this order:
