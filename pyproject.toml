@@ -1,6 +1,6 @@
 [project]
 name = "holpy"
-version = "0.5.0"
+version = "0.5.1"
 description = "Higher-order logic theorem prover and proof assistant in Python"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -66,6 +66,7 @@ exclude = [
 include = [
     "holpy",
     "docs",
+    "examples",
     "scripts",
     "README.md",
     "README_cn.md",

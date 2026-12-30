@@ -32,6 +32,9 @@ It prints the theorem and the statements that were taken without proof: axioms, 
 where there are any, imports from another prover and answers of an oracle. The second command
 prints what each of them says. `checker.py` describes the logic and the format at the top.
 
+Did somebody send you this folder? Then take `checker.py` from a holpy release instead of using this
+copy, and read the definitions too: they come from the sender.
+
 Made with holpy {version}.
 """
 

@@ -27,6 +27,11 @@ python checker.py proof.txt                # 1.4 seconds
 python checker.py proof.txt --statements   # also print what was taken without proof
 ```
 
+If somebody else sends you such a folder, use a `checker.py` from a holpy release, not the copy in the folder. And
+an accepted file shows that *some* statement is proved, with the definitions that the file brings. Whether
+it is the one you mean is a second question. [`examples/timetable`](../examples/timetable/README.md) has tools that
+answer it for one kind of problem: they make the statement again from the receiver's own input.
+
 The checker prints the theorem, the names of the axioms, imports and oracle answers that it rests on, and
 how many rules of definitions it uses.
 
@@ -38,10 +43,10 @@ python -m holpy.replay library mythy --path ~/my-theories --import my_macros
 ```
 
 writes one file per theory, with all it imports, and checks them in order. On 2026-12-29 the checker
-accepted all 4,720 stored proofs of the bundled library: 1.3 million steps in 13 seconds and 700 MB of
+accepted all 4,715 stored proofs of the bundled library: 1.3 million steps in 13 seconds and 700 MB of
 memory. Writing the files takes about 14 minutes of CPU time, since holpy has to expand every macro. They
-are 31 MB, 7 MB compressed. CI does this for every pull request. Taken without proof are the 21 axioms, 151
-imports and 146 oracle answers. The 408 rules of definitions are made by the checker itself.
+are 31 MB, 7 MB compressed. CI does this for every pull request. Taken without proof are the 21 axioms and
+151 imports; no proof has an oracle answer. The 408 rules of definitions are made by the checker itself.
 
 ## Definitions
 

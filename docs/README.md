@@ -6,6 +6,8 @@ Tutorials and long-form documentation for holpy.
 - [Reading statements](reader.md): stored statements in LaTeX, with the definitions behind them.
 - [Checking a theorem without holpy](replay.md): the separate checker, and one theorem as a folder of its own.
 - [Measurements](measurements.md): how checking grows, what a changed definition costs, which wrong statements are noticed.
+- [Roadmap to 1.0](roadmap.md): what is there, what is missing, and in which order.
+- [Sessions](sessions.md): the design that replaces the global state.
 - [Z3 in holpy](z3.md): how holpy calls Z3, why proof generation is not global, supported versions.
 
 ## Checking the library
