@@ -893,6 +893,7 @@ PYPROOF_THEORIES = [
     "l2_spaces",
     "measure_extension",
     "product_measures",
+    "experiments",
 ]
 
 
