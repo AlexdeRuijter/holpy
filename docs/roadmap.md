@@ -43,7 +43,7 @@ There is no date. 1.0 follows from these points.
 
 ## The timeline
 
-Each item is meant to become one issue.
+Each item is an issue. [#365](https://github.com/AlexdeRuijter/holpy/issues/365) lists them in this order and shows what is done.
 
 | Phase | What it gives | Depends on |
 |---|---|---|
@@ -264,6 +264,8 @@ plain layout and the search of the SciPy documentation.
 - *Depends on* the agreement of the author of the original HolPy. No release waits for this, also not 1.0.
 
 ## Not planned for 1.0
+
+What we want later has an issue with the label [later](https://github.com/AlexdeRuijter/holpy/issues?q=is%3Aissue%20label%3Alater).
 
 - **Construct the real numbers.** `real` is a declared type, and its laws are imports. If the reals were built from the rationals and
   their laws proved, we expect that about 3,400 of the 4,866 theorems (70%) would rest on definitions and axioms alone, against 1,150 (24%) now.
