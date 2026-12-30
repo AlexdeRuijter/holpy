@@ -21,6 +21,7 @@ register_domain('cpts')(lambda _c, _e: Domain(TVar('c')))
 register_domain('dpts')(lambda _c, _e: Domain(TVar('d')))
 register_domain('rules')(lambda _c, _e: Domain(TFun(TVar('a'), TVar('d'))))
 register_domain('brules')(lambda _c, _e: Domain(TFun(TVar('b'), TVar('d'))))
+register_domain('spts')(lambda _c, _e: Domain(TVar('s')))
 register_domain('tsets')(lambda _c, _e: Domain(TConst('set', TVar('b'))))
 register_domain('wpts')(lambda _c, _e: Domain(TVar('w')))
 register_domain('tsetseqs')(lambda _c, _e: Domain(TFun(NatType, TConst('set', TVar('b')))))
@@ -1182,6 +1183,229 @@ def minimax_image(M: Set[Set[a]], N: Set[Set[b]], f: Fn[a, b], c: real, T: "'t s
     return by(L.minimax_at_least_def, g)
 
 
+# ---------------------------------------------------------------- n adaptive rounds
+
+@theorem(theory='experiments')
+def experiments_bounded_expect(M: Set[Set[a]], P: "'a set ⇒ real", X: Fn[a, real]):
+    "A bounded random variable has its Lebesgue integral as expectation."
+    hp, rv, bd = given(prob_space(M, P), random_var(M, X), all((0 <= X(w)) & (X(w) <= 1) for w in a))
+    show(has_expect(M, P, X, lebesgue_integral(M, P, X)))
+    for w in a:
+        both: (0 <= X(w)) & (X(w) <= 1) = bd
+        lo: -1 <= X(w) = linarith(L.conjD1(both))
+        hi: X(w) <= 1 = L.conjD2(both)
+    ex: any(has_expect(M, P, X, r) for r in real) = L.expect_bounded(hp, rv, lo, hi)
+    r, hr = choose(ex)
+    hl: has_lebesgue_integral(M, P, X, r) = by(auto, L.has_expect_lebesgue, hr)
+    e: lebesgue_integral(M, P, X) == r = L.lebesgue_integral_eq(hl)
+    for w in a:
+        rf: X(w) == X(w) = L.eq_refl
+    q: r == lebesgue_integral(M, P, X) = linarith(e)
+    return L.expect_same(hr, rf, q)
+
+
+@theorem(theory='experiments')
+def experiments_adaptive_round(N: Set[Set[b]], Q: "'q ⇒ 'b set ⇒ real", phi: "'s ⇒ real", s: "'s", n: nat, k: nat, xi: "'s ⇒ 'q", upd: "'s ⇒ 'b ⇒ 's"):
+    "One more round is the expectation of the value of the remaining rounds."
+    hp, rv, bd = given(prob_space(N, Q(xi(s))), random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, k, upd(s, y))),
+        all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts))
+    show(has_expect(N, Q(xi(s)), lambda y: adaptive_value(N, Q, xi, upd, phi, k, upd(s, y)), adaptive_value(N, Q, xi, upd, phi, Suc(k), s)))
+
+    def V(y: b):
+        return adaptive_value(N, Q, xi, upd, phi, k, upd(s, y))
+
+    for y in bs:
+        both: (0 <= V(y)) & (V(y) <= 1) = bd
+        lo: -1 <= V(y) = linarith(L.conjD1(both))
+        hi: V(y) <= 1 = L.conjD2(both)
+    rv2: random_var(N, lambda y: V(y)) = rv
+    ex: any(has_expect(N, Q(xi(s)), lambda y: V(y), r) for r in real) = L.expect_bounded(hp, rv2, lo, hi)
+    r, hr = choose(ex)
+    hl: has_lebesgue_integral(N, Q(xi(s)), lambda y: V(y), r) = by(auto, L.has_expect_lebesgue, hr)
+    e: lebesgue_integral(N, Q(xi(s)), lambda y: V(y)) == r = L.lebesgue_integral_eq(hl)
+    st: adaptive_value(N, Q, xi, upd, phi, Suc(k), s) == lebesgue_integral(N, Q(xi(s)), lambda y: V(y)) = by(L.adaptive_value_def_2)
+    q: r == adaptive_value(N, Q, xi, upd, phi, Suc(k), s) = linarith(st, e)
+    for y in bs:
+        rf: V(y) == V(y) = L.eq_refl
+    return L.expect_same(hr, rf, q)
+
+
+@theorem(theory='experiments')
+def adaptive_bounds(Q: "'q ⇒ 'b set ⇒ real", N: Set[Set[b]], phi: "'s ⇒ real", s: "'s", n: nat, xi: "'s ⇒ 'q", upd: "'s ⇒ 'b ⇒ 's"):
+    "The probability of accepting after n rounds lies between 0 and 1."
+    ht = given(adaptive_test(N, Q, xi, upd, phi, n))
+    show((0 <= adaptive_value(N, Q, xi, upd, phi, n, s)) & (adaptive_value(N, Q, xi, upd, phi, n, s) <= 1))
+    t = L.adaptive_test_def(ht)
+    pb: all((0 <= phi(z)) & (phi(z) <= 1) for z in spts) = by(auto, t)
+    ps: all(prob_space(N, Q(xi(z))) for z in spts) = by(auto, t)
+    rvs: all(implies(k < n, random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)))) for k in nat for z in spts) = by(auto, t)
+
+    def H(k: nat):
+        return implies(k <= n, all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts))
+
+    for z in spts:
+        z0: adaptive_value(N, Q, xi, upd, phi, 0, z) == phi(z) = by(L.adaptive_value_def_1)
+        bp: (0 <= phi(z)) & (phi(z) <= 1) = pb
+        a1: 0 <= adaptive_value(N, Q, xi, upd, phi, 0, z) = linarith(z0, L.conjD1(bp))
+        a2: adaptive_value(N, Q, xi, upd, phi, 0, z) <= 1 = linarith(z0, L.conjD2(bp))
+        b0: (0 <= adaptive_value(N, Q, xi, upd, phi, 0, z)) & (adaptive_value(N, Q, xi, upd, phi, 0, z) <= 1) = L.conjI(a1, a2)
+    for k in nat:
+        if implies(k <= n, all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts)):
+            ih: implies(k <= n, all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts))
+            if Suc(k) <= n:
+                sk: Suc(k) <= n
+                lt: k < n = by(arith, sk)
+                le: k <= n = by(arith, sk)
+                prev: all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts) = by(ih, le)
+                for z in spts:
+                    pz: prob_space(N, Q(xi(z))) = ps
+                    rvz: random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, k, upd(z, y))) = by(rvs, lt)
+                    h = L.experiments_adaptive_round(pz, rvz, prev)
+                    for y in bs:
+                        both: (0 <= adaptive_value(N, Q, xi, upd, phi, k, upd(z, y))) & (adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)) <= 1) = prev
+                        c0: 0 <= adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)) = L.conjD1(both)
+                        c1: adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)) <= real(1) = L.conjD2(both)
+                    lo: 0 <= adaptive_value(N, Q, xi, upd, phi, Suc(k), z) = L.expect_nonneg(h, c0)
+                    cst: has_expect(N, Q(xi(z)), lambda y: real(1), real(1)) = L.expect_const(pz)
+                    hi: adaptive_value(N, Q, xi, upd, phi, Suc(k), z) <= 1 = L.expect_mono(h, cst, c1)
+                    res: (0 <= adaptive_value(N, Q, xi, upd, phi, Suc(k), z)) & (adaptive_value(N, Q, xi, upd, phi, Suc(k), z) <= 1) = L.conjI(lo, hi)
+            nx: implies(Suc(k) <= n, all((0 <= adaptive_value(N, Q, xi, upd, phi, Suc(k), z)) & (adaptive_value(N, Q, xi, upd, phi, Suc(k), z) <= 1) for z in spts)) = by(auto, res)
+        step: implies(H(k), H(Suc(k))) = nx
+    base: H(0) = by(auto, b0)
+    nn: n <= n = linarith
+    all_: all((0 <= adaptive_value(N, Q, xi, upd, phi, n, z)) & (adaptive_value(N, Q, xi, upd, phi, n, z) <= 1) for z in spts) = L.nat_induct(base, step, nn, n=n, P=lambda k: implies(k <= n, all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts)))
+    return all_
+
+
+@theorem(theory='experiments')
+def experiments_adaptive_levels(Q: "'q ⇒ 'b set ⇒ real", N: Set[Set[b]], phi: "'s ⇒ real", n: nat, k: nat, xi: "'s ⇒ 'q", upd: "'s ⇒ 'b ⇒ 's"):
+    "The values of fewer rounds than n also lie between 0 and 1."
+    ht, le = given(adaptive_test(N, Q, xi, upd, phi, n), k <= n)
+    show(all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts))
+    t = L.adaptive_test_def(ht)
+    pb: all((0 <= phi(z)) & (phi(z) <= 1) for z in spts) = by(auto, t)
+    ps: all(prob_space(N, Q(xi(z))) for z in spts) = by(auto, t)
+    rvs: all(implies(j < n, random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, j, upd(z, y)))) for j in nat for z in spts) = by(auto, t)
+    rvk: all(implies(j < k, random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, j, upd(z, y)))) for j in nat for z in spts) = by(auto, rvs, le)
+    tk: adaptive_test(N, Q, xi, upd, phi, k) = by(L.adaptive_test_def, L.conjI(pb, L.conjI(ps, rvk)))
+    for z in spts:
+        r = L.adaptive_bounds(tk, s=z)
+        x: (0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) = r
+    return x
+
+
+@theorem(theory='experiments')
+def adaptive_gap(Q: "'q ⇒ 'b set ⇒ real", R: "'q ⇒ 'b set ⇒ real", N: Set[Set[b]], phi: "'s ⇒ real", e: real, s: "'s", n: nat, xi: "'s ⇒ 'q", upd: "'s ⇒ 'b ⇒ 's"):
+    "Each adaptive round adds at most e to the difference between two experiments whose laws are within e."
+    hq, hr, tv = given(adaptive_test(N, Q, xi, upd, phi, n), adaptive_test(N, R, xi, upd, phi, n),
+        all(total_variation(N, Q(xi(z)), R(xi(z))) <= e for z in spts))
+    show(abs(adaptive_value(N, Q, xi, upd, phi, n, s) - adaptive_value(N, R, xi, upd, phi, n, s)) <= real(n) * e)
+    t = L.adaptive_test_def(hq)
+    u = L.adaptive_test_def(hr)
+    pq: all(prob_space(N, Q(xi(z))) for z in spts) = by(auto, t)
+    pr: all(prob_space(N, R(xi(z))) for z in spts) = by(auto, u)
+    rq: all(implies(k < n, random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)))) for k in nat for z in spts) = by(auto, t)
+    rr: all(implies(k < n, random_var(N, lambda y: adaptive_value(N, R, xi, upd, phi, k, upd(z, y)))) for k in nat for z in spts) = by(auto, u)
+
+
+
+    for z in spts:
+        v0: adaptive_value(N, Q, xi, upd, phi, 0, z) == phi(z) = by(L.adaptive_value_def_1)
+        w0: adaptive_value(N, R, xi, upd, phi, 0, z) == phi(z) = by(L.adaptive_value_def_1)
+        d0: adaptive_value(N, Q, xi, upd, phi, 0, z) - adaptive_value(N, R, xi, upd, phi, 0, z) == 0 = linarith(v0, w0)
+        p0: psum(lambda i: e, 0) == 0 = L.psum_def_1
+        l0: -psum(lambda i: e, 0) <= adaptive_value(N, Q, xi, upd, phi, 0, z) - adaptive_value(N, R, xi, upd, phi, 0, z) = linarith(d0, p0)
+        h0: adaptive_value(N, Q, xi, upd, phi, 0, z) - adaptive_value(N, R, xi, upd, phi, 0, z) <= psum(lambda i: e, 0) = linarith(d0, p0)
+        b0: abs(adaptive_value(N, Q, xi, upd, phi, 0, z) - adaptive_value(N, R, xi, upd, phi, 0, z)) <= psum(lambda i: e, 0) = by(L.real_abs_bounds, L.conjI(l0, h0))
+
+    def H(k: nat):
+        return implies(k <= n, all(abs(adaptive_value(N, Q, xi, upd, phi, k, z) - adaptive_value(N, R, xi, upd, phi, k, z)) <= psum(lambda i: e, k) for z in spts))
+
+    base: H(0) = by(auto, b0)
+    for k in nat:
+        if implies(k <= n, all(abs(adaptive_value(N, Q, xi, upd, phi, k, z) - adaptive_value(N, R, xi, upd, phi, k, z)) <= psum(lambda i: e, k) for z in spts)):
+            ih: implies(k <= n, all(abs(adaptive_value(N, Q, xi, upd, phi, k, z) - adaptive_value(N, R, xi, upd, phi, k, z)) <= psum(lambda i: e, k) for z in spts))
+            if Suc(k) <= n:
+                sk: Suc(k) <= n
+                lt: k < n = by(arith, sk)
+                le: k <= n = by(arith, sk)
+                prev: all(abs(adaptive_value(N, Q, xi, upd, phi, k, z)- adaptive_value(N, R, xi, upd, phi, k, z)) <= psum(lambda i: e, k) for z in spts) = by(ih, le)
+                bq: all((0 <= adaptive_value(N, Q, xi, upd, phi, k, z)) & (adaptive_value(N, Q, xi, upd, phi, k, z) <= 1) for z in spts) = L.experiments_adaptive_levels(hq, le)
+                br: all((0 <= adaptive_value(N, R, xi, upd, phi, k, z)) & (adaptive_value(N, R, xi, upd, phi, k, z) <= 1) for z in spts) = L.experiments_adaptive_levels(hr, le)
+                for z in spts:
+                    pz: prob_space(N, Q(xi(z))) = pq
+                    qz: prob_space(N, R(xi(z))) = pr
+                    rv1: random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, k, upd(z, y))) = by(rq, lt)
+                    rv2: random_var(N, lambda y: adaptive_value(N, R, xi, upd, phi, k, upd(z, y))) = by(rr, lt)
+                    hV = L.experiments_adaptive_round(pz, rv1, bq)
+                    hW = L.experiments_adaptive_round(qz, rv2, br)
+                    for y in bs:
+                        both: (0 <= adaptive_value(N, R, xi, upd, phi, k, upd(z, y))) & (adaptive_value(N, R, xi, upd, phi, k, upd(z, y)) <= 1) = br
+                        lo: -1 <= adaptive_value(N, R, xi, upd, phi, k, upd(z, y)) = linarith(L.conjD1(both))
+                        hi: adaptive_value(N, R, xi, upd, phi, k, upd(z, y)) <= 1 = L.conjD2(both)
+                        rf: (0 <= adaptive_value(N, R, xi, upd, phi, k, upd(z, y))) & (adaptive_value(N, R, xi, upd, phi, k, upd(z, y)) <= 1) = both
+                        d: abs(adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)) - adaptive_value(N, R, xi, upd, phi, k, upd(z, y))) <= psum(lambda i: e, k) = prev
+                        bb = L.real_abs_bounds(d)
+                        dlo: -psum(lambda i: e, k) <= adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)) - adaptive_value(N, R, xi, upd, phi, k, upd(z, y)) = L.conjD1(bb)
+                        dhi: adaptive_value(N, Q, xi, upd, phi, k, upd(z, y)) - adaptive_value(N, R, xi, upd, phi, k, upd(z, y)) <= psum(lambda i: e, k) = L.conjD2(bb)
+                    hm = L.experiments_bounded_expect(pz, rv2, rf)
+                    m = lebesgue_integral(N, Q(xi(z)), lambda y: adaptive_value(N, R, xi, upd, phi, k, upd(z, y)))
+                    hd = L.expect_sub(hV, hm)
+                    cl: has_expect(N, Q(xi(z)), lambda y: -psum(lambda i: e, k), -psum(lambda i: e, k)) = L.expect_const(pz)
+                    ch: has_expect(N, Q(xi(z)), lambda y: psum(lambda i: e, k), psum(lambda i: e, k)) = L.expect_const(pz)
+                    m1: -psum(lambda i: e, k) <= adaptive_value(N, Q, xi, upd, phi, Suc(k), z) - m = L.expect_mono(cl, hd, dlo)
+                    m2: adaptive_value(N, Q, xi, upd, phi, Suc(k), z) - m <= psum(lambda i: e, k) = L.expect_mono(hd, ch, dhi)
+                    tst: is_test(N, lambda y: adaptive_value(N, R, xi, upd, phi, k, upd(z, y))) = by(L.is_test_def, L.conjI(rv2, rf))
+                    g = L.tv_test(tst, hm, hW)
+                    gv: total_variation(N, Q(xi(z)), R(xi(z))) <= e = tv
+                    gb = L.real_abs_bounds(g)
+                    pr2: psum(lambda i: e, Suc(k)) == psum(lambda i: e, k) + e = L.psum_def_2
+                    l1: -psum(lambda i: e, Suc(k)) <= adaptive_value(N, Q, xi, upd, phi, Suc(k), z) - adaptive_value(N, R, xi, upd, phi, Suc(k), z) = linarith(m1, L.conjD1(gb), gv, pr2)
+                    l2: adaptive_value(N, Q, xi, upd, phi, Suc(k), z) - adaptive_value(N, R, xi, upd, phi, Suc(k), z) <= psum(lambda i: e, Suc(k)) = linarith(m2, L.conjD2(gb), gv, pr2)
+                    res: abs(adaptive_value(N, Q, xi, upd, phi, Suc(k), z) - adaptive_value(N, R, xi, upd, phi, Suc(k), z)) <= psum(lambda i: e, Suc(k)) = by(L.real_abs_bounds, L.conjI(l1, l2))
+            nx: implies(Suc(k) <= n, all(abs(adaptive_value(N, Q, xi, upd, phi, Suc(k), z) - adaptive_value(N, R, xi, upd, phi, Suc(k), z)) <= psum(lambda i: e, Suc(k)) for z in spts)) = by(auto, res)
+        step: implies(H(k), H(Suc(k))) = nx
+    nn: n <= n = linarith
+    all_: all(abs(adaptive_value(N, Q, xi, upd, phi, n, z) - adaptive_value(N, R, xi, upd, phi, n, z)) <= psum(lambda i: e, n) for z in spts) = L.nat_induct(base, step, nn, n=n, P=lambda k: implies(k <= n, all(abs(adaptive_value(N, Q, xi, upd, phi, k, z) - adaptive_value(N, R, xi, upd, phi, k, z)) <= psum(lambda i: e, k) for z in spts)))
+    pc: psum(lambda i: e, n) == real(n) * e = L.experiments_psum_const
+    fin: abs(adaptive_value(N, Q, xi, upd, phi, n, s) - adaptive_value(N, R, xi, upd, phi, n, s)) <= psum(lambda i: e, n) = all_
+    return by(pc, fin)
+
+
+@theorem(theory='experiments')
+def adaptive_rounds(Q: "'q ⇒ 'b set ⇒ real", R: "'q ⇒ 'b set ⇒ real", N: Set[Set[b]], phi: "'s ⇒ real", e: real, c: real, s: "'s", n: nat, xi: "'s ⇒ 'q", upd: "'s ⇒ 'b ⇒ 's"):
+    "Telling two experiments apart with error at most c needs about (1 - 2c) / e rounds, however the questions are chosen."
+    hq, hr, tv, h1, h2 = given(adaptive_test(N, Q, xi, upd, phi, n), adaptive_test(N, R, xi, upd, phi, n),
+        all(total_variation(N, Q(xi(z)), R(xi(z))) <= e for z in spts),
+        1 - c <= adaptive_value(N, Q, xi, upd, phi, n, s), adaptive_value(N, R, xi, upd, phi, n, s) <= c)
+    show(1 - 2 * c <= real(n) * e)
+    g = L.adaptive_gap(hq, hr, tv, s=s)
+    b = L.real_abs_bounds(g)
+    return linarith(L.conjD2(b), h1, h2)
+
+
+@theorem(theory='experiments')
+def adaptive_one(Q: "'q ⇒ 'b set ⇒ real", N: Set[Set[b]], phi: "'s ⇒ real", s: "'s", xi: "'s ⇒ 'q", upd: "'s ⇒ 'b ⇒ 's"):
+    "A single round accepts with the expected value of phi after the observation."
+    hp, rv, bd = given(prob_space(N, Q(xi(s))), random_var(N, lambda y: phi(upd(s, y))), all((0 <= phi(z)) & (phi(z) <= 1) for z in spts))
+    show(has_expect(N, Q(xi(s)), lambda y: phi(upd(s, y)), adaptive_value(N, Q, xi, upd, phi, 1, s)))
+    for y in bs:
+        z0: adaptive_value(N, Q, xi, upd, phi, 0, upd(s, y)) == phi(upd(s, y)) = by(L.adaptive_value_def_1)
+    for z in spts:
+        z1: adaptive_value(N, Q, xi, upd, phi, 0, z) == phi(z) = by(L.adaptive_value_def_1)
+        bp: (0 <= phi(z)) & (phi(z) <= 1) = bd
+        a1: 0 <= adaptive_value(N, Q, xi, upd, phi, 0, z) = linarith(z1, L.conjD1(bp))
+        a2: adaptive_value(N, Q, xi, upd, phi, 0, z) <= 1 = linarith(z1, L.conjD2(bp))
+        b0: (0 <= adaptive_value(N, Q, xi, upd, phi, 0, z)) & (adaptive_value(N, Q, xi, upd, phi, 0, z) <= 1) = L.conjI(a1, a2)
+    for y in bs:
+        q0: phi(upd(s, y)) == adaptive_value(N, Q, xi, upd, phi, 0, upd(s, y)) = by(z0)
+    rv0: random_var(N, lambda y: adaptive_value(N, Q, xi, upd, phi, 0, upd(s, y))) = L.rv_same(rv, q0)
+    h = L.experiments_adaptive_round(hp, rv0, b0)
+    one: Suc(0) == 1 = by(arith)
+    h1: has_expect(N, Q(xi(s)), lambda y: adaptive_value(N, Q, xi, upd, phi, 0, upd(s, y)), adaptive_value(N, Q, xi, upd, phi, 1, s)) = by(h, one)
+    return L.expect_same(h1, z0, L.eq_refl(x=adaptive_value(N, Q, xi, upd, phi, 1, s)))
+
+
 NEW = [
     ('adaptive_test',
      {'name': 'tv_upper', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "('a set ⇒ real)", 'Q': "('a set ⇒ real)", 'A': "'a set"}, 'prop': 'prob_space M P ⟶ prob_space M Q ⟶ A ∈ M ⟶ abs (P A - Q A) ≤ total_variation M P Q'}),
@@ -1239,4 +1463,18 @@ NEW = [
      {'name': 'minimax_subset', 'ty': 'thm', 'vars': {'M': "'a set set", 'c': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ 'd ⇒ real", 't': "'t", 'S': "'t set"}, 'prop': '(∀t. t ∈ S ⟶ t ∈ T) ⟶ minimax_at_least S M Pt loss c ⟶ minimax_at_least T M Pt loss c'}),
     ('minimax_subset',
      {'name': 'minimax_image', 'ty': 'thm', 'vars': {'M': "'a set set", 'N': "'b set set", 'f': "'a ⇒ 'b", 'c': 'real', 'T': "'t set", 'Pt': "'t ⇒ 'a set ⇒ real", 'loss': "'t ⇒ 'd ⇒ real", 't': "'t"}, 'prop': 'is_experiment T M Pt ⟶ measurable_map M N f ⟶ minimax_at_least T M Pt loss c ⟶ minimax_at_least T N (λt. image_measure f (Pt t)) loss c'}),
+    ('minimax_image',
+     {'name': 'experiments_bounded_expect', 'ty': 'thm', 'vars': {'M': "'a set set", 'P': "'a set ⇒ real", 'X': "'a ⇒ real"}, 'prop': 'prob_space M P ⟶ random_var M X ⟶ (∀w. 0 ≤ X w ∧ X w ≤ 1) ⟶ has_expect M P X (lebesgue_integral M P X)'}),
+    ('experiments_bounded_expect',
+     {'name': 'experiments_adaptive_round', 'ty': 'thm', 'vars': {'N': "'b set set", 'Q': "'q ⇒ 'b set ⇒ real", 'phi': "'s ⇒ real", 's': "'s", 'n': 'nat', 'k': 'nat', 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'prob_space N (Q (xi s)) ⟶ random_var N (λy. adaptive_value N Q xi upd phi k (upd s y)) ⟶ (∀z. 0 ≤ adaptive_value N Q xi upd phi k z ∧ adaptive_value N Q xi upd phi k z ≤ 1) ⟶ has_expect N (Q (xi s)) (λy. adaptive_value N Q xi upd phi k (upd s y)) (adaptive_value N Q xi upd phi (Suc k) s)'}),
+    ('experiments_adaptive_round',
+     {'name': 'adaptive_bounds', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 's': "'s", 'n': 'nat', 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'adaptive_test N Q xi upd phi n ⟶ 0 ≤ adaptive_value N Q xi upd phi n s ∧ adaptive_value N Q xi upd phi n s ≤ 1'}),
+    ('adaptive_bounds',
+     {'name': 'experiments_adaptive_levels', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 'n': 'nat', 'k': 'nat', 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'adaptive_test N Q xi upd phi n ⟶ k ≤ n ⟶ (∀z. 0 ≤ adaptive_value N Q xi upd phi k z ∧ adaptive_value N Q xi upd phi k z ≤ 1)'}),
+    ('experiments_adaptive_levels',
+     {'name': 'adaptive_gap', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'R': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 'e': 'real', 's': "'s", 'n': 'nat', 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'adaptive_test N Q xi upd phi n ⟶ adaptive_test N R xi upd phi n ⟶ (∀s. total_variation N (Q (xi s)) (R (xi s)) ≤ e) ⟶ abs (adaptive_value N Q xi upd phi n s - adaptive_value N R xi upd phi n s) ≤ of_nat n * e'}),
+    ('adaptive_gap',
+     {'name': 'adaptive_rounds', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'R': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 'e': 'real', 'c': 'real', 's': "'s", 'n': 'nat', 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'adaptive_test N Q xi upd phi n ⟶ adaptive_test N R xi upd phi n ⟶ (∀s. total_variation N (Q (xi s)) (R (xi s)) ≤ e) ⟶ 1 - c ≤ adaptive_value N Q xi upd phi n s ⟶ adaptive_value N R xi upd phi n s ≤ c ⟶ 1 - 2 * c ≤ of_nat n * e'}),
+    ('adaptive_rounds',
+     {'name': 'adaptive_one', 'ty': 'thm', 'vars': {'Q': "'q ⇒ 'b set ⇒ real", 'N': "'b set set", 'phi': "'s ⇒ real", 's': "'s", 'xi': "'s ⇒ 'q", 'upd': "'s ⇒ 'b ⇒ 's"}, 'prop': 'prob_space N (Q (xi s)) ⟶ random_var N (λy. phi (upd s y)) ⟶ (∀s. 0 ≤ phi s ∧ phi s ≤ 1) ⟶ has_expect N (Q (xi s)) (λy. phi (upd s y)) (adaptive_value N Q xi upd phi 1 s)'}),
 ]
