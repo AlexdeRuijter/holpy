@@ -124,6 +124,12 @@ When upgrading from 0.5.0:
 
 ### Added
 
+- **Statements can be read in LaTeX** (`holpy.reader`). `python -m holpy.reader ergodic.birkhoff` writes a
+  stored statement with its variables, assumptions and conclusion, and the definitions behind it, as
+  Markdown, a LaTeX document or a web page. It writes what notation usually leaves out: types, the maps
+  between kinds of numbers, subtraction that stops at 0. The web page lists the definitions from simple to
+  complex, and a notation can link a notion to an encyclopedia. The tests change statements in one place and
+  check that the LaTeX changes too. See `docs/reader.md`.
 - **Proofs can be checked without holpy** (`holpy.replay`). `python -m holpy.replay export
   ergodic.birkhoff -o birkhoff` writes a theorem, with the proof of everything it rests on, to a folder
   that also has the checker: one Python file that imports only the standard library and shares no

@@ -3,6 +3,7 @@
 Tutorials and long-form documentation for holpy.
 
 - [What you trust](trust.md): the trusted base, and how to see what a theorem rests on.
+- [Reading statements](reader.md): stored statements in LaTeX, with the definitions behind them.
 - [Checking a theorem without holpy](replay.md): the separate checker, and one theorem as a folder of its own.
 - [Measurements](measurements.md): how checking grows, what a changed definition costs, which wrong statements are noticed.
 - [Roadmap to 1.0](roadmap.md): what is there, what is missing, and in which order.
