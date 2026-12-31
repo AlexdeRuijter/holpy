@@ -185,6 +185,8 @@ def convert_expr(e: expr.Expr, mode: str = "large") -> str:
         upper = convert_expr(e.upper, mode='short')
         body = convert_expr(e.body, mode)
         return "\\int_{%s}^{%s} %s \\,d%s" % (lower, upper, body, e.var)
+    elif e.is_pv_integral():
+        return "\\mathrm{PV}\\!" + convert_expr(expr.Integral(e.var, e.lower, e.upper, e.body), mode)
     elif e.is_evalat():
         lower = convert_expr(e.lower, mode='short')
         upper = convert_expr(e.upper, mode='short')

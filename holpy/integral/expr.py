@@ -10,7 +10,7 @@ from typing import Dict, List, Optional, Set, TypeGuard, Tuple, Union, Callable
 
 
 VAR, CONST, OP, FUN, DERIV, INTEGRAL, EVAL_AT, SYMBOL, LIMIT, INF, INDEFINITEINTEGRAL, DIFFERENTIAL, \
-SKOLEMFUNC, SUMMATION = range(14)
+SKOLEMFUNC, SUMMATION, PV_INTEGRAL = range(15)
 
 op_priority = {
     "+": 65, "-": 65, "*": 70, "/": 70, "^": 75, "=": 50, "<": 50, ">": 50, "<=": 50, ">=": 50, "!=": 50
@@ -116,7 +116,7 @@ class Expr:
             return 1 + sum(arg.size() for arg in self.args)
         elif self.is_deriv():
             return 1 + self.body.size()
-        elif self.ty in (INTEGRAL, EVAL_AT):
+        elif self.ty in (INTEGRAL, PV_INTEGRAL, EVAL_AT):
             return 1 + self.lower.size() + self.upper.size() + self.body.size()
         elif self.ty == LIMIT:
             return 1 + self.lim.size() + self.body.size()
@@ -158,6 +158,10 @@ class Expr:
 
     def is_integral(self) -> bool:
         return self.ty == INTEGRAL
+
+    def is_pv_integral(self) -> bool:
+        """Whether self is a principal value, written PV INT. This is not a case of is_integral."""
+        return self.ty == PV_INTEGRAL
 
     def is_indefinite_integral(self) -> bool:
         return self.ty == INDEFINITEINTEGRAL
@@ -289,7 +293,7 @@ class Expr:
             return (self.func_name, self.args) <= (other.func_name, other.args)
         elif self.is_deriv() or self.is_indefinite_integral():
             return (self.body, self.var) <= (other.body, other.var)
-        elif self.is_integral() or self.is_evalat():
+        elif self.is_integral() or self.is_pv_integral() or self.is_evalat():
             return (self.body, self.lower, self.upper, self.var) <= \
                    (other.body, other.lower, other.upper, other.var)
         elif self.is_symbol():
@@ -334,7 +338,7 @@ class Expr:
                 raise NotImplementedError
         elif self.ty in (FUN, SUMMATION):
             return 95
-        elif self.ty in (DERIV, INTEGRAL, EVAL_AT, INDEFINITEINTEGRAL, DIFFERENTIAL):
+        elif self.ty in (DERIV, INTEGRAL, PV_INTEGRAL, EVAL_AT, INDEFINITEINTEGRAL, DIFFERENTIAL):
             return 10
         elif self.ty == LIMIT:
             return 5
@@ -356,7 +360,7 @@ class Expr:
         elif self.is_deriv():
             assert loc.head == 0, "get_subexpr: invalid location"
             return self.body.get_subexpr(loc.rest)
-        elif self.is_integral() or self.is_evalat():
+        elif self.is_integral() or self.is_pv_integral() or self.is_evalat():
             if loc.head == 0:
                 return self.body.get_subexpr(loc.rest)
             elif loc.head == 1:
@@ -397,13 +401,13 @@ class Expr:
             assert loc.head < len(self.args), "replace_expr: invalid location"
             arg = self.args[loc.head].replace_expr(loc.rest, new_expr)
             return Fun(self.func_name, arg)
-        elif self.is_integral():
+        elif self.is_integral() or self.is_pv_integral():
             if loc.head == 0:
-                return Integral(self.var, self.lower, self.upper, self.body.replace_expr(loc.rest, new_expr))
+                return type(self)(self.var, self.lower, self.upper, self.body.replace_expr(loc.rest, new_expr))
             elif loc.head == 1:
-                return Integral(self.var, self.lower.replace_expr(loc.rest, new_expr), self.upper, self.body)
+                return type(self)(self.var, self.lower.replace_expr(loc.rest, new_expr), self.upper, self.body)
             elif loc.head == 2:
-                return Integral(self.var, self.lower, self.upper.replace_expr(loc.rest, new_expr), self.body)
+                return type(self)(self.var, self.lower, self.upper.replace_expr(loc.rest, new_expr), self.body)
             else:
                 raise AssertionError("replace_expr: invalid location")
         elif self.is_evalat():
@@ -435,7 +439,7 @@ class Expr:
             elif exp.is_op() or exp.is_fun():
                 for i in range(len(exp.args)):
                     get(exp.args[i], loc + "." + str(i))
-            elif exp.is_integral() or exp.is_evalat():
+            elif exp.is_integral() or exp.is_pv_integral() or exp.is_evalat():
                 get(exp.lower, loc + ".1")
                 get(exp.upper, loc + ".2")
                 get(exp.body, loc + ".0")
@@ -455,7 +459,7 @@ class Expr:
             elif e.is_op() or e.is_fun():
                 for i, arg in enumerate(e.args):
                     find(arg, loc.append(i))
-            elif e.is_integral() or e.is_evalat():
+            elif e.is_integral() or e.is_pv_integral() or e.is_evalat():
                 find(e.lower, loc.append(1))
                 find(e.upper, loc.append(2))
                 find(e.body, loc.append(0))
@@ -479,7 +483,7 @@ class Expr:
             if e.is_op() or e.is_fun():
                 for i, arg in enumerate(e.args):
                     find(arg, loc.append(i))
-            elif e.is_integral() or e.is_evalat():
+            elif e.is_integral() or e.is_pv_integral() or e.is_evalat():
                 find(e.lower, loc.append(1))
                 find(e.upper, loc.append(2))
                 find(e.body, loc.append(0))
@@ -517,8 +521,8 @@ class Expr:
             return Limit(self.var, self.lim.subst(var, e), self.body.subst(var, e), self.drt)
         elif self.is_inf():
             return self
-        elif self.is_integral():
-            return Integral(self.var, self.lower.subst(var, e), self.upper.subst(var, e), self.body.subst(var, e))
+        elif self.is_integral() or self.is_pv_integral():
+            return type(self)(self.var, self.lower.subst(var, e), self.upper.subst(var, e), self.body.subst(var, e))
         elif self.is_indefinite_integral():
             return IndefiniteIntegral(self.var, self.body.subst(var, e), self.skolem_args)
         elif self.is_evalat():
@@ -572,7 +576,7 @@ class Expr:
             elif t.ty == LIMIT:
                 rec(t.lim, bd_vars + [t.var])
                 rec(t.body, bd_vars + [t.var])
-            elif t.ty in (INTEGRAL, EVAL_AT):
+            elif t.ty in (INTEGRAL, PV_INTEGRAL, EVAL_AT):
                 rec(t.lower, bd_vars + [t.var])
                 rec(t.upper, bd_vars + [t.var])
                 rec(t.body, bd_vars + [t.var])
@@ -617,10 +621,16 @@ class Expr:
         return x in self.get_vars()
 
     def replace(self, e: "Expr", repl_e: "Expr") -> "Expr":
-        """Replace occurrences of e with repl_e."""
+        """Replace occurrences of e with repl_e.
+
+        If e is a power b ^ p, a power of e is an occurrence as well: b ^ (k * p) = e ^ k for an integer k.
+        """
         assert isinstance(e, Expr) and isinstance(repl_e, Expr)
         if self == e:
             return repl_e
+        elif self.is_power() and e.is_power() and self.args[0] == e.args[0] and \
+                (k := power_quotient(self.args[1], e.args[1])) is not None:
+            return Op("^", repl_e, Const(k))
         elif self.ty in (VAR, CONST, INF):
             return self
         elif self.is_op():
@@ -629,8 +639,8 @@ class Expr:
             return Fun(self.func_name, *[arg.replace(e, repl_e) for arg in self.args])
         elif self.is_deriv():
             return Deriv(self.var, self.body.replace(e, repl_e))
-        elif self.is_integral():
-            return Integral(self.var, self.lower.replace(e, repl_e), self.upper.replace(e, repl_e),
+        elif self.is_integral() or self.is_pv_integral():
+            return type(self)(self.var, self.lower.replace(e, repl_e), self.upper.replace(e, repl_e),
                             self.body.replace(e, repl_e))
         elif self.is_evalat():
             return EvalAt(self.var, self.lower.replace(e, repl_e), self.upper.replace(e, repl_e),
@@ -662,7 +672,7 @@ class Expr:
                 for a in args:
                     if a.has_func(func_name):
                         return True
-        elif self.is_integral():
+        elif self.is_integral() or self.is_pv_integral():
             return self.lower.has_func(func_name) or self.upper.has_func(func_name) or self.body.has_func(func_name)
         elif self.is_deriv():
             return self.body.has_func(func_name)
@@ -691,7 +701,7 @@ class Expr:
                 if len(expr.args) == 0:
                     return 1
                 return 1 + max([d(expr.args[i]) for i in range(len(expr.args))])
-            elif expr.ty in (EVAL_AT, INTEGRAL, DERIV):
+            elif expr.ty in (EVAL_AT, INTEGRAL, PV_INTEGRAL, DERIV):
                 return d(expr.body)
             elif expr.ty == SYMBOL:
                 raise TypeError
@@ -736,7 +746,7 @@ class Expr:
             if exp.ty in (OP, FUN):
                 for arg in exp.args:
                     traverse(arg)
-            elif exp.ty in (INTEGRAL, EVAL_AT, DERIV):
+            elif exp.ty in (INTEGRAL, PV_INTEGRAL, EVAL_AT, DERIV):
                 traverse(exp.body)
 
         traverse(self)
@@ -759,8 +769,8 @@ class Expr:
             return Fun(self.func_name, *(arg.inst_pat(mapping) for arg in self.args))
         elif self.is_skolem_func():
             return SkolemFunc(self.name, tuple(arg.inst_pat(mapping) for arg in self.dependent_vars))
-        elif self.is_integral():
-            return Integral(self.var, self.lower.inst_pat(mapping), self.upper.inst_pat(mapping),
+        elif self.is_integral() or self.is_pv_integral():
+            return type(self)(self.var, self.lower.inst_pat(mapping), self.upper.inst_pat(mapping),
                             self.body.inst_pat(mapping))
         elif self.is_evalat():
             return EvalAt(self.var, self.lower.inst_pat(mapping), self.upper.inst_pat(mapping),
@@ -788,7 +798,7 @@ class Expr:
             return any(subexpr.has_var(var) for subexpr in self.args)
         elif self.ty == DERIV:
             return self.body.has_var(var)
-        elif self.ty == INTEGRAL:
+        elif self.ty in (INTEGRAL, PV_INTEGRAL):
             return self.lower.has_var(var) or self.upper.has_var(var) or \
                    self.body.has_var(var)
         elif self.ty == EVAL_AT:
@@ -796,6 +806,20 @@ class Expr:
                                              self.upper.has_var(var) or self.lower.has_var(var))
         else:
             raise NotImplementedError
+
+
+def power_quotient(q: Expr, p: Expr) -> Optional[int]:
+    """The integer k with b ^ q = (b ^ p) ^ k wherever b ^ q has a value, for numbers p and q."""
+    if not (p.is_const() and q.is_const()) or p.val == 0 or q.val == 0:
+        return None
+    p, q = Fraction(p.val), Fraction(q.val)
+    k = q / p
+    if k.denominator != 1:
+        return None
+    if p.denominator % 2 == 0 and q.denominator % 2 == 1:
+        # For b < 0, b ^ q has a value and b ^ p has none
+        return None
+    return int(k)
 
 
 def is_polynomial(e):
@@ -866,7 +890,7 @@ def match(exp: Expr, pattern: Expr) -> Optional[Dict]:
             res = rec(exp.body, pattern.body, bd_vars)
             del bd_vars[pattern.var]
             return res
-        elif exp.is_integral():
+        elif exp.is_integral() or exp.is_pv_integral():
             bd_vars[pattern.var] = exp.var
             res1 = rec(exp.upper, pattern.upper, bd_vars)
             res2 = rec(exp.lower, pattern.lower, bd_vars)
@@ -921,7 +945,7 @@ def find_pattern(expr, pat, transform=None):
         if e.ty in (OP, FUN):
             for i in range(len(e.args)):
                 rec(e.args[i], pat, cur_loc + (i,))
-        elif e.ty in (INTEGRAL, DERIV, EVAL_AT):
+        elif e.ty in (INTEGRAL, PV_INTEGRAL, DERIV, EVAL_AT):
             rec(e.body, pat, cur_loc + (0,))
 
     rec(expr, pat, tuple())
@@ -1321,10 +1345,10 @@ class Integral(Expr):
         self.body = body
 
     def __hash__(self):
-        return hash((INTEGRAL, self.var, self.lower, self.upper, self.body))
+        return hash((self.ty, self.var, self.lower, self.upper, self.body))
 
     def __eq__(self, other):
-        return isinstance(other, Integral) and self.lower == other.lower and self.upper == other.upper and \
+        return isinstance(other, Integral) and self.ty == other.ty and self.lower == other.lower and self.upper == other.upper and \
                self.body == other.alpha_convert(self.var).body
 
     def __str__(self):
@@ -1336,7 +1360,28 @@ class Integral(Expr):
     def alpha_convert(self, new_name):
         """Change the variable of integration to new_name."""
         assert isinstance(new_name, str), "alpha_convert"
-        return Integral(new_name, self.lower, self.upper, self.body.subst(self.var, Var(new_name)))
+        return type(self)(new_name, self.lower, self.upper, self.body.subst(self.var, Var(new_name)))
+
+
+class PVIntegral(Integral):
+    """Cauchy principal value of an integral.
+
+    At each point between the bounds where the body has no value, an interval that is symmetric around
+    the point is cut out and shrinks to the point. At the bounds the integral must converge. If the
+    integral converges, the principal value is its value.
+    """
+
+    def __init__(self, var: str, lower: Expr, upper: Expr, body: Expr):
+        super().__init__(var, lower, upper, body)
+        self.ty = PV_INTEGRAL
+
+    def __str__(self):
+        return "PV " + super().__str__()
+
+    def __repr__(self):
+        return "PV" + super().__repr__()
+
+    __hash__ = Integral.__hash__
 
 
 class EvalAt(Expr):

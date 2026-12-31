@@ -964,9 +964,20 @@ class IntegralTest(unittest.TestCase):
         # Reference
         # Inside interesting integrals, Section 2.3, example 3
         file = compstate.CompFile("interesting", 'partialFraction03')
-        # The denominators have no zero where cos(a) != 0: they equal (x^2 - 1)^2 + 4 * x^2 * cos(a)^2
+        def prove_denominators(goal):
+            """x^4 + 2*x^2*cos(2*a) + 1 = (x^2+1)^2 * cos(a)^2 + (x^2-1)^2 * sin(a)^2 is positive."""
+            for sub_goal in goal.sub_goals:
+                calc = sub_goal.proof_by_calculation().lhs_calc
+                if "cos" in str(calc.start):
+                    calc.perform_rule(rules.ApplyIdentity("cos(2*a)", "2*cos(a)^2-1"))
+                else:
+                    calc.perform_rule(rules.Equation(None, "(x^2+1)^2 - 4*x^2*sin(a)^2"))
+                    calc.perform_rule(rules.ApplyIdentity("sin(a)^2", "1-cos(a)^2"))
+                calc.perform_rule(rules.Equation(None, "(x^2+1)^2*cos(a)^2 + (x^2-1)^2*(1-cos(a)^2)"))
+
         file.add_definition("I(a) = (INT x:[0,oo]. 1 / (x^4 + 2*x^2*cos(2*a) + 1))")
-        goal01 = file.add_goal("I(a) = (INT x:[0,oo]. x^2 / (x^4 + 2*x^2*cos(2*a) + 1))", conds=["x^4 + 2*x^2*cos(2*a) + 1 != 0"])
+        goal01 = file.add_goal("I(a) = (INT x:[0,oo]. x^2 / (x^4 + 2*x^2*cos(2*a) + 1))", conds=["cos(a) != 0"])
+        prove_denominators(goal01)
         proof = goal01.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.ExpandDefinition("I"))
@@ -977,7 +988,8 @@ class IntegralTest(unittest.TestCase):
         calc = proof.rhs_calc
         calc.perform_rule(rules.FullSimplify())
 
-        goal02 = file.add_goal("2*I(a) = (INT x:[0,oo]. (1+x^2) / (x^4 + 2*x^2*cos(2*a) + 1))", conds=["x^4 + 2*x^2*cos(2*a) + 1 != 0"])
+        goal02 = file.add_goal("2*I(a) = (INT x:[0,oo]. (1+x^2) / (x^4 + 2*x^2*cos(2*a) + 1))", conds=["cos(a) != 0"])
+        prove_denominators(goal02)
         proof = goal02.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Equation("2*I(a)", "I(a) + I(a)"))
@@ -994,7 +1006,8 @@ class IntegralTest(unittest.TestCase):
 
         goal03a = file.add_goal("(INT x:[-oo,oo]. (x ^ 2 + 1) / (2 * x ^ 2 * cos(2 * a) + x ^ 4 + 1)) = " \
                                 "2 * (INT x:[0,oo]. (x ^ 2 + 1) / (2 * x ^ 2 * cos(2 * a) + x ^ 4 + 1))",
-                                conds=["2*x^2*cos(2*a) + x^4 + 1 != 0"])
+                                conds=["cos(a) != 0"])
+        prove_denominators(goal03a)
         proof = goal03a.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.SplitRegion("0"))
@@ -1002,7 +1015,8 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.FullSimplify())
 
         goal03b = file.add_goal("(INT x:[-oo,oo]. (-2*x*sin(a)) / ((x^2-2*x*sin(a)+1)*(x^2+2*x*sin(a)+1))) = 0",
-                                conds=["x^2-2*x*sin(a)+1 != 0", "x^2+2*x*sin(a)+1 != 0"])
+                                conds=["cos(a) != 0"])
+        prove_denominators(goal03b)
         proof = goal03b.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.SplitRegion("0"))
@@ -1029,7 +1043,13 @@ class IntegralTest(unittest.TestCase):
                                          "(INT x:[-oo,oo]. (x ^ 2 + 1) / ((x ^ 2 - 2 * x * sin(a) + 1) * (x ^ 2 + 2 * x * sin(a) + 1)) - 2 * x * sin(a) / ((x ^ 2 - 2 * x * sin(a) + 1) * (x ^ 2 + 2 * x * sin(a) + 1)))"))
         calc.perform_rule(rules.Equation("(x ^ 2 + 1) / ((x ^ 2 - 2 * x * sin(a) + 1) * (x ^ 2 + 2 * x * sin(a) + 1)) - 2 * x * sin(a) / ((x ^ 2 - 2 * x * sin(a) + 1) * (x ^ 2 + 2 * x * sin(a) + 1))",
                                          "(x^2+1-2*x*sin(a)) / ((x ^ 2 - 2 * x * sin(a) + 1) * (x ^ 2 + 2 * x * sin(a) + 1))"))
-        calc.ctx.add_condition("-2*x*sin(a) + x^2 + 1 > 0")
+        # The common factor is not 0, because cos(a) != 0
+        square = "(x - sin(a))^2 + cos(a)^2"
+        for old in ("x ^ 2 + 1 - 2 * x * sin(a)", "x ^ 2 - 2 * x * sin(a) + 1"):
+            calc.perform_rule(rules.Equation(old, "(x - sin(a))^2 + (1 - sin(a)^2)"))
+            calc.perform_rule(rules.ApplyIdentity("1 - sin(a)^2", "cos(a)^2"))
+        calc.perform_rule(rules.Equation("(%s) / ((%s) * (x ^ 2 + 2 * x * sin(a) + 1))" % (square, square),
+                                         "1 / (x ^ 2 + 2 * x * sin(a) + 1)"))
         calc.perform_rule(rules.FullSimplify())
         calc.perform_rule(rules.OnLocation(rules.Equation(None, "sin(a)^2 +cos(a)^2"), "1.1.0.1.1"))
         calc.perform_rule(rules.Equation("(2 * x * sin(a) + x ^ 2 + (sin(a) ^ 2 + cos(a) ^ 2))",
@@ -1562,7 +1582,7 @@ class IntegralTest(unittest.TestCase):
         file.add_definition("I(a, b) = INT x:[0,oo]. (atan(a*x) - atan(b*x))/x", conds=["a > 0", "b > 0"])
 
         # Evalute D a. I(a, b) for a > 0
-        goal2 = file.add_goal("(D a. I(a,b)) = pi / (2*a)", conds=["a > 0"])
+        goal2 = file.add_goal("(D a. I(a,b)) = pi / (2*a)", conds=["a > 0", "b > 0"])
         proof_of_goal2 = goal2.proof_by_calculation()
         calc = proof_of_goal2.lhs_calc
         calc.perform_rule(rules.OnSubterm(rules.ExpandDefinition("I")))
@@ -1575,7 +1595,7 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.FullSimplify())
 
         # Integrate the previous result to get formula for I(a,b)
-        goal3 = file.add_goal("I(a,b) = 1/2 * pi * log(a) + SKOLEM_FUNC(C(b))", conds=["a > 0"])
+        goal3 = file.add_goal("I(a,b) = 1/2 * pi * log(a) + SKOLEM_FUNC(C(b))", conds=["a > 0", "b > 0"])
         proof_of_goal3 = goal3.proof_by_rewrite_goal(begin=goal2)
         calc = proof_of_goal3.begin
         calc.perform_rule(rules.IntegralEquation())
@@ -1765,7 +1785,7 @@ class IntegralTest(unittest.TestCase):
         # Inside interesting integrals, Section 6.1
         file = compstate.CompFile("interesting", "BernoulliIntegral")
 
-        goal = file.add_goal("(INT x:[0,1]. x^(c*x^a)) = SUM(k,0,oo,(-c)^k / (k*a+1)^(k+1))", conds=["a >= 0"])
+        goal = file.add_goal("(INT x:[0,1]. x^(c*x^a)) = SUM(k,0,oo,(-c)^k / (k*a+1)^(k+1))", conds=["a > 0"])
         proof_of_goal = goal.proof_by_calculation()
         calc = proof_of_goal.lhs_calc
         calc.perform_rule(rules.Equation("x^(c*x^a)", "exp(log(x^(c*x^a)))"))
@@ -1996,7 +2016,7 @@ class IntegralTest(unittest.TestCase):
         # Inside interesting integrals, Section C3.10, C3.2
         file = compstate.CompFile("interesting", "Chapter3Practice02")
 
-        goal = file.add_goal("(INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)",
+        goal = file.add_goal("(PV INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)",
                              conds=["a > 0", "b > 0", "b^2 != x^2"])
         proof = goal.proof_by_calculation()
         calc = proof.lhs_calc
@@ -2016,7 +2036,7 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.Equation("(cos(a * b) * cos(a * u) + sin(a * b) * sin(a * u)) / u",
                                          "cos(a * b) * cos(a * u) / u + sin(a * b) * sin(a * u) / u"))
         calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.Equation("(INT u:[-oo,oo]. cos(a * u) / u)", "0"))
+        calc.perform_rule(rules.Equation("(PV INT u:[-oo,oo]. cos(a * u) / u)", "0"))
         calc.perform_rule(rules.FullSimplify())
         calc.perform_rule(rules.SplitRegion("0"))
         calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="-u"), "0.1.0"))
@@ -2033,7 +2053,7 @@ class IntegralTest(unittest.TestCase):
         file = compstate.CompFile("interesting", "Chapter3Practice03")
 
         goal = file.add_goal(
-            "(INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)",
+            "(PV INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)",
             conds=["a > 0", "b > 0", "b^4 != x^4"])
         proof_of_goal = goal.proof_by_calculation()
         calc = proof_of_goal.lhs_calc
@@ -2058,9 +2078,9 @@ class IntegralTest(unittest.TestCase):
         file = compstate.CompFile("interesting", "Chapter3Practice04")
 
         goal01 = file.add_goal(
-            "(INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = \
-            1/2 * (INT x:[-oo, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2))",\
-            conds = ["x^2 != b^2"])
+            "(PV INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = \
+            1/2 * (PV INT x:[-oo, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2))",
+            conds=["b > 0", "x^2 != b^2"])
         proof_of_goal01 = goal01.proof_by_calculation()
         calc = proof_of_goal01.lhs_calc
         calc.perform_rule(rules.FullSimplify())
@@ -2070,46 +2090,32 @@ class IntegralTest(unittest.TestCase):
         calc.perform_rule(rules.ApplyIdentity("sin(-(a * x))", "-sin(a * x)"))
         calc.perform_rule(rules.FullSimplify())
 
-        goal02 = file.add_goal("(INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)",
-                               conds=["a > 0", "b > 0","x^2 != b^2"])
+        goal02 = file.add_goal("(PV INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)",
+                               conds=["a > 0", "b > 0", "x^2 != b^2"])
         proof_of_goal02 = goal02.proof_by_rewrite_goal(begin=goal01)
         calc = proof_of_goal02.begin
         calc.perform_rule(rules.OnLocation(rules.Equation("x ^ 2 - b ^ 2", "(x + b) * (x - b)"), "1"))
+        # Each of the two parts converges at infinity. The parts x * sin(a * x) / (x + b) would not.
         calc.perform_rule(rules.Equation("x * sin(a * x) / ((x + b) * (x - b))",
-                                         "-x * sin(a * x) / ((b - x) * (b + x))"))
-        calc.perform_rule(rules.Equation("-x * sin(a * x) / ((b - x) * (b + x))",
-                                         "-1/(2 * b) * (x * sin(a * x) / (b + x) + x * sin(a * x) / (b - x))"))
-        calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="b + x"), "1.1.0.0"))
-        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="b - x"), "1.1.0.1"))
-        calc.perform_rule(rules.Equation("sin(a * (-b + u))", "sin(-(a * (b - u)))"))
-        calc.perform_rule(rules.ApplyIdentity("sin(-(a * (b - u)))", "-sin(a * (b - u))"))
-        calc.perform_rule(rules.Equation("(-b + u) * -sin(a * (b - u))", "(b - u) * sin(a * (b - u))"))
-        calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.Equation("(INT u:[-oo,oo]. (b - u) * sin(a * (b - u)) / u)",
-                                         "(INT u:[-oo,oo]. ((b - u) / u) * sin(a * (b - u)))"))
-        calc.perform_rule(rules.Equation("((b - u) / u) * sin(a * (b - u))",
-                                         "(b / u - 1) * sin(a * b - a * u)"))
-        calc.perform_rule(rules.Equation("(b / u - 1) * sin(a * b - a * u)",
-                                         "(b / u) * sin(a * b - a * u) - sin(a * b - a * u)"))
-        calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="s", var_subst="a * b - a * u"), "1.1.0.1"))
-        calc.perform_rule(rules.OnLocation(rules.SplitRegion("0"), "1.1.0.1"))
-        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="s", var_subst="-s"), "1.1.0.1.0"))
-        calc.perform_rule(rules.ApplyIdentity("sin(-s)", "-sin(s)"))
-        calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(
-            rules.ApplyIdentity("sin(a * b - a * u)", "sin(a * b) * cos(a * u) - cos(a * b) * sin(a * u)"))
-        calc.perform_rule(rules.Equation("(sin(a * b) * cos(a * u) - cos(a * b) * sin(a * u)) / u",
-                                         "sin(a * b) * cos(a * u) / u - cos(a * b) * sin(a * u) / u"))
-        calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.OnLocation(rules.SplitRegion("0"), "1.1.1"))
-        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="-u"), "1.1.1.0"))
-        calc.perform_rule(rules.OnLocation(rules.SplitRegion("0"), "1.0.1"))
-        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="-u"), "1.0.1.0"))
+                                         "1/2 * (sin(a * x) / (x + b) + sin(a * x) / (x - b))"))
+        calc.perform_rule(rules.OnLocation(rules.FullSimplify(), "1"))
+        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="-b + x"), "1.0.1"))
+        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="b + x"), "1.1.1"))
+        calc.perform_rule(rules.Equation("a * (b + u)", "a * u + a * b"))
+        calc.perform_rule(rules.Equation("a * (-b + u)", "a * u - a * b"))
+        calc.perform_rule(rules.ApplyIdentity("sin(a * u + a * b)", "sin(a * u) * cos(a * b) + cos(a * u) * sin(a * b)"))
+        calc.perform_rule(rules.ApplyIdentity("sin(a * u - a * b)", "sin(a * u) * cos(a * b) - cos(a * u) * sin(a * b)"))
+        calc.perform_rule(rules.Equation("(sin(a * u) * cos(a * b) + cos(a * u) * sin(a * b)) / u",
+                                         "cos(a * b) * (sin(a * u) / u) + sin(a * b) * (cos(a * u) / u)"))
+        calc.perform_rule(rules.Equation("(sin(a * u) * cos(a * b) - cos(a * u) * sin(a * b)) / u",
+                                         "cos(a * b) * (sin(a * u) / u) - sin(a * b) * (cos(a * u) / u)"))
+        calc.perform_rule(rules.OnLocation(rules.FullSimplify(), "1"))
+        calc.perform_rule(rules.OnLocation(rules.SplitRegion("0"), "1.1"))
+        calc.perform_rule(rules.OnLocation(rules.Substitution(var_name="u", var_subst="-u"), "1.1.0.0"))
         calc.perform_rule(rules.ApplyIdentity("sin(-(a * u))", "-sin(a * u)"))
-        calc.perform_rule(rules.FullSimplify())
-        calc.perform_rule(rules.DefiniteIntegralIdentity())
+        calc.perform_rule(rules.OnLocation(rules.FullSimplify(), "1"))
+        calc.perform_rule(rules.OnLocation(rules.DefiniteIntegralIdentity(), "1"))
+        calc.perform_rule(rules.OnLocation(rules.FullSimplify(), "1"))
         self.checkAndOutput(file)
 
 
@@ -2550,7 +2556,7 @@ class IntegralTest(unittest.TestCase):
         # Inside interesting integrals, C1.1
         file = compstate.CompFile("interesting", "chapter1_practice01_01")
         # The integral is a principal value: 1/(x-2) has no value at x = 2
-        goal = file.add_goal("(INT x:[0,8]. 1/(x-2)) = log(3)", conds=["x != 2"])
+        goal = file.add_goal("(PV INT x:[0,8]. 1/(x-2)) = log(3)", conds=["x != 2"])
         proof = goal.proof_by_calculation()
         calc = proof.lhs_calc
         calc.perform_rule(rules.Substitution("u", "x-2"))

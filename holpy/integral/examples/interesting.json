@@ -22,7 +22,7 @@
         },
         {
             "type": "problem",
-            "expr": "(INT x:[0,8]. 1/(x-2)) = log(3)",
+            "expr": "(PV INT x:[0,8]. 1/(x-2)) = log(3)",
             "path": "chapter1_practice01_01"
         },
         {
@@ -283,7 +283,7 @@
         },
         {
             "type": "problem",
-            "expr": "(INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)",
+            "expr": "(PV INT x:[-oo, oo]. cos(a * x) / (b ^ 2 - x ^ 2)) = pi * (sin(a * b) / b)",
             "conds": [
                 "a > 0",
                 "b > 0"
@@ -292,7 +292,7 @@
         },
         {
             "type": "problem",
-            "expr": "(INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)",
+            "expr": "(PV INT x:[-oo, oo]. cos(a * x) / (b ^ 4 - x ^ 4)) = pi * (exp(-a * b) + sin(a * b)) / (2 * b ^ 3)",
             "conds": [
                 "a > 0",
                 "b > 0"
@@ -301,7 +301,7 @@
         },
                 {
             "type": "problem",
-            "expr": "(INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)",
+            "expr": "(PV INT x:[0, oo]. x * sin(a * x) / (x ^ 2 - b ^ 2)) = pi / 2 * cos(a * b)",
             "conds": [
                 "a > 0",
                 "b > 0"
@@ -606,7 +606,7 @@
             "type": "problem",
             "expr": "(INT x:[0,1]. x^(c*x^a)) = SUM(k,0,oo,(-c)^k / (k*a+1)^(k+1))",
             "conds": [
-                "a >= 0"
+                "a > 0"
             ],
             "path": "BernoulliIntegral"
         },

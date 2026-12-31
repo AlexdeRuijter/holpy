@@ -8,7 +8,7 @@ import sympy
 import math
 
 from holpy.integral import expr
-from holpy.integral.conditions import Conditions, limit_condition
+from holpy.integral.conditions import Conditions, bounds_conditions, limit_condition
 from holpy.integral.interval import Interval
 
 
@@ -966,9 +966,9 @@ def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
     elif e.is_integral():
         if e.lower == e.upper:
             return constant(to_const_poly(expr.Const(0)), conds)
-        conds2 = Conditions(conds)
-        conds2.add_condition(expr.Op(">", expr.Var(e.var), e.lower))
-        conds2.add_condition(expr.Op("<", expr.Var(e.var), e.upper))
+        conds2 = Conditions(cond for cond in conds.data if not cond.contains_var(e.var))
+        for cond in bounds_conditions(e, conds):
+            conds2.add_condition(cond)
         body = normalize(e.body, conds2)
         l, h = normalize(e.lower, conds), normalize(e.upper, conds)
         if l.is_evaluable() and h.is_evaluable() :
@@ -977,8 +977,23 @@ def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
                 return singleton(-expr.Integral(e.var, h, l, body), conds)
         return singleton(expr.Integral(e.var, normalize(e.lower, conds), normalize(e.upper, conds), body), conds)
 
-    elif e.is_limit():
+    elif e.is_pv_integral():
+        from holpy.integral.convergence import interior
+        from holpy.integral.rules import undefined_parts
+        if e.lower == e.upper:
+            return constant(to_const_poly(expr.Const(0)), conds)
+        # Conditions on the variable that come from outside say where the body has no value
         conds2 = Conditions(conds)
+        conds2.extend(interior(e.var, e.lower, e.upper, conds))
+        body = normalize(e.body, conds2)
+        l, h = normalize(e.lower, conds), normalize(e.upper, conds)
+        if not undefined_parts(body, interior(e.var, l, h, conds)):
+            # No point between the bounds is cut out
+            return to_poly(expr.Integral(e.var, l, h, body), conds)
+        return singleton(expr.PVIntegral(e.var, l, h, body), conds)
+
+    elif e.is_limit():
+        conds2 = Conditions(cond for cond in conds.data if not cond.contains_var(e.var))
         conds2.add_condition(limit_condition(e))
         return singleton(expr.Limit(e.var, normalize(e.lim, conds), normalize(e.body, conds2), e.drt), conds)
 
@@ -993,8 +1008,9 @@ def to_poly(e: expr.Expr, conds: Conditions) -> Polynomial:
         l, u = normalize(e.lower, conds), normalize(e.upper, conds)
         if l == u:
             return to_poly(e.body.subst(e.index_var, l), conds)
-        conds2 = Conditions(conds)
-        conds2.add_condition(expr.Op(">=", expr.Var(e.index_var), expr.Const(0)))
+        conds2 = Conditions(cond for cond in conds.data if not cond.contains_var(e.index_var))
+        if not l.is_inf():
+            conds2.add_condition(expr.Op(">=", expr.Var(e.index_var), l))
         return singleton(expr.Summation(e.index_var, normalize(e.lower, conds),
                                         normalize(e.upper, conds), normalize(e.body, conds2)), conds)
     else:
