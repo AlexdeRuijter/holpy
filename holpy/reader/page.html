@@ -114,9 +114,9 @@ const behind = keys => {
   const all = new Set(keys); for (const k of all) D.meanings[k].uses.forEach(u => all.add(u));
   return [...all].sort((a, b) => step(a) - step(b));
 };
-// What is marked as read is one definition, or the theorems of a result with all definitions behind
-// them. After a change of any of these it is unread again.
-const defKey = {}; for (const k in D.meanings) { const m = D.meanings[k]; defKey[k] = 'def ' + k + '#' + hash([m.kind, m.lines]); }
+// What is marked as read is one definition, or a result with all definitions behind it. It is unread
+// again after a change of anything that the reader sees of these: also of the words and the notation.
+const defKey = {}; for (const k in D.meanings) { const m = D.meanings[k]; defKey[k] = 'def ' + k + '#' + hash([m.symbol, m.says, m.link, m.kind, m.lines, m.note, m.by]); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(read)); } catch {} };
 const watchers = []; // what to draw again when a mark changes
 function readButton(key) {
@@ -127,7 +127,7 @@ function readButton(key) {
 }
 const cards = D.entries.map(e => {
   const all = behind(e.theorems.flatMap(t => t.uses));
-  const key = (e.theorems[0]?.key || e.title) + '#' + hash([e.theorems.map(t => [t.key, t.hol, t.proof]), [...all].sort().map(k => defKey[k])]);
+  const key = (e.theorems[0]?.key || e.title) + '#' + hash([e.title, e.label, e.text, e.theorems.map(t => [t.key, t.source, t.hol, t.proof, t.let, t.assume, t.then]), [...all].sort().map(k => defKey[k])]);
   const art = el('article', e.title || e.text ? '' : 'plain'), about = el('div', 'about'), right = el('div');
   if (e.title) about.append(el('h2', '', e.title));
   if (e.label) about.append(el('p', 'soft', e.label));

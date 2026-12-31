@@ -23,7 +23,8 @@ For example, `nat.sub_add` is stored as `y ≤ x ⟶ x - y + y = x` and written 
 The web page has a button for each definition, which opens it in its place, and keeps in your browser what
 you marked as read. Its list of definitions goes from simple to complex: the first ones use no other
 definition, and each later one uses only those before it. You can mark each as read there, and a result says
-how many of the definitions behind it you have read. An entry is unread again when a statement or a definition behind it changes. The page
+how many of the definitions behind it you have read. An entry is unread again
+when anything you see of it changes: the statement, a definition behind it, the words, or the notation. The page
 loads [KaTeX](https://katex.org) from cdnjs.cloudflare.com.
 
 ## What you can rely on
