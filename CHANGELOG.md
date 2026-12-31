@@ -25,6 +25,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Statistical experiments** (library, new theory `experiments`, 40 theorems). Observation
+  channels, total variation, tests, risk, minimax bounds and sequential experiments. Total
+  variation shrinks under every channel (`tv_channel`), Le Cam's two-point bounds
+  (`le_cam_test`, `le_cam_sharp`, `le_cam_minimax`), seeing only a function of the observation
+  cannot lower a minimax bound (`minimax_image`), and each of n adaptively chosen rounds adds at
+  most the total variation of one round (`adaptive_gap`, `adaptive_rounds`), with examples.
 - Theory `martingale_limits`: Kronecker's lemma and the law of large numbers for independent
   variables with bounded variances (almost surely and in L²); convergence of reversed martingales,
   `E(Z | G n)` for decreasing `G n`, almost surely and in L¹, and in L² for a square integrable

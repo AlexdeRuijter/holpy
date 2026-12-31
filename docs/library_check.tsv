@@ -6209,3 +6209,43 @@ martingale_limits	mlim_compl_collect	ok		{w. ¬(w ∈ {w1. Z w1 = c})} = {w. ¬(
 martingale_limits	mlim_null_union	ok		prob_space M P ⟶ (∀k. B k ∈ M) ⟶ (∀w. w ∈ C ⟷ (∃k. w ∈ B k)) ⟶ (∀k. P (B k) = 0) ⟶ P C ≤ 0	74		0.02	
 martingale_limits	mlim_almost_constant	ok		prob_space M P ⟶ random_var M Z ⟶ (∀c. P ({w. Z w ≤ c}) = 0 ∨ P ({w. Z w ≤ c}) = 1) ⟶ (∃c. P ({w. Z w = c}) = 1)	4270		2.27	
 martingale_limits	mlim_tail_constant	ok		indep M P Y ⟶ random_var (mlim_tail Y) Z ⟶ (∃c. P ({w. Z w = c}) = 1)	66		0.03	
+experiments	tv_upper	ok		prob_space M P ⟶ prob_space M Q ⟶ A ∈ M ⟶ abs (P A - Q A) ≤ total_variation M P Q	459		0.09	
+experiments	tv_least	ok		prob_space M P ⟶ prob_space M Q ⟶ (∀A. A ∈ M ⟶ abs (P A - Q A) ≤ e) ⟶ total_variation M P Q ≤ e	249		0.10	
+experiments	tv_bounds	ok		prob_space M P ⟶ prob_space M Q ⟶ 0 ≤ total_variation M P Q ∧ total_variation M P Q ≤ 1	313		0.04	
+experiments	tv_sym	ok		prob_space M P ⟶ prob_space M Q ⟶ total_variation M P Q = total_variation M Q P	315		0.05	
+experiments	tv_triangle	ok		prob_space M P ⟶ prob_space M Q ⟶ prob_space M R ⟶ total_variation M P R ≤ total_variation M P Q + total_variation M Q R	303		0.05	
+experiments	tv_zero	ok		prob_space M P ⟶ prob_space M Q ⟶ total_variation M P Q = 0 ⟷ (∀A. A ∈ M ⟶ P A = Q A)	603		0.11	
+experiments	tv_sub	ok		prob_space M P ⟶ prob_space M Q ⟶ sigma_algebra F ⟶ (∀A. A ∈ F ⟶ A ∈ M) ⟶ total_variation F P Q ≤ total_variation M P Q	265		0.10	
+experiments	experiments_psum_const	ok		psum (λi. c) n = of_nat n * c	795		0.10	
+experiments	tv_test	ok		is_test M phi ⟶ has_expect M P phi p ⟶ has_expect M Q phi q ⟶ abs (p - q) ≤ total_variation M P Q	1952		0.42	
+experiments	experiments_sigma_preimage	ok		sigma_algebra M ⟶ (∀B. B ∈ C ⟷ {w. f w ∈ B} ∈ M) ⟶ sigma_algebra C	574		0.21	
+experiments	measurable_map_borel	ok		sigma_algebra M ⟶ measurable_map M borel_reals phi ⟷ random_var M phi	301		0.08	
+experiments	prob_space_image	ok		prob_space M P ⟶ measurable_map M N f ⟶ prob_space N (image_measure f P)	39		0.02	
+experiments	tv_coupling	ok		prob_space W U ⟶ measurable_map W M X ⟶ measurable_map W M Y ⟶ E ∈ W ⟶ (∀w. ¬(w ∈ E) ⟶ X w = Y w) ⟶ total_variation M (image_measure X U) (image_measure Y U) ≤ U E	600		0.18	
+experiments	tv_image	ok		prob_space M P ⟶ prob_space M Q ⟶ measurable_map M N f ⟶ total_variation N (image_measure f P) (image_measure f Q) ≤ total_variation M P Q	59		0.02	
+experiments	channel_value	ok		prob_space M P ⟶ is_channel M N K ⟶ B ∈ N ⟶ has_expect M P (λx. K x B) (channel_law M P K B)	367		0.06	
+experiments	channel_law_prob	ok		prob_space M P ⟶ is_channel M N K ⟶ prob_space N (channel_law M P K)	888		0.79	
+experiments	experiments_point_mass	ok		sigma_algebra N ⟶ (∀B. Q B = (if y ∈ B then 1 else 0)) ⟶ prob_space N Q	1649		0.54	
+experiments	is_channel_map	ok		measurable_map M N f ⟶ is_channel M N (map_channel f)	204		0.08	
+experiments	channel_law_map	ok		prob_space M P ⟶ measurable_map M N f ⟶ B ∈ N ⟶ channel_law M P (map_channel f) B = image_measure f P B	206		0.05	
+experiments	is_channel_noise	ok		sigma_algebra M ⟶ prob_space D m ⟶ sigma_algebra N ⟶ (∀B. B ∈ N ⟶ joint_event M D (λx. λy. g x y ∈ B)) ⟶ is_channel M N (λx. image_measure (g x) m)	249		0.10	
+experiments	experiment_channel	ok		is_experiment T M Pt ⟶ is_channel M N K ⟶ is_experiment T N (λt. channel_law M (Pt t) K)	119		0.04	
+experiments	tv_channel	ok		prob_space M P ⟶ prob_space M Q ⟶ is_channel M N K ⟶ total_variation N (channel_law M P K) (channel_law M Q K) ≤ total_variation M P Q	112		0.04	
+experiments	le_cam_test	ok		is_test M phi ⟶ has_expect M P phi p ⟶ has_expect M Q (λx. 1 - phi x) q ⟶ 1 - total_variation M P Q ≤ p + q	332		0.04	
+experiments	le_cam_sharp	ok		prob_space M P ⟶ prob_space M Q ⟶ 0 < e ⟶ (∃A. A ∈ M ∧ P A + Q ({x. ¬(x ∈ A)}) < 1 - total_variation M P Q + e)	1700		0.84	
+experiments	le_cam_losses	ok		(∀x. 0 ≤ l0 x) ⟶ (∀x. 0 ≤ l1 x) ⟶ (∀x. s ≤ l0 x + l1 x) ⟶ 0 ≤ s ⟶ has_expect M P l0 p ⟶ has_expect M Q l1 q ⟶ s * (1 - total_variation M P Q) ≤ p + q	2628		0.51	
+experiments	le_cam_minimax	ok		t ∈ T ⟶ u ∈ T ⟶ (∀a. 0 ≤ loss t a) ⟶ (∀a. 0 ≤ loss u a) ⟶ (∀a. s ≤ loss t a + loss u a) ⟶ 0 ≤ s ⟶ minimax_at_least T M Pt loss (s * (1 - total_variation M (Pt t) (Pt u)) / 2)	444		0.11	
+experiments	minimax_subset	ok		(∀t. t ∈ S ⟶ t ∈ T) ⟶ minimax_at_least S M Pt loss c ⟶ minimax_at_least T M Pt loss c	32		0.02	
+experiments	minimax_image	ok		is_experiment T M Pt ⟶ measurable_map M N f ⟶ minimax_at_least T M Pt loss c ⟶ minimax_at_least T N (λt. image_measure f (Pt t)) loss c	314		0.11	
+experiments	experiments_bounded_expect	ok		prob_space M P ⟶ random_var M X ⟶ (∀w. 0 ≤ X w ∧ X w ≤ 1) ⟶ has_expect M P X (lebesgue_integral M P X)	252		0.04	
+experiments	experiments_adaptive_round	ok		prob_space N (Q (xi s)) ⟶ random_var N (λy. adaptive_value N Q xi upd phi k (upd s y)) ⟶ (∀z. 0 ≤ adaptive_value N Q xi upd phi k z ∧ adaptive_value N Q xi upd phi k z ≤ 1) ⟶ has_expect N (Q (xi s)) (λy. adaptive_value N Q xi upd phi k (upd s y)) (adaptive_value N Q xi upd phi (Suc k) s)	364		0.10	
+experiments	adaptive_bounds	ok		adaptive_test N Q xi upd phi n ⟶ 0 ≤ adaptive_value N Q xi upd phi n s ∧ adaptive_value N Q xi upd phi n s ≤ 1	697		0.15	
+experiments	experiments_adaptive_levels	ok		adaptive_test N Q xi upd phi n ⟶ k ≤ n ⟶ (∀z. 0 ≤ adaptive_value N Q xi upd phi k z ∧ adaptive_value N Q xi upd phi k z ≤ 1)	183		0.05	
+experiments	adaptive_gap	ok		adaptive_test N Q xi upd phi n ⟶ adaptive_test N R xi upd phi n ⟶ (∀s1. total_variation N (Q (xi s1)) (R (xi s1)) ≤ e) ⟶ abs (adaptive_value N Q xi upd phi n s - adaptive_value N R xi upd phi n s) ≤ of_nat n * e	1576		0.37	
+experiments	adaptive_rounds	ok		adaptive_test N Q xi upd phi n ⟶ adaptive_test N R xi upd phi n ⟶ (∀s1. total_variation N (Q (xi s1)) (R (xi s1)) ≤ e) ⟶ 1 - c ≤ adaptive_value N Q xi upd phi n s ⟶ adaptive_value N R xi upd phi n s ≤ c ⟶ 1 - 2 * c ≤ of_nat n * e	225		0.05	
+experiments	adaptive_one	ok		prob_space N (Q (xi s)) ⟶ random_var N (λy. phi (upd s y)) ⟶ (∀s1. 0 ≤ phi s1 ∧ phi s1 ≤ 1) ⟶ has_expect N (Q (xi s)) (λy. phi (upd s y)) (adaptive_value N Q xi upd phi 1 s)	413		0.07	
+experiments	experiments_trivial_sigma	ok		(∀A. A ∈ G ⟷ A = ∅ ∨ A = univ) ⟶ sigma_algebra G	757		0.32	
+experiments	experiments_example_point_masses	ok		¬(x = y) ⟶ (∀A. P A = (if x ∈ A then 1 else 0)) ⟶ (∀A. Q A = (if y ∈ A then 1 else 0)) ⟶ (∀A. A ∈ G ⟷ A = ∅ ∨ A = univ) ⟶ total_variation univ P Q = 1 ∧ total_variation G P Q = 0	1455		0.70	
+experiments	experiments_example_ignoring_channel	ok		prob_space M P ⟶ prob_space M Q ⟶ prob_space N R ⟶ total_variation N (channel_law M P (λx. R)) (channel_law M Q (λx. R)) = 0	205		0.04	
+experiments	experiments_example_zero_loss	ok		(∀u. u ∈ T ⟷ u = t) ⟶ prob_space M (Pt t) ⟶ (∀z. 0 ≤ loss t z) ⟶ (∀x. loss t (d x) = 0) ⟶ 0 < c ⟶ minimax_at_least T M Pt loss 0 ∧ ¬(minimax_at_least T M Pt loss c)	326		0.09	
+experiments	experiments_example_not_measurable	ok		(∀B. B ∈ G ⟷ B = ∅ ∨ B = univ) ⟶ ¬(A = ∅) ⟶ ¬(A = univ) ⟶ (∀r. loss t r = r) ⟶ t ∈ T ⟶ ¬(risk_bound T G Pt loss (λx. if x ∈ A then 1 else 0) b)	541		0.19	

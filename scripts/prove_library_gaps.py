@@ -898,6 +898,7 @@ PYPROOF_THEORIES = [
     "martingale_l2",
     "martingale_l1",
     "martingale_limits",
+    "experiments",
 ]
 
 
