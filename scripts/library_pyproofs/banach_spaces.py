@@ -2,7 +2,8 @@
 the series test for completeness, examples of Banach spaces, bounded
 linear maps, the uniform boundedness principle and the open mapping theorem.
 
-A norm may be 0 on a nonzero vector, so a limit is unique only up to norm 0."""
+In a seminormed space (``is_semi_nspace``, ``is_semi_banach``) a nonzero vector may have norm 0,
+so a limit is unique only up to norm 0; in a normed space (``is_nspace``, ``is_banach``) it is unique."""
 # ruff: noqa
 
 from __future__ import annotations
@@ -31,7 +32,7 @@ register_domain("opseqs")(lambda _c, _e: Domain(TFun(NatType, TFun(TVar("a"), TV
 @theorem(theory="banach_spaces")
 def banach_norm_diff(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
     """The norm is 1-Lipschitz."""
-    sv, hx, hy = given(is_nspace(V), x in nset(V), y in nset(V))
+    sv, hx, hy = given(is_semi_nspace(V), x in nset(V), y in nset(V))
     show(abs(nnorm(V, x) - nnorm(V, y)) <= nnorm(V, x - y))
     vv = L.ns_vset(sv)
     d1: x - y in nset(V) = L.ns_sub(sv, hx, hy)
@@ -49,7 +50,7 @@ def banach_norm_diff(V: "('a set, 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="banach_spaces")
 def banach_nlimit_squeeze(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, g: "'t ⇒ real", net: "'t net"):
     """A function whose distance to l is below a null function tends to l."""
-    sv, fm, lm, le, g0 = given(is_nspace(V), all(f(x) in nset(V) for x in times), l in nset(V),
+    sv, fm, lm, le, g0 = given(is_semi_nspace(V), all(f(x) in nset(V) for x in times), l in nset(V),
                                all(nnorm(V, f(x) - l) <= g(x) for x in times), tendsto_real(g, 0, net))
     show(nlimit(V, f, l, net))
     for x in times:
@@ -75,7 +76,7 @@ def banach_nlimit_norm_null(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: 
 @theorem(theory="banach_spaces")
 def banach_nlimit_const(V: "('a set, 'a ⇒ real) prod", l: a, net: "'t net"):
     """A constant function has its value as limit."""
-    sv, lm = given(is_nspace(V), l in nset(V))
+    sv, lm = given(is_semi_nspace(V), l in nset(V))
     show(nlimit(V, lambda x: l, l, net))
     rf: l == l = auto
     z: nnorm(V, l - l) == 0 = L.ns_norm_diff_zero(sv, rf)
@@ -91,7 +92,7 @@ def banach_nlimit_const(V: "('a set, 'a ⇒ real) prod", l: a, net: "'t net"):
 @theorem(theory="banach_spaces")
 def banach_nlimit_add(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", g: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
     """Limits add."""
-    sv, fm, gm, lm, km, lf, lg = given(is_nspace(V), all(f(x) in nset(V) for x in times), all(g(x) in nset(V) for x in times),
+    sv, fm, gm, lm, km, lf, lg = given(is_semi_nspace(V), all(f(x) in nset(V) for x in times), all(g(x) in nset(V) for x in times),
                                        l in nset(V), k in nset(V), nlimit(V, f, l, net), nlimit(V, g, k, net))
     show(nlimit(V, lambda x: f(x) + g(x), l + k, net))
     a0: tendsto_real(lambda x: nnorm(V, f(x) - l), 0, net) = banach_nlimit_norm_null(lf)
@@ -117,7 +118,7 @@ def banach_nlimit_add(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", g: "'t �
 @theorem(theory="banach_spaces")
 def banach_nlimit_scale(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", c0: real, l: a, net: "'t net"):
     """Limits commute with scalar multiples."""
-    sv, fm, lm, lf = given(is_nspace(V), all(f(x) in nset(V) for x in times), l in nset(V), nlimit(V, f, l, net))
+    sv, fm, lm, lf = given(is_semi_nspace(V), all(f(x) in nset(V) for x in times), l in nset(V), nlimit(V, f, l, net))
     show(nlimit(V, lambda x: scale(c0, f(x)), scale(c0, l), net))
     a0: tendsto_real(lambda x: nnorm(V, f(x) - l), 0, net) = banach_nlimit_norm_null(lf)
     s0: tendsto_real(lambda x: abs(c0) * nnorm(V, f(x) - l), abs(c0) * 0, net) = L.reallim_lmul(a0)
@@ -165,7 +166,7 @@ def banach_vs_sub_sub(S: Set[a], p: a, q: a, l: a, k: a):
 @theorem(theory="banach_spaces")
 def banach_nlimit_sub(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", g: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
     """Limits subtract."""
-    sv, fm, gm, lm, km, lf, lg = given(is_nspace(V), all(f(x) in nset(V) for x in times), all(g(x) in nset(V) for x in times),
+    sv, fm, gm, lm, km, lf, lg = given(is_semi_nspace(V), all(f(x) in nset(V) for x in times), all(g(x) in nset(V) for x in times),
                                        l in nset(V), k in nset(V), nlimit(V, f, l, net), nlimit(V, g, k, net))
     show(nlimit(V, lambda x: f(x) - g(x), l - k, net))
     a0: tendsto_real(lambda x: nnorm(V, f(x) - l), 0, net) = banach_nlimit_norm_null(lf)
@@ -195,7 +196,7 @@ def banach_nlimit_sub(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", g: "'t �
 def banach_nlimit_bounded_linear(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b",
                                  f: "'t ⇒ 'a", l: a, net: "'t net"):
     """A bounded linear map is continuous for limits."""
-    sv, sw, bh, fm, lm, lf = given(is_nspace(V), is_nspace(W), bounded_linear(V, W, h),
+    sv, sw, bh, fm, lm, lf = given(is_semi_nspace(V), is_semi_nspace(W), bounded_linear(V, W, h),
                                    all(f(x) in nset(V) for x in times), l in nset(V), nlimit(V, f, l, net))
     show(nlimit(W, lambda x: h(f(x)), h(l), net))
     Bh = L.bl_bound(bh)
@@ -223,7 +224,7 @@ def banach_nlimit_bounded_linear(V: "('a set, 'a ⇒ real) prod", W: "('b set, '
 @theorem(theory="banach_spaces")
 def banach_nlimit_unique(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
     """Two limits of one function are at distance zero."""
-    sv, tl, fm, lm, km, lf, kf = given(is_nspace(V), ~trivial_limit(net), all(f(x) in nset(V) for x in times),
+    sv, tl, fm, lm, km, lf, kf = given(is_semi_nspace(V), ~trivial_limit(net), all(f(x) in nset(V) for x in times),
                                        l in nset(V), k in nset(V), nlimit(V, f, l, net), nlimit(V, f, k, net))
     show(nnorm(V, l - k) == 0)
     a0: tendsto_real(lambda x: nnorm(V, f(x) - l), 0, net) = banach_nlimit_norm_null(lf)
@@ -252,7 +253,7 @@ def banach_nlimit_unique(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, 
 @theorem(theory="banach_spaces")
 def banach_nlimit_unique_definite(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
     """In a definite space limits are unique."""
-    sv, dv, tl, fm, lm, km, lf, kf = given(is_nspace(V), is_definite(V), ~trivial_limit(net), all(f(x) in nset(V) for x in times),
+    sv, dv, tl, fm, lm, km, lf, kf = given(is_semi_nspace(V), is_definite(V), ~trivial_limit(net), all(f(x) in nset(V) for x in times),
                                            l in nset(V), k in nset(V), nlimit(V, f, l, net), nlimit(V, f, k, net))
     show(l == k)
     z: nnorm(V, l - k) == 0 = banach_nlimit_unique(sv, tl, fm, lm, km, lf, kf)
@@ -262,7 +263,7 @@ def banach_nlimit_unique_definite(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a
 @theorem(theory="banach_spaces")
 def banach_nlimit_norm(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, net: "'t net"):
     """The norm of a limit is the limit of the norms."""
-    sv, fm, lm, lf = given(is_nspace(V), all(f(x) in nset(V) for x in times), l in nset(V), nlimit(V, f, l, net))
+    sv, fm, lm, lf = given(is_semi_nspace(V), all(f(x) in nset(V) for x in times), l in nset(V), nlimit(V, f, l, net))
     show(tendsto_real(lambda x: nnorm(V, f(x)), nnorm(V, l), net))
     a0: tendsto_real(lambda x: nnorm(V, f(x) - l), 0, net) = banach_nlimit_norm_null(lf)
     for x in times:
@@ -280,7 +281,7 @@ def banach_nlimit_norm(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, ne
 @theorem(theory="banach_spaces")
 def banach_nlimit_sequentially(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", l: a):
     """The limit of a sequence with epsilon and N."""
-    sv, um, lm = given(is_nspace(V), all(u(n) in nset(V) for n in nat), l in nset(V))
+    sv, um, lm = given(is_semi_nspace(V), all(u(n) in nset(V) for n in nat), l in nset(V))
     show(nlimit(V, u, l, sequentially) == all(implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - l) < e) for n in nat) for N in nat)) for e in real))
     d0: nlimit(V, u, l, sequentially) == tendsto_real(lambda n: nnorm(V, u(n) - l), 0, sequentially) = L.nlimit_def
     d1: tendsto_real(lambda n: nnorm(V, u(n) - l), 0, sequentially) == all(implies(0 < e, any(all(implies(N <= n, abs(nnorm(V, u(n) - l) - 0) < e) for n in nat) for N in nat)) for e in real) = L.reallim_sequentially
@@ -306,7 +307,7 @@ def banach_ncauchy_parts(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a"):
 @theorem(theory="banach_spaces")
 def banach_nlimit_ncauchy(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", l: a):
     """A convergent sequence is a Cauchy sequence."""
-    sv, um, lm, lu = given(is_nspace(V), all(u(n) in nset(V) for n in nat), l in nset(V), nlimit(V, u, l, sequentially))
+    sv, um, lm, lu = given(is_semi_nspace(V), all(u(n) in nset(V) for n in nat), l in nset(V), nlimit(V, u, l, sequentially))
     show(ncauchy(V, u))
     eq = banach_nlimit_sequentially(sv, um, lm)
     lim: all(implies(0 < e, any(all(implies(N <= n, nnorm(V, u(n) - l) < e) for n in nat) for N in nat)) for e in real) = by(eq, lu)
@@ -371,7 +372,7 @@ def banach_finite_bound(f: "nat ⇒ real", N: nat):
 @theorem(theory="banach_spaces")
 def banach_ncauchy_bounded(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a"):
     """A Cauchy sequence is bounded."""
-    sv, cu = given(is_nspace(V), ncauchy(V, u))
+    sv, cu = given(is_semi_nspace(V), ncauchy(V, u))
     show(any(all(nnorm(V, u(n)) <= B for n in nat) for B in real))
     pp = banach_ncauchy_parts(cu)
     um: all(u(n) in nset(V) for n in nat) = L.conjD1(pp)
@@ -406,7 +407,7 @@ def banach_ncauchy_bounded(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a"):
 @theorem(theory="banach_spaces")
 def banach_cauchy_subsequence(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", r: "nat ⇒ nat", l: a):
     """A Cauchy sequence with a convergent subsequence converges."""
-    sv, cu, sm, lm, lr = given(is_nspace(V), ncauchy(V, u), all(implies(i < j, r(i) < r(j)) for i in nat for j in nat),
+    sv, cu, sm, lm, lr = given(is_semi_nspace(V), ncauchy(V, u), all(implies(i < j, r(i) < r(j)) for i in nat for j in nat),
                                l in nset(V), nlimit(V, lambda n: u(r(n)), l, sequentially))
     show(nlimit(V, u, l, sequentially))
     pp = banach_ncauchy_parts(cu)
@@ -453,7 +454,7 @@ def banach_cauchy_subsequence(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", 
 @theorem(theory="banach_spaces")
 def banach_vec_psum_in(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", n: nat):
     """Partial sums of vectors of the space lie in the space."""
-    sv, um = given(is_nspace(V), all(u(i) in nset(V) for i in nat))
+    sv, um = given(is_semi_nspace(V), all(u(i) in nset(V) for i in nat))
     show(vec_psum(u, n) in nset(V))
     match n:
         case 0:
@@ -486,7 +487,7 @@ def banach_vs_add_sub_swap(S: Set[a], p: a, q: a, l: a):
 @theorem(theory="banach_spaces")
 def banach_psum_increment(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", i: nat, k: nat):
     """A difference of partial sums is below the difference of the partial sums of the norms."""
-    sv, um = given(is_nspace(V), all(u(j) in nset(V) for j in nat))
+    sv, um = given(is_semi_nspace(V), all(u(j) in nset(V) for j in nat))
     show(nnorm(V, vec_psum(u, i + k) - vec_psum(u, i)) <= vec_psum(lambda j: nnorm(V, u(j)), i + k) - vec_psum(lambda j: nnorm(V, u(j)), i))
     match k:
         case 0:
@@ -567,10 +568,10 @@ def banach_increasing_bounded(u: "nat ⇒ real", B: real):
 @theorem(theory="banach_spaces")
 def banach_series_converges(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", B: real):
     """In a Banach space an absolutely summable series converges."""
-    bv, um, bd = given(is_banach(V), all(u(i) in nset(V) for i in nat), all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat))
+    bv, um, bd = given(is_semi_banach(V), all(u(i) in nset(V) for i in nat), all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat))
     show(any(l in nset(V) and nlimit(V, vec_psum(u), l, sequentially) for l in va))
-    pp: is_nspace(V) and all(implies(ncauchy(V, w), any(l in nset(V) and nlimit(V, w, l, sequentially) for l in va)) for w in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pp)
+    pp: is_semi_nspace(V) and all(implies(ncauchy(V, w), any(l in nset(V) and nlimit(V, w, l, sequentially) for l in va)) for w in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pp)
     cp: all(implies(ncauchy(V, w), any(l in nset(V) and nlimit(V, w, l, sequentially) for l in va)) for w in seqs) = L.conjD2(pp)
     for n in nat:
         x: vec_psum(u, n) in nset(V) = banach_vec_psum_in(sv, um)
@@ -628,7 +629,7 @@ def banach_series_converges(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", B:
 @theorem(theory="banach_spaces")
 def banach_psum_telescope(V: "('a set, 'a ⇒ real) prod", v: "nat ⇒ 'a", w: "nat ⇒ 'a", k: nat):
     """The partial sums of the differences of a sequence give its terms."""
-    sv, wm, z, st, vm = given(is_nspace(V), all(w(i) in nset(V) for i in nat), v(0) == w(0),
+    sv, wm, z, st, vm = given(is_semi_nspace(V), all(w(i) in nset(V) for i in nat), v(0) == w(0),
                               all(v(Suc(i)) == w(Suc(i)) - w(i) for i in nat), all(v(i) in nset(V) for i in nat))
     show(vec_psum(v, Suc(k)) == w(k))
     match k:
@@ -749,10 +750,10 @@ def banach_nat_all(P: "nat ⇒ bool"):
 @theorem(theory="banach_spaces")
 def banach_complete_of_series(V: "('a set, 'a ⇒ real) prod"):
     """A normed space in which every absolutely summable series converges is complete."""
-    sv, ser = given(is_nspace(V), all(implies(all(u(i) in nset(V) for i in nat),
+    sv, ser = given(is_semi_nspace(V), all(implies(all(u(i) in nset(V) for i in nat),
                                              implies(any(all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat) for B in real),
                                                      any(l in nset(V) and nlimit(V, vec_psum(u), l, sequentially) for l in va))) for u in seqs))
-    show(is_banach(V))
+    show(is_semi_banach(V))
     for u in seqs:
         if ncauchy(V, u):
             cu: ncauchy(V, u)
@@ -865,19 +866,19 @@ def banach_complete_of_series(V: "('a set, 'a ⇒ real) prod"):
             full: nlimit(V, u, l, sequentially) = banach_cauchy_subsequence(sv, cu, sm, lm, sub)
             res: any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va) = by(witness=l)
     cp: all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = auto(res)
-    both: is_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjI(sv, cp)
-    return by(L.is_banach_def, both)
+    both: is_semi_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjI(sv, cp)
+    return by(L.is_semi_banach_def, both)
 
 
 @theorem(theory="banach_spaces")
 def banach_of_series(V: "('a set, 'a ⇒ real) prod"):
     """A normed space is complete exactly when each absolutely summable series converges."""
-    sv = given(is_nspace(V))
-    show(is_banach(V) == all(implies(all(u(i) in nset(V) for i in nat),
+    sv = given(is_semi_nspace(V))
+    show(is_semi_banach(V) == all(implies(all(u(i) in nset(V) for i in nat),
                                      implies(any(all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat) for B in real),
                                              any(l in nset(V) and nlimit(V, vec_psum(u), l, sequentially) for l in va))) for u in seqs))
-    if is_banach(V):
-        bv: is_banach(V)
+    if is_semi_banach(V):
+        bv: is_semi_banach(V)
         for u in seqs:
             if all(u(i) in nset(V) for i in nat):
                 um: all(u(i) in nset(V) for i in nat)
@@ -888,7 +889,7 @@ def banach_of_series(V: "('a set, 'a ⇒ real) prod"):
         fwd: all(implies(all(u(i) in nset(V) for i in nat), implies(any(all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat) for B in real), any(l in nset(V) and nlimit(V, vec_psum(u), l, sequentially) for l in va))) for u in seqs) = auto(c)
     if all(implies(all(u(i) in nset(V) for i in nat), implies(any(all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat) for B in real), any(l in nset(V) and nlimit(V, vec_psum(u), l, sequentially) for l in va))) for u in seqs):
         ser: all(implies(all(u(i) in nset(V) for i in nat), implies(any(all(vec_psum(lambda j: nnorm(V, u(j)), n) <= B for n in nat) for B in real), any(l in nset(V) and nlimit(V, vec_psum(u), l, sequentially) for l in va))) for u in seqs)
-        bwd: is_banach(V) = banach_complete_of_series(sv, ser)
+        bwd: is_semi_banach(V) = banach_complete_of_series(sv, ser)
     return auto(fwd, bwd)
 
 
@@ -898,7 +899,7 @@ def banach_of_series(V: "('a set, 'a ⇒ real) prod"):
 @theorem(theory="banach_spaces")
 def banach_mcauchy(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a"):
     """Cauchy in the norm is Cauchy in the metric of the norm."""
-    sv, dv = given(is_nspace(V), is_definite(V))
+    sv, dv = given(is_semi_nspace(V), is_definite(V))
     show(mcauchy(nmetric(V), u) == ncauchy(V, u))
     ms: mspace(nmetric(V)) == nset(V) = L.nmetric_mspace(sv, dv)
     for x in va:
@@ -911,16 +912,16 @@ def banach_mcauchy(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a"):
 
 
 @theorem(theory="banach_spaces")
-def is_banach_mcomplete(V: "('a set, 'a ⇒ real) prod"):
+def is_semi_banach_mcomplete(V: "('a set, 'a ⇒ real) prod"):
     """For a definite norm, complete normed spaces are those whose metric is complete."""
-    sv, dv = given(is_nspace(V), is_definite(V))
-    show(is_banach(V) == mcomplete(nmetric(V)))
+    sv, dv = given(is_semi_nspace(V), is_definite(V))
+    show(is_semi_banach(V) == mcomplete(nmetric(V)))
     ms: mspace(nmetric(V)) == nset(V) = L.nmetric_mspace(sv, dv)
-    a: is_banach(V) == (is_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs)) = L.is_banach_def
+    a: is_semi_banach(V) == (is_semi_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs)) = L.is_semi_banach_def
     b: mcomplete(nmetric(V)) == all(implies(mcauchy(nmetric(V), u), any(limitin(mtopology(nmetric(V)), u, l, sequentially) for l in va)) for u in seqs) = L.mcomplete_def
-    if is_banach(V):
-        hb: is_banach(V)
-        aa: is_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = by(a, hb)
+    if is_semi_banach(V):
+        hb: is_semi_banach(V)
+        aa: is_semi_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = by(a, hb)
         cp: all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjD2(aa)
         for u in seqs:
             if mcauchy(nmetric(V), u):
@@ -960,12 +961,64 @@ def is_banach_mcomplete(V: "('a set, 'a ⇒ real) prod"):
                 both: l in nset(V) and nlimit(V, u, l, sequentially) = L.conjI(lm, nl)
                 r2: any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va) = by(both, witness=l)
         cp2: all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = auto(r2)
-        aa2: is_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjI(sv, cp2)
-        bwd: is_banach(V) = by(a, aa2)
+        aa2: is_semi_nspace(V) and all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjI(sv, cp2)
+        bwd: is_semi_banach(V) = by(a, aa2)
     return auto(fwd, bwd)
 
 
 # --- the topology of a norm ----------------------------------------------------------------------
+
+
+@theorem(theory="banach_spaces")
+def banach_semi(V: "('a set, 'a ⇒ real) prod"):
+    """A Banach space is a complete seminormed space."""
+    h = given(is_banach(V))
+    show(is_semi_banach(V))
+    d = L.is_banach_def(h)
+    n: is_nspace(V) = L.conjD1(d)
+    c: all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjD2(d)
+    s: is_semi_nspace(V) = L.nspace_semi(n)
+    return by(L.is_semi_banach_def, L.conjI(s, c))
+
+
+@theorem(theory="banach_spaces")
+def banach_definite(V: "('a set, 'a ⇒ real) prod"):
+    """In a Banach space only the zero vector has norm 0."""
+    h = given(is_banach(V))
+    show(is_definite(V))
+    n: is_nspace(V) = L.conjD1(L.is_banach_def(h))
+    return L.nspace_definite(n)
+
+
+@theorem(theory="banach_spaces")
+def banach_intro(V: "('a set, 'a ⇒ real) prod"):
+    """A complete seminormed space in which only the zero vector has norm 0 is a Banach space."""
+    h, z = given(is_semi_banach(V), is_definite(V))
+    show(is_banach(V))
+    d = L.is_semi_banach_def(h)
+    s: is_semi_nspace(V) = L.conjD1(d)
+    c: all(implies(ncauchy(V, u), any(l in nset(V) and nlimit(V, u, l, sequentially) for l in va)) for u in seqs) = L.conjD2(d)
+    n: is_nspace(V) = L.nspace_intro(s, z)
+    return by(L.is_banach_def, L.conjI(n, c))
+
+
+@theorem(theory="banach_spaces")
+def is_banach_mcomplete(V: "('a set, 'a ⇒ real) prod"):
+    """A normed space is a Banach space exactly when the metric of its norm is complete."""
+    n = given(is_nspace(V))
+    show(is_banach(V) == mcomplete(nmetric(V)))
+    s: is_semi_nspace(V) = L.nspace_semi(n)
+    z: is_definite(V) = L.nspace_definite(n)
+    e: is_semi_banach(V) == mcomplete(nmetric(V)) = is_semi_banach_mcomplete(s, z)
+    if is_banach(V):
+        h: is_banach(V)
+        b1: is_semi_banach(V) = banach_semi(h)
+        r1: mcomplete(nmetric(V)) = by(e, b1)
+    if mcomplete(nmetric(V)):
+        m: mcomplete(nmetric(V))
+        b2: is_semi_banach(V) = by(e, m)
+        r2: is_banach(V) = banach_intro(b2, z)
+    return by(blast, r1, r2)
 
 
 @theorem(theory="banach_spaces")
@@ -1109,7 +1162,7 @@ def topspace_ntopology(V: "('a set, 'a ⇒ real) prod"):
 @theorem(theory="banach_spaces")
 def ntopology_ball_open(V: "('a set, 'a ⇒ real) prod", x: a, r: real):
     """Balls are open in the topology of a norm."""
-    sv, hx = given(is_nspace(V), x in nset(V))
+    sv, hx = given(is_semi_nspace(V), x in nset(V))
     show(open_in(ntopology(V), {y for y in va if y in nset(V) and nnorm(V, y - x) < r}))
     B = {y for y in va if y in nset(V) and nnorm(V, y - x) < r}
     for y in va:
@@ -1150,7 +1203,7 @@ def ntopology_ball_open(V: "('a set, 'a ⇒ real) prod", x: a, r: real):
 @theorem(theory="banach_spaces")
 def limitin_ntopology(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, net: "'t net"):
     """Limits in the topology of a norm are limits of the norm, for a function that ends up in the space."""
-    sv = given(is_nspace(V))
+    sv = given(is_semi_nspace(V))
     show(limitin(ntopology(V), f, l, net) == (l in nset(V) and eventually(lambda x: f(x) in nset(V), net) and nlimit(V, f, l, net)))
     tp: topspace(ntopology(V)) == nset(V) = topspace_ntopology
     d: limitin(ntopology(V), f, l, net) == (l in topspace(ntopology(V)) and all(implies(open_in(ntopology(V), u) and l in u, eventually(lambda x: f(x) in u, net)) for u in subsets)) = L.limitin_def
@@ -1243,7 +1296,7 @@ def limitin_ntopology(V: "('a set, 'a ⇒ real) prod", f: "'t ⇒ 'a", l: a, net
 @theorem(theory="banach_spaces")
 def ntopology_mtopology(V: "('a set, 'a ⇒ real) prod"):
     """For a definite norm the topology of the norm is that of the metric."""
-    sv, dv = given(is_nspace(V), is_definite(V))
+    sv, dv = given(is_semi_nspace(V), is_definite(V))
     show(ntopology(V) == mtopology(nmetric(V)))
     ms: mspace(nmetric(V)) == nset(V) = L.nmetric_mspace(sv, dv)
     for u in subsets:
@@ -1345,7 +1398,7 @@ def banach_real_cauchy(u: "nat ⇒ real"):
     """A Cauchy sequence of reals converges."""
     cu = given(ncauchy(real_line, u))
     show(any(tendsto_real(u, l, sequentially) for l in real))
-    sv: is_nspace(real_line) = L.is_nspace_real_line
+    sv: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
     bb = banach_ncauchy_bounded(sv, cu)
     B, hB = choose(bb)
     for n in nat:
@@ -1370,10 +1423,10 @@ def banach_real_cauchy(u: "nat ⇒ real"):
 
 
 @theorem(theory="banach_spaces")
-def is_banach_real_line():
+def is_semi_banach_real_line():
     """The reals are complete."""
-    show(is_banach(real_line))
-    sv: is_nspace(real_line) = L.is_nspace_real_line
+    show(is_semi_banach(real_line))
+    sv: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
     for u in Fn[nat, real]:
         if ncauchy(real_line, u):
             cu: ncauchy(real_line, u)
@@ -1384,8 +1437,8 @@ def is_banach_real_line():
             j: l in nset(real_line) and nlimit(real_line, u, l, sequentially) = L.conjI(lm, nl)
             r: any(k in nset(real_line) and nlimit(real_line, u, k, sequentially) for k in real) = by(j, witness=l)
     cp: all(implies(ncauchy(real_line, u), any(k in nset(real_line) and nlimit(real_line, u, k, sequentially) for k in real)) for u in Fn[nat, real]) = auto(r)
-    both: is_nspace(real_line) and all(implies(ncauchy(real_line, u), any(k in nset(real_line) and nlimit(real_line, u, k, sequentially) for k in real)) for u in Fn[nat, real]) = L.conjI(sv, cp)
-    return by(L.is_banach_def, both)
+    both: is_semi_nspace(real_line) and all(implies(ncauchy(real_line, u), any(k in nset(real_line) and nlimit(real_line, u, k, sequentially) for k in real)) for u in Fn[nat, real]) = L.conjI(sv, cp)
+    return by(L.is_semi_banach_def, both)
 
 
 @theorem(theory="banach_spaces")
@@ -1393,7 +1446,7 @@ def banach_vec_limit(J: "'a set", u: "nat ⇒ 'a ⇒ real"):
     """Coordinatewise limits of a sequence whose norm differences are small."""
     fj, small = given(finite(J), all(implies(0 < e, any(all(all(implies(N <= i, implies(N <= j, vec_norm(J, u(i) - u(j)) < e)) for j in nat) for i in nat) for N in nat)) for e in real))
     show(any(l in vecs(J) and nlimit(vec_space(J), u, l, sequentially) for l in vecsA))
-    sv: is_nspace(real_line) = L.is_nspace_real_line
+    sv: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
     for k in va:
         if k in J:
             kj: k in J
@@ -1452,11 +1505,11 @@ def banach_vec_limit(J: "'a set", u: "nat ⇒ 'a ⇒ real"):
 
 
 @theorem(theory="banach_spaces")
-def is_banach_vec_space(J: "'a set"):
+def is_semi_banach_vec_space(J: "'a set"):
     """R^J with the Euclidean norm is complete."""
     fj = given(finite(J))
-    show(is_banach(vec_space(J)))
-    sv: is_nspace(vec_space(J)) = L.is_nspace_vec_space(fj)
+    show(is_semi_banach(vec_space(J)))
+    sv: is_semi_nspace(vec_space(J)) = L.is_semi_nspace_vec_space(fj)
     for u in Fn[nat, Fn[a, real]]:
         if ncauchy(vec_space(J), u):
             cu: ncauchy(vec_space(J), u)
@@ -1475,16 +1528,16 @@ def is_banach_vec_space(J: "'a set"):
             j: l in nset(vec_space(J)) and nlimit(vec_space(J), u, l, sequentially) = L.conjI(ln, nl)
             r: any(k in nset(vec_space(J)) and nlimit(vec_space(J), u, k, sequentially) for k in vecsA) = by(j, witness=l)
     cp: all(implies(ncauchy(vec_space(J), u), any(k in nset(vec_space(J)) and nlimit(vec_space(J), u, k, sequentially) for k in vecsA)) for u in Fn[nat, Fn[a, real]]) = auto(r)
-    both: is_nspace(vec_space(J)) and all(implies(ncauchy(vec_space(J), u), any(k in nset(vec_space(J)) and nlimit(vec_space(J), u, k, sequentially) for k in vecsA)) for u in Fn[nat, Fn[a, real]]) = L.conjI(sv, cp)
-    return by(L.is_banach_def, both)
+    both: is_semi_nspace(vec_space(J)) and all(implies(ncauchy(vec_space(J), u), any(k in nset(vec_space(J)) and nlimit(vec_space(J), u, k, sequentially) for k in vecsA)) for u in Fn[nat, Fn[a, real]]) = L.conjI(sv, cp)
+    return by(L.is_semi_banach_def, both)
 
 
 @theorem(theory="banach_spaces")
-def is_banach_coord_space(J: "'a set"):
+def is_semi_banach_coord_space(J: "'a set"):
     """All functions with the norm over finitely many coordinates are complete."""
     fj = given(finite(J))
-    show(is_banach(coord_space(J)))
-    sv: is_nspace(coord_space(J)) = L.is_nspace_coord_space(fj)
+    show(is_semi_banach(coord_space(J)))
+    sv: is_semi_nspace(coord_space(J)) = L.is_semi_nspace_coord_space(fj)
     for u in Fn[nat, Fn[a, real]]:
         if ncauchy(coord_space(J), u):
             cu: ncauchy(coord_space(J), u)
@@ -1507,17 +1560,35 @@ def is_banach_coord_space(J: "'a set"):
             j: l in nset(coord_space(J)) and nlimit(coord_space(J), u, l, sequentially) = L.conjI(ln, nl2)
             r: any(k in nset(coord_space(J)) and nlimit(coord_space(J), u, k, sequentially) for k in vecsA) = by(j, witness=l)
     cp: all(implies(ncauchy(coord_space(J), u), any(k in nset(coord_space(J)) and nlimit(coord_space(J), u, k, sequentially) for k in vecsA)) for u in Fn[nat, Fn[a, real]]) = auto(r)
-    both: is_nspace(coord_space(J)) and all(implies(ncauchy(coord_space(J), u), any(k in nset(coord_space(J)) and nlimit(coord_space(J), u, k, sequentially) for k in vecsA)) for u in Fn[nat, Fn[a, real]]) = L.conjI(sv, cp)
-    return by(L.is_banach_def, both)
+    both: is_semi_nspace(coord_space(J)) and all(implies(ncauchy(coord_space(J), u), any(k in nset(coord_space(J)) and nlimit(coord_space(J), u, k, sequentially) for k in vecsA)) for u in Fn[nat, Fn[a, real]]) = L.conjI(sv, cp)
+    return by(L.is_semi_banach_def, both)
+
+
+@theorem(theory="banach_spaces")
+def is_banach_real_line():
+    show(is_banach(real_line))
+    s: is_semi_banach(real_line) = L.is_semi_banach_real_line
+    d: is_definite(real_line) = L.is_definite_real_line
+    return banach_intro(s, d)
+
+
+@theorem(theory="banach_spaces")
+def is_banach_vec_space(J: "'a set"):
+    """R^J with the Euclidean norm is a Banach space."""
+    fj = given(finite(J))
+    show(is_banach(vec_space(J)))
+    s: is_semi_banach(vec_space(J)) = is_semi_banach_vec_space(fj)
+    d: is_definite(vec_space(J)) = L.is_definite_vec_space(fj)
+    return banach_intro(s, d)
 
 
 @theorem(theory="banach_spaces")
 def banach_subspace_nspace(V: "('a set, 'a ⇒ real) prod", S: "'a set"):
     """A subspace with the same norm is a normed space."""
-    sv, sub, ne, ca, cs = given(is_nspace(V), S <= nset(V), any(x in S for x in va),
+    sv, sub, ne, ca, cs = given(is_semi_nspace(V), S <= nset(V), any(x in S for x in va),
                                 all(implies(x in S, implies(y in S, x + y in S)) for x in va for y in va),
                                 all(implies(x in S, scale(s, x) in S) for s in real for x in va))
-    show(is_nspace(Pair(S, nnorm(V))))
+    show(is_semi_nspace(Pair(S, nnorm(V))))
     es: nset(Pair(S, nnorm(V))) == S = by((L.nset_def, L.pair_fst_def_1))
     en: nnorm(Pair(S, nnorm(V))) == nnorm(V) = by((L.nnorm_def, L.pair_snd_def_1))
     vs: is_vset(S) = L.vs_subset(L.ns_vset(sv), ne, ca, cs)
@@ -1536,27 +1607,27 @@ def banach_subspace_nspace(V: "('a set, 'a ⇒ real) prod", S: "'a set"):
     c1: all(implies(x in S, 0 <= nnorm(V, x)) for x in va) = auto(n0)
     c2: all(implies(x in S, implies(y in S, nnorm(V, x + y) <= nnorm(V, x) + nnorm(V, y))) for x in va for y in va) = auto(tr)
     c3: all(implies(x in S, nnorm(V, scale(s, x)) == abs(s) * nnorm(V, x)) for s in real for x in va) = auto(sc)
-    nm: is_norm(S, nnorm(V)) = L.nm_intro(c1, c2, c3)
+    nm: is_seminorm(S, nnorm(V)) = L.nm_intro(c1, c2, c3)
     vs2: is_vset(nset(Pair(S, nnorm(V)))) = by(es, vs)
-    nm2: is_norm(nset(Pair(S, nnorm(V))), nnorm(Pair(S, nnorm(V)))) = by(es, en, nm)
+    nm2: is_seminorm(nset(Pair(S, nnorm(V))), nnorm(Pair(S, nnorm(V)))) = by(es, en, nm)
     return L.ns_intro(vs2, nm2)
 
 
 @theorem(theory="banach_spaces")
 def banach_subspace_banach(V: "('a set, 'a ⇒ real) prod", S: "'a set"):
     """A closed subspace of a Banach space is a Banach space."""
-    bv, sub, ne, ca, cs, closed = given(is_banach(V), S <= nset(V), any(x in S for x in va),
+    bv, sub, ne, ca, cs, closed = given(is_semi_banach(V), S <= nset(V), any(x in S for x in va),
                                         all(implies(x in S, implies(y in S, x + y in S)) for x in va for y in va),
                                         all(implies(x in S, scale(s, x) in S) for s in real for x in va),
                                         all(implies(all(u(n) in S for n in nat), implies(l in nset(V), implies(nlimit(V, u, l, sequentially), l in S))) for u in seqs for l in va))
-    show(is_banach(Pair(S, nnorm(V))))
-    pp: is_nspace(V) and all(implies(ncauchy(V, w), any(l in nset(V) and nlimit(V, w, l, sequentially) for l in va)) for w in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pp)
+    show(is_semi_banach(Pair(S, nnorm(V))))
+    pp: is_semi_nspace(V) and all(implies(ncauchy(V, w), any(l in nset(V) and nlimit(V, w, l, sequentially) for l in va)) for w in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pp)
     cp: all(implies(ncauchy(V, w), any(l in nset(V) and nlimit(V, w, l, sequentially) for l in va)) for w in seqs) = L.conjD2(pp)
     W = Pair(S, nnorm(V))
     es: nset(Pair(S, nnorm(V))) == S = by((L.nset_def, L.pair_fst_def_1))
     en: nnorm(Pair(S, nnorm(V))) == nnorm(V) = by((L.nnorm_def, L.pair_snd_def_1))
-    sw: is_nspace(Pair(S, nnorm(V))) = banach_subspace_nspace(sv, sub, ne, ca, cs)
+    sw: is_semi_nspace(Pair(S, nnorm(V))) = banach_subspace_nspace(sv, sub, ne, ca, cs)
     for u in seqs:
         if ncauchy(Pair(S, nnorm(V)), u):
             cu: ncauchy(Pair(S, nnorm(V)), u)
@@ -1585,8 +1656,8 @@ def banach_subspace_banach(V: "('a set, 'a ⇒ real) prod", S: "'a set"):
             j: l in nset(Pair(S, nnorm(V))) and nlimit(Pair(S, nnorm(V)), u, l, sequentially) = L.conjI(lw, nl2)
             r: any(k in nset(Pair(S, nnorm(V))) and nlimit(Pair(S, nnorm(V)), u, k, sequentially) for k in va) = by(j, witness=l)
     cpw: all(implies(ncauchy(Pair(S, nnorm(V)), u), any(k in nset(Pair(S, nnorm(V))) and nlimit(Pair(S, nnorm(V)), u, k, sequentially) for k in va)) for u in seqs) = auto(r)
-    fin: is_nspace(Pair(S, nnorm(V))) and all(implies(ncauchy(Pair(S, nnorm(V)), u), any(k in nset(Pair(S, nnorm(V))) and nlimit(Pair(S, nnorm(V)), u, k, sequentially) for k in va)) for u in seqs) = L.conjI(sw, cpw)
-    return by(L.is_banach_def, fin)
+    fin: is_semi_nspace(Pair(S, nnorm(V))) and all(implies(ncauchy(Pair(S, nnorm(V)), u), any(k in nset(Pair(S, nnorm(V))) and nlimit(Pair(S, nnorm(V)), u, k, sequentially) for k in va)) for u in seqs) = L.conjI(sw, cpw)
+    return by(L.is_semi_banach_def, fin)
 
 
 # --- continuous bounded functions ----------------------------------------------------------------
@@ -2003,9 +2074,9 @@ def banach_cont_zero(top: "'a topology"):
 
 
 @theorem(theory="banach_spaces")
-def is_nspace_cont_space(top: "'a topology"):
+def is_semi_nspace_cont_space(top: "'a topology"):
     """The bounded continuous functions with the supremum norm form a normed space."""
-    show(is_nspace(cont_space(top)))
+    show(is_semi_nspace(cont_space(top)))
     N = nnorm(cont_space(top))
     zc = banach_cont_zero(top=top)
     zb: all(implies(x in topspace(top), abs(real(0)) <= 0) for x in va) = L.conjD1(zc)
@@ -2127,7 +2198,7 @@ def is_nspace_cont_space(top: "'a topology"):
     r0: is_vset(Set[real].univ) = L.is_vset_real
     f0: is_vset(Set[Fn[a, real]].univ) = L.is_vset_fun(r0)
     vs: is_vset(nset(cont_space(top))) = L.vs_subset(f0, ne, ca, cc)
-    nm: is_norm(nset(cont_space(top)), nnorm(cont_space(top))) = L.nm_intro(cz, ct, cn)
+    nm: is_seminorm(nset(cont_space(top)), nnorm(cont_space(top))) = L.nm_intro(cz, ct, cn)
     return L.ns_intro(vs, nm)
 
 
@@ -2146,7 +2217,7 @@ def banach_cont_diff(top: "'a topology", f: "'a ⇒ real", g: "'a ⇒ real", x: 
     """Values differ by at most the norm of the difference."""
     fm, gm, xt = given(f in nset(cont_space(top)), g in nset(cont_space(top)), x in topspace(top))
     show(abs(f(x) - g(x)) <= nnorm(cont_space(top), f - g))
-    sv: is_nspace(cont_space(top)) = is_nspace_cont_space(top=top)
+    sv: is_semi_nspace(cont_space(top)) = is_semi_nspace_cont_space(top=top)
     dm: f - g in nset(cont_space(top)) = L.ns_sub(sv, fm, gm)
     k = banach_cont_mem(top=top, f=f - g)
     q: continuous_map(top, euclideanreal, f - g) and 0 <= nnorm(cont_space(top), f - g) and all(implies(y in topspace(top), abs((f - g)(y)) <= nnorm(cont_space(top), f - g)) for y in va) = by(k, dm)
@@ -2162,7 +2233,7 @@ def banach_cont_complete(top: "'a topology", u: "nat ⇒ 'a ⇒ real"):
     """A Cauchy sequence of bounded continuous functions converges in the space."""
     cu = given(ncauchy(cont_space(top), u))
     show(any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs))
-    sv: is_nspace(cont_space(top)) = is_nspace_cont_space(top=top)
+    sv: is_semi_nspace(cont_space(top)) = is_semi_nspace_cont_space(top=top)
     pp = banach_ncauchy_parts(cu)
     um: all(u(n) in nset(cont_space(top)) for n in nat) = L.conjD1(pp)
     cc: all(implies(0 < e, any(all(all(implies(N <= i, implies(N <= j, nnorm(cont_space(top), u(i) - u(j)) < e)) for j in nat) for i in nat) for N in nat)) for e in real) = L.conjD2(pp)
@@ -2178,7 +2249,7 @@ def banach_cont_complete(top: "'a topology", u: "nat ⇒ 'a ⇒ real"):
     for x in va:
         if x in topspace(top):
             xt: x in topspace(top)
-            rv: is_nspace(real_line) = L.is_nspace_real_line
+            rv: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
             for n in nat:
                 m: u(n)(x) in nset(real_line) = by(L.rl_nset, L.member_univ)
             rm: all(u(n)(x) in nset(real_line) for n in nat) = auto(m)
@@ -2335,17 +2406,17 @@ def banach_cont_complete(top: "'a topology", u: "nat ⇒ 'a ⇒ real"):
 
 
 @theorem(theory="banach_spaces")
-def is_banach_cont_space(top: "'a topology"):
+def is_semi_banach_cont_space(top: "'a topology"):
     """The bounded continuous real functions with the supremum norm are complete."""
-    show(is_banach(cont_space(top)))
-    sv: is_nspace(cont_space(top)) = is_nspace_cont_space(top=top)
+    show(is_semi_banach(cont_space(top)))
+    sv: is_semi_nspace(cont_space(top)) = is_semi_nspace_cont_space(top=top)
     for u in funseqs:
         if ncauchy(cont_space(top), u):
             cu: ncauchy(cont_space(top), u)
             r: any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs) = banach_cont_complete(top, u)
     cp: all(implies(ncauchy(cont_space(top), u), any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs)) for u in funseqs) = auto(r)
-    both: is_nspace(cont_space(top)) and all(implies(ncauchy(cont_space(top), u), any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs)) for u in funseqs) = L.conjI(sv, cp)
-    return by(L.is_banach_def, both)
+    both: is_semi_nspace(cont_space(top)) and all(implies(ncauchy(cont_space(top), u), any(g in nset(cont_space(top)) and nlimit(cont_space(top), u, g, sequentially) for g in funs)) for u in funseqs) = L.conjI(sv, cp)
+    return by(L.is_semi_banach_def, both)
 
 
 @theorem(theory="banach_spaces")
@@ -2386,7 +2457,7 @@ def op_norm_least(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) pro
 @theorem(theory="banach_spaces")
 def op_norm_bound(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b"):
     """A bounded linear map is bounded by its operator norm, which is not negative."""
-    sv, sw, bl = given(is_nspace(V), is_nspace(W), bounded_linear(V, W, h))
+    sv, sw, bl = given(is_semi_nspace(V), is_semi_nspace(W), bounded_linear(V, W, h))
     show(0 <= op_norm(V, W, h) and all(implies(x in nset(V), nnorm(W, h(x)) <= op_norm(V, W, h) * nnorm(V, x)) for x in va))
     S = {c for c in real if 0 <= c and all(implies(x in nset(V), nnorm(W, h(x)) <= c * nnorm(V, x)) for x in va)}
     ne: op_norm(V, W, h) == inf({c for c in real if 0 <= c and all(implies(x in nset(V), nnorm(W, h(x)) <= c * nnorm(V, x)) for x in va)}) = L.op_norm_def
@@ -2475,10 +2546,10 @@ def banach_univ_vset(S: "'b set"):
 
 
 @theorem(theory="banach_spaces")
-def is_nspace_op_space(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod"):
+def is_semi_nspace_op_space(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod"):
     """The bounded linear maps between normed spaces form a normed space with the operator norm."""
-    sv, sw = given(is_nspace(V), is_nspace(W))
-    show(is_nspace(op_space(V, W)))
+    sv, sw = given(is_semi_nspace(V), is_semi_nspace(W))
+    show(is_semi_nspace(op_space(V, W)))
     pp = banach_op_parts(V=V, W=W)
     mm: all((h in nset(op_space(V, W))) == bounded_linear(V, W, h) for h in maps) = L.conjD1(pp)
     en: nnorm(op_space(V, W)) == op_norm(V, W) = L.conjD2(pp)
@@ -2615,14 +2686,14 @@ def is_nspace_op_space(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real
             nh: 0 <= nnorm(op_space(V, W), h) = by(en, nh0)
     cz: all(implies(h in nset(op_space(V, W)), 0 <= nnorm(op_space(V, W), h)) for h in maps) = auto(nh)
     vs: is_vset(nset(op_space(V, W))) = L.vs_subset(fv, ne, ca, cc)
-    nm: is_norm(nset(op_space(V, W)), nnorm(op_space(V, W))) = L.nm_intro(cz, ct, cn)
+    nm: is_seminorm(nset(op_space(V, W)), nnorm(op_space(V, W))) = L.nm_intro(cz, ct, cn)
     return L.ns_intro(vs, nm)
 
 
 @theorem(theory="banach_spaces")
 def op_norm_compose(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", U: "('c set, 'c ⇒ real) prod", h: "'a ⇒ 'b", k: "'b ⇒ 'c"):
     """The norm of a composition is at most the product of the norms."""
-    sv, sw, su, bh, bk = given(is_nspace(V), is_nspace(W), is_nspace(U), bounded_linear(V, W, h), bounded_linear(W, U, k))
+    sv, sw, su, bh, bk = given(is_semi_nspace(V), is_semi_nspace(W), is_semi_nspace(U), bounded_linear(V, W, h), bounded_linear(W, U, k))
     show(op_norm(V, U, lambda x: k(h(x))) <= op_norm(W, U, k) * op_norm(V, W, h))
     ph = op_norm_bound(V=V, W=W, h=h)
     qh: 0 <= op_norm(V, W, h) and all(implies(x in nset(V), nnorm(W, h(x)) <= op_norm(V, W, h) * nnorm(V, x)) for x in va) = by(ph, sv, sw, bh)
@@ -2649,9 +2720,9 @@ def op_norm_compose(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) p
 @theorem(theory="banach_spaces")
 def banach_op_sub(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b", g: "'a ⇒ 'b"):
     """Differences in the operator space are bounded pointwise."""
-    sv, sw, hm, gm = given(is_nspace(V), is_nspace(W), h in nset(op_space(V, W)), g in nset(op_space(V, W)))
+    sv, sw, hm, gm = given(is_semi_nspace(V), is_semi_nspace(W), h in nset(op_space(V, W)), g in nset(op_space(V, W)))
     show(bounded_linear(V, W, h - g) and all(implies(x in nset(V), nnorm(W, h(x) - g(x)) <= nnorm(op_space(V, W), h - g) * nnorm(V, x)) for x in va))
-    so: is_nspace(op_space(V, W)) = is_nspace_op_space(V=V, W=W)
+    so: is_semi_nspace(op_space(V, W)) = is_semi_nspace_op_space(V=V, W=W)
     dm: h - g in nset(op_space(V, W)) = L.ns_sub(so, hm, gm)
     pp = banach_op_parts(V=V, W=W)
     mm: all((k in nset(op_space(V, W))) == bounded_linear(V, W, k) for k in maps) = L.conjD1(pp)
@@ -2677,12 +2748,12 @@ def banach_op_sub(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) pro
 @theorem(theory="banach_spaces")
 def banach_op_complete(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", u: "nat ⇒ 'a ⇒ 'b"):
     """A Cauchy sequence of bounded linear maps into a definite Banach space converges."""
-    sv, bw, dw, cu = given(is_nspace(V), is_banach(W), is_definite(W), ncauchy(op_space(V, W), u))
+    sv, bw, dw, cu = given(is_semi_nspace(V), is_semi_banach(W), is_definite(W), ncauchy(op_space(V, W), u))
     show(any(H in nset(op_space(V, W)) and nlimit(op_space(V, W), u, H, sequentially) for H in maps))
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     cw: all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = L.conjD2(pw)
-    so: is_nspace(op_space(V, W)) = is_nspace_op_space(V=V, W=W)
+    so: is_semi_nspace(op_space(V, W)) = is_semi_nspace_op_space(V=V, W=W)
     pp = banach_op_parts(V=V, W=W)
     mm: all((k in nset(op_space(V, W))) == bounded_linear(V, W, k) for k in maps) = L.conjD1(pp)
     pq = banach_ncauchy_parts(cu)
@@ -2912,26 +2983,28 @@ def banach_op_complete(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real
 
 
 @theorem(theory="banach_spaces")
-def is_banach_op_space(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod"):
-    """The bounded linear maps into a definite Banach space form a Banach space."""
-    sv, bw, dw = given(is_nspace(V), is_banach(W), is_definite(W))
-    show(is_banach(op_space(V, W)))
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
-    so: is_nspace(op_space(V, W)) = is_nspace_op_space(V=V, W=W)
+def is_semi_banach_op_space(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod"):
+    """The bounded linear maps into a Banach space are complete in the operator norm. That is a seminorm: it does not see the values off the space."""
+    sv, nw = given(is_semi_nspace(V), is_banach(W))
+    show(is_semi_banach(op_space(V, W)))
+    bw: is_semi_banach(W) = banach_semi(nw)
+    dw: is_definite(W) = banach_definite(nw)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
+    so: is_semi_nspace(op_space(V, W)) = is_semi_nspace_op_space(V=V, W=W)
     for u in opseqs:
         if ncauchy(op_space(V, W), u):
             cu: ncauchy(op_space(V, W), u)
             r: any(H in nset(op_space(V, W)) and nlimit(op_space(V, W), u, H, sequentially) for H in maps) = banach_op_complete(V=V, W=W, u=u)
     cp: all(implies(ncauchy(op_space(V, W), u), any(H in nset(op_space(V, W)) and nlimit(op_space(V, W), u, H, sequentially) for H in maps)) for u in opseqs) = auto(r)
-    both: is_nspace(op_space(V, W)) and all(implies(ncauchy(op_space(V, W), u), any(H in nset(op_space(V, W)) and nlimit(op_space(V, W), u, H, sequentially) for H in maps)) for u in opseqs) = L.conjI(so, cp)
-    return by(L.is_banach_def, both)
+    both: is_semi_nspace(op_space(V, W)) and all(implies(ncauchy(op_space(V, W), u), any(H in nset(op_space(V, W)) and nlimit(op_space(V, W), u, H, sequentially) for H in maps)) for u in opseqs) = L.conjI(so, cp)
+    return by(L.is_semi_banach_def, both)
 
 
 @theorem(theory="banach_spaces")
 def banach_sub_zero(V: "('a set, 'a ⇒ real) prod", y: a, x: a):
     """Subtracting the zero vector changes nothing."""
-    sv = given(is_nspace(V))
+    sv = given(is_semi_nspace(V))
     show(y - scale(0, x) == y)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     s1: y - scale(0, x) == y + scale(-1, scale(0, x)) = L.vs_minus(vv)
@@ -2943,7 +3016,7 @@ def banach_sub_zero(V: "('a set, 'a ⇒ real) prod", y: a, x: a):
 @theorem(theory="banach_spaces")
 def bounded_linear_iff_continuous(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", h: "'a ⇒ 'b"):
     """A linear map between normed spaces is continuous exactly when it is bounded."""
-    sv, sw, hm, ha, hs = given(is_nspace(V), is_nspace(W), all(implies(x in nset(V), h(x) in nset(W)) for x in va),
+    sv, sw, hm, ha, hs = given(is_semi_nspace(V), is_semi_nspace(W), all(implies(x in nset(V), h(x) in nset(W)) for x in va),
                                all(implies(x in nset(V), implies(y in nset(V), h(x + y) == h(x) + h(y))) for x in va for y in va),
                                all(implies(x in nset(V), h(scale(c, x)) == scale(c, h(x))) for c in real for x in va))
     show(continuous_map(ntopology(V), ntopology(W), h) == bounded_linear(V, W, h))
@@ -3179,7 +3252,7 @@ def banach_inv_null():
 @theorem(theory="banach_spaces")
 def banach_dist_tri(V: "('a set, 'a ⇒ real) prod", x: a, y: a, z: a):
     """The triangle inequality for distances."""
-    sv, hx, hy, hz = given(is_nspace(V), x in nset(V), y in nset(V), z in nset(V))
+    sv, hx, hy, hz = given(is_semi_nspace(V), x in nset(V), y in nset(V), z in nset(V))
     show(nnorm(V, x - z) <= nnorm(V, x - y) + nnorm(V, y - z))
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     e: x - z == x - y + (y - z) = L.vs_regroup(vv)
@@ -3193,16 +3266,18 @@ def banach_dist_tri(V: "('a set, 'a ⇒ real) prod", x: a, y: a, z: a):
 @theorem(theory="banach_spaces")
 def bounded_linear_extension(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", D: "'a set", h: "'a ⇒ 'b"):
     """A bounded linear map from a dense subspace into a definite Banach space extends to the whole space without growing."""
-    sv, bw, dw, sub, ne, ca, cs, dense, blD = given(is_nspace(V), is_banach(W), is_definite(W), D <= nset(V), any(x in D for x in va),
+    sv, nw, sub, ne, ca, cs, dense, blD = given(is_semi_nspace(V), is_banach(W), D <= nset(V), any(x in D for x in va),
                                                     all(implies(x in D, implies(y in D, x + y in D)) for x in va for y in va),
                                                     all(implies(x in D, scale(s, x) in D) for s in real for x in va),
                                                     all(implies(x in nset(V), implies(0 < e, any(y in D and nnorm(V, x - y) < e for y in va))) for x in va for e in real),
                                                     bounded_linear(Pair(D, nnorm(V)), W, h))
     show(any(bounded_linear(V, W, H) and all(implies(x in D, H(x) == h(x)) for x in va) and op_norm(V, W, H) <= op_norm(Pair(D, nnorm(V)), W, h) for H in maps))
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    bw: is_semi_banach(W) = banach_semi(nw)
+    dw: is_definite(W) = banach_definite(nw)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     cw: all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = L.conjD2(pw)
-    sd: is_nspace(Pair(D, nnorm(V))) = banach_subspace_nspace(sv, sub, ne, ca, cs)
+    sd: is_semi_nspace(Pair(D, nnorm(V))) = banach_subspace_nspace(sv, sub, ne, ca, cs)
     es: nset(Pair(D, nnorm(V))) == D = by((L.nset_def, L.pair_fst_def_1))
     en: nnorm(Pair(D, nnorm(V))) == nnorm(V) = by((L.nnorm_def, L.pair_snd_def_1))
     pm = op_norm_bound(V=Pair(D, nnorm(V)), W=W, h=h)
@@ -3690,7 +3765,7 @@ def banach_double(S: "'b set", p: b, q: b):
 @theorem(theory="banach_spaces")
 def banach_gliding_step(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b", x: a, r: real):
     """Near each point a bounded linear map is large somewhere."""
-    sv, sw, bl, xm, r0, tp = given(is_nspace(V), is_nspace(W), bounded_linear(V, W, T), x in nset(V), 0 < r, 0 < op_norm(V, W, T))
+    sv, sw, bl, xm, r0, tp = given(is_semi_nspace(V), is_semi_nspace(W), bounded_linear(V, W, T), x in nset(V), 0 < r, 0 < op_norm(V, W, T))
     show(any(y in nset(V) and nnorm(V, y - x) <= r and 2 / 3 * r * op_norm(V, W, T) <= nnorm(W, T(y)) for y in va))
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     vw: is_vset(nset(W)) = L.ns_vset(sw)
@@ -3829,7 +3904,7 @@ def banach_third_powers(n: nat):
 @theorem(theory="banach_spaces")
 def banach_geom_steps(V: "('a set, 'a ⇒ real) prod", x: "nat ⇒ 'a", n: nat, k: nat):
     """A sequence with geometric steps stays close to each of its terms."""
-    sv, xm, st = given(is_nspace(V), all(x(m) in nset(V) for m in nat), all(nnorm(V, x(m + 1) - x(m)) <= power(real(1) / 3, m) for m in nat))
+    sv, xm, st = given(is_semi_nspace(V), all(x(m) in nset(V) for m in nat), all(nnorm(V, x(m + 1) - x(m)) <= power(real(1) / 3, m) for m in nat))
     show(nnorm(V, x(n + k) - x(n)) <= 3 / 2 * (power(real(1) / 3, n) - power(real(1) / 3, n + k)))
     match k:
         case 0:
@@ -3870,11 +3945,11 @@ def banach_le_epsilon(a: real, b: real):
 @theorem(theory="banach_spaces")
 def uniform_boundedness(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", F: "('a ⇒ 'b) set"):
     """The uniform boundedness principle (Banach and Steinhaus): pointwise bounded operators on a Banach space have bounded norms."""
-    bv, sw, bl, pb = given(is_banach(V), is_nspace(W), all(implies(h in F, bounded_linear(V, W, h)) for h in maps),
+    bv, sw, bl, pb = given(is_semi_banach(V), is_semi_nspace(W), all(implies(h in F, bounded_linear(V, W, h)) for h in maps),
                            all(implies(x in nset(V), any(all(implies(h in F, nnorm(W, h(x)) <= C) for h in maps) for C in real)) for x in va))
     show(any(all(implies(h in F, op_norm(V, W, h) <= M) for h in maps) for M in real))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
     cv: all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = L.conjD2(pv)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     if ~any(all(implies(h in F, op_norm(V, W, h) <= M) for h in maps) for M in real):
@@ -4111,14 +4186,14 @@ def banach_two_approx(S: Set[a], c: a, z: a, p: a, q: a):
 @theorem(theory="banach_spaces")
 def banach_baire_norm(V: "('a set, 'a ⇒ real) prod", g: "nat ⇒ 'a set"):
     """Baire's theorem in a definite Banach space: countably many dense open sets have a common point."""
-    bv, dv, op, dense = given(is_banach(V), is_definite(V), all(open_in(ntopology(V), g(n)) for n in nat),
+    bv, dv, op, dense = given(is_semi_banach(V), is_definite(V), all(open_in(ntopology(V), g(n)) for n in nat),
                               all(all(all(implies(x in nset(V), implies(0 < r, any(y in nset(V) and nnorm(V, y - x) < r and y in g(n) for y in va))) for r in real) for x in va) for n in nat))
     show(any(y in nset(V) and all(y in g(n) for n in nat) for y in va))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
     mt: ntopology(V) == mtopology(nmetric(V)) = ntopology_mtopology(sv, dv)
     ms: mspace(nmetric(V)) == nset(V) = L.nmetric_mspace(sv, dv)
-    mc0: is_banach(V) == mcomplete(nmetric(V)) = is_banach_mcomplete(sv, dv)
+    mc0: is_semi_banach(V) == mcomplete(nmetric(V)) = is_semi_banach_mcomplete(sv, dv)
     mc: mcomplete(nmetric(V)) = by(mc0, bv)
     tn: topspace(ntopology(V)) == nset(V) = topspace_ntopology(V=V)
     ts2: topspace(mtopology(nmetric(V))) == nset(V) = by(mt, tn)
@@ -4196,11 +4271,11 @@ def banach_baire_norm(V: "('a set, 'a ⇒ real) prod", g: "nat ⇒ 'a set"):
 @theorem(theory="banach_spaces")
 def banach_surjective_ball(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b"):
     """A surjective bounded linear map comes close to every point of some ball with arguments of bounded norm."""
-    sv, bw, dw, bl, onto = given(is_nspace(V), is_banach(W), is_definite(W), bounded_linear(V, W, T),
+    sv, bw, dw, bl, onto = given(is_semi_nspace(V), is_semi_banach(W), is_definite(W), bounded_linear(V, W, T),
                                  all(implies(y in nset(W), any(x in nset(V) and T(x) == y for x in va)) for y in vb))
     show(any(any(any(c in nset(W) and 0 < r and all(implies(z in nset(W), implies(nnorm(W, z - c) < r, all(implies(0 < e, any(x in nset(V) and nnorm(V, x) <= real(n) and nnorm(W, z - T(x)) < e for x in va)) for e in real))) for z in vb) for r in real) for c in vb) for n in nat))
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     if ~any(any(any(c in nset(W) and 0 < r and all(implies(z in nset(W), implies(nnorm(W, z - c) < r, all(implies(0 < e, any(x in nset(V) and nnorm(V, x) <= real(n) and nnorm(W, z - T(x)) < e for x in va)) for e in real))) for z in vb) for r in real) for c in vb) for n in nat):
         no: ~any(any(any(c in nset(W) and 0 < r and all(implies(z in nset(W), implies(nnorm(W, z - c) < r, all(implies(0 < e, any(x in nset(V) and nnorm(V, x) <= real(n) and nnorm(W, z - T(x)) < e for x in va)) for e in real))) for z in vb) for r in real) for c in vb) for n in nat)
 
@@ -4335,11 +4410,11 @@ def banach_surjective_ball(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ 
 @theorem(theory="banach_spaces")
 def banach_approx_solve(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b"):
     """A surjective bounded linear map solves T x = y up to any error with x bounded in terms of y."""
-    sv, bw, dw, bl, onto = given(is_nspace(V), is_banach(W), is_definite(W), bounded_linear(V, W, T),
+    sv, bw, dw, bl, onto = given(is_semi_nspace(V), is_semi_banach(W), is_definite(W), bounded_linear(V, W, T),
                                  all(implies(y in nset(W), any(x in nset(V) and T(x) == y for x in va)) for y in vb))
     show(any(0 <= M and all(implies(y in nset(W), all(implies(0 < e, any(x in nset(V) and nnorm(V, x) <= M * nnorm(W, y) and nnorm(W, y - T(x)) < e for x in va)) for e in real)) for y in vb) for M in real))
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     vw: is_vset(nset(W)) = L.ns_vset(sw)
     bb = banach_surjective_ball(V=V, W=W, T=T)
@@ -4521,7 +4596,7 @@ def banach_geom_sum(a: "nat ⇒ real", c: real, n: nat):
 @theorem(theory="banach_spaces")
 def banach_norm_psum(V: "('a set, 'a ⇒ real) prod", u: "nat ⇒ 'a", n: nat):
     """The norm of a partial sum is at most the sum of the norms."""
-    sv, um = given(is_nspace(V), all(u(i) in nset(V) for i in nat))
+    sv, um = given(is_semi_nspace(V), all(u(i) in nset(V) for i in nat))
     show(nnorm(V, vec_psum(u, n)) <= vec_psum(lambda j: nnorm(V, u(j)), n))
     match n:
         case 0:
@@ -4609,7 +4684,7 @@ def banach_sub_back(S: Set[a], y: a, p: a):
 @theorem(theory="banach_spaces")
 def banach_telescope(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b", x: "nat ⇒ 'a", r: "nat ⇒ 'b", y: b, n: nat):
     """The image of a partial sum of corrections is what has been removed from the residual."""
-    sv, sw, bl, xm, r0, rs = given(is_nspace(V), is_nspace(W), bounded_linear(V, W, T), all(x(i) in nset(V) for i in nat),
+    sv, sw, bl, xm, r0, rs = given(is_semi_nspace(V), is_semi_nspace(W), bounded_linear(V, W, T), all(x(i) in nset(V) for i in nat),
                                    r(0) == y, all(r(m + 1) == r(m) - T(x(m)) for m in nat))
     show(T(vec_psum(x, n)) == y - r(n))
     match n:
@@ -4643,13 +4718,15 @@ def banach_telescope(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) 
 @theorem(theory="banach_spaces")
 def open_mapping(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b"):
     """The open mapping theorem: a bounded linear map of a Banach space onto a definite Banach space solves T x = y with x bounded by a multiple of the norm of y."""
-    bv, bw, dw, bl, onto = given(is_banach(V), is_banach(W), is_definite(W), bounded_linear(V, W, T),
+    bv, nw, bl, onto = given(is_semi_banach(V), is_banach(W), bounded_linear(V, W, T),
                                  all(implies(y in nset(W), any(x in nset(V) and T(x) == y for x in va)) for y in vb))
     show(any(0 <= K and all(implies(y in nset(W), any(x in nset(V) and T(x) == y and nnorm(V, x) <= K * nnorm(W, y) for x in va)) for y in vb) for K in real))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    bw: is_semi_banach(W) = banach_semi(nw)
+    dw: is_definite(W) = banach_definite(nw)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     vw: is_vset(nset(W)) = L.ns_vset(sw)
     ap0 = banach_approx_solve(V=V, W=W, T=T)
@@ -4842,8 +4919,8 @@ def open_mapping(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
 @theorem(theory="banach_spaces")
 def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b"):
     """The closed graph theorem: a linear map between definite Banach spaces whose graph is closed is bounded."""
-    bv, bw, dv, dw, tm, ta, ts, cl = given(
-        is_banach(V), is_banach(W), is_definite(V), is_definite(W),
+    nv, nw, tm, ta, ts, cl = given(
+        is_banach(V), is_banach(W),
         all(implies(x in nset(V), T(x) in nset(W)) for x in va),
         all(implies(x in nset(V), implies(y in nset(V), T(x + y) == T(x) + T(y))) for x in va for y in va),
         all(implies(x in nset(V), T(scale(s, x)) == scale(s, T(x))) for s in real for x in va),
@@ -4851,10 +4928,14 @@ def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
             implies(nlimit(V, u, x, sequentially), implies(nlimit(W, lambda n: T(u(n)), y, sequentially), T(x) == y)))))
             for u in seqs for x in va for y in vb))
     show(bounded_linear(V, W, T))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    bv: is_semi_banach(V) = banach_semi(nv)
+    dv: is_definite(V) = banach_definite(nv)
+    bw: is_semi_banach(W) = banach_semi(nw)
+    dw: is_definite(W) = banach_definite(nw)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     cv: all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = L.conjD2(pv)
     cw: all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = L.conjD2(pw)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
@@ -4898,10 +4979,10 @@ def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
     c1: all(implies(x in nset(V), 0 <= N(x)) for x in va) = auto(p0)
     c2: all(implies(x in nset(V), implies(y in nset(V), N(x + y) <= N(x) + N(y))) for x in va for y in va) = auto(tr)
     c3: all(implies(x in nset(V), N(scale(s, x)) == abs(s) * N(x)) for s in real for x in va) = auto(sn)
-    nm: is_norm(nset(V), N) = L.nm_intro(c1, c2, c3)
+    nm: is_seminorm(nset(V), N) = L.nm_intro(c1, c2, c3)
     vs2: is_vset(nset(Pair(nset(V), N))) = by(es, vv)
-    nm2: is_norm(nset(Pair(nset(V), N)), nnorm(Pair(nset(V), N))) = by(es, en, nm)
-    su: is_nspace(Pair(nset(V), N)) = L.ns_intro(vs2, nm2)
+    nm2: is_seminorm(nset(Pair(nset(V), N)), nnorm(Pair(nset(V), N))) = by(es, en, nm)
+    su: is_semi_nspace(Pair(nset(V), N)) = L.ns_intro(vs2, nm2)
     for x in va:
         if x in nset(V):
             for y in va:
@@ -4993,8 +5074,8 @@ def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
             j: l in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, l, sequentially) = L.conjI(lu, nu)
             r: any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va) = by(j, witness=l)
     cpw: all(implies(ncauchy(Pair(nset(V), N), u), any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va)) for u in seqs) = auto(r)
-    fin: is_nspace(Pair(nset(V), N)) and all(implies(ncauchy(Pair(nset(V), N), u), any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va)) for u in seqs) = L.conjI(su, cpw)
-    bu: is_banach(Pair(nset(V), N)) = by(L.is_banach_def, fin)
+    fin: is_semi_nspace(Pair(nset(V), N)) and all(implies(ncauchy(Pair(nset(V), N), u), any(k in nset(Pair(nset(V), N)) and nlimit(Pair(nset(V), N), u, k, sequentially) for k in va)) for u in seqs) = L.conjI(su, cpw)
+    bu: is_semi_banach(Pair(nset(V), N)) = by(L.is_semi_banach_def, fin)
     I = Fn[a, a](lambda x: x)
     for x in va:
         ix: I(x) == x = auto
@@ -5029,7 +5110,7 @@ def closed_graph(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod
             g: any(x in nset(Pair(nset(V), N)) and I(x) == y for x in va) = by(jj, witness=y)
     onto: all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y for x in va)) for y in va) = auto(g)
     om0 = open_mapping(V=Pair(nset(V), N), W=V, T=I)
-    om: any(0 <= K and all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y and nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) for x in va)) for y in va) for K in real) = by(om0, bu, bv, dv, bi, onto)
+    om: any(0 <= K and all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y and nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) for x in va)) for y in va) for K in real) = by(om0, bu, nv, bi, onto)
     K, hK = choose(om)
     K0: 0 <= K = L.conjD1(hK)
     Ks: all(implies(y in nset(V), any(x in nset(Pair(nset(V), N)) and I(x) == y and nnorm(Pair(nset(V), N), x) <= K * nnorm(V, y) for x in va)) for y in va) = L.conjD2(hK)
@@ -5109,7 +5190,7 @@ def banach_ratio_sum(a: "nat ⇒ real", c: real, q: real, n: nat):
 @theorem(theory="banach_spaces")
 def banach_neumann_shift(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", x: "nat ⇒ 'a", n: nat):
     """The partial sums of the iterates of T solve their own recursion."""
-    sv, bl, xm, rec = given(is_nspace(V), bounded_linear(V, V, T), all(x(i) in nset(V) for i in nat),
+    sv, bl, xm, rec = given(is_semi_nspace(V), bounded_linear(V, V, T), all(x(i) in nset(V) for i in nat),
                             all(x(m + 1) == T(x(m)) for m in nat))
     show(x(0) + T(vec_psum(x, n)) == vec_psum(x, n + 1))
     match n:
@@ -5149,11 +5230,11 @@ def banach_neumann_shift(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", x: "na
 @theorem(theory="banach_spaces")
 def banach_neumann_solve(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", x: "nat ⇒ 'a"):
     """The sum of the iterates of a map of norm below 1 solves l - T l = x(0)."""
-    bv, dv, bl, q1, x0, rec = given(is_banach(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1,
+    bv, dv, bl, q1, x0, rec = given(is_semi_banach(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1,
                                     x(0) in nset(V), all(x(m + 1) == T(x(m)) for m in nat))
     show(any(l in nset(V) and nlimit(V, vec_psum(x), l, sequentially) and l - T(l) == x(0) for l in va))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     ob = op_norm_bound(sv, sv, bl)
     q = op_norm(V, V, T)
@@ -5253,7 +5334,7 @@ def banach_neumann_solve(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", x: "na
 @theorem(theory="banach_spaces")
 def banach_one_sub_inj(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", a0: a, b0: a):
     """x - T x determines x when T has norm below 1."""
-    sv, dv, bl, q1, am, bm, h = given(is_nspace(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1,
+    sv, dv, bl, q1, am, bm, h = given(is_semi_nspace(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1,
                                       a0 in nset(V), b0 in nset(V), a0 - T(a0) == b0 - T(b0))
     show(a0 == b0)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
@@ -5291,15 +5372,17 @@ def banach_one_sub_inj(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a", a0: a, b
 @theorem(theory="banach_spaces")
 def neumann_series(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a"):
     """The Neumann series: if T has norm below 1 on a definite Banach space, then x - T x = y has the sum of the iterates T^n y as its solution, and the solution map is a bounded linear inverse of 1 - T with norm at most 1 / (1 - norm T)."""
-    bv, dv, bl, q1 = given(is_banach(V), is_definite(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1)
+    nv, bl, q1 = given(is_banach(V), bounded_linear(V, V, T), op_norm(V, V, T) < 1)
     show(any(bounded_linear(V, V, S)
              and all(implies(y in nset(V), S(y) - T(S(y)) == y and S(y - T(y)) == y) for y in va)
              and op_norm(V, V, S) <= 1 / (1 - op_norm(V, V, T))
              and all(implies(x(0) in nset(V), implies(all(x(m + 1) == T(x(m)) for m in nat),
                              nlimit(V, vec_psum(x), S(x(0)), sequentially))) for x in seqs)
              for S in Fn[a, a]))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
+    bv: is_semi_banach(V) = banach_semi(nv)
+    dv: is_definite(V) = banach_definite(nv)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     ob = op_norm_bound(sv, sv, bl)
     q0: 0 <= op_norm(V, V, T) = L.conjD1(ob)
@@ -5444,21 +5527,23 @@ def neumann_series(V: "('a set, 'a ⇒ real) prod", T: "'a ⇒ 'a"):
 @theorem(theory="banach_spaces")
 def open_mapping_open(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real) prod", T: "'a ⇒ 'b", U: "'a set"):
     """The open mapping theorem for open sets: the image of an open set under a bounded linear map of a Banach space onto a definite Banach space is open."""
-    bv, bw, dw, bl, onto, op = given(is_banach(V), is_banach(W), is_definite(W), bounded_linear(V, W, T),
+    bv, nw, bl, onto, op = given(is_semi_banach(V), is_banach(W), bounded_linear(V, W, T),
                                      all(implies(y in nset(W), any(x in nset(V) and T(x) == y for x in va)) for y in vb),
                                      open_in(ntopology(V), U))
     show(open_in(ntopology(W), {y for y in vb if any(x in U and T(x) == y for x in va)}))
-    pv: is_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_banach_def, bv)
-    sv: is_nspace(V) = L.conjD1(pv)
-    pw: is_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_banach_def, bw)
-    sw: is_nspace(W) = L.conjD1(pw)
+    bw: is_semi_banach(W) = banach_semi(nw)
+    dw: is_definite(W) = banach_definite(nw)
+    pv: is_semi_nspace(V) and all(implies(ncauchy(V, w0), any(l in nset(V) and nlimit(V, w0, l, sequentially) for l in va)) for w0 in seqs) = by(L.is_semi_banach_def, bv)
+    sv: is_semi_nspace(V) = L.conjD1(pv)
+    pw: is_semi_nspace(W) and all(implies(ncauchy(W, w0), any(l in nset(W) and nlimit(W, w0, l, sequentially) for l in vb)) for w0 in Fn[nat, b]) = by(L.is_semi_banach_def, bw)
+    sw: is_semi_nspace(W) = L.conjD1(pw)
     vv: is_vset(nset(V)) = L.ns_vset(sv)
     vw: is_vset(nset(W)) = L.ns_vset(sw)
     ou: U <= nset(V) and all(implies(x in U, any(0 < r and all(implies(z in nset(V), implies(nnorm(V, z - x) < r, z in U)) for z in va) for r in real)) for x in va) = by(L.open_in_ntopology, op)
     sub: U <= nset(V) = L.conjD1(ou)
     balls: all(implies(x in U, any(0 < r and all(implies(z in nset(V), implies(nnorm(V, z - x) < r, z in U)) for z in va) for r in real)) for x in va) = L.conjD2(ou)
     om0 = open_mapping(V=V, W=W, T=T)
-    om: any(0 <= K and all(implies(y in nset(W), any(x in nset(V) and T(x) == y and nnorm(V, x) <= K * nnorm(W, y) for x in va)) for y in vb) for K in real) = by(om0, bv, bw, dw, bl, onto)
+    om: any(0 <= K and all(implies(y in nset(W), any(x in nset(V) and T(x) == y and nnorm(V, x) <= K * nnorm(W, y) for x in va)) for y in vb) for K in real) = by(om0, bv, nw, bl, onto)
     K, hK = choose(om)
     K0: 0 <= K = L.conjD1(hK)
     Ks: all(implies(y in nset(W), any(x in nset(V) and T(x) == y and nnorm(V, x) <= K * nnorm(W, y) for x in va)) for y in vb) = L.conjD2(hK)
@@ -5518,55 +5603,61 @@ def open_mapping_open(V: "('a set, 'a ⇒ real) prod", W: "('b set, 'b ⇒ real)
 
 
 NEW = [
-    ('ntopology', {'name': 'banach_norm_diff', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)']}),
-    ('banach_norm_diff', {'name': 'banach_nlimit_squeeze', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'g': "'t ⇒ real", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net']}),
+    ('ntopology', {'name': 'banach_norm_diff', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': ['is_semi_nspace V ', '⟶ x ∈ nset V ⟶ y ∈ nset V ⟶ abs (nnorm V x - nnorm V y) ≤ nnorm V (x - y)']}),
+    ('banach_norm_diff', {'name': 'banach_nlimit_squeeze', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'g': "'t ⇒ real", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ (∀x. nnorm V (f x - l) ≤ g x) ⟶ tendsto_real g 0 net ⟶ nlimit V f l net']}),
     ('banach_nlimit_squeeze', {'name': 'banach_nlimit_norm_null', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x - l)) 0 net'}),
-    ('banach_nlimit_norm_null', {'name': 'banach_nlimit_const', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'l': "'a", 'net': "'t net"}, 'prop': 'is_nspace V ⟶ l ∈ nset V ⟶ nlimit V (λx. l) l net'}),
-    ('banach_nlimit_const', {'name': 'banach_nlimit_add', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'g': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ (∀x. g x ∈ nset V) ', '      ⟶ l ∈ nset V ', '         ⟶ k ∈ nset V ', '            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net']}),
-    ('banach_nlimit_add', {'name': 'banach_nlimit_scale', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'c0': 'real', 'l': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net']}),
+    ('banach_nlimit_norm_null', {'name': 'banach_nlimit_const', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'l': "'a", 'net': "'t net"}, 'prop': 'is_semi_nspace V ⟶ l ∈ nset V ⟶ nlimit V (λx. l) l net'}),
+    ('banach_nlimit_const', {'name': 'banach_nlimit_add', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'g': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ (∀x. g x ∈ nset V) ', '      ⟶ l ∈ nset V ', '         ⟶ k ∈ nset V ', '            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x + g x) (l + k) net']}),
+    ('banach_nlimit_add', {'name': 'banach_nlimit_scale', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'c0': 'real', 'l': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V (λx. scale c0 (f x)) (scale c0 l) net']}),
     ('banach_nlimit_scale', {'name': 'banach_vs_sub_sub', 'ty': 'thm', 'vars': {'S': "'a set", 'p': "'a", 'q': "'a", 'l': "'a", 'k': "'a"}, 'prop': 'is_vset S ⟶ p - q - (l - k) = p - l + (k - q)'}),
-    ('banach_vs_sub_sub', {'name': 'banach_nlimit_sub', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'g': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ (∀x. g x ∈ nset V) ', '      ⟶ l ∈ nset V ', '         ⟶ k ∈ nset V ', '            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net']}),
-    ('banach_nlimit_sub', {'name': 'banach_nlimit_bounded_linear', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ bounded_linear V W h ', '      ⟶ (∀x. f x ∈ nset V) ', '         ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net']}),
-    ('banach_nlimit_bounded_linear', {'name': 'banach_nlimit_unique', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ ¬(trivial_limit net) ', '   ⟶ (∀x. f x ∈ nset V) ', '      ⟶ l ∈ nset V ', '         ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0']}),
-    ('banach_nlimit_unique', {'name': 'banach_nlimit_unique_definite', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ is_definite V ', '   ⟶ ¬(trivial_limit net) ', '      ⟶ (∀x. f x ∈ nset V) ', '         ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k']}),
-    ('banach_nlimit_unique_definite', {'name': 'banach_nlimit_norm', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x)) (nnorm V l) net']}),
-    ('banach_nlimit_norm', {'name': 'banach_nlimit_sequentially', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': ['is_nspace V ', '⟶ (∀n. u n ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ nlimit V u l sequentially ⟷ ', '         (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))']}),
+    ('banach_vs_sub_sub', {'name': 'banach_nlimit_sub', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'g': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ (∀x. g x ∈ nset V) ', '      ⟶ l ∈ nset V ', '         ⟶ k ∈ nset V ', '            ⟶ nlimit V f l net ⟶ nlimit V g k net ⟶ nlimit V (λx. f x - g x) (l - k) net']}),
+    ('banach_nlimit_sub', {'name': 'banach_nlimit_bounded_linear', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ bounded_linear V W h ', '      ⟶ (∀x. f x ∈ nset V) ', '         ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ nlimit W (λx. h (f x)) (h l) net']}),
+    ('banach_nlimit_bounded_linear', {'name': 'banach_nlimit_unique', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ ¬(trivial_limit net) ', '   ⟶ (∀x. f x ∈ nset V) ', '      ⟶ l ∈ nset V ', '         ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ nnorm V (l - k) = 0']}),
+    ('banach_nlimit_unique', {'name': 'banach_nlimit_unique_definite', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ is_definite V ', '   ⟶ ¬(trivial_limit net) ', '      ⟶ (∀x. f x ∈ nset V) ', '         ⟶ l ∈ nset V ⟶ k ∈ nset V ⟶ nlimit V f l net ⟶ nlimit V f k net ⟶ l = k']}),
+    ('banach_nlimit_unique_definite', {'name': 'banach_nlimit_norm', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ (∀x. f x ∈ nset V) ', '   ⟶ l ∈ nset V ⟶ nlimit V f l net ⟶ tendsto_real (λx. nnorm V (f x)) (nnorm V l) net']}),
+    ('banach_nlimit_norm', {'name': 'banach_nlimit_sequentially', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': ['is_semi_nspace V ', '⟶ (∀n. u n ∈ nset V) ', '   ⟶ l ∈ nset V ', '      ⟶ nlimit V u l sequentially ⟷ ', '         (∀e. 0 < e ⟶ (∃N. ∀n. N ≤ n ⟶ nnorm V (u n - l) < e))']}),
     ('banach_nlimit_sequentially', {'name': 'banach_ncauchy_parts', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': ['ncauchy V u ', '⟶ (∀n. u n ∈ nset V) ∧ ', '   (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm V (u i - u j) < e))']}),
-    ('banach_ncauchy_parts', {'name': 'banach_nlimit_ncauchy', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': ['is_nspace V ', '⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u']}),
+    ('banach_ncauchy_parts', {'name': 'banach_nlimit_ncauchy', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': ['is_semi_nspace V ', '⟶ (∀n. u n ∈ nset V) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ ncauchy V u']}),
     ('banach_nlimit_ncauchy', {'name': 'banach_finite_bound', 'ty': 'thm', 'vars': {'f': 'nat ⇒ real', 'N': 'nat'}, 'prop': '∃B. ∀n. n < N ⟶ f n ≤ B'}),
-    ('banach_finite_bound', {'name': 'banach_ncauchy_bounded', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_nspace V ⟶ ncauchy V u ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)'}),
-    ('banach_ncauchy_bounded', {'name': 'banach_cauchy_subsequence', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'r': 'nat ⇒ nat', 'l': "'a"}, 'prop': ['is_nspace V ', '⟶ ncauchy V u ', '   ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ', '      ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially']}),
-    ('banach_cauchy_subsequence', {'name': 'banach_vec_psum_in', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': 'is_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ vec_psum u n ∈ nset V'}),
+    ('banach_finite_bound', {'name': 'banach_ncauchy_bounded', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_semi_nspace V ⟶ ncauchy V u ⟶ (∃B. ∀n. nnorm V (u n) ≤ B)'}),
+    ('banach_ncauchy_bounded', {'name': 'banach_cauchy_subsequence', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'r': 'nat ⇒ nat', 'l': "'a"}, 'prop': ['is_semi_nspace V ', '⟶ ncauchy V u ', '   ⟶ (∀i. ∀j. i < j ⟶ r i < r j) ', '      ⟶ l ∈ nset V ⟶ nlimit V (λn. u (r n)) l sequentially ⟶ nlimit V u l sequentially']}),
+    ('banach_cauchy_subsequence', {'name': 'banach_vec_psum_in', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': 'is_semi_nspace V ⟶ (∀i. u i ∈ nset V) ⟶ vec_psum u n ∈ nset V'}),
     ('banach_vec_psum_in', {'name': 'banach_vs_add_sub_swap', 'ty': 'thm', 'vars': {'S': "'a set", 'p': "'a", 'q': "'a", 'l': "'a"}, 'prop': 'is_vset S ⟶ p + q - l = p - l + q'}),
-    ('banach_vs_add_sub_swap', {'name': 'banach_psum_increment', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'i': 'nat', 'k': 'nat'}, 'prop': ['is_nspace V ', '⟶ (∀j. u j ∈ nset V) ', '   ⟶ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ ', '      vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i']}),
+    ('banach_vs_add_sub_swap', {'name': 'banach_psum_increment', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'i': 'nat', 'k': 'nat'}, 'prop': ['is_semi_nspace V ', '⟶ (∀j. u j ∈ nset V) ', '   ⟶ nnorm V (vec_psum u (i + k) - vec_psum u i) ≤ ', '      vec_psum (λj. nnorm V (u j)) (i + k) - vec_psum (λj. nnorm V (u j)) i']}),
     ('banach_psum_increment', {'name': 'banach_increasing_from', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'n': 'nat'}, 'prop': '(∀k. u k ≤ u (Suc k)) ⟶ u 0 ≤ u n'}),
     ('banach_increasing_from', {'name': 'banach_abs_between', 'ty': 'thm', 'vars': {'l': 'real', 'y': 'real', 'B': 'real'}, 'prop': 'l ≤ y ⟶ y ≤ B ⟶ abs y ≤ max (abs B) (abs l)'}),
     ('banach_abs_between', {'name': 'banach_increasing_bounded', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real', 'B': 'real'}, 'prop': '(∀n. u n ≤ u (Suc n)) ⟶ (∀n. u n ≤ B) ⟶ (∃s. tendsto_real u s sequentially)'}),
-    ('banach_increasing_bounded', {'name': 'banach_series_converges', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'B': 'real'}, 'prop': ['is_banach V ', '⟶ (∀i. u i ∈ nset V) ', '   ⟶ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ', '      ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)']}),
-    ('banach_series_converges', {'name': 'banach_psum_telescope', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'w': "nat ⇒ 'a", 'k': 'nat'}, 'prop': ['is_nspace V ', '⟶ (∀i. w i ∈ nset V) ', '   ⟶ v 0 = w 0 ', '      ⟶ (∀i. v (Suc i) = w (Suc i) - w i) ', '         ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k']}),
+    ('banach_increasing_bounded', {'name': 'banach_series_converges', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'B': 'real'}, 'prop': ['is_semi_banach V ', '⟶ (∀i. u i ∈ nset V) ', '   ⟶ (∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ', '      ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)']}),
+    ('banach_series_converges', {'name': 'banach_psum_telescope', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'w': "nat ⇒ 'a", 'k': 'nat'}, 'prop': ['is_semi_nspace V ', '⟶ (∀i. w i ∈ nset V) ', '   ⟶ v 0 = w 0 ', '      ⟶ (∀i. v (Suc i) = w (Suc i) - w i) ', '         ⟶ (∀i. v i ∈ nset V) ⟶ vec_psum v (Suc k) = w k']}),
     ('banach_psum_telescope', {'name': 'banach_half_powers', 'ty': 'thm', 'vars': {'n': 'nat'}, 'prop': '0 < (1 / 2) ^ n ∧ (1 / 2) ^ Suc n = (1 / 2) ^ n / 2'}),
     ('banach_half_powers', {'name': 'banach_fast_norm_sums', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'k': 'nat'}, 'prop': ['0 ≤ a 0 ', '⟶ (∀i. a (Suc i) ≤ (1 / 2) ^ i) ⟶ vec_psum a (Suc k) ≤ a 0 + 2 - 2 * (1 / 2) ^ k']}),
     ('banach_fast_norm_sums', {'name': 'banach_nat_step', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat', 'i': 'nat', 'd': 'nat'}, 'prop': '(∀k. r k < r (Suc k)) ⟶ r i < r (i + Suc d)'}),
     ('banach_nat_step', {'name': 'banach_nat_strict', 'ty': 'thm', 'vars': {'r': 'nat ⇒ nat'}, 'prop': '(∀k. r k < r (Suc k)) ⟶ (∀i. ∀j. i < j ⟶ r i < r j)'}),
     ('banach_nat_strict', {'name': 'banach_nat_at', 'ty': 'thm', 'vars': {'P': 'nat ⇒ bool', 'k': 'nat'}, 'prop': 'P 0 ⟶ (∀m. P (Suc m)) ⟶ P k'}),
     ('banach_nat_at', {'name': 'banach_nat_all', 'ty': 'thm', 'vars': {'P': 'nat ⇒ bool'}, 'prop': 'P 0 ⟶ (∀m. P (Suc m)) ⟶ (∀k. P k)'}),
-    ('banach_nat_all', {'name': 'banach_complete_of_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': ['is_nspace V ', '⟶ (∀u. (∀i. u i ∈ nset V) ', '      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ', '         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ', '   ⟶ is_banach V']}),
-    ('banach_complete_of_series', {'name': 'banach_of_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': ['is_nspace V ', '⟶ is_banach V ⟷ ', '   (∀u. (∀i. u i ∈ nset V) ', '      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ', '         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))']}),
-    ('banach_of_series', {'name': 'banach_mcauchy', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_nspace V ⟶ is_definite V ⟶ mcauchy (nmetric V) u ⟷ ncauchy V u'}),
-    ('banach_mcauchy', {'name': 'is_banach_mcomplete', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_definite V ⟶ is_banach V ⟷ mcomplete (nmetric V)'}),
+    ('banach_nat_all', {'name': 'banach_complete_of_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': ['is_semi_nspace V ', '⟶ (∀u. (∀i. u i ∈ nset V) ', '      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ', '         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially)) ', '   ⟶ is_semi_banach V']}),
+    ('banach_complete_of_series', {'name': 'banach_of_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_banach V ⟷ ', '   (∀u. (∀i. u i ∈ nset V) ', '      ⟶ (∃B. ∀n. vec_psum (λj. nnorm V (u j)) n ≤ B) ', '         ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum u) l sequentially))']}),
+    ('banach_of_series', {'name': 'banach_mcauchy', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_semi_nspace V ⟶ is_definite V ⟶ mcauchy (nmetric V) u ⟷ ncauchy V u'}),
+    ('banach_mcauchy', {'name': 'is_semi_banach_mcomplete', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_semi_nspace V ⟶ is_definite V ⟶ is_semi_banach V ⟷ mcomplete (nmetric V)'}),
+    ('is_semi_banach_mcomplete', {'name': 'banach_semi', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_banach V ⟶ is_semi_banach V'}),
+    ('banach_semi', {'name': 'banach_definite', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_banach V ⟶ is_definite V'}),
+    ('banach_definite', {'name': 'banach_intro', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_semi_banach V ⟶ is_definite V ⟶ is_banach V'}),
+    ('banach_intro', {'name': 'is_banach_mcomplete', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_banach V ⟷ mcomplete (nmetric V)'}),
     ('is_banach_mcomplete', {'name': 'banach_ntopology_laws', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': ['istopology ', '  ({u. u ⊆ nset V ∧ ', '   (∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))})']}),
     ('banach_ntopology_laws', {'name': 'open_in_ntopology', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "'a set"}, 'prop': ['open_in (ntopology V) u ⟷ ', 'u ⊆ nset V ∧ ', '(∀x. x ∈ u ⟶ (∃r. 0 < r ∧ (∀y. y ∈ nset V ⟶ nnorm V (y - x) < r ⟶ y ∈ u)))']}),
     ('open_in_ntopology', {'name': 'topspace_ntopology', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'topspace (ntopology V) = nset V'}),
-    ('topspace_ntopology', {'name': 'ntopology_ball_open', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'r': 'real'}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ⟶ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})']}),
-    ('ntopology_ball_open', {'name': 'limitin_ntopology', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': ['is_nspace V ', '⟶ limitin (ntopology V) f l net ⟷ ', '   l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net']}),
-    ('limitin_ntopology', {'name': 'ntopology_mtopology', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_definite V ⟶ ntopology V = mtopology (nmetric V)'}),
+    ('topspace_ntopology', {'name': 'ntopology_ball_open', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'r': 'real'}, 'prop': ['is_semi_nspace V ', '⟶ x ∈ nset V ⟶ open_in (ntopology V) ({y. y ∈ nset V ∧ nnorm V (y - x) < r})']}),
+    ('ntopology_ball_open', {'name': 'limitin_ntopology', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': ['is_semi_nspace V ', '⟶ limitin (ntopology V) f l net ⟷ ', '   l ∈ nset V ∧ eventually (λx. f x ∈ nset V) net ∧ nlimit V f l net']}),
+    ('limitin_ntopology', {'name': 'ntopology_mtopology', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod"}, 'prop': 'is_semi_nspace V ⟶ is_definite V ⟶ ntopology V = mtopology (nmetric V)'}),
     ('ntopology_mtopology', {'name': 'banach_real_cauchy', 'ty': 'thm', 'vars': {'u': 'nat ⇒ real'}, 'prop': 'ncauchy real_line u ⟶ (∃l. tendsto_real u l sequentially)'}),
-    ('banach_real_cauchy', {'name': 'is_banach_real_line', 'ty': 'thm', 'vars': {}, 'prop': 'is_banach real_line'}),
-    ('is_banach_real_line', {'name': 'banach_vec_limit', 'ty': 'thm', 'vars': {'J': "'a set", 'u': "nat ⇒ 'a ⇒ real"}, 'prop': ['finite J ', '⟶ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)) ', '   ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)']}),
-    ('banach_vec_limit', {'name': 'is_banach_vec_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_banach (vec_space J)'}),
-    ('is_banach_vec_space', {'name': 'is_banach_coord_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_banach (coord_space J)'}),
-    ('is_banach_coord_space', {'name': 'banach_subspace_nspace', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'S': "'a set"}, 'prop': ['is_nspace V ', '⟶ S ⊆ nset V ', '   ⟶ (∃x. x ∈ S) ', '      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ', '         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_nspace (Pair S (nnorm V))']}),
-    ('banach_subspace_nspace', {'name': 'banach_subspace_banach', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'S': "'a set"}, 'prop': ['is_banach V ', '⟶ S ⊆ nset V ', '   ⟶ (∃x. x ∈ S) ', '      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ', '         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ', '            ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ', '               ⟶ is_banach (Pair S (nnorm V))']}),
+    ('banach_real_cauchy', {'name': 'is_semi_banach_real_line', 'ty': 'thm', 'vars': {}, 'prop': 'is_semi_banach real_line'}),
+    ('is_semi_banach_real_line', {'name': 'banach_vec_limit', 'ty': 'thm', 'vars': {'J': "'a set", 'u': "nat ⇒ 'a ⇒ real"}, 'prop': ['finite J ', '⟶ (∀e. 0 < e ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ vec_norm J (u i - u j) < e)) ', '   ⟶ (∃l. l ∈ vecs J ∧ nlimit (vec_space J) u l sequentially)']}),
+    ('banach_vec_limit', {'name': 'is_semi_banach_vec_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_semi_banach (vec_space J)'}),
+    ('is_semi_banach_vec_space', {'name': 'is_semi_banach_coord_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_semi_banach (coord_space J)'}),
+    ('is_semi_banach_coord_space', {'name': 'is_banach_real_line', 'ty': 'thm', 'vars': {}, 'prop': 'is_banach real_line'}),
+    ('is_banach_real_line', {'name': 'is_banach_vec_space', 'ty': 'thm', 'vars': {'J': "'a set"}, 'prop': 'finite J ⟶ is_banach (vec_space J)'}),
+    ('is_banach_vec_space', {'name': 'banach_subspace_nspace', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'S': "'a set"}, 'prop': ['is_semi_nspace V ', '⟶ S ⊆ nset V ', '   ⟶ (∃x. x ∈ S) ', '      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ', '         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ⟶ is_semi_nspace (Pair S (nnorm V))']}),
+    ('banach_subspace_nspace', {'name': 'banach_subspace_banach', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'S': "'a set"}, 'prop': ['is_semi_banach V ', '⟶ S ⊆ nset V ', '   ⟶ (∃x. x ∈ S) ', '      ⟶ (∀x. ∀y. x ∈ S ⟶ y ∈ S ⟶ x + y ∈ S) ', '         ⟶ (∀s. ∀x. x ∈ S ⟶ scale s x ∈ S) ', '            ⟶ (∀u. ∀l. (∀n. u n ∈ S) ⟶ l ∈ nset V ⟶ nlimit V u l sequentially ⟶ l ∈ S) ', '               ⟶ is_semi_banach (Pair S (nnorm V))']}),
     ('banach_subspace_banach', {'name': 'banach_abs_tri', 'ty': 'thm', 'vars': {'a0': 'real', 'b0': 'real', 'c0': 'real'}, 'prop': 'abs (a0 - c0) ≤ abs (a0 - b0) + abs (b0 - c0)'}),
     ('banach_abs_tri', {'name': 'banach_continuous_real', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real"}, 'prop': ['continuous_map top euclideanreal f ⟷ ', '(∀x. x ∈ topspace top ', '   ⟶ (∀e. 0 < e ⟶ (∃U. open_in top U ∧ x ∈ U ∧ (∀y. y ∈ U ⟶ abs (f y - f x) < e))))']}),
     ('banach_continuous_real', {'name': 'banach_nonempty', 'ty': 'thm', 'vars': {'S': 'real set', 'x': 'real'}, 'prop': 'x ∈ S ⟶ ¬(S = ∅)'}),
@@ -5578,55 +5669,55 @@ NEW = [
     ('banach_abs_add', {'name': 'banach_cont_add', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real"}, 'prop': ['continuous_map top euclideanreal f ', '⟶ continuous_map top euclideanreal g ⟶ continuous_map top euclideanreal (f + g)']}),
     ('banach_cont_add', {'name': 'banach_cont_scale', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 's': 'real'}, 'prop': ['continuous_map top euclideanreal f ', '⟶ continuous_map top euclideanreal (scale s f)']}),
     ('banach_cont_scale', {'name': 'banach_cont_zero', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': ['(∀x. x ∈ topspace top ⟶ abs (0::real) ≤ 0) ∧ ', 'continuous_map top euclideanreal (λx. 0)']}),
-    ('banach_cont_zero', {'name': 'is_nspace_cont_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'is_nspace (cont_space top)'}),
-    ('is_nspace_cont_space', {'name': 'banach_abs_sym', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': 'abs (x - y) = abs (y - x)'}),
+    ('banach_cont_zero', {'name': 'is_semi_nspace_cont_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'is_semi_nspace (cont_space top)'}),
+    ('is_semi_nspace_cont_space', {'name': 'banach_abs_sym', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real'}, 'prop': 'abs (x - y) = abs (y - x)'}),
     ('banach_abs_sym', {'name': 'banach_cont_diff', 'ty': 'thm', 'vars': {'top': "'a topology", 'f': "'a ⇒ real", 'g': "'a ⇒ real", 'x': "'a"}, 'prop': ['f ∈ nset (cont_space top) ', '⟶ g ∈ nset (cont_space top) ', '   ⟶ x ∈ topspace top ⟶ abs (f x - g x) ≤ nnorm (cont_space top) (f - g)']}),
     ('banach_cont_diff', {'name': 'banach_cont_complete', 'ty': 'thm', 'vars': {'top': "'a topology", 'u': "nat ⇒ 'a ⇒ real"}, 'prop': ['ncauchy (cont_space top) u ', '⟶ (∃g. g ∈ nset (cont_space top) ∧ nlimit (cont_space top) u g sequentially)']}),
-    ('banach_cont_complete', {'name': 'is_banach_cont_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'is_banach (cont_space top)'}),
-    ('is_banach_cont_space', {'name': 'banach_op_parts', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod"}, 'prop': ['(∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h) ∧ ', 'nnorm (op_space V W) = op_norm V W']}),
+    ('banach_cont_complete', {'name': 'is_semi_banach_cont_space', 'ty': 'thm', 'vars': {'top': "'a topology"}, 'prop': 'is_semi_banach (cont_space top)'}),
+    ('is_semi_banach_cont_space', {'name': 'banach_op_parts', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod"}, 'prop': ['(∀h. h ∈ nset (op_space V W) ⟷ bounded_linear V W h) ∧ ', 'nnorm (op_space V W) = op_norm V W']}),
     ('banach_op_parts', {'name': 'op_norm_least', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'b': 'real'}, 'prop': '0 ≤ b ⟶ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ b * nnorm V x) ⟶ op_norm V W h ≤ b'}),
-    ('op_norm_least', {'name': 'op_norm_bound', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ bounded_linear V W h ', '      ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)']}),
+    ('op_norm_least', {'name': 'op_norm_bound', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ bounded_linear V W h ', '      ⟶ 0 ≤ op_norm V W h ∧ (∀x. x ∈ nset V ⟶ nnorm W (h x) ≤ op_norm V W h * nnorm V x)']}),
     ('op_norm_bound', {'name': 'banach_univ_vset', 'ty': 'thm', 'vars': {'S': "'b set"}, 'prop': "is_vset S ⟶ is_vset (univ::'b set)"}),
-    ('banach_univ_vset', {'name': 'is_nspace_op_space', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_nspace W ⟶ is_nspace (op_space V W)'}),
-    ('is_nspace_op_space', {'name': 'op_norm_compose', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'U': "('c set, 'c ⇒ real) prod", 'h': "'a ⇒ 'b", 'k': "'b ⇒ 'c"}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ is_nspace U ', '      ⟶ bounded_linear V W h ', '         ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h']}),
-    ('op_norm_compose', {'name': 'banach_op_sub', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'g': "'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ h ∈ nset (op_space V W) ', '      ⟶ g ∈ nset (op_space V W) ', '         ⟶ bounded_linear V W (h - g) ∧ ', '            (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)']}),
-    ('banach_op_sub', {'name': 'banach_op_complete', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'u': "nat ⇒ 'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ ncauchy (op_space V W) u ', '         ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)']}),
-    ('banach_op_complete', {'name': 'is_banach_op_space', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod"}, 'prop': 'is_nspace V ⟶ is_banach W ⟶ is_definite W ⟶ is_banach (op_space V W)'}),
-    ('is_banach_op_space', {'name': 'banach_sub_zero', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'y': "'a", 'x': "'a"}, 'prop': 'is_nspace V ⟶ y - scale 0 x = y'}),
-    ('banach_sub_zero', {'name': 'bounded_linear_iff_continuous', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ', '      ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ', '         ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ', '            ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h']}),
+    ('banach_univ_vset', {'name': 'is_semi_nspace_op_space', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod"}, 'prop': 'is_semi_nspace V ⟶ is_semi_nspace W ⟶ is_semi_nspace (op_space V W)'}),
+    ('is_semi_nspace_op_space', {'name': 'op_norm_compose', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'U': "('c set, 'c ⇒ real) prod", 'h': "'a ⇒ 'b", 'k': "'b ⇒ 'c"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ is_semi_nspace U ', '      ⟶ bounded_linear V W h ', '         ⟶ bounded_linear W U k ⟶ op_norm V U (λx. k (h x)) ≤ op_norm W U k * op_norm V W h']}),
+    ('op_norm_compose', {'name': 'banach_op_sub', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b", 'g': "'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ h ∈ nset (op_space V W) ', '      ⟶ g ∈ nset (op_space V W) ', '         ⟶ bounded_linear V W (h - g) ∧ ', '            (∀x. x ∈ nset V ⟶ nnorm W (h x - g x) ≤ nnorm (op_space V W) (h - g) * nnorm V x)']}),
+    ('banach_op_sub', {'name': 'banach_op_complete', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'u': "nat ⇒ 'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_banach W ', '   ⟶ is_definite W ', '      ⟶ ncauchy (op_space V W) u ', '         ⟶ (∃H. H ∈ nset (op_space V W) ∧ nlimit (op_space V W) u H sequentially)']}),
+    ('banach_op_complete', {'name': 'is_semi_banach_op_space', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod"}, 'prop': 'is_semi_nspace V ⟶ is_banach W ⟶ is_semi_banach (op_space V W)'}),
+    ('is_semi_banach_op_space', {'name': 'banach_sub_zero', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'y': "'a", 'x': "'a"}, 'prop': 'is_semi_nspace V ⟶ y - scale 0 x = y'}),
+    ('banach_sub_zero', {'name': 'bounded_linear_iff_continuous', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'h': "'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ (∀x. x ∈ nset V ⟶ h x ∈ nset W) ', '      ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ h (x + y) = h x + h y) ', '         ⟶ (∀c. ∀x. x ∈ nset V ⟶ h (scale c x) = scale c (h x)) ', '            ⟶ continuous_map (ntopology V) (ntopology W) h ⟷ bounded_linear V W h']}),
     ('bounded_linear_iff_continuous', {'name': 'banach_inv_null', 'ty': 'thm', 'vars': {}, 'prop': ['(∀n. 0 < 1 / (of_nat n + 1)) ∧ ', 'tendsto_real (λn. 1 / (of_nat n + 1)) 0 sequentially']}),
-    ('banach_inv_null', {'name': 'banach_dist_tri', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': ['is_nspace V ', '⟶ x ∈ nset V ', '   ⟶ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)']}),
-    ('banach_dist_tri', {'name': 'bounded_linear_extension', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'D': "'a set", 'h': "'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ D ⊆ nset V ', '         ⟶ (∃x. x ∈ D) ', '            ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ', '               ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ', '                  ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ', '                     ⟶ bounded_linear (Pair D (nnorm V)) W h ', '                        ⟶ (∃H. bounded_linear V W H ∧ ', '                              (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)']}),
+    ('banach_inv_null', {'name': 'banach_dist_tri', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': ['is_semi_nspace V ', '⟶ x ∈ nset V ', '   ⟶ y ∈ nset V ⟶ z ∈ nset V ⟶ nnorm V (x - z) ≤ nnorm V (x - y) + nnorm V (y - z)']}),
+    ('banach_dist_tri', {'name': 'bounded_linear_extension', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'D': "'a set", 'h': "'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_banach W ', '      ⟶ D ⊆ nset V ', '         ⟶ (∃x. x ∈ D) ', '            ⟶ (∀x. ∀y. x ∈ D ⟶ y ∈ D ⟶ x + y ∈ D) ', '               ⟶ (∀s. ∀x. x ∈ D ⟶ scale s x ∈ D) ', '                  ⟶ (∀x. ∀e. x ∈ nset V ⟶ 0 < e ⟶ (∃y. y ∈ D ∧ nnorm V (x - y) < e)) ', '                     ⟶ bounded_linear (Pair D (nnorm V)) W h ', '                        ⟶ (∃H. bounded_linear V W H ∧ ', '                              (∀x. x ∈ D ⟶ H x = h x) ∧ op_norm V W H ≤ op_norm (Pair D (nnorm V)) W h)']}),
     ('bounded_linear_extension', {'name': 'banach_rec_upto', 'ty': 'thm', 'vars': {'s': "nat ⇒ 'a ⇒ 'a", 'x0': "'a", 'n': 'nat'}, 'prop': '∃f. f 0 = x0 ∧ (∀m. m < n ⟶ f (m + 1) = s m (f m))'}),
     ('banach_rec_upto', {'name': 'banach_rec_agree', 'ty': 'thm', 'vars': {'s': "nat ⇒ 'a ⇒ 'a", 'f': "nat ⇒ 'a", 'g': "nat ⇒ 'a", 'n': 'nat', 'p': 'nat', 'k': 'nat'}, 'prop': ['f 0 = g 0 ', '⟶ (∀m. m < n ⟶ f (m + 1) = s m (f m)) ', '   ⟶ (∀m. m < p ⟶ g (m + 1) = s m (g m)) ⟶ k ≤ n ⟶ k ≤ p ⟶ f k = g k']}),
     ('banach_rec_agree', {'name': 'banach_recursion', 'ty': 'thm', 'vars': {'s': "nat ⇒ 'a ⇒ 'a", 'x0': "'a"}, 'prop': '∃x. x 0 = x0 ∧ (∀n. x (n + 1) = s n (x n))'}),
     ('banach_recursion', {'name': 'banach_add_sub_left', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'z': "'a"}, 'prop': 'is_vset S ⟶ x + z - x = z'}),
     ('banach_add_sub_left', {'name': 'banach_double', 'ty': 'thm', 'vars': {'S': "'b set", 'p': "'b", 'q': "'b"}, 'prop': 'is_vset S ⟶ p + q - (p + scale (-1) q) = scale 2 q'}),
-    ('banach_double', {'name': 'banach_gliding_step', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'x': "'a", 'r': 'real'}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ bounded_linear V W T ', '      ⟶ x ∈ nset V ', '         ⟶ 0 < r ', '            ⟶ 0 < op_norm V W T ', '               ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))']}),
+    ('banach_double', {'name': 'banach_gliding_step', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'x': "'a", 'r': 'real'}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ bounded_linear V W T ', '      ⟶ x ∈ nset V ', '         ⟶ 0 < r ', '            ⟶ 0 < op_norm V W T ', '               ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) ≤ r ∧ 2 / 3 * r * op_norm V W T ≤ nnorm W (T y))']}),
     ('banach_gliding_step', {'name': 'banach_seq_in', 'ty': 'thm', 'vars': {'S': "'a set", 's': "nat ⇒ 'a ⇒ 'a", 'x': "nat ⇒ 'a", 'n': 'nat'}, 'prop': 'x 0 ∈ S ⟶ (∀m. x (m + 1) = s m (x m)) ⟶ (∀m. ∀y. y ∈ S ⟶ s m y ∈ S) ⟶ x n ∈ S'}),
     ('banach_seq_in', {'name': 'banach_third_powers', 'ty': 'thm', 'vars': {'n': 'nat'}, 'prop': '0 < (1 / 3) ^ n ∧ (1 / 3) ^ (n + 1) = (1 / 3) ^ n / 3'}),
-    ('banach_third_powers', {'name': 'banach_geom_steps', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "nat ⇒ 'a", 'n': 'nat', 'k': 'nat'}, 'prop': ['is_nspace V ', '⟶ (∀m. x m ∈ nset V) ', '   ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ', '      ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))']}),
+    ('banach_third_powers', {'name': 'banach_geom_steps', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "nat ⇒ 'a", 'n': 'nat', 'k': 'nat'}, 'prop': ['is_semi_nspace V ', '⟶ (∀m. x m ∈ nset V) ', '   ⟶ (∀m. nnorm V (x (m + 1) - x m) ≤ (1 / 3) ^ m) ', '      ⟶ nnorm V (x (n + k) - x n) ≤ 3 / 2 * ((1 / 3) ^ n - (1 / 3) ^ (n + k))']}),
     ('banach_geom_steps', {'name': 'banach_le_epsilon', 'ty': 'thm', 'vars': {'a': 'real', 'b': 'real'}, 'prop': '(∀e. 0 < e ⟶ a ≤ b + e) ⟶ a ≤ b'}),
-    ('banach_le_epsilon', {'name': 'uniform_boundedness', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'F': "('a ⇒ 'b) set"}, 'prop': ['is_banach V ', '⟶ is_nspace W ', '   ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ', '      ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ', '         ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)']}),
+    ('banach_le_epsilon', {'name': 'uniform_boundedness', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'F': "('a ⇒ 'b) set"}, 'prop': ['is_semi_banach V ', '⟶ is_semi_nspace W ', '   ⟶ (∀h. h ∈ F ⟶ bounded_linear V W h) ', '      ⟶ (∀x. x ∈ nset V ⟶ (∃C. ∀h. h ∈ F ⟶ nnorm W (h x) ≤ C)) ', '         ⟶ (∃M. ∀h. h ∈ F ⟶ op_norm V W h ≤ M)']}),
     ('uniform_boundedness', {'name': 'banach_sub_step', 'ty': 'thm', 'vars': {'S': "'a set", 'y': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ y - p + q = y - (p - q)'}),
     ('banach_sub_step', {'name': 'banach_two_approx', 'ty': 'thm', 'vars': {'S': "'a set", 'c': "'a", 'z': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ c + z - p - (c - q) = z - (p - q)'}),
-    ('banach_two_approx', {'name': 'banach_baire_norm', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'g': "nat ⇒ 'a set"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ (∀n. open_in (ntopology V) (g n)) ', '      ⟶ (∀n. ∀x. ∀r. x ∈ nset V ⟶ 0 < r ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) < r ∧ y ∈ g n)) ', '         ⟶ (∃y. y ∈ nset V ∧ (∀n. y ∈ g n))']}),
-    ('banach_baire_norm', {'name': 'banach_surjective_ball', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃n. ∃c. ∃r. c ∈ nset W ∧ ', '                      0 < r ∧ ', '                      (∀z. z ∈ nset W ', '                         ⟶ nnorm W (z - c) < r ', '                            ⟶ (∀e. 0 < e ⟶ (∃x. x ∈ nset V ∧ nnorm V x ≤ of_nat n ∧ nnorm W (z - T x) < e))))']}),
-    ('banach_surjective_ball', {'name': 'banach_approx_solve', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_nspace V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃M. 0 ≤ M ∧ ', '                  (∀y. y ∈ nset W ', '                     ⟶ (∀e. 0 < e ⟶ (∃x. x ∈ nset V ∧ nnorm V x ≤ M * nnorm W y ∧ nnorm W (y - T x) < e))))']}),
+    ('banach_two_approx', {'name': 'banach_baire_norm', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'g': "nat ⇒ 'a set"}, 'prop': ['is_semi_banach V ', '⟶ is_definite V ', '   ⟶ (∀n. open_in (ntopology V) (g n)) ', '      ⟶ (∀n. ∀x. ∀r. x ∈ nset V ⟶ 0 < r ⟶ (∃y. y ∈ nset V ∧ nnorm V (y - x) < r ∧ y ∈ g n)) ', '         ⟶ (∃y. y ∈ nset V ∧ (∀n. y ∈ g n))']}),
+    ('banach_baire_norm', {'name': 'banach_surjective_ball', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃n. ∃c. ∃r. c ∈ nset W ∧ ', '                      0 < r ∧ ', '                      (∀z. z ∈ nset W ', '                         ⟶ nnorm W (z - c) < r ', '                            ⟶ (∀e. 0 < e ⟶ (∃x. x ∈ nset V ∧ nnorm V x ≤ of_nat n ∧ nnorm W (z - T x) < e))))']}),
+    ('banach_surjective_ball', {'name': 'banach_approx_solve', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃M. 0 ≤ M ∧ ', '                  (∀y. y ∈ nset W ', '                     ⟶ (∀e. 0 < e ⟶ (∃x. x ∈ nset V ∧ nnorm V x ≤ M * nnorm W y ∧ nnorm W (y - T x) < e))))']}),
     ('banach_approx_solve', {'name': 'banach_geom_sum', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'c': 'real', 'n': 'nat'}, 'prop': '(∀j. a j ≤ c * (1 / 2) ^ j) ⟶ vec_psum a n ≤ 2 * c - 2 * c * (1 / 2) ^ n'}),
-    ('banach_geom_sum', {'name': 'banach_norm_psum', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': ['is_nspace V ', '⟶ (∀i. u i ∈ nset V) ⟶ nnorm V (vec_psum u n) ≤ vec_psum (λj. nnorm V (u j)) n']}),
+    ('banach_geom_sum', {'name': 'banach_norm_psum', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': ['is_semi_nspace V ', '⟶ (∀i. u i ∈ nset V) ⟶ nnorm V (vec_psum u n) ≤ vec_psum (λj. nnorm V (u j)) n']}),
     ('banach_norm_psum', {'name': 'banach_halves', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'c': 'real', 'n': 'nat'}, 'prop': ['a 0 ≤ c * (1 / 2) ^ (0::nat) ', '⟶ (∀m. a (m + 1) ≤ c * (1 / 2) ^ (m + 1)) ⟶ a n ≤ c * (1 / 2) ^ n']}),
     ('banach_halves', {'name': 'banach_half_le', 'ty': 'thm', 'vars': {'N': 'nat', 'k': 'nat'}, 'prop': '(1 / 2) ^ (N + k) ≤ (1 / 2) ^ N'}),
     ('banach_half_le', {'name': 'banach_half_small', 'ty': 'thm', 'vars': {'e': 'real'}, 'prop': '0 < e ⟶ (∃N::nat. ∀n. N ≤ n ⟶ (1 / 2) ^ n < e)'}),
     ('banach_half_small', {'name': 'banach_sub_back', 'ty': 'thm', 'vars': {'S': "'a set", 'y': "'a", 'p': "'a"}, 'prop': 'is_vset S ⟶ y - (y - p) = p'}),
-    ('banach_sub_back', {'name': 'banach_telescope', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'x': "nat ⇒ 'a", 'r': "nat ⇒ 'b", 'y': "'b", 'n': 'nat'}, 'prop': ['is_nspace V ', '⟶ is_nspace W ', '   ⟶ bounded_linear V W T ', '      ⟶ (∀i. x i ∈ nset V) ', '         ⟶ r 0 = y ⟶ (∀m. r (m + 1) = r m - T (x m)) ⟶ T (vec_psum x n) = y - r n']}),
-    ('banach_telescope', {'name': 'open_mapping', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃K. 0 ≤ K ∧ ', '                  (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y ∧ nnorm V x ≤ K * nnorm W y)))']}),
-    ('open_mapping', {'name': 'closed_graph', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite V ', '      ⟶ is_definite W ', '         ⟶ (∀x. x ∈ nset V ⟶ T x ∈ nset W) ', '            ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ T (x + y) = T x + T y) ', '               ⟶ (∀s. ∀x. x ∈ nset V ⟶ T (scale s x) = scale s (T x)) ', '                  ⟶ (∀u. ∀x. ∀y. (∀n. u n ∈ nset V) ', '                            ⟶ x ∈ nset V ', '                               ⟶ y ∈ nset W ', '                                  ⟶ nlimit V u x sequentially ⟶ nlimit W (λn. T (u n)) y sequentially ⟶ T x = y) ', '                     ⟶ bounded_linear V W T']}),
+    ('banach_sub_back', {'name': 'banach_telescope', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'x': "nat ⇒ 'a", 'r': "nat ⇒ 'b", 'y': "'b", 'n': 'nat'}, 'prop': ['is_semi_nspace V ', '⟶ is_semi_nspace W ', '   ⟶ bounded_linear V W T ', '      ⟶ (∀i. x i ∈ nset V) ', '         ⟶ r 0 = y ⟶ (∀m. r (m + 1) = r m - T (x m)) ⟶ T (vec_psum x n) = y - r n']}),
+    ('banach_telescope', {'name': 'open_mapping', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_semi_banach V ', '⟶ is_banach W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ (∃K. 0 ≤ K ∧ ', '                  (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y ∧ nnorm V x ≤ K * nnorm W y)))']}),
+    ('open_mapping', {'name': 'closed_graph', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b"}, 'prop': ['is_banach V ⟶ is_banach W ', '         ⟶ (∀x. x ∈ nset V ⟶ T x ∈ nset W) ', '            ⟶ (∀x. ∀y. x ∈ nset V ⟶ y ∈ nset V ⟶ T (x + y) = T x + T y) ', '               ⟶ (∀s. ∀x. x ∈ nset V ⟶ T (scale s x) = scale s (T x)) ', '                  ⟶ (∀u. ∀x. ∀y. (∀n. u n ∈ nset V) ', '                            ⟶ x ∈ nset V ', '                               ⟶ y ∈ nset W ', '                                  ⟶ nlimit V u x sequentially ⟶ nlimit W (λn. T (u n)) y sequentially ⟶ T x = y) ', '                     ⟶ bounded_linear V W T']}),
     ('closed_graph', {'name': 'banach_ratio_le', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'c': 'real', 'q': 'real', 'n': 'nat'}, 'prop': '0 ≤ q ⟶ a 0 ≤ c ⟶ (∀m. a (m + 1) ≤ q * a m) ⟶ a n ≤ c * q ^ n'}),
     ('banach_ratio_le', {'name': 'banach_ratio_sum', 'ty': 'thm', 'vars': {'a': 'nat ⇒ real', 'c': 'real', 'q': 'real', 'n': 'nat'}, 'prop': 'q ≤ 1 ⟶ (∀j. a j ≤ c * q ^ j) ⟶ (1 - q) * vec_psum a n ≤ c - c * q ^ n'}),
-    ('banach_ratio_sum', {'name': 'banach_neumann_shift', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a", 'n': 'nat'}, 'prop': ['is_nspace V ', '⟶ bounded_linear V V T ', '   ⟶ (∀i. x i ∈ nset V) ', '      ⟶ (∀m. x (m + 1) = T (x m)) ⟶ x 0 + T (vec_psum x n) = vec_psum x (n + 1)']}),
-    ('banach_neumann_shift', {'name': 'banach_neumann_solve', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ x 0 ∈ nset V ', '            ⟶ (∀m. x (m + 1) = T (x m)) ', '               ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum x) l sequentially ∧ l - T l = x 0)']}),
-    ('banach_neumann_solve', {'name': 'banach_one_sub_inj', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'a0': "'a", 'b0': "'a"}, 'prop': ['is_nspace V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ⟶ a0 ∈ nset V ⟶ b0 ∈ nset V ⟶ a0 - T a0 = b0 - T b0 ⟶ a0 = b0']}),
-    ('banach_one_sub_inj', {'name': 'neumann_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a"}, 'prop': ['is_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ (∃S. bounded_linear V V S ∧ ', '               (∀y. y ∈ nset V ⟶ S y - T (S y) = y ∧ S (y - T y) = y) ∧ ', '               op_norm V V S ≤ 1 / (1 - op_norm V V T) ∧ ', '               (∀x. x 0 ∈ nset V ', '                  ⟶ (∀m. x (m + 1) = T (x m)) ⟶ nlimit V (vec_psum x) (S (x 0)) sequentially))']}),
-    ('neumann_series', {'name': 'open_mapping_open', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'U': "'a set"}, 'prop': ['is_banach V ', '⟶ is_banach W ', '   ⟶ is_definite W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ open_in (ntopology V) U ⟶ open_in (ntopology W) ({y. ∃x. x ∈ U ∧ T x = y})']}),
+    ('banach_ratio_sum', {'name': 'banach_neumann_shift', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a", 'n': 'nat'}, 'prop': ['is_semi_nspace V ', '⟶ bounded_linear V V T ', '   ⟶ (∀i. x i ∈ nset V) ', '      ⟶ (∀m. x (m + 1) = T (x m)) ⟶ x 0 + T (vec_psum x n) = vec_psum x (n + 1)']}),
+    ('banach_neumann_shift', {'name': 'banach_neumann_solve', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'x': "nat ⇒ 'a"}, 'prop': ['is_semi_banach V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ x 0 ∈ nset V ', '            ⟶ (∀m. x (m + 1) = T (x m)) ', '               ⟶ (∃l. l ∈ nset V ∧ nlimit V (vec_psum x) l sequentially ∧ l - T l = x 0)']}),
+    ('banach_neumann_solve', {'name': 'banach_one_sub_inj', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a", 'a0': "'a", 'b0': "'a"}, 'prop': ['is_semi_nspace V ', '⟶ is_definite V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ⟶ a0 ∈ nset V ⟶ b0 ∈ nset V ⟶ a0 - T a0 = b0 - T b0 ⟶ a0 = b0']}),
+    ('banach_one_sub_inj', {'name': 'neumann_series', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'T': "'a ⇒ 'a"}, 'prop': ['is_banach V ', '   ⟶ bounded_linear V V T ', '      ⟶ op_norm V V T < 1 ', '         ⟶ (∃S. bounded_linear V V S ∧ ', '               (∀y. y ∈ nset V ⟶ S y - T (S y) = y ∧ S (y - T y) = y) ∧ ', '               op_norm V V S ≤ 1 / (1 - op_norm V V T) ∧ ', '               (∀x. x 0 ∈ nset V ', '                  ⟶ (∀m. x (m + 1) = T (x m)) ⟶ nlimit V (vec_psum x) (S (x 0)) sequentially))']}),
+    ('neumann_series', {'name': 'open_mapping_open', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'W': "('b set, 'b ⇒ real) prod", 'T': "'a ⇒ 'b", 'U': "'a set"}, 'prop': ['is_semi_banach V ', '⟶ is_banach W ', '      ⟶ bounded_linear V W T ', '         ⟶ (∀y. y ∈ nset W ⟶ (∃x. x ∈ nset V ∧ T x = y)) ', '            ⟶ open_in (ntopology V) U ⟶ open_in (ntopology W) ({y. ∃x. x ∈ U ∧ T x = y})']}),
 ]

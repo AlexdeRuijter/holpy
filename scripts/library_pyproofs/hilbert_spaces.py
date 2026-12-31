@@ -1,8 +1,9 @@
 """Proofs of the ``hilbert_spaces`` theorems: inner products, projection onto a complete convex
 set, the Riesz representation and weak limits.
 
-A space is a pair (set, inner product). The inner product may be 0 on a nonzero vector, so that
-a limit, a projection and a representing vector are unique only up to norm 0."""
+A space is a pair (set, inner product). In ``is_semi_ispace`` and ``is_semi_hilbert`` the inner
+product of a nonzero vector with itself may be 0, so that a limit, a projection and a representing
+vector are unique only up to norm 0; in ``is_ispace`` and ``is_hilbert`` they are unique."""
 # ruff: noqa
 
 from __future__ import annotations
@@ -40,65 +41,65 @@ def hilbert_abs_sq(x: real):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_vset(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
-    h = given(is_ispace(H))
+    h = given(is_semi_ispace(H))
     show(is_vset(iset(H)))
-    d = L.is_ispace_def(h)
+    d = L.is_semi_ispace_def(h)
     return L.conjD1(d)
 
 
 @theorem(theory="hilbert_spaces")
 def inner_comm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """The inner product is symmetric."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x, y) == inner(H, y, x))
-    c = L.conjD1(L.conjD2(L.is_ispace_def(h)))
+    c = L.conjD1(L.conjD2(L.is_semi_ispace_def(h)))
     return by(c(x, y), hx, hy)
 
 
 @theorem(theory="hilbert_spaces")
 def inner_add_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
     """The inner product is additive in the first argument."""
-    h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
+    h, hx, hy, hz = given(is_semi_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z))
-    c = L.conjD1(L.conjD2(L.conjD2(L.is_ispace_def(h))))
+    c = L.conjD1(L.conjD2(L.conjD2(L.is_semi_ispace_def(h))))
     return by(c(x, y, z), hx, hy, hz)
 
 
 @theorem(theory="hilbert_spaces")
 def inner_scale_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y: a):
     """A scalar comes out of the first argument of the inner product."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, scale(c0, x), y) == c0 * inner(H, x, y))
-    c = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.is_ispace_def(h)))))
+    c = L.conjD1(L.conjD2(L.conjD2(L.conjD2(L.is_semi_ispace_def(h)))))
     return by(c(c0, x, y), hx, hy)
 
 
 @theorem(theory="hilbert_spaces")
 def inner_self_nonneg(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
     """The inner product of a vector with itself is nonnegative."""
-    h, hx = given(is_ispace(H), x in iset(H))
+    h, hx = given(is_semi_ispace(H), x in iset(H))
     show(0 <= inner(H, x, x))
-    c = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.is_ispace_def(h)))))
+    c = L.conjD2(L.conjD2(L.conjD2(L.conjD2(L.is_semi_ispace_def(h)))))
     return by(c(x), hx)
 
 
 @theorem(theory="hilbert_spaces")
 def hilbert_add_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(x + y in iset(H))
     return L.vs_add(hilbert_vset(h), hx, hy)
 
 
 @theorem(theory="hilbert_spaces")
 def hilbert_scale_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a):
-    h, hx = given(is_ispace(H), x in iset(H))
+    h, hx = given(is_semi_ispace(H), x in iset(H))
     show(scale(c0, x) in iset(H))
     return L.vs_scale(hilbert_vset(h), hx)
 
 
 @theorem(theory="hilbert_spaces")
 def hilbert_sub_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(x - y in iset(H))
     return L.vs_sub_in(hilbert_vset(h), hx, hy)
 
@@ -106,7 +107,7 @@ def hilbert_sub_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="hilbert_spaces")
 def inner_add_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
     """The inner product is additive in the second argument."""
-    h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
+    h, hx, hy, hz = given(is_semi_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, z, x + y) == inner(H, z, x) + inner(H, z, y))
     s = hilbert_add_in(h, hx, hy)
     e1 = inner_comm(h, hz, s)
@@ -119,7 +120,7 @@ def inner_add_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 @theorem(theory="hilbert_spaces")
 def inner_scale_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y: a):
     """A scalar comes out of the second argument of the inner product."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x, scale(c0, y)) == c0 * inner(H, x, y))
     s = hilbert_scale_in(h, hy, c0=c0)
     e1 = inner_comm(h, hx, s)
@@ -131,7 +132,7 @@ def inner_scale_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, y:
 @theorem(theory="hilbert_spaces")
 def inner_zero_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """The inner product with the zero vector vanishes."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, scale(0, x), y) == 0)
     e: inner(H, scale(0, x), y) == 0 * inner(H, x, y) = inner_scale_left(h, hx, hy)
     z: 0 * inner(H, x, y) == 0 = ring
@@ -141,7 +142,7 @@ def inner_zero_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="hilbert_spaces")
 def inner_sub_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
     """The inner product of a difference in the first argument."""
-    h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
+    h, hx, hy, hz = given(is_semi_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, x - y, z) == inner(H, x, z) - inner(H, y, z))
     my: scale(-1, y) in iset(H) = hilbert_scale_in(h, hy)
     e0: x - y == x + scale(-1, y) = L.vs_minus(hilbert_vset(h))
@@ -154,7 +155,7 @@ def inner_sub_left(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 @theorem(theory="hilbert_spaces")
 def inner_sub_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
     """The inner product of a difference in the second argument."""
-    h, hx, hy, hz = given(is_ispace(H), x in iset(H), y in iset(H), z in iset(H))
+    h, hx, hy, hz = given(is_semi_ispace(H), x in iset(H), y in iset(H), z in iset(H))
     show(inner(H, z, x - y) == inner(H, z, x) - inner(H, z, y))
     s = hilbert_sub_in(h, hx, hy)
     e1 = inner_comm(h, hz, s)
@@ -167,7 +168,7 @@ def inner_sub_right(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, z: a):
 @theorem(theory="hilbert_spaces")
 def inner_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, c0: real, d0: real):
     """The square of a linear combination of two vectors."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, scale(c0, x) + scale(d0, y), scale(c0, x) + scale(d0, y)) == c0 * c0 * inner(H, x, x) + 2 * c0 * d0 * inner(H, x, y) + d0 * d0 * inner(H, y, y))
     u: scale(c0, x) in iset(H) = hilbert_scale_in(h, hx)
     v: scale(d0, y) in iset(H) = hilbert_scale_in(h, hy)
@@ -240,7 +241,7 @@ def hilbert_quadratic(p: real, q: real, r: real):
 @theorem(theory="hilbert_spaces")
 def hilbert_cs_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """Cauchy-Schwarz, squared."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x, y) * inner(H, x, y) <= inner(H, x, x) * inner(H, y, y))
     for s in real:
         sq = inner_square(h, hx, hy, c0=real(1), d0=-s)
@@ -257,7 +258,7 @@ def hilbert_cs_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="hilbert_spaces")
 def inner_zero_norm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """A vector of norm 0 is orthogonal to everything."""
-    h, hx, hy, z = given(is_ispace(H), x in iset(H), y in iset(H), inner(H, x, x) == 0)
+    h, hx, hy, z = given(is_semi_ispace(H), x in iset(H), y in iset(H), inner(H, x, x) == 0)
     show(inner(H, x, y) == 0)
     cs = hilbert_cs_square(h, hx, hy)
     e: inner(H, x, x) * inner(H, y, y) == 0 * inner(H, y, y) = by(z)
@@ -292,7 +293,7 @@ def hilbert_norm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_norm_nonneg(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
-    h, hx = given(is_ispace(H), x in iset(H))
+    h, hx = given(is_semi_ispace(H), x in iset(H))
     show(0 <= nnorm(inner_nspace(H), x))
     n: 0 <= inner(H, x, x) = inner_self_nonneg(h, hx)
     s: 0 <= sqrt(inner(H, x, x)) = by(L.sqrt_le_0, n)
@@ -301,7 +302,7 @@ def hilbert_norm_nonneg(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_norm_sq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
-    h, hx = given(is_ispace(H), x in iset(H))
+    h, hx = given(is_semi_ispace(H), x in iset(H))
     show(nnorm(inner_nspace(H), x) * nnorm(inner_nspace(H), x) == inner(H, x, x))
     n: 0 <= inner(H, x, x) = inner_self_nonneg(h, hx)
     p: power(sqrt(inner(H, x, x)), 2) == inner(H, x, x) = by(L.sqrt_pow_2, n)
@@ -313,7 +314,7 @@ def hilbert_norm_sq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
 @theorem(theory="hilbert_spaces")
 def inner_cauchy_schwarz(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """The Cauchy-Schwarz inequality."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(abs(inner(H, x, y)) <= nnorm(inner_nspace(H), x) * nnorm(inner_nspace(H), y))
     cs = hilbert_cs_square(h, hx, hy)
     nx = hilbert_norm_nonneg(h, hx)
@@ -346,10 +347,10 @@ def hilbert_abs_root(r: real, q: real):
 
 
 @theorem(theory="hilbert_spaces")
-def is_nspace_inner_nspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
+def is_semi_nspace_inner_nspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
     """An inner product space is a normed space for the square root of the inner product."""
-    h = given(is_ispace(H))
-    show(is_nspace(inner_nspace(H)))
+    h = given(is_semi_ispace(H))
+    show(is_semi_nspace(inner_nspace(H)))
     vs: is_vset(iset(H)) = hilbert_vset(h)
     ns = hilbert_nset(H)
     for x in ha:
@@ -365,15 +366,15 @@ def is_nspace_inner_nspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
     a1: all(implies(x in iset(H), 0 <= nnorm(inner_nspace(H), x)) for x in ha) = auto(p1)
     a2: all(implies(x in iset(H), implies(y in iset(H), nnorm(inner_nspace(H), x + y) <= nnorm(inner_nspace(H), x) + nnorm(inner_nspace(H), y))) for x in ha for y in ha) = auto(le)
     a3: all(implies(x in iset(H), nnorm(inner_nspace(H), scale(s, x)) == abs(s) * nnorm(inner_nspace(H), x)) for s in real for x in ha) = auto(e)
-    nm: is_norm(iset(H), nnorm(inner_nspace(H))) = L.nm_intro(a1, a2, a3)
+    nm: is_seminorm(iset(H), nnorm(inner_nspace(H))) = L.nm_intro(a1, a2, a3)
     vs2: is_vset(nset(inner_nspace(H))) = by(ns, vs)
-    nm2: is_norm(nset(inner_nspace(H)), nnorm(inner_nspace(H))) = by(ns, nm)
+    nm2: is_seminorm(nset(inner_nspace(H)), nnorm(inner_nspace(H))) = by(ns, nm)
     return L.ns_intro(vs2, nm2)
 
 
 @theorem(theory="hilbert_spaces")
 def hilbert_triangle(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(nnorm(inner_nspace(H), x + y) <= nnorm(inner_nspace(H), x) + nnorm(inner_nspace(H), y))
     s: x + y in iset(H) = hilbert_add_in(h, hx, hy)
     u = nnorm(inner_nspace(H), x)
@@ -397,7 +398,7 @@ def hilbert_triangle(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_sum_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x + y, x + y) == inner(H, x, x) + 2 * inner(H, x, y) + inner(H, y, y))
     s: x + y in iset(H) = hilbert_add_in(h, hx, hy)
     e1: inner(H, x + y, x + y) == inner(H, x, x + y) + inner(H, y, x + y) = inner_add_left(h, hx, hy, s)
@@ -409,7 +410,7 @@ def hilbert_sum_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_diff_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x - y, x - y) == inner(H, x, x) - 2 * inner(H, x, y) + inner(H, y, y))
     s: x - y in iset(H) = hilbert_sub_in(h, hx, hy)
     e1: inner(H, x - y, x - y) == inner(H, x, x - y) - inner(H, y, x - y) = inner_sub_left(h, hx, hy, s)
@@ -421,7 +422,7 @@ def hilbert_diff_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_norm_scale(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a):
-    h, hx = given(is_ispace(H), x in iset(H))
+    h, hx = given(is_semi_ispace(H), x in iset(H))
     show(nnorm(inner_nspace(H), scale(c0, x)) == abs(c0) * nnorm(inner_nspace(H), x))
     s: scale(c0, x) in iset(H) = hilbert_scale_in(h, hx)
     u = nnorm(inner_nspace(H), x)
@@ -452,7 +453,7 @@ def hilbert_norm_scale(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a):
 @theorem(theory="hilbert_spaces")
 def inner_parallelogram(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """The parallelogram law."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(inner(H, x + y, x + y) + inner(H, x - y, x - y) == 2 * inner(H, x, x) + 2 * inner(H, y, y))
     e1 = hilbert_sum_square(h, hx, hy)
     e2 = hilbert_diff_square(h, hx, hy)
@@ -462,7 +463,7 @@ def inner_parallelogram(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="hilbert_spaces")
 def inner_polarization(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """Polarization: the inner product is determined by the norm."""
-    h, hx, hy = given(is_ispace(H), x in iset(H), y in iset(H))
+    h, hx, hy = given(is_semi_ispace(H), x in iset(H), y in iset(H))
     show(4 * inner(H, x, y) == inner(H, x + y, x + y) - inner(H, x - y, x - y))
     e1 = hilbert_sum_square(h, hx, hy)
     e2 = hilbert_diff_square(h, hx, hy)
@@ -472,7 +473,7 @@ def inner_polarization(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="hilbert_spaces")
 def inner_pythagoras(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
     """The Pythagorean theorem."""
-    h, hx, hy, o = given(is_ispace(H), x in iset(H), y in iset(H), inner(H, x, y) == 0)
+    h, hx, hy, o = given(is_semi_ispace(H), x in iset(H), y in iset(H), inner(H, x, y) == 0)
     show(inner(H, x + y, x + y) == inner(H, x, x) + inner(H, y, y))
     e1 = hilbert_sum_square(h, hx, hy)
     return by(linarith, e1, o)
@@ -484,11 +485,11 @@ def inner_pythagoras(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
 @theorem(theory="hilbert_spaces")
 def inner_nlimit(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'t ⇒ 'a", g: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
     """The inner product is continuous."""
-    h, fm, gm, lm, km, lf, lg = given(is_ispace(H), all(f(x) in iset(H) for x in htimes), all(g(x) in iset(H) for x in htimes),
+    h, fm, gm, lm, km, lf, lg = given(is_semi_ispace(H), all(f(x) in iset(H) for x in htimes), all(g(x) in iset(H) for x in htimes),
                                       l in iset(H), k in iset(H), nlimit(inner_nspace(H), f, l, net), nlimit(inner_nspace(H), g, k, net))
     show(tendsto_real(lambda x: inner(H, f(x), g(x)), inner(H, l, k), net))
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     fv: all(f(x) in nset(V) for x in htimes) = by(ns, fm)
     gv: all(g(x) in nset(V) for x in htimes) = by(ns, gm)
@@ -540,12 +541,12 @@ def hilbert_tendsto_of_null(f: "'t ⇒ real", l: real, net: "'t net"):
 @theorem(theory="hilbert_spaces")
 def ncomplete_of_nclosed(V: "('a set, 'a ⇒ real) prod", C: Set[a]):
     """In a Banach space a closed set is complete."""
-    hb, hc = given(is_banach(V), nclosed(V, C))
+    hb, hc = given(is_semi_banach(V), nclosed(V, C))
     show(ncomplete_in(V, C))
     d = L.nclosed_def(hc)
     c1 = L.conjD1(d)
     c2 = L.conjD2(d)
-    b2 = L.conjD2(L.is_banach_def(hb))
+    b2 = L.conjD2(L.is_semi_banach_def(hb))
     for u in hseqs:
         if ncauchy(V, u):
             hu: ncauchy(V, u)
@@ -611,7 +612,7 @@ def hilbert_step_pos(n: nat):
 @theorem(theory="hilbert_spaces")
 def hilbert_dist_inf(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a):
     """The squared distances from x to a nonempty set have a greatest lower bound."""
-    h, sub, ne, hx = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), any(z in C for z in ha), x in iset(H))
+    h, sub, ne, hx = given(is_semi_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), any(z in C for z in ha), x in iset(H))
     show(any((0 <= d) and (all(implies(z in C, d <= inner(H, x - z, x - z)) for z in ha)
          and all(implies(0 < e, any((z in C) and (inner(H, x - z, x - z) < d + e) for z in ha)) for e in real)) for d in real))
     S = {r for r in real if any((z in C) and (r == inner(H, x - z, x - z)) for z in ha)}
@@ -706,7 +707,7 @@ def hilbert_diff_diff(S: Set[a], x: a, p: a, q: a):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_midpoint_gap(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a, p: a, q: a, d: real):
-    h, sub, cv, hx, hp, hq, low = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+    h, sub, cv, hx, hp, hq, low = given(is_semi_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
                                         x in iset(H), p in C, q in C, all(implies(z in C, d <= inner(H, x - z, x - z)) for z in ha))
     show(inner(H, p - q, p - q) <= 2 * inner(H, x - p, x - p) + 2 * inner(H, x - q, x - q) - 4 * d)
     vs: is_vset(iset(H)) = hilbert_vset(h)
@@ -751,11 +752,11 @@ def hilbert_lt_root(r: real, q: real):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_nearest_exists(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a):
-    h, sub, cv, hc, ne, hx = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+    h, sub, cv, hc, ne, hx = given(is_semi_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
                                    ncomplete_in(inner_nspace(H), C), any(z in C for z in ha), x in iset(H))
     show(any((p in C) and (all(implies(z in C, inner(H, x - p, x - p) <= inner(H, x - z, x - z)) for z in ha)) for p in ha))
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     d, hd = choose(hilbert_dist_inf(h, sub, ne, hx))
     d0: 0 <= d = L.conjD1(hd)
@@ -913,7 +914,7 @@ def hilbert_seg_vec(S: Set[a], x: a, z: a, p: a, s: real):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_nearest_ineq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a, p: a, z: a):
-    h, sub, cv, hx, hp, hz, near = given(is_ispace(H), all(implies(w in C, w in iset(H)) for w in ha), vec_convex(C),
+    h, sub, cv, hx, hp, hz, near = given(is_semi_ispace(H), all(implies(w in C, w in iset(H)) for w in ha), vec_convex(C),
                                          x in iset(H), p in C, z in C, all(implies(w in C, inner(H, x - p, x - p) <= inner(H, x - w, x - w)) for w in ha))
     show(inner(H, x - p, z - p) <= 0)
     vs: is_vset(iset(H)) = hilbert_vset(h)
@@ -972,7 +973,7 @@ def hilbert_factor(s: real, k: real, q: real):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_ineq_nearest(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a, z: a):
-    h, hx, hp, hz, obt = given(is_ispace(H), x in iset(H), p in iset(H), z in iset(H), inner(H, x - p, z - p) <= 0)
+    h, hx, hp, hz, obt = given(is_semi_ispace(H), x in iset(H), p in iset(H), z in iset(H), inner(H, x - p, z - p) <= 0)
     show(inner(H, x - p, x - p) <= inner(H, x - z, x - z))
     vs: is_vset(iset(H)) = hilbert_vset(h)
     ui: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
@@ -998,7 +999,7 @@ def hilbert_sub_cancel(S: Set[a], x: a, p: a, z: a):
 def hilbert_projection(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a):
     """A nonempty complete convex set has a point nearest to x, and it is characterised by the
     obtuse angle with every point of the set."""
-    h, sub, cv, hc, ne, hx = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+    h, sub, cv, hc, ne, hx = given(is_semi_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
                                    ncomplete_in(inner_nspace(H), C), any(z in C for z in ha), x in iset(H))
     show(any((p in C) and (all(implies(z in C, nnorm(inner_nspace(H), x - p) <= nnorm(inner_nspace(H), x - z)) for z in ha)
          and all(implies(z in C, inner(H, x - p, z - p) <= 0) for z in ha)) for p in ha))
@@ -1031,7 +1032,7 @@ def hilbert_projection(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a):
 @theorem(theory="hilbert_spaces")
 def hilbert_projection_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a, q: a):
     """Two points with the obtuse angle condition differ by a vector of norm 0."""
-    h, hx, hp, hq, a1, a2 = given(is_ispace(H), x in iset(H), p in iset(H), q in iset(H),
+    h, hx, hp, hq, a1, a2 = given(is_semi_ispace(H), x in iset(H), p in iset(H), q in iset(H),
                                   inner(H, x - p, q - p) <= 0, inner(H, x - q, p - q) <= 0)
     show(inner(H, p - q, p - q) == 0)
     vs: is_vset(iset(H)) = hilbert_vset(h)
@@ -1070,7 +1071,7 @@ def hilbert_neg_diff(S: Set[a], p: a, q: a):
 @theorem(theory="hilbert_spaces")
 def hilbert_proj_orthogonal(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x: a, p: a, y: a):
     """For a subspace the obtuse angle condition is orthogonality."""
-    h, sub, add, sc, hx, hp, hy, obt = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha),
+    h, sub, add, sc, hx, hp, hy, obt = given(is_semi_ispace(H), all(implies(z in C, z in iset(H)) for z in ha),
                                              all(implies(z in C, implies(w in C, z + w in C)) for z in ha for w in ha),
                                              all(implies(z in C, scale(c0, z) in C) for c0 in real for z in ha),
                                              x in iset(H), p in C, y in C, all(implies(z in C, inner(H, x - p, z - p) <= 0) for z in ha))
@@ -1096,7 +1097,7 @@ def hilbert_proj_orthogonal(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], x
 @theorem(theory="hilbert_spaces")
 def hilbert_proj_add(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, p: a, q: a, z: a):
     """Orthogonality to a vector z passes to sums."""
-    h, hx, hy, hp, hq, hz, a1, a2 = given(is_ispace(H), x in iset(H), y in iset(H), p in iset(H), q in iset(H), z in iset(H),
+    h, hx, hy, hp, hq, hz, a1, a2 = given(is_semi_ispace(H), x in iset(H), y in iset(H), p in iset(H), q in iset(H), z in iset(H),
                                           inner(H, x - p, z) == 0, inner(H, y - q, z) == 0)
     show(inner(H, x + y - (p + q), z) == 0)
     vs: is_vset(iset(H)) = hilbert_vset(h)
@@ -1110,7 +1111,7 @@ def hilbert_proj_add(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a, p: a, q
 
 @theorem(theory="hilbert_spaces")
 def hilbert_proj_scale(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, p: a, z: a):
-    h, hx, hp, hz, a1 = given(is_ispace(H), x in iset(H), p in iset(H), z in iset(H), inner(H, x - p, z) == 0)
+    h, hx, hp, hz, a1 = given(is_semi_ispace(H), x in iset(H), p in iset(H), z in iset(H), inner(H, x - p, z) == 0)
     show(inner(H, scale(c0, x) - scale(c0, p), z) == 0)
     vs: is_vset(iset(H)) = hilbert_vset(h)
     xp: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
@@ -1125,7 +1126,7 @@ def hilbert_proj_scale(H: "('a set, 'a ⇒ 'a ⇒ real) prod", c0: real, x: a, p
 @theorem(theory="hilbert_spaces")
 def hilbert_proj_norm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a):
     """The projection is no longer than the vector."""
-    h, hx, hp, o = given(is_ispace(H), x in iset(H), p in iset(H), inner(H, x - p, p) == 0)
+    h, hx, hp, o = given(is_semi_ispace(H), x in iset(H), p in iset(H), inner(H, x - p, p) == 0)
     show(nnorm(inner_nspace(H), p) <= nnorm(inner_nspace(H), x))
     vs: is_vset(iset(H)) = hilbert_vset(h)
     xp: x - p in iset(H) = hilbert_sub_in(h, hx, hp)
@@ -1152,13 +1153,13 @@ def hilbert_proj_norm(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a):
 @theorem(theory="hilbert_spaces")
 def hilbert_kernel_complete(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ real"):
     """The kernel of a bounded linear functional on a Hilbert space is complete."""
-    hh, bl = given(is_hilbert(H), bounded_linear(inner_nspace(H), real_line, f))
+    hh, bl = given(is_semi_hilbert(H), bounded_linear(inner_nspace(H), real_line, f))
     show(ncomplete_in(inner_nspace(H), {x for x in ha if x in iset(H) and f(x) == 0}))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
-    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
+    bn: is_semi_banach(inner_nspace(H)) = L.conjD2(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     C = {x for x in ha if x in iset(H) and f(x) == 0}
     for y in ha:
@@ -1182,7 +1183,7 @@ def hilbert_kernel_complete(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ r
                             um: u(n) in nset(V) = by(auto, both, ns)
                             fz: f(u(n)) == 0 = L.conjD2(both)
                         uall: all(u(n) in nset(V) for n in nat) = auto(um)
-                        rl: is_nspace(real_line) = L.is_nspace_real_line
+                        rl: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
                         lim: nlimit(real_line, lambda n: f(u(n)), f(l), sequentially) = L.banach_nlimit_bounded_linear(sv, rl, bl, uall, lv, nl)
                         lim2: tendsto_real(lambda n: f(u(n)), f(l), sequentially) = by(L.nlimit_real_line, lim)
                         for n in nat:
@@ -1203,12 +1204,12 @@ def hilbert_kernel_complete(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ r
 @theorem(theory="hilbert_spaces")
 def hilbert_riesz(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ real"):
     """Each bounded linear functional on a Hilbert space is the inner product with a vector."""
-    hh, bl = given(is_hilbert(H), bounded_linear(inner_nspace(H), real_line, f))
+    hh, bl = given(is_semi_hilbert(H), bounded_linear(inner_nspace(H), real_line, f))
     show(any((z in iset(H)) and (all(implies(x in iset(H), f(x) == inner(H, z, x)) for x in ha)) for z in ha))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     vs: is_vset(iset(H)) = hilbert_vset(h)
     for x in ha:
@@ -1415,7 +1416,7 @@ def hilbert_riesz(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'a ⇒ real"):
 @theorem(theory="hilbert_spaces")
 def hilbert_riesz_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", z: a, w: a):
     """Two vectors with the same inner products differ by a vector of norm 0."""
-    h, hz, hw, same = given(is_ispace(H), z in iset(H), w in iset(H), all(implies(x in iset(H), inner(H, z, x) == inner(H, w, x)) for x in ha))
+    h, hz, hw, same = given(is_semi_ispace(H), z in iset(H), w in iset(H), all(implies(x in iset(H), inner(H, z, x) == inner(H, w, x)) for x in ha))
     show(inner(H, z - w, z - w) == 0)
     d: z - w in iset(H) = hilbert_sub_in(h, hz, hw)
     e1: inner(H, z - w, z - w) == inner(H, z, z - w) - inner(H, w, z - w) = inner_sub_left(h, hz, hw, d)
@@ -1448,7 +1449,7 @@ def weak_limit_intro(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: 
 @theorem(theory="hilbert_spaces")
 def weak_limit_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
     """Weak limits are unique up to norm 0."""
-    h, tl, w1, w2 = given(is_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), weak_limit(H, u, k, net))
+    h, tl, w1, w2 = given(is_semi_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), weak_limit(H, u, k, net))
     show(inner(H, l - k, l - k) == 0)
     p1 = weak_limit_parts(w1)
     p2 = weak_limit_parts(w2)
@@ -1467,10 +1468,10 @@ def weak_limit_unique(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l:
 @theorem(theory="hilbert_spaces")
 def weak_limit_strong(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
     """Strong convergence implies weak convergence."""
-    h, um, lm, lf = given(is_ispace(H), all(u(s) in iset(H) for s in htimes), l in iset(H), nlimit(inner_nspace(H), u, l, net))
+    h, um, lm, lf = given(is_semi_ispace(H), all(u(s) in iset(H) for s in htimes), l in iset(H), nlimit(inner_nspace(H), u, l, net))
     show(weak_limit(H, u, l, net))
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     for y in ha:
         if y in iset(H):
@@ -1517,7 +1518,7 @@ def hilbert_sqrt_null(q: "'t ⇒ real", net: "'t net"):
 @theorem(theory="hilbert_spaces")
 def weak_limit_norm_strong(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, net: "'t net"):
     """Weak convergence together with convergence of the norms is strong convergence."""
-    h, um, w, nl = given(is_ispace(H), all(u(s) in iset(H) for s in htimes), weak_limit(H, u, l, net),
+    h, um, w, nl = given(is_semi_ispace(H), all(u(s) in iset(H) for s in htimes), weak_limit(H, u, l, net),
                          tendsto_real(lambda s: nnorm(inner_nspace(H), u(s)), nnorm(inner_nspace(H), l), net))
     show(nlimit(inner_nspace(H), u, l, net))
     V = inner_nspace(H)
@@ -1551,7 +1552,7 @@ def weak_limit_norm_strong(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a
 @theorem(theory="hilbert_spaces")
 def weak_limit_norm_le(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, c: real, net: "'t net"):
     """The norm is weakly lower semicontinuous."""
-    h, tl, w, c0, up = given(is_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), 0 <= c,
+    h, tl, w, c0, up = given(is_semi_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), 0 <= c,
                              eventually(lambda s: nnorm(inner_nspace(H), u(s)) <= c, net))
     show(nnorm(inner_nspace(H), l) <= c)
     V = inner_nspace(H)
@@ -1598,7 +1599,7 @@ def hilbert_cancel_le(c: real, n: real):
 @theorem(theory="hilbert_spaces")
 def weak_closed_point(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], u: "'t ⇒ 'a", l: a, net: "'t net"):
     """Mazur: a weak limit of points of a complete convex set is within norm 0 of the set."""
-    h, sub, cv, hc, tl, w, inc = given(is_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
+    h, sub, cv, hc, tl, w, inc = given(is_semi_ispace(H), all(implies(z in C, z in iset(H)) for z in ha), vec_convex(C),
                                        ncomplete_in(inner_nspace(H), C), ~(trivial_limit(net)), weak_limit(H, u, l, net),
                                        eventually(lambda s: u(s) in C, net))
     show(any((p in C) and (inner(H, l - p, l - p) == 0) for p in ha))
@@ -1638,14 +1639,14 @@ def weak_closed_point(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], u: "'t 
 @theorem(theory="hilbert_spaces")
 def weak_closed(H: "('a set, 'a ⇒ 'a ⇒ real) prod", C: Set[a], u: "'t ⇒ 'a", l: a, net: "'t net"):
     """Mazur: a closed convex set is weakly closed."""
-    hh, cv, cl, tl, w, inc = given(is_hilbert(H), vec_convex(C), nclosed(inner_nspace(H), C), ~(trivial_limit(net)),
+    hh, cv, cl, tl, w, inc = given(is_semi_hilbert(H), vec_convex(C), nclosed(inner_nspace(H), C), ~(trivial_limit(net)),
                                    weak_limit(H, u, l, net), eventually(lambda s: u(s) in C, net))
     show(l in C)
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
-    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
+    bn: is_semi_banach(inner_nspace(H)) = L.conjD2(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     cd = L.nclosed_def(cl)
     c1: C <= nset(V) = L.conjD1(cd)
@@ -1701,7 +1702,7 @@ def hilbert_third_powers(k: nat):
 @theorem(theory="hilbert_spaces")
 def hilbert_fast_dist(V: "('a set, 'a ⇒ real) prod", x: "nat ⇒ 'a", c: "nat ⇒ real", k: nat, m: nat):
     """Steps that shrink by a third add up to at most one and a half times the first."""
-    sv, xm, c0, c3, st = given(is_nspace(V), all(x(n) in nset(V) for n in nat), all(0 <= c(n) for n in nat),
+    sv, xm, c0, c3, st = given(is_semi_nspace(V), all(x(n) in nset(V) for n in nat), all(0 <= c(n) for n in nat),
                                all(c(n + 1) <= c(n) / 3 for n in nat), all(nnorm(V, x(n + 1) - x(n)) <= c(n) for n in nat))
     show(nnorm(V, x(k + m) - x(k)) <= 3 / 2 * (c(k) - c(k + m)))
     match m:
@@ -1733,7 +1734,7 @@ def hilbert_fast_dist(V: "('a set, 'a ⇒ real) prod", x: "nat ⇒ 'a", c: "nat 
 @theorem(theory="hilbert_spaces")
 def hilbert_signed_step(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, v: a, c: real):
     """One of x + c v/|v| and x - c v/|v| pairs with v at least c |v|."""
-    h, hx, hv, c0, vp = given(is_ispace(H), x in iset(H), v in iset(H), 0 <= c, 0 < nnorm(inner_nspace(H), v))
+    h, hx, hv, c0, vp = given(is_semi_ispace(H), x in iset(H), v in iset(H), 0 <= c, 0 < nnorm(inner_nspace(H), v))
     show(any((y in iset(H)) and (nnorm(inner_nspace(H), y - x) <= c) and (c * nnorm(inner_nspace(H), v) <= abs(inner(H, v, y))) for y in ha))
     V = inner_nspace(H)
     n = nnorm(V, v)
@@ -1809,14 +1810,14 @@ def hilbert_iter_in(g: "nat ⇒ 'a ⇒ 'a", x: a, S: Set[a], k: nat):
 @theorem(theory="hilbert_spaces")
 def hilbert_uniform_bounded(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a"):
     """A sequence whose inner products with each vector are bounded has bounded norms."""
-    hh, um, pw = given(is_hilbert(H), all(u(n) in iset(H) for n in nat),
+    hh, um, pw = given(is_semi_hilbert(H), all(u(n) in iset(H) for n in nat),
                        all(implies(y in iset(H), any(all(abs(inner(H, u(n), y)) <= B for n in nat) for B in real)) for y in ha))
     show(any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
-    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
+    bn: is_semi_banach(inner_nspace(H)) = L.conjD2(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     vs: is_vset(iset(H)) = hilbert_vset(h)
     if ~any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real):
@@ -1948,7 +1949,7 @@ def hilbert_uniform_bounded(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 
                 ex: any(all(all(implies(M <= i, implies(M <= j, nnorm(V, xs(i) - xs(j)) < e)) for j in nat) for i in nat) for M in nat) = by(cres, witness=M)
         cau2: all(implies(0 < e, any(all(all(implies(M <= i, implies(M <= j, nnorm(V, xs(i) - xs(j)) < e)) for j in nat) for i in nat) for M in nat)) for e in real) = auto(ex)
         cau: ncauchy(V, xs) = by(L.ncauchy_def, L.conjI(xva, cau2))
-        b2 = L.conjD2(L.is_banach_def(bn))
+        b2 = L.conjD2(L.is_semi_banach_def(bn))
         l, hl = choose(b2(xs, cau))
         lv: l in nset(V) = L.conjD1(hl)
         nl: nlimit(V, xs, l, sequentially) = L.conjD2(hl)
@@ -2025,7 +2026,7 @@ def hilbert_real_complete(v: "nat ⇒ real"):
     """A Cauchy sequence of reals converges."""
     cau = given(ncauchy(real_line, v))
     show(any(tendsto_real(v, l, sequentially) for l in real))
-    rl: is_nspace(real_line) = L.is_nspace_real_line
+    rl: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
     B, hB = choose(L.banach_ncauchy_bounded(rl, cau))
     for n in nat:
         a: nnorm(real_line, v(n)) <= B = hB(n)
@@ -2059,11 +2060,11 @@ def hilbert_real_line_all(x: real):
 @theorem(theory="hilbert_spaces")
 def weak_limit_bounded(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", l: a):
     """A weakly convergent sequence is bounded."""
-    hh, um, w = given(is_hilbert(H), all(u(n) in iset(H) for n in nat), weak_limit(H, u, l, sequentially))
+    hh, um, w = given(is_semi_hilbert(H), all(u(n) in iset(H) for n in nat), weak_limit(H, u, l, sequentially))
     show(any(all(nnorm(inner_nspace(H), u(n)) <= B for n in nat) for B in real))
     p = weak_limit_parts(w)
     t: all(implies(y in iset(H), tendsto_real(lambda s: inner(H, u(s), y), inner(H, l, y), sequentially)) for y in ha) = L.conjD2(L.conjD2(p))
-    rl: is_nspace(real_line) = L.is_nspace_real_line
+    rl: is_semi_nspace(real_line) = L.is_semi_nspace_real_line
     for y in ha:
         if y in iset(H):
             yi: y in iset(H)
@@ -2328,7 +2329,7 @@ def hilbert_tower_limit(A: "nat ⇒ nat ⇒ real", T: "nat ⇒ nat ⇒ nat", k: 
 
 @theorem(theory="hilbert_spaces")
 def hilbert_pair_bound(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: a, y: a, B: real):
-    h, hv, hy, le = given(is_ispace(H), v in iset(H), y in iset(H), nnorm(inner_nspace(H), v) <= B)
+    h, hv, hy, le = given(is_semi_ispace(H), v in iset(H), y in iset(H), nnorm(inner_nspace(H), v) <= B)
     show(abs(inner(H, v, y)) <= B * nnorm(inner_nspace(H), y))
     cs = inner_cauchy_schwarz(h, hv, hy)
     ny = hilbert_norm_nonneg(h, hy)
@@ -2341,12 +2342,12 @@ def hilbert_pair_bound(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: a, y: a, B: re
 @theorem(theory="hilbert_spaces")
 def hilbert_conv_closed(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: "nat ⇒ 'a", B: real):
     """The vectors whose inner products with a bounded sequence converge form a closed set."""
-    hh, vm, bd = given(is_hilbert(H), all(v(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), v(n)) <= B for n in nat))
+    hh, vm, bd = given(is_semi_hilbert(H), all(v(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), v(n)) <= B for n in nat))
     show(nclosed(inner_nspace(H), {y for y in ha if y in iset(H) and any(tendsto_real(lambda n: inner(H, v(n), y), c, sequentially) for c in real)}))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     S = {y for y in ha if y in iset(H) and any(tendsto_real(lambda n: inner(H, v(n), y), c, sequentially) for c in real)}
     for y in ha:
@@ -2427,7 +2428,7 @@ def hilbert_conv_closed(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: "nat ⇒ 'a",
 
 @theorem(theory="hilbert_spaces")
 def hilbert_bound_nonneg(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: "nat ⇒ 'a", B: real):
-    h, vm, bd = given(is_ispace(H), all(v(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), v(n)) <= B for n in nat))
+    h, vm, bd = given(is_semi_ispace(H), all(v(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), v(n)) <= B for n in nat))
     show(0 <= B)
     a: v(0) in iset(H) = vm
     b: nnorm(inner_nspace(H), v(0)) <= B = bd
@@ -2437,7 +2438,7 @@ def hilbert_bound_nonneg(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: "nat ⇒ 'a"
 
 @theorem(theory="hilbert_spaces")
 def hilbert_small_product(H: "('a set, 'a ⇒ 'a ⇒ real) prod", B: real, n: real, e: real, i: real, m: real):
-    h, B0, n0, ep, ip, one, eq, close = given(is_ispace(H), 0 <= B, 0 <= n, 0 < e, 0 < i, i * (B + 1) == 1, n == m, m < e * i / 4)
+    h, B0, n0, ep, ip, one, eq, close = given(is_semi_ispace(H), 0 <= B, 0 <= n, 0 < e, 0 < i, i * (B + 1) == 1, n == m, m < e * i / 4)
     show(B * n <= e / 4)
     lt: n <= e * i / 4 = linarith(eq, close)
     g: 0 <= e * i / 4 - n = linarith(lt)
@@ -2478,12 +2479,12 @@ def hilbert_real_close(x: real, y: real, c: real, e: real):
 def hilbert_conv_everywhere(H: "('a set, 'a ⇒ 'a ⇒ real) prod", v: "nat ⇒ 'a", B: real, y: a):
     """If the inner products of a bounded sequence with each of its own terms converge, then those
     with every vector converge."""
-    hh, vm, bd, own, hy = given(is_hilbert(H), all(v(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), v(n)) <= B for n in nat),
+    hh, vm, bd, own, hy = given(is_semi_hilbert(H), all(v(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), v(n)) <= B for n in nat),
                                 all(any(tendsto_real(lambda n: inner(H, v(n), v(m)), c, sequentially) for c in real) for m in nat), y in iset(H))
     show(any(tendsto_real(lambda n: inner(H, v(n), y), c, sequentially) for c in real))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
-    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
+    bn: is_semi_banach(inner_nspace(H)) = L.conjD2(d)
     V = inner_nspace(H)
     ns = hilbert_nset(H)
     S = {y for y in ha if y in iset(H) and any(tendsto_real(lambda n: inner(H, v(n), y), c, sequentially) for c in real)}
@@ -2586,12 +2587,12 @@ def hilbert_subspace_convex(S: Set[a]):
 @theorem(theory="hilbert_spaces")
 def weak_compact(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", B: real):
     """A bounded sequence in a Hilbert space has a weakly convergent subsequence."""
-    hh, um, bd = given(is_hilbert(H), all(u(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), u(n)) <= B for n in nat))
+    hh, um, bd = given(is_semi_hilbert(H), all(u(n) in iset(H) for n in nat), all(nnorm(inner_nspace(H), u(n)) <= B for n in nat))
     show(any(any(all(implies(i < j, r(i) < r(j)) for i in nat for j in nat) and weak_limit(H, lambda n: u(r(n)), l, sequentially) for l in ha) for r in Fn[nat, nat]))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     B0: 0 <= B = hilbert_bound_nonneg(h, um, bd)
     A = Fn[nat, nat, real](lambda k, n: inner(H, u(n), u(k)))
@@ -2698,16 +2699,16 @@ b = TypeVar("b")
 
 
 @theorem(theory="hilbert_spaces")
-def is_ispace_vec_ispace(J: Set[b]):
+def is_semi_ispace_vec_ispace(J: Set[b]):
     """For a finite index set the dot product is an inner product on the vectors over it."""
     fin = given(finite(J))
-    show(is_ispace(vec_ispace(J)))
+    show(is_semi_ispace(vec_ispace(J)))
     H = vec_ispace(J)
     hs = hilbert_vec_iset(J)
     hi = hilbert_vec_inner(J)
     V = vec_space(J)
-    nv: is_nspace(V) = L.is_nspace_vec_space(fin)
-    vd = L.is_nspace_def(nv)
+    nv: is_semi_nspace(V) = L.is_semi_nspace_vec_space(fin)
+    vd = L.is_semi_nspace_def(nv)
     vs: is_vset(nset(V)) = L.conjD1(vd)
     ns: nset(V) == vecs(J) = L.vec_space_nset
     a: is_vset(iset(H)) = by(vs, ns, hs)
@@ -2731,7 +2732,7 @@ def is_ispace_vec_ispace(J: Set[b]):
     a_: all(implies(x in iset(H), implies(y in iset(H), implies(z in iset(H), inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z)))) for x in Fn[b, real] for y in Fn[b, real] for z in Fn[b, real]) = auto(add_)
     s_: all(implies(x in iset(H), implies(y in iset(H), inner(H, scale(k, x), y) == k * inner(H, x, y))) for k in real for x in Fn[b, real] for y in Fn[b, real]) = auto(sc_)
     p_: all(implies(x in iset(H), 0 <= inner(H, x, x)) for x in Fn[b, real]) = auto(pos)
-    return by(L.is_ispace_def, L.conjI(a, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
+    return by(L.is_semi_ispace_def, L.conjI(a, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
 
 
 @theorem(theory="hilbert_spaces")
@@ -2762,26 +2763,26 @@ def inner_nspace_vec_ispace(J: Set[b]):
 
 
 @theorem(theory="hilbert_spaces")
-def is_hilbert_vec_ispace(J: Set[b]):
+def is_semi_hilbert_vec_ispace(J: Set[b]):
     """Euclidean space of finite dimension is a Hilbert space."""
     fin = given(finite(J))
-    show(is_hilbert(vec_ispace(J)))
-    a: is_ispace(vec_ispace(J)) = is_ispace_vec_ispace(fin)
-    b: is_banach(vec_space(J)) = L.is_banach_vec_space(fin)
+    show(is_semi_hilbert(vec_ispace(J)))
+    a: is_semi_ispace(vec_ispace(J)) = is_semi_ispace_vec_ispace(fin)
+    b: is_semi_banach(vec_space(J)) = L.is_semi_banach_vec_space(fin)
     e: inner_nspace(vec_ispace(J)) == vec_space(J) = inner_nspace_vec_ispace(J)
-    c: is_banach(inner_nspace(vec_ispace(J))) = by(e, b)
-    return by(L.is_hilbert_def, L.conjI(a, c))
+    c: is_semi_banach(inner_nspace(vec_ispace(J))) = by(e, b)
+    return by(L.is_semi_hilbert_def, L.conjI(a, c))
 
 
 @theorem(theory="hilbert_spaces")
-def is_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
+def is_semi_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
     """A complete subspace of an inner product space, with the same inner product, is a Hilbert
     space; in a Hilbert space the closed subspaces are complete."""
-    h, sub, ne, addc, scl, comp = given(is_ispace(H), S <= iset(H), any(z in S for z in ha),
+    h, sub, ne, addc, scl, comp = given(is_semi_ispace(H), S <= iset(H), any(z in S for z in ha),
                                         all(implies(z in S, implies(w in S, z + w in S)) for z in ha for w in ha),
                                         all(implies(z in S, scale(s, z) in S) for s in real for z in ha),
                                         ncomplete_in(inner_nspace(H), S))
-    show(is_hilbert(Pair(S, inner(H))))
+    show(is_semi_hilbert(Pair(S, inner(H))))
     K = Pair(S, inner(H))
     ks: iset(K) == S = by((L.iset_def, L.pair_fst_def_1))
     ki: inner(K) == inner(H) = by((L.inner_def, L.pair_snd_def_1))
@@ -2823,11 +2824,11 @@ def is_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
     a_: all(implies(x in iset(K), implies(y in iset(K), implies(z in iset(K), inner(K, x + y, z) == inner(K, x, z) + inner(K, y, z)))) for x in ha for y in ha for z in ha) = auto(add_)
     s_: all(implies(x in iset(K), implies(y in iset(K), inner(K, scale(k, x), y) == k * inner(K, x, y))) for k in real for x in ha for y in ha) = auto(sc_)
     p_: all(implies(x in iset(K), 0 <= inner(K, x, x)) for x in ha) = auto(pos)
-    isp: is_ispace(K) = by(L.is_ispace_def, L.conjI(a, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
+    isp: is_semi_ispace(K) = by(L.is_semi_ispace_def, L.conjI(a, L.conjI(c_, L.conjI(a_, L.conjI(s_, p_)))))
     V = inner_nspace(H)
     W = inner_nspace(K)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
-    sw: is_nspace(W) = is_nspace_inner_nspace(isp)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
+    sw: is_semi_nspace(W) = is_semi_nspace_inner_nspace(isp)
     nv = hilbert_nset(H)
     nw = hilbert_nset(K)
     cd = L.ncomplete_in_def(comp)
@@ -2867,8 +2868,8 @@ def is_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
             nlw: nlimit(W, u, l, sequentially) = by(nw_, q2)
             res: any(l in nset(W) and nlimit(W, u, l, sequentially) for l in ha) = by(L.conjI(lw, nlw), witness=l)
     comp_: all(implies(ncauchy(W, u), any(l in nset(W) and nlimit(W, u, l, sequentially) for l in ha)) for u in hseqs) = auto(res)
-    bn: is_banach(W) = by(L.is_banach_def, L.conjI(sw, comp_))
-    return by(L.is_hilbert_def, L.conjI(isp, bn))
+    bn: is_semi_banach(W) = by(L.is_semi_banach_def, L.conjI(sw, comp_))
+    return by(L.is_semi_hilbert_def, L.conjI(isp, bn))
 
 
 # --- orthonormal sequences ------------------------------------------------------------------------
@@ -2876,10 +2877,10 @@ def is_hilbert_subspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod", S: Set[a]):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_psum_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", n: nat):
-    h, um = given(is_ispace(H), all(u(i) in iset(H) for i in nat))
+    h, um = given(is_semi_ispace(H), all(u(i) in iset(H) for i in nat))
     show(vec_psum(u, n) in iset(H))
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     uv: all(u(i) in nset(V) for i in nat) = by(ns, um)
     a: vec_psum(u, n) in nset(V) = L.banach_vec_psum_in(sv, uv)
@@ -2889,7 +2890,7 @@ def hilbert_psum_in(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", n: 
 @theorem(theory="hilbert_spaces")
 def inner_vec_psum(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", y: a, n: nat):
     """The inner product commutes with finite sums."""
-    h, um, hy = given(is_ispace(H), all(u(i) in iset(H) for i in nat), y in iset(H))
+    h, um, hy = given(is_semi_ispace(H), all(u(i) in iset(H) for i in nat), y in iset(H))
     show(inner(H, vec_psum(u, n), y) == vec_psum(lambda i: inner(H, u(i), y), n))
     match n:
         case 0:
@@ -2919,7 +2920,7 @@ def inner_vec_psum(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "nat ⇒ 'a", y: a
 @theorem(theory="hilbert_spaces")
 def hilbert_ortho_later(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", j: nat, n: nat):
     """A combination of the first n of orthonormal vectors is orthogonal to the later ones."""
-    h, em, orth = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                             all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat))
     show(implies(n <= j, inner(H, vec_psum(lambda i: scale(c(i), e(i)), n), e(j)) == 0))
     match n:
@@ -2970,7 +2971,7 @@ def hilbert_ortho_later(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a",
 @theorem(theory="hilbert_spaces")
 def hilbert_ortho_coeff(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", j: nat, n: nat):
     """The coefficients of a combination of orthonormal vectors are its inner products with them."""
-    h, em, orth, unit = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth, unit = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                                   all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                   all(inner(H, e(i), e(i)) == 1 for i in nat))
     show(implies(j < n, inner(H, vec_psum(lambda i: scale(c(i), e(i)), n), e(j)) == c(j)))
@@ -3034,7 +3035,7 @@ def hilbert_ortho_coeff(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a",
 @theorem(theory="hilbert_spaces")
 def hilbert_ortho_identity(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", x: a, n: nat):
     """The squared distance from x to a combination of orthonormal vectors."""
-    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth, unit, hx = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                                   all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                   all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
     show(inner(H, x - vec_psum(lambda i: scale(c(i), e(i)), n), x - vec_psum(lambda i: scale(c(i), e(i)), n))
@@ -3136,7 +3137,7 @@ def hilbert_psum_nonneg(q: "nat ⇒ real", n: nat):
 @theorem(theory="hilbert_spaces")
 def hilbert_bessel(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a, n: nat):
     """Bessel's inequality."""
-    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth, unit, hx = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                                   all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                   all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
     show(vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n) <= inner(H, x, x))
@@ -3181,7 +3182,7 @@ def hilbert_psum_zero(q: "nat ⇒ real", n: nat):
 def hilbert_best_approx(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", c: "nat ⇒ real", x: a, n: nat):
     """Among the combinations of the first n orthonormal vectors, the one with the inner products as
     coefficients is nearest."""
-    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth, unit, hx = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                                   all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                   all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
     show(inner(H, x - vec_psum(lambda i: scale(inner(H, x, e(i)), e(i)), n), x - vec_psum(lambda i: scale(inner(H, x, e(i)), e(i)), n))
@@ -3207,17 +3208,17 @@ def hilbert_best_approx(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a",
 @theorem(theory="hilbert_spaces")
 def hilbert_expansion(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a):
     """In a Hilbert space the expansion of x along a complete orthonormal sequence converges to x."""
-    hh, em, orth, unit, tot, hx = given(is_hilbert(H), all(e(i) in iset(H) for i in nat),
+    hh, em, orth, unit, tot, hx = given(is_semi_hilbert(H), all(e(i) in iset(H) for i in nat),
                                         all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                         all(inner(H, e(i), e(i)) == 1 for i in nat),
                                         all(implies(y in iset(H), implies(all(inner(H, y, e(i)) == 0 for i in nat), inner(H, y, y) == 0)) for y in ha),
                                         x in iset(H))
     show(nlimit(inner_nspace(H), vec_psum(lambda i: scale(inner(H, x, e(i)), e(i))), x, sequentially))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
-    bn: is_banach(inner_nspace(H)) = L.conjD2(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
+    bn: is_semi_banach(inner_nspace(H)) = L.conjD2(d)
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
     p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
@@ -3255,7 +3256,7 @@ def hilbert_expansion(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x
     l0, hl0 = choose(cv)
     cau2: all(implies(0 < ep, any(all(all(implies(N <= i, implies(N <= j, nnorm(V, S(i) - S(j)) < ep)) for j in nat) for i in nat) for N in nat)) for ep in real) = hilbert_expansion_cauchy(h, em, orth, unit, hx, hl0)
     cau: ncauchy(V, S) = by(L.ncauchy_def, L.conjI(sva, cau2))
-    bd2 = L.is_banach_def(bn)
+    bd2 = L.is_semi_banach_def(bn)
     cc: all(implies(ncauchy(V, w), any(z in nset(V) and nlimit(V, w, z, sequentially) for z in ha)) for w in hseqs) = L.conjD2(bd2)
     got: any(z in nset(V) and nlimit(V, S, z, sequentially) for z in ha) = by(cc(S), cau)
     l, hl = choose(got)
@@ -3314,13 +3315,199 @@ def hilbert_expansion(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x
 
 @theorem(theory="hilbert_spaces")
 def hilbert_norm_zero(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a):
-    h, hx, z = given(is_ispace(H), x in iset(H), inner(H, x, x) == 0)
+    h, hx, z = given(is_semi_ispace(H), x in iset(H), inner(H, x, x) == 0)
     show(nnorm(inner_nspace(H), x) == 0)
     V = inner_nspace(H)
     a_: nnorm(V, x) == sqrt(inner(H, x, x)) = hilbert_norm(H, x)
     b: sqrt(inner(H, x, x)) == sqrt(0) = by(z)
     c: sqrt(0) == 0 = L.sqrt_0
     return by(a_, b, c)
+
+
+# --- definite inner products -----------------------------------------------------------------------
+
+
+@theorem(theory="hilbert_spaces")
+def ispace_semi(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
+    h = given(is_ispace(H))
+    show(is_semi_ispace(H))
+    return L.conjD1(L.is_ispace_def(h))
+
+
+@theorem(theory="hilbert_spaces")
+def ispace_eq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, y: a):
+    """In an inner product space two vectors whose difference has norm 0 are equal."""
+    h, hx, hy, z = given(is_ispace(H), x in iset(H), y in iset(H), inner(H, x - y, x - y) == 0)
+    show(x == y)
+    V = inner_nspace(H)
+    s: is_semi_ispace(H) = ispace_semi(h)
+    n: is_nspace(V) = is_nspace_inner_nspace(h)
+    ns = hilbert_nset(H)
+    xv: x in nset(V) = by(ns, hx)
+    yv: y in nset(V) = by(ns, hy)
+    d: x - y in iset(H) = hilbert_sub_in(s, hx, hy)
+    z2: nnorm(V, x - y) == 0 = hilbert_norm_zero(s, d, z)
+    return L.vs_definite_eq(L.nspace_semi(n), L.nspace_definite(n), xv, yv, z2)
+
+
+@theorem(theory="hilbert_spaces")
+def is_nspace_inner_nspace(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
+    """An inner product space is a normed space for the square root of the inner product."""
+    h = given(is_ispace(H))
+    show(is_nspace(inner_nspace(H)))
+    V = inner_nspace(H)
+    s: is_semi_ispace(H) = ispace_semi(h)
+    c = L.conjD2(L.is_ispace_def(h))
+    ns = hilbert_nset(H)
+    for x in ha:
+        if x in nset(V):
+            xv: x in nset(V)
+            xi: x in iset(H) = by(ns, xv)
+            if nnorm(V, x) == 0:
+                z: nnorm(V, x) == 0
+                q: nnorm(V, x) * nnorm(V, x) == inner(H, x, x) = hilbert_norm_sq(s, xi)
+                q0: nnorm(V, x) * nnorm(V, x) == 0 * nnorm(V, x) = by(z)
+                q1: 0 * nnorm(V, x) == 0 = ring
+                i0: inner(H, x, x) == 0 = linarith(q, q0, q1)
+                r: x == scale(0, x) = by(c, xi, i0)
+    k: all(implies(x in nset(V), implies(nnorm(V, x) == 0, x == scale(0, x))) for x in ha) = auto(r)
+    d: is_definite(V) = by(L.is_definite_def, k)
+    return L.nspace_intro(is_semi_nspace_inner_nspace(s), d)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_semi(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
+    h = given(is_hilbert(H))
+    show(is_semi_hilbert(H))
+    d = L.is_hilbert_def(h)
+    i: is_ispace(H) = L.conjD1(d)
+    b: is_banach(inner_nspace(H)) = L.conjD2(d)
+    s: is_semi_ispace(H) = ispace_semi(i)
+    c: is_semi_banach(inner_nspace(H)) = L.banach_semi(b)
+    return by(L.is_semi_hilbert_def, L.conjI(s, c))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_intro(H: "('a set, 'a ⇒ 'a ⇒ real) prod"):
+    """An inner product space that is complete is a Hilbert space."""
+    h, i = given(is_semi_hilbert(H), is_ispace(H))
+    show(is_hilbert(H))
+    c: is_semi_banach(inner_nspace(H)) = L.conjD2(L.is_semi_hilbert_def(h))
+    d: is_definite(inner_nspace(H)) = L.nspace_definite(is_nspace_inner_nspace(i))
+    b: is_banach(inner_nspace(H)) = L.banach_intro(c, d)
+    return by(L.is_hilbert_def, L.conjI(i, b))
+
+
+@theorem(theory="hilbert_spaces")
+def is_ispace_vec_ispace(J: Set[b]):
+    """The dot product on R^J is an inner product."""
+    fin = given(finite(J))
+    show(is_ispace(vec_ispace(J)))
+    H = vec_ispace(J)
+    s: is_semi_ispace(H) = is_semi_ispace_vec_ispace(fin)
+    e: inner_nspace(H) == vec_space(J) = inner_nspace_vec_ispace(J)
+    d0: is_definite(vec_space(J)) = L.is_definite_vec_space(fin)
+    d: is_definite(inner_nspace(H)) = by(e, d0)
+    dd = L.is_definite_def(d)
+    ns = hilbert_nset(H)
+    for x in Fn[b, real]:
+        if x in iset(H):
+            xi: x in iset(H)
+            xv: x in nset(inner_nspace(H)) = by(ns, xi)
+            if inner(H, x, x) == 0:
+                z: inner(H, x, x) == 0
+                z2: nnorm(inner_nspace(H), x) == 0 = hilbert_norm_zero(s, xi, z)
+                r: x == scale(0, x) = by(dd, xv, z2)
+    k: all(implies(x in iset(H), implies(inner(H, x, x) == 0, x == scale(0, x))) for x in Fn[b, real]) = auto(r)
+    return by(L.is_ispace_def, L.conjI(s, k))
+
+
+@theorem(theory="hilbert_spaces")
+def is_hilbert_vec_ispace(J: Set[b]):
+    """R^J with the dot product is a Hilbert space."""
+    fin = given(finite(J))
+    show(is_hilbert(vec_ispace(J)))
+    s: is_semi_hilbert(vec_ispace(J)) = is_semi_hilbert_vec_ispace(fin)
+    i: is_ispace(vec_ispace(J)) = is_ispace_vec_ispace(fin)
+    return hilbert_intro(s, i)
+
+
+@theorem(theory="hilbert_spaces")
+def zero_form_not_inner():
+    """The form 0 on the reals satisfies every law of an inner product except definiteness."""
+    show(is_semi_ispace(Pair(Set[real].univ, Fn[real, real, real](lambda x, y: real(0)))) and ~is_ispace(Pair(Set[real].univ, Fn[real, real, real](lambda x, y: real(0)))))
+    I = Fn[real, real, real](lambda x, y: real(0))
+    H = Pair(Set[real].univ, I)
+    es: iset(H) == Set[real].univ = by((L.iset_def, L.pair_fst_def_1))
+    en: inner(H) == I = by((L.inner_def, L.pair_snd_def_1))
+    for x in real:
+        for y in real:
+            i0: I(x, y) == 0 = auto
+            g: inner(H, x, y) == 0 = by(en, i0)
+    ga: all(inner(H, x, y) == 0 for x in real for y in real) = auto(g)
+    for x in real:
+        for y in real:
+            z1: inner(H, x, y) == 0 = ga
+            z2: inner(H, y, x) == 0 = ga
+            sy: inner(H, x, y) == inner(H, y, x) = linarith(z1, z2)
+            for z in real:
+                a1: inner(H, x + y, z) == 0 = ga
+                a2: inner(H, x, z) == 0 = ga
+                a3: inner(H, y, z) == 0 = ga
+                ad: inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z) = linarith(a1, a2, a3)
+            for c in real:
+                c1: inner(H, scale(c, x), y) == 0 = ga
+                c2: c * inner(H, x, y) == c * 0 = by(z1)
+                c3: c * 0 == 0 = ring
+                sc: inner(H, scale(c, x), y) == c * inner(H, x, y) = linarith(c1, c2, c3)
+        p0: inner(H, x, x) == 0 = ga
+        ps: 0 <= inner(H, x, x) = linarith(p0)
+    b1: all(implies(x in iset(H), implies(y in iset(H), inner(H, x, y) == inner(H, y, x))) for x in real for y in real) = auto(sy)
+    b2: all(implies(x in iset(H), implies(y in iset(H), implies(z in iset(H), inner(H, x + y, z) == inner(H, x, z) + inner(H, y, z)))) for x in real for y in real for z in real) = auto(ad)
+    b3: all(implies(x in iset(H), implies(y in iset(H), inner(H, scale(c, x), y) == c * inner(H, x, y))) for c in real for x in real for y in real) = auto(sc)
+    b4: all(implies(x in iset(H), 0 <= inner(H, x, x)) for x in real) = auto(ps)
+    v0: is_vset(Set[real].univ) = L.is_vset_real
+    v: is_vset(iset(H)) = by(es, v0)
+    s: is_semi_ispace(H) = by(L.is_semi_ispace_def, L.conjI(v, L.conjI(b1, L.conjI(b2, L.conjI(b3, b4)))))
+    if is_ispace(H):
+        h: is_ispace(H)
+        d = L.conjD2(L.is_ispace_def(h))
+        m: real(1) in iset(H) = by(es, L.member_univ)
+        o: inner(H, real(1), real(1)) == 0 = ga
+        e: real(1) == scale(0, real(1)) = by(d, m, o)
+        e2: scale(0, real(1)) == 0 * real(1) = L.real_scale_def
+        no: False = linarith(e, e2)
+    return L.conjI(s, L.negI(no))
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_projection_eq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, p: a, q: a):
+    """In an inner product space the projection onto a convex set is unique."""
+    h, hx, hp, hq, a1, a2 = given(is_ispace(H), x in iset(H), p in iset(H), q in iset(H),
+                                  inner(H, x - p, q - p) <= 0, inner(H, x - q, p - q) <= 0)
+    show(p == q)
+    z: inner(H, p - q, p - q) == 0 = hilbert_projection_unique(ispace_semi(h), hx, hp, hq, a1, a2)
+    return ispace_eq(h, hp, hq, z)
+
+
+@theorem(theory="hilbert_spaces")
+def hilbert_riesz_eq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", z: a, w: a):
+    """In an inner product space the vector that represents a functional is unique."""
+    h, hz, hw, same = given(is_ispace(H), z in iset(H), w in iset(H), all(implies(x in iset(H), inner(H, z, x) == inner(H, w, x)) for x in ha))
+    show(z == w)
+    n: inner(H, z - w, z - w) == 0 = hilbert_riesz_unique(ispace_semi(h), hz, hw, same)
+    return ispace_eq(h, hz, hw, n)
+
+
+@theorem(theory="hilbert_spaces")
+def weak_limit_eq(H: "('a set, 'a ⇒ 'a ⇒ real) prod", u: "'t ⇒ 'a", l: a, k: a, net: "'t net"):
+    """In an inner product space weak limits are unique."""
+    h, tl, w1, w2 = given(is_ispace(H), ~(trivial_limit(net)), weak_limit(H, u, l, net), weak_limit(H, u, k, net))
+    show(l == k)
+    li: l in iset(H) = L.conjD1(weak_limit_parts(w1))
+    ki: k in iset(H) = L.conjD1(weak_limit_parts(w2))
+    n: inner(H, l - k, l - k) == 0 = weak_limit_unique(ispace_semi(h), tl, w1, w2)
+    return ispace_eq(h, li, ki, n)
 
 
 @theorem(theory="hilbert_spaces")
@@ -3356,13 +3543,13 @@ def hilbert_mono_of_steps(P: "nat ⇒ real", n: nat, m: nat):
 @theorem(theory="hilbert_spaces")
 def hilbert_expansion_cauchy(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a, l0: real):
     """The partial sums of the expansion of x form a Cauchy sequence."""
-    h, em, orth, unit, hx, conv = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth, unit, hx, conv = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                                         all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                         all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H),
                                         all(implies(0 < ep, any(all(implies(N <= n, abs(vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n) - l0) < ep) for n in nat) for N in nat)) for ep in real))
     show(all(implies(0 < ep, any(all(all(implies(N <= i, implies(N <= j, nnorm(inner_nspace(H), vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), i) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), j)) < ep)) for j in nat) for i in nat) for N in nat)) for ep in real))
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
     p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
@@ -3420,7 +3607,7 @@ def hilbert_expansion_cauchy(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒
 
 @theorem(theory="hilbert_spaces")
 def hilbert_norm_below(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, ep: real):
-    h, hx, epp, lt = given(is_ispace(H), x in iset(H), 0 < ep, inner(H, x, x) < ep * ep / 4)
+    h, hx, epp, lt = given(is_semi_ispace(H), x in iset(H), 0 < ep, inner(H, x, x) < ep * ep / 4)
     show(nnorm(inner_nspace(H), x) < ep / 2)
     V = inner_nspace(H)
     sq: nnorm(V, x) * nnorm(V, x) == inner(H, x, x) = hilbert_norm_sq(h, hx)
@@ -3432,7 +3619,7 @@ def hilbert_norm_below(H: "('a set, 'a ⇒ 'a ⇒ real) prod", x: a, ep: real):
 
 @theorem(theory="hilbert_spaces")
 def hilbert_tail_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a, N: nat, n: nat):
-    h, em, orth, unit, hx = given(is_ispace(H), all(e(i) in iset(H) for i in nat),
+    h, em, orth, unit, hx = given(is_semi_ispace(H), all(e(i) in iset(H) for i in nat),
                                       all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                       all(inner(H, e(i), e(i)) == 1 for i in nat), x in iset(H))
     show(implies(N <= n, inner(H, vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), n) - vec_psum(lambda k: scale(inner(H, x, e(k)), e(k)), N),
@@ -3535,14 +3722,14 @@ def hilbert_tail_square(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a",
 @theorem(theory="hilbert_spaces")
 def hilbert_parseval(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x: a):
     """Parseval's identity for a complete orthonormal sequence."""
-    hh, em, orth, unit, tot, hx = given(is_hilbert(H), all(e(i) in iset(H) for i in nat),
+    hh, em, orth, unit, tot, hx = given(is_semi_hilbert(H), all(e(i) in iset(H) for i in nat),
                                         all(implies(~(i == k), inner(H, e(i), e(k)) == 0) for i in nat for k in nat),
                                         all(inner(H, e(i), e(i)) == 1 for i in nat),
                                         all(implies(y in iset(H), implies(all(inner(H, y, e(i)) == 0 for i in nat), inner(H, y, y) == 0)) for y in ha),
                                         x in iset(H))
     show(tendsto_real(lambda n: vec_psum(lambda i: inner(H, x, e(i)) * inner(H, x, e(i)), n), inner(H, x, x), sequentially))
-    d = L.is_hilbert_def(hh)
-    h: is_ispace(H) = L.conjD1(d)
+    d = L.is_semi_hilbert_def(hh)
+    h: is_semi_ispace(H) = L.conjD1(d)
     V = inner_nspace(H)
     cf = Fn[nat, real](lambda i: inner(H, x, e(i)))
     p = Fn[nat, real](lambda i: inner(H, x, e(i)) * inner(H, x, e(i)))
@@ -3581,10 +3768,10 @@ def hilbert_parseval(H: "('a set, 'a ⇒ 'a ⇒ real) prod", e: "nat ⇒ 'a", x:
 
 @theorem(theory="hilbert_spaces")
 def hilbert_residual_limit(H: "('a set, 'a ⇒ 'a ⇒ real) prod", f: "'t ⇒ 'a", x: a, net: "'t net"):
-    h, fm, hx, lim = given(is_ispace(H), all(f(k) in iset(H) for k in htimes), x in iset(H), nlimit(inner_nspace(H), f, x, net))
+    h, fm, hx, lim = given(is_semi_ispace(H), all(f(k) in iset(H) for k in htimes), x in iset(H), nlimit(inner_nspace(H), f, x, net))
     show(tendsto_real(lambda k: inner(H, x - f(k), x - f(k)), inner(H, x - x, x - x), net))
     V = inner_nspace(H)
-    sv: is_nspace(V) = is_nspace_inner_nspace(h)
+    sv: is_semi_nspace(V) = is_semi_nspace_inner_nspace(h)
     ns = hilbert_nset(H)
     xv: x in nset(V) = by(ns, hx)
     W = Fn["'t", a](lambda k: x)
@@ -3632,39 +3819,39 @@ NEW = [
     ('hilbert_le_abs',
      {'name': 'hilbert_abs_sq', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'abs x * abs x = x * x'}),
     ('hilbert_abs_sq',
-     {'name': 'hilbert_vset', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_ispace H ⟶ is_vset (iset H)'}),
+     {'name': 'hilbert_vset', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_semi_ispace H ⟶ is_vset (iset H)'}),
     ('hilbert_vset',
-     {'name': 'inner_comm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = inner H y x'}),
+     {'name': 'inner_comm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = inner H y x'}),
     ('inner_comm',
-     {'name': 'inner_add_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x + y) z = inner H x z + inner H y z'}),
+     {'name': 'inner_add_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x + y) z = inner H x z + inner H y z'}),
     ('inner_add_left',
-     {'name': 'inner_scale_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c0 x) y = c0 * inner H x y'}),
+     {'name': 'inner_scale_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c0 x) y = c0 * inner H x y'}),
     ('inner_scale_left',
-     {'name': 'inner_self_nonneg', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ 0 ≤ inner H x x'}),
+     {'name': 'inner_self_nonneg', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ 0 ≤ inner H x x'}),
     ('inner_self_nonneg',
-     {'name': 'hilbert_add_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ x + y ∈ iset H'}),
+     {'name': 'hilbert_add_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ x + y ∈ iset H'}),
     ('hilbert_add_in',
-     {'name': 'hilbert_scale_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ scale c0 x ∈ iset H'}),
+     {'name': 'hilbert_scale_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ scale c0 x ∈ iset H'}),
     ('hilbert_scale_in',
-     {'name': 'hilbert_sub_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ x - y ∈ iset H'}),
+     {'name': 'hilbert_sub_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ x - y ∈ iset H'}),
     ('hilbert_sub_in',
-     {'name': 'inner_add_right', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H z (x + y) = inner H z x + inner H z y'}),
+     {'name': 'inner_add_right', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H z (x + y) = inner H z x + inner H z y'}),
     ('inner_add_right',
-     {'name': 'inner_scale_right', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x (scale c0 y) = c0 * inner H x y'}),
+     {'name': 'inner_scale_right', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x (scale c0 y) = c0 * inner H x y'}),
     ('inner_scale_right',
-     {'name': 'inner_zero_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale 0 x) y = 0'}),
+     {'name': 'inner_zero_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale 0 x) y = 0'}),
     ('inner_zero_left',
-     {'name': 'inner_sub_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - y) z = inner H x z - inner H y z'}),
+     {'name': 'inner_sub_left', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - y) z = inner H x z - inner H y z'}),
     ('inner_sub_left',
-     {'name': 'inner_sub_right', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H z (x - y) = inner H z x - inner H z y'}),
+     {'name': 'inner_sub_right', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ z ∈ iset H ⟶ inner H z (x - y) = inner H z x - inner H z y'}),
     ('inner_sub_right',
-     {'name': 'inner_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'c0': 'real', 'd0': 'real'}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c0 x + scale d0 y) (scale c0 x + scale d0 y) = c0 * c0 * inner H x x + 2 * c0 * d0 * inner H x y + d0 * d0 * inner H y y'}),
+     {'name': 'inner_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'c0': 'real', 'd0': 'real'}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (scale c0 x + scale d0 y) (scale c0 x + scale d0 y) = c0 * c0 * inner H x x + 2 * c0 * d0 * inner H x y + d0 * d0 * inner H y y'}),
     ('inner_square',
      {'name': 'hilbert_quadratic', 'ty': 'thm', 'vars': {'p': 'real', 'q': 'real', 'r': 'real'}, 'prop': '(∀s. 0 ≤ p - 2 * s * q + s * s * r) ⟶ 0 ≤ r ⟶ 0 ≤ p ⟶ q * q ≤ p * r'}),
     ('hilbert_quadratic',
-     {'name': 'hilbert_cs_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y * inner H x y ≤ inner H x x * inner H y y'}),
+     {'name': 'hilbert_cs_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y * inner H x y ≤ inner H x x * inner H y y'}),
     ('hilbert_cs_square',
-     {'name': 'inner_zero_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x x = 0 ⟶ inner H x y = 0'}),
+     {'name': 'inner_zero_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x x = 0 ⟶ inner H x y = 0'}),
     ('inner_zero_norm',
      {'name': 'hilbert_nset', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'nset (inner_nspace H) = iset H'}),
     ('hilbert_nset',
@@ -3672,35 +3859,35 @@ NEW = [
     ('hilbert_nnorm',
      {'name': 'hilbert_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'nnorm (inner_nspace H) x = sqrt (inner H x x)'}),
     ('hilbert_norm',
-     {'name': 'hilbert_norm_nonneg', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ 0 ≤ nnorm (inner_nspace H) x'}),
+     {'name': 'hilbert_norm_nonneg', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ 0 ≤ nnorm (inner_nspace H) x'}),
     ('hilbert_norm_nonneg',
-     {'name': 'hilbert_norm_sq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ nnorm (inner_nspace H) x * nnorm (inner_nspace H) x = inner H x x'}),
+     {'name': 'hilbert_norm_sq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ nnorm (inner_nspace H) x * nnorm (inner_nspace H) x = inner H x x'}),
     ('hilbert_norm_sq',
      {'name': 'hilbert_abs_root', 'ty': 'thm', 'vars': {'r': 'real', 'q': 'real'}, 'prop': '0 ≤ r ⟶ q * q ≤ r * r ⟶ abs q ≤ r'}),
     ('hilbert_abs_root',
-     {'name': 'inner_cauchy_schwarz', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ abs (inner H x y) ≤ nnorm (inner_nspace H) x * nnorm (inner_nspace H) y'}),
+     {'name': 'inner_cauchy_schwarz', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ abs (inner H x y) ≤ nnorm (inner_nspace H) x * nnorm (inner_nspace H) y'}),
     ('inner_cauchy_schwarz',
-     {'name': 'hilbert_norm_scale', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ nnorm (inner_nspace H) (scale c0 x) = abs c0 * nnorm (inner_nspace H) x'}),
+     {'name': 'hilbert_norm_scale', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ nnorm (inner_nspace H) (scale c0 x) = abs c0 * nnorm (inner_nspace H) x'}),
     ('hilbert_norm_scale',
-     {'name': 'hilbert_sum_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x + y) (x + y) = inner H x x + 2 * inner H x y + inner H y y'}),
+     {'name': 'hilbert_sum_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x + y) (x + y) = inner H x x + 2 * inner H x y + inner H y y'}),
     ('hilbert_sum_square',
-     {'name': 'hilbert_triangle', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ nnorm (inner_nspace H) (x + y) ≤ nnorm (inner_nspace H) x + nnorm (inner_nspace H) y'}),
+     {'name': 'hilbert_triangle', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ nnorm (inner_nspace H) (x + y) ≤ nnorm (inner_nspace H) x + nnorm (inner_nspace H) y'}),
     ('hilbert_triangle',
-     {'name': 'is_nspace_inner_nspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_ispace H ⟶ is_nspace (inner_nspace H)'}),
-    ('is_nspace_inner_nspace',
-     {'name': 'hilbert_diff_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x - y) (x - y) = inner H x x - 2 * inner H x y + inner H y y'}),
+     {'name': 'is_semi_nspace_inner_nspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_semi_ispace H ⟶ is_semi_nspace (inner_nspace H)'}),
+    ('is_semi_nspace_inner_nspace',
+     {'name': 'hilbert_diff_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x - y) (x - y) = inner H x x - 2 * inner H x y + inner H y y'}),
     ('hilbert_diff_square',
-     {'name': 'inner_parallelogram', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x + y) (x + y) + inner H (x - y) (x - y) = 2 * inner H x x + 2 * inner H y y'}),
+     {'name': 'inner_parallelogram', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x + y) (x + y) + inner H (x - y) (x - y) = 2 * inner H x x + 2 * inner H y y'}),
     ('inner_parallelogram',
-     {'name': 'inner_polarization', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ 4 * inner H x y = inner H (x + y) (x + y) - inner H (x - y) (x - y)'}),
+     {'name': 'inner_polarization', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ 4 * inner H x y = inner H (x + y) (x + y) - inner H (x - y) (x - y)'}),
     ('inner_polarization',
-     {'name': 'inner_pythagoras', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = 0 ⟶ inner H (x + y) (x + y) = inner H x x + inner H y y'}),
+     {'name': 'inner_pythagoras', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H x y = 0 ⟶ inner H (x + y) (x + y) = inner H x x + inner H y y'}),
     ('inner_pythagoras',
      {'name': 'hilbert_tendsto_of_null', 'ty': 'thm', 'vars': {'f': "'t ⇒ real", 'l': 'real', 'net': "'t net"}, 'prop': 'tendsto_real (λx. f x - l) 0 net ⟶ tendsto_real f l net'}),
     ('hilbert_tendsto_of_null',
-     {'name': 'inner_nlimit', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'g': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀x. f x ∈ iset H) ⟶ (∀x. g x ∈ iset H) ⟶ l ∈ iset H ⟶ k ∈ iset H ⟶ nlimit (inner_nspace H) f l net ⟶ nlimit (inner_nspace H) g k net ⟶ tendsto_real (λx. inner H (f x) (g x)) (inner H l k) net'}),
+     {'name': 'inner_nlimit', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'g': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ (∀x. f x ∈ iset H) ⟶ (∀x. g x ∈ iset H) ⟶ l ∈ iset H ⟶ k ∈ iset H ⟶ nlimit (inner_nspace H) f l net ⟶ nlimit (inner_nspace H) g k net ⟶ tendsto_real (λx. inner H (f x) (g x)) (inner H l k) net'}),
     ('inner_nlimit',
-     {'name': 'ncomplete_of_nclosed', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'C': "'a set"}, 'prop': 'is_banach V ⟶ nclosed V C ⟶ ncomplete_in V C'}),
+     {'name': 'ncomplete_of_nclosed', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'C': "'a set"}, 'prop': 'is_semi_banach V ⟶ nclosed V C ⟶ ncomplete_in V C'}),
     ('ncomplete_of_nclosed',
      {'name': 'ncomplete_in_parts', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'C': "'a set", 'u': "nat ⇒ 'a"}, 'prop': 'ncomplete_in V C ⟶ ncauchy V u ⟶ (∀n. u n ∈ C) ⟶ (∃l. l ∈ C ∧ nlimit V u l sequentially)'}),
     ('ncomplete_in_parts',
@@ -3712,19 +3899,19 @@ NEW = [
     ('hilbert_step_pos',
      {'name': 'hilbert_member_nonempty', 'ty': 'thm', 'vars': {'x': "'a", 'S': "'a set"}, 'prop': 'x ∈ S ⟶ ¬(S = ∅)'}),
     ('hilbert_member_nonempty',
-     {'name': 'hilbert_dist_inf', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃d. 0 ≤ d ∧ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ∧ (∀e. 0 < e ⟶ (∃z. z ∈ C ∧ inner H (x - z) (x - z) < d + e)))'}),
+     {'name': 'hilbert_dist_inf', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃d. 0 ≤ d ∧ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ∧ (∀e. 0 < e ⟶ (∃z. z ∈ C ∧ inner H (x - z) (x - z) < d + e)))'}),
     ('hilbert_dist_inf',
      {'name': 'hilbert_mid_vec', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ x - (scale (1 / 2) p + scale (1 - 1 / 2) q) = scale (1 / 2) (x - p) + scale (1 / 2) (x - q)'}),
     ('hilbert_mid_vec',
      {'name': 'hilbert_diff_diff', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ x - q - (x - p) = p - q'}),
     ('hilbert_diff_diff',
-     {'name': 'hilbert_midpoint_gap', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'q': "'a", 'd': 'real'}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ q ∈ C ⟶ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ⟶ inner H (p - q) (p - q) ≤ 2 * inner H (x - p) (x - p) + 2 * inner H (x - q) (x - q) - 4 * d'}),
+     {'name': 'hilbert_midpoint_gap', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'q': "'a", 'd': 'real'}, 'prop': 'is_semi_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ q ∈ C ⟶ (∀z. z ∈ C ⟶ d ≤ inner H (x - z) (x - z)) ⟶ inner H (p - q) (p - q) ≤ 2 * inner H (x - p) (x - p) + 2 * inner H (x - q) (x - q) - 4 * d'}),
     ('hilbert_midpoint_gap',
      {'name': 'hilbert_lt_root', 'ty': 'thm', 'vars': {'r': 'real', 'q': 'real'}, 'prop': '0 < r ⟶ q * q < r * r ⟶ q < r'}),
     ('hilbert_lt_root',
      {'name': 'hilbert_le_eps', 'ty': 'thm', 'vars': {'p': 'real', 'd': 'real'}, 'prop': '(∀e. 0 < e ⟶ p ≤ d + e) ⟶ p ≤ d'}),
     ('hilbert_le_eps',
-     {'name': 'hilbert_nearest_exists', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)))'}),
+     {'name': 'hilbert_nearest_exists', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)))'}),
     ('hilbert_nearest_exists',
      {'name': 'hilbert_nq_le', 'ty': 'thm', 'vars': {'k': 'real', 'q': 'real'}, 'prop': 'k < q ⟶ 0 ≤ q - k'}),
     ('hilbert_nq_le',
@@ -3734,57 +3921,57 @@ NEW = [
     ('hilbert_seg_vec',
      {'name': 'hilbert_factor', 'ty': 'thm', 'vars': {'s': 'real', 'k': 'real', 'q': 'real'}, 'prop': '0 < s ⟶ 0 ≤ s * (s * q - 2 * k) ⟶ 2 * k ≤ s * q'}),
     ('hilbert_factor',
-     {'name': 'hilbert_nearest_ineq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ (∀w. w ∈ C ⟶ w ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ z ∈ C ⟶ (∀w. w ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - w) (x - w)) ⟶ inner H (x - p) (z - p) ≤ 0'}),
+     {'name': 'hilbert_nearest_ineq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ (∀w. w ∈ C ⟶ w ∈ iset H) ⟶ vec_convex C ⟶ x ∈ iset H ⟶ p ∈ C ⟶ z ∈ C ⟶ (∀w. w ∈ C ⟶ inner H (x - p) (x - p) ≤ inner H (x - w) (x - w)) ⟶ inner H (x - p) (z - p) ≤ 0'}),
     ('hilbert_nearest_ineq',
      {'name': 'hilbert_sub_cancel', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_vset S ⟶ x - p - (z - p) = x - z'}),
     ('hilbert_sub_cancel',
-     {'name': 'hilbert_ineq_nearest', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) (z - p) ≤ 0 ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)'}),
+     {'name': 'hilbert_ineq_nearest', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) (z - p) ≤ 0 ⟶ inner H (x - p) (x - p) ≤ inner H (x - z) (x - z)'}),
     ('hilbert_ineq_nearest',
-     {'name': 'hilbert_projection', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ nnorm (inner_nspace H) (x - p) ≤ nnorm (inner_nspace H) (x - z)) ∧ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0))'}),
+     {'name': 'hilbert_projection', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ (∃z. z ∈ C) ⟶ x ∈ iset H ⟶ (∃p. p ∈ C ∧ (∀z. z ∈ C ⟶ nnorm (inner_nspace H) (x - p) ≤ nnorm (inner_nspace H) (x - z)) ∧ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0))'}),
     ('hilbert_projection',
      {'name': 'hilbert_neg_diff', 'ty': 'thm', 'vars': {'S': "'a set", 'p': "'a", 'q': "'a"}, 'prop': 'is_vset S ⟶ scale (-1) (p - q) = q - p'}),
     ('hilbert_neg_diff',
-     {'name': 'hilbert_projection_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ inner H (x - p) (q - p) ≤ 0 ⟶ inner H (x - q) (p - q) ≤ 0 ⟶ inner H (p - q) (p - q) = 0'}),
+     {'name': 'hilbert_projection_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a", 'q': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ inner H (x - p) (q - p) ≤ 0 ⟶ inner H (x - q) (p - q) ≤ 0 ⟶ inner H (p - q) (p - q) = 0'}),
     ('hilbert_projection_unique',
-     {'name': 'hilbert_proj_orthogonal', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∀z. ∀w. z ∈ C ⟶ w ∈ C ⟶ z + w ∈ C) ⟶ (∀c0. ∀z. z ∈ C ⟶ scale c0 z ∈ C) ⟶ x ∈ iset H ⟶ p ∈ C ⟶ y ∈ C ⟶ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0) ⟶ inner H (x - p) y = 0'}),
+     {'name': 'hilbert_proj_orthogonal', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'x': "'a", 'p': "'a", 'y': "'a"}, 'prop': 'is_semi_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ (∀z. ∀w. z ∈ C ⟶ w ∈ C ⟶ z + w ∈ C) ⟶ (∀c0. ∀z. z ∈ C ⟶ scale c0 z ∈ C) ⟶ x ∈ iset H ⟶ p ∈ C ⟶ y ∈ C ⟶ (∀z. z ∈ C ⟶ inner H (x - p) (z - p) ≤ 0) ⟶ inner H (x - p) y = 0'}),
     ('hilbert_proj_orthogonal',
-     {'name': 'hilbert_proj_add', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'p': "'a", 'q': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (y - q) z = 0 ⟶ inner H (x + y - (p + q)) z = 0'}),
+     {'name': 'hilbert_proj_add', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a", 'p': "'a", 'q': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (y - q) z = 0 ⟶ inner H (x + y - (p + q)) z = 0'}),
     ('hilbert_proj_add',
-     {'name': 'hilbert_proj_scale', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (scale c0 x - scale c0 p) z = 0'}),
+     {'name': 'hilbert_proj_scale', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'c0': 'real', 'x': "'a", 'p': "'a", 'z': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ z ∈ iset H ⟶ inner H (x - p) z = 0 ⟶ inner H (scale c0 x - scale c0 p) z = 0'}),
     ('hilbert_proj_scale',
-     {'name': 'hilbert_proj_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ inner H (x - p) p = 0 ⟶ nnorm (inner_nspace H) p ≤ nnorm (inner_nspace H) x'}),
+     {'name': 'hilbert_proj_norm', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'p': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ inner H (x - p) p = 0 ⟶ nnorm (inner_nspace H) p ≤ nnorm (inner_nspace H) x'}),
     ('hilbert_proj_norm',
-     {'name': 'hilbert_kernel_complete', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ ncomplete_in (inner_nspace H) ({x. x ∈ iset H ∧ f x = 0})'}),
+     {'name': 'hilbert_kernel_complete', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_semi_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ ncomplete_in (inner_nspace H) ({x. x ∈ iset H ∧ f x = 0})'}),
     ('hilbert_kernel_complete',
-     {'name': 'hilbert_riesz', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ (∃z. z ∈ iset H ∧ (∀x. x ∈ iset H ⟶ f x = inner H z x))'}),
+     {'name': 'hilbert_riesz', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'a ⇒ real"}, 'prop': 'is_semi_hilbert H ⟶ bounded_linear (inner_nspace H) real_line f ⟶ (∃z. z ∈ iset H ∧ (∀x. x ∈ iset H ⟶ f x = inner H z x))'}),
     ('hilbert_riesz',
-     {'name': 'hilbert_riesz_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'z': "'a", 'w': "'a"}, 'prop': 'is_ispace H ⟶ z ∈ iset H ⟶ w ∈ iset H ⟶ (∀x. x ∈ iset H ⟶ inner H z x = inner H w x) ⟶ inner H (z - w) (z - w) = 0'}),
+     {'name': 'hilbert_riesz_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'z': "'a", 'w': "'a"}, 'prop': 'is_semi_ispace H ⟶ z ∈ iset H ⟶ w ∈ iset H ⟶ (∀x. x ∈ iset H ⟶ inner H z x = inner H w x) ⟶ inner H (z - w) (z - w) = 0'}),
     ('hilbert_riesz_unique',
      {'name': 'weak_limit_parts', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'weak_limit H u l net ⟶ l ∈ iset H ∧ eventually (λs. u s ∈ iset H) net ∧ (∀y. y ∈ iset H ⟶ tendsto_real (λs. inner H (u s) y) (inner H l y) net)'}),
     ('weak_limit_parts',
      {'name': 'weak_limit_intro', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'l ∈ iset H ⟶ (∀s. u s ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ tendsto_real (λs. inner H (u s) y) (inner H l y) net) ⟶ weak_limit H u l net'}),
     ('weak_limit_intro',
-     {'name': 'weak_limit_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ weak_limit H u k net ⟶ inner H (l - k) (l - k) = 0'}),
+     {'name': 'weak_limit_unique', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'k': "'a", 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ weak_limit H u k net ⟶ inner H (l - k) (l - k) = 0'}),
     ('weak_limit_unique',
-     {'name': 'weak_limit_strong', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ l ∈ iset H ⟶ nlimit (inner_nspace H) u l net ⟶ weak_limit H u l net'}),
+     {'name': 'weak_limit_strong', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ l ∈ iset H ⟶ nlimit (inner_nspace H) u l net ⟶ weak_limit H u l net'}),
     ('weak_limit_strong',
      {'name': 'hilbert_sqrt_null', 'ty': 'thm', 'vars': {'q': "'t ⇒ real", 'net': "'t net"}, 'prop': '(∀s. 0 ≤ q s) ⟶ tendsto_real (λs. q s * q s) 0 net ⟶ tendsto_real q 0 net'}),
     ('hilbert_sqrt_null',
-     {'name': 'weak_limit_norm_strong', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ weak_limit H u l net ⟶ tendsto_real (λs. nnorm (inner_nspace H) (u s)) (nnorm (inner_nspace H) l) net ⟶ nlimit (inner_nspace H) u l net'}),
+     {'name': 'weak_limit_norm_strong', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ (∀s. u s ∈ iset H) ⟶ weak_limit H u l net ⟶ tendsto_real (λs. nnorm (inner_nspace H) (u s)) (nnorm (inner_nspace H) l) net ⟶ nlimit (inner_nspace H) u l net'}),
     ('weak_limit_norm_strong',
      {'name': 'hilbert_cancel_le', 'ty': 'thm', 'vars': {'c': 'real', 'n': 'real'}, 'prop': '0 ≤ c ⟶ 0 ≤ n ⟶ n * n ≤ c * n ⟶ n ≤ c'}),
     ('hilbert_cancel_le',
-     {'name': 'weak_limit_norm_le', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'c': 'real', 'net': "'t net"}, 'prop': 'is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ 0 ≤ c ⟶ eventually (λs. nnorm (inner_nspace H) (u s) ≤ c) net ⟶ nnorm (inner_nspace H) l ≤ c'}),
+     {'name': 'weak_limit_norm_le', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "'t ⇒ 'a", 'l': "'a", 'c': 'real', 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ 0 ≤ c ⟶ eventually (λs. nnorm (inner_nspace H) (u s) ≤ c) net ⟶ nnorm (inner_nspace H) l ≤ c'}),
     ('weak_limit_norm_le',
-     {'name': 'weak_closed_point', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ (∃p. p ∈ C ∧ inner H (l - p) (l - p) = 0)'}),
+     {'name': 'weak_closed_point', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ (∀z. z ∈ C ⟶ z ∈ iset H) ⟶ vec_convex C ⟶ ncomplete_in (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ (∃p. p ∈ C ∧ inner H (l - p) (l - p) = 0)'}),
     ('weak_closed_point',
-     {'name': 'weak_closed', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_hilbert H ⟶ vec_convex C ⟶ nclosed (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ l ∈ C'}),
+     {'name': 'weak_closed', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'C': "'a set", 'u': "'t ⇒ 'a", 'l': "'a", 'net': "'t net"}, 'prop': 'is_semi_hilbert H ⟶ vec_convex C ⟶ nclosed (inner_nspace H) C ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ eventually (λs. u s ∈ C) net ⟶ l ∈ C'}),
     ('weak_closed',
      {'name': 'hilbert_third_powers', 'ty': 'thm', 'vars': {'k': 'nat'}, 'prop': '0 < (1 / 3) ^ k ∧ (1 / 3) ^ Suc k = (1 / 3) ^ k / 3'}),
     ('hilbert_third_powers',
-     {'name': 'hilbert_fast_dist', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'k': 'nat', 'm': 'nat'}, 'prop': 'is_nspace V ⟶ (∀n. x n ∈ nset V) ⟶ (∀n. 0 ≤ c n) ⟶ (∀n. c (n + 1) ≤ c n / 3) ⟶ (∀n. nnorm V (x (n + 1) - x n) ≤ c n) ⟶ nnorm V (x (k + m) - x k) ≤ 3 / 2 * (c k - c (k + m))'}),
+     {'name': 'hilbert_fast_dist', 'ty': 'thm', 'vars': {'V': "('a set, 'a ⇒ real) prod", 'x': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'k': 'nat', 'm': 'nat'}, 'prop': 'is_semi_nspace V ⟶ (∀n. x n ∈ nset V) ⟶ (∀n. 0 ≤ c n) ⟶ (∀n. c (n + 1) ≤ c n / 3) ⟶ (∀n. nnorm V (x (n + 1) - x n) ≤ c n) ⟶ nnorm V (x (k + m) - x k) ≤ 3 / 2 * (c k - c (k + m))'}),
     ('hilbert_fast_dist',
-     {'name': 'hilbert_signed_step', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'v': "'a", 'c': 'real'}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ v ∈ iset H ⟶ 0 ≤ c ⟶ 0 < nnorm (inner_nspace H) v ⟶ (∃y. y ∈ iset H ∧ nnorm (inner_nspace H) (y - x) ≤ c ∧ c * nnorm (inner_nspace H) v ≤ abs (inner H v y))'}),
+     {'name': 'hilbert_signed_step', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'v': "'a", 'c': 'real'}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ v ∈ iset H ⟶ 0 ≤ c ⟶ 0 < nnorm (inner_nspace H) v ⟶ (∃y. y ∈ iset H ∧ nnorm (inner_nspace H) (y - x) ≤ c ∧ c * nnorm (inner_nspace H) v ≤ abs (inner H v y))'}),
     ('hilbert_signed_step',
      {'name': 'hilbert_iter_in', 'ty': 'thm', 'vars': {'g': "nat ⇒ 'a ⇒ 'a", 'x': "'a", 'S': "'a set", 'k': 'nat'}, 'prop': 'x ∈ S ⟶ (∀n. ∀y. y ∈ S ⟶ g n y ∈ S) ⟶ hilbert_iter g x k ∈ S'}),
     ('hilbert_iter_in',
@@ -3792,13 +3979,13 @@ NEW = [
     ('hilbert_le_of_eq',
      {'name': 'hilbert_abs_diff', 'ty': 'thm', 'vars': {'z': 'real', 'x': 'real', 'y': 'real'}, 'prop': 'z = x - y ⟶ abs y ≤ abs x + abs z'}),
     ('hilbert_abs_diff',
-     {'name': 'hilbert_uniform_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ (∃B. ∀n. abs (inner H (u n) y) ≤ B)) ⟶ (∃B. ∀n. nnorm (inner_nspace H) (u n) ≤ B)'}),
+     {'name': 'hilbert_uniform_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a"}, 'prop': 'is_semi_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀y. y ∈ iset H ⟶ (∃B. ∀n. abs (inner H (u n) y) ≤ B)) ⟶ (∃B. ∀n. nnorm (inner_nspace H) (u n) ≤ B)'}),
     ('hilbert_uniform_bounded',
      {'name': 'hilbert_real_line_all', 'ty': 'thm', 'vars': {'x': 'real'}, 'prop': 'x ∈ nset real_line'}),
     ('hilbert_real_line_all',
      {'name': 'hilbert_real_complete', 'ty': 'thm', 'vars': {'v': 'nat ⇒ real'}, 'prop': 'ncauchy real_line v ⟶ (∃l. tendsto_real v l sequentially)'}),
     ('hilbert_real_complete',
-     {'name': 'weak_limit_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ weak_limit H u l sequentially ⟶ (∃B2. ∀n. nnorm (inner_nspace H) (u n) ≤ B2)'}),
+     {'name': 'weak_limit_bounded', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'l': "'a"}, 'prop': 'is_semi_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ weak_limit H u l sequentially ⟶ (∃B2. ∀n. nnorm (inner_nspace H) (u n) ≤ B2)'}),
     ('weak_limit_bounded',
      {'name': 'hilbert_bounded_subseq', 'ty': 'thm', 'vars': {'v': 'nat ⇒ real', 'b': 'real'}, 'prop': '(∀n. abs (v n) ≤ b) ⟶ (∃s. ∃l. (∀m. ∀n. m < n ⟶ s m < s n) ∧ tendsto_real (λn. v (s n)) l sequentially)'}),
     ('hilbert_bounded_subseq',
@@ -3820,69 +4007,80 @@ NEW = [
     ('hilbert_tower_limit',
      {'name': 'hilbert_diagonal', 'ty': 'thm', 'vars': {'A': 'nat ⇒ nat ⇒ real', 'M': 'nat ⇒ real'}, 'prop': '(∀k. ∀n. abs (A k n) ≤ M k) ⟶ (∃r. (∀i. ∀j. i < j ⟶ r i < r j) ∧ (∀k. ∃l. tendsto_real (λn. A k (r n)) l sequentially))'}),
     ('hilbert_diagonal',
-     {'name': 'hilbert_pair_bound', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "'a", 'y': "'a", 'B': 'real'}, 'prop': 'is_ispace H ⟶ v ∈ iset H ⟶ y ∈ iset H ⟶ nnorm (inner_nspace H) v ≤ B ⟶ abs (inner H v y) ≤ B * nnorm (inner_nspace H) y'}),
+     {'name': 'hilbert_pair_bound', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "'a", 'y': "'a", 'B': 'real'}, 'prop': 'is_semi_ispace H ⟶ v ∈ iset H ⟶ y ∈ iset H ⟶ nnorm (inner_nspace H) v ≤ B ⟶ abs (inner H v y) ≤ B * nnorm (inner_nspace H) y'}),
     ('hilbert_pair_bound',
-     {'name': 'hilbert_bound_nonneg', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_ispace H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ 0 ≤ B'}),
+     {'name': 'hilbert_bound_nonneg', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_semi_ispace H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ 0 ≤ B'}),
     ('hilbert_bound_nonneg',
-     {'name': 'hilbert_small_product', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'B': 'real', 'n': 'real', 'e': 'real', 'i': 'real', 'm': 'real'}, 'prop': 'is_ispace H ⟶ 0 ≤ B ⟶ 0 ≤ n ⟶ 0 < e ⟶ 0 < i ⟶ i * (B + 1) = 1 ⟶ n = m ⟶ m < e * i / 4 ⟶ B * n ≤ e / 4'}),
+     {'name': 'hilbert_small_product', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'B': 'real', 'n': 'real', 'e': 'real', 'i': 'real', 'm': 'real'}, 'prop': 'is_semi_ispace H ⟶ 0 ≤ B ⟶ 0 ≤ n ⟶ 0 < e ⟶ 0 < i ⟶ i * (B + 1) = 1 ⟶ n = m ⟶ m < e * i / 4 ⟶ B * n ≤ e / 4'}),
     ('hilbert_small_product',
      {'name': 'hilbert_three', 'ty': 'thm', 'vars': {'p': 'real', 'q': 'real', 'c': 'real', 'x': 'real', 'y': 'real', 'z': 'real', 'b': 'real', 'd': 'real'}, 'prop': 'abs p ≤ x ⟶ p = y - q ⟶ abs (q - c) < d ⟶ x ≤ b ⟶ abs (y - c) ≤ b + d'}),
     ('hilbert_three',
      {'name': 'hilbert_real_close', 'ty': 'thm', 'vars': {'x': 'real', 'y': 'real', 'c': 'real', 'e': 'real'}, 'prop': '0 < e ⟶ abs (x - c) ≤ e / 4 + e / 8 ⟶ abs (y - c) ≤ e / 4 + e / 8 ⟶ nnorm real_line (x - y) < e'}),
     ('hilbert_real_close',
-     {'name': 'hilbert_conv_closed', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ nclosed (inner_nspace H) ({y. y ∈ iset H ∧ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)})'}),
+     {'name': 'hilbert_conv_closed', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_semi_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ nclosed (inner_nspace H) ({y. y ∈ iset H ∧ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)})'}),
     ('hilbert_conv_closed',
      {'name': 'hilbert_subspace_convex', 'ty': 'thm', 'vars': {'S': "'a set"}, 'prop': '(∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ vec_convex S'}),
     ('hilbert_subspace_convex',
-     {'name': 'hilbert_conv_everywhere', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real', 'y': "'a"}, 'prop': 'is_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ (∀m. ∃c. tendsto_real (λn. inner H (v n) (v m)) c sequentially) ⟶ y ∈ iset H ⟶ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)'}),
+     {'name': 'hilbert_conv_everywhere', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'v': "nat ⇒ 'a", 'B': 'real', 'y': "'a"}, 'prop': 'is_semi_hilbert H ⟶ (∀n. v n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (v n) ≤ B) ⟶ (∀m. ∃c. tendsto_real (λn. inner H (v n) (v m)) c sequentially) ⟶ y ∈ iset H ⟶ (∃c. tendsto_real (λn. inner H (v n) y) c sequentially)'}),
     ('hilbert_conv_everywhere',
-     {'name': 'weak_compact', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (u n) ≤ B) ⟶ (∃r. ∃l. (∀i. ∀j. i < j ⟶ r i < r j) ∧ weak_limit H (λn. u (r n)) l sequentially)'}),
+     {'name': 'weak_compact', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'B': 'real'}, 'prop': 'is_semi_hilbert H ⟶ (∀n. u n ∈ iset H) ⟶ (∀n. nnorm (inner_nspace H) (u n) ≤ B) ⟶ (∃r. ∃l. (∀i. ∀j. i < j ⟶ r i < r j) ∧ weak_limit H (λn. u (r n)) l sequentially)'}),
     ('weak_compact',
      {'name': 'hilbert_vec_iset', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'iset (vec_ispace J) = vecs J'}),
     ('hilbert_vec_iset',
      {'name': 'hilbert_vec_inner', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'inner (vec_ispace J) = vec_dot J'}),
     ('hilbert_vec_inner',
-     {'name': 'is_ispace_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_ispace (vec_ispace J)'}),
-    ('is_ispace_vec_ispace',
+     {'name': 'is_semi_ispace_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_semi_ispace (vec_ispace J)'}),
+    ('is_semi_ispace_vec_ispace',
      {'name': 'inner_nspace_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'inner_nspace (vec_ispace J) = vec_space J'}),
     ('inner_nspace_vec_ispace',
-     {'name': 'is_hilbert_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_hilbert (vec_ispace J)'}),
-    ('is_hilbert_vec_ispace',
-     {'name': 'is_hilbert_subspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'S': "'a set"}, 'prop': 'is_ispace H ⟶ S ⊆ iset H ⟶ (∃z. z ∈ S) ⟶ (∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ ncomplete_in (inner_nspace H) S ⟶ is_hilbert (Pair S (inner H))'}),
-    ('is_hilbert_subspace',
-     {'name': 'hilbert_psum_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ vec_psum u n ∈ iset H'}),
+     {'name': 'is_semi_hilbert_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_semi_hilbert (vec_ispace J)'}),
+    ('is_semi_hilbert_vec_ispace',
+     {'name': 'is_semi_hilbert_subspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'S': "'a set"}, 'prop': 'is_semi_ispace H ⟶ S ⊆ iset H ⟶ (∃z. z ∈ S) ⟶ (∀z. ∀w. z ∈ S ⟶ w ∈ S ⟶ z + w ∈ S) ⟶ (∀s. ∀z. z ∈ S ⟶ scale s z ∈ S) ⟶ ncomplete_in (inner_nspace H) S ⟶ is_semi_hilbert (Pair S (inner H))'}),
+    ('is_semi_hilbert_subspace',
+     {'name': 'hilbert_psum_in', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ vec_psum u n ∈ iset H'}),
     ('hilbert_psum_in',
-     {'name': 'inner_vec_psum', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'y': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ y ∈ iset H ⟶ inner H (vec_psum u n) y = vec_psum (λi. inner H (u i) y) n'}),
+     {'name': 'inner_vec_psum', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'u': "nat ⇒ 'a", 'y': "'a", 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. u i ∈ iset H) ⟶ y ∈ iset H ⟶ inner H (vec_psum u n) y = vec_psum (λi. inner H (u i) y) n'}),
     ('inner_vec_psum',
-     {'name': 'hilbert_ortho_later', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'j': 'nat', 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ n ≤ j ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = 0'}),
+     {'name': 'hilbert_ortho_later', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'j': 'nat', 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ n ≤ j ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = 0'}),
     ('hilbert_ortho_later',
-     {'name': 'hilbert_ortho_coeff', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'j': 'nat', 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ j < n ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = c j'}),
+     {'name': 'hilbert_ortho_coeff', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'j': 'nat', 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ j < n ⟶ inner H (vec_psum (λi. scale (c i) (e i)) n) (e j) = c j'}),
     ('hilbert_ortho_coeff',
      {'name': 'hilbert_sub_sum', 'ty': 'thm', 'vars': {'S': "'a set", 'x': "'a", 'y': "'a", 'z': "'a"}, 'prop': 'is_vset S ⟶ x - (y + z) = x - y - z'}),
     ('hilbert_sub_sum',
-     {'name': 'hilbert_ortho_identity', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'x': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n) = inner H x x - vec_psum (λi. inner H x (e i) * inner H x (e i)) n + vec_psum (λi. (c i - inner H x (e i)) * (c i - inner H x (e i))) n'}),
+     {'name': 'hilbert_ortho_identity', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'x': "'a", 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n) = inner H x x - vec_psum (λi. inner H x (e i) * inner H x (e i)) n + vec_psum (λi. (c i - inner H x (e i)) * (c i - inner H x (e i))) n'}),
     ('hilbert_ortho_identity',
      {'name': 'hilbert_psum_nonneg', 'ty': 'thm', 'vars': {'q': 'nat ⇒ real', 'n': 'nat'}, 'prop': '(∀i. 0 ≤ q i) ⟶ 0 ≤ vec_psum q n'}),
     ('hilbert_psum_nonneg',
      {'name': 'hilbert_psum_zero', 'ty': 'thm', 'vars': {'q': 'nat ⇒ real', 'n': 'nat'}, 'prop': '(∀i. q i = 0) ⟶ vec_psum q n = 0'}),
     ('hilbert_psum_zero',
-     {'name': 'hilbert_bessel', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ vec_psum (λi. inner H x (e i) * inner H x (e i)) n ≤ inner H x x'}),
+     {'name': 'hilbert_bessel', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ vec_psum (λi. inner H x (e i) * inner H x (e i)) n ≤ inner H x x'}),
     ('hilbert_bessel',
-     {'name': 'hilbert_best_approx', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'x': "'a", 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) ≤ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n)'}),
+     {'name': 'hilbert_best_approx', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'c': 'nat ⇒ real', 'x': "'a", 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ inner H (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) (x - vec_psum (λi. scale (inner H x (e i)) (e i)) n) ≤ inner H (x - vec_psum (λi. scale (c i) (e i)) n) (x - vec_psum (λi. scale (c i) (e i)) n)'}),
     ('hilbert_best_approx',
-     {'name': 'hilbert_tail_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'N': 'nat', 'n': 'nat'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ N ≤ n ⟶ inner H (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) = vec_psum (λk. inner H x (e k) * inner H x (e k)) n - vec_psum (λk. inner H x (e k) * inner H x (e k)) N'}),
+     {'name': 'hilbert_tail_square', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'N': 'nat', 'n': 'nat'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ N ≤ n ⟶ inner H (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) (vec_psum (λk. scale (inner H x (e k)) (e k)) n - vec_psum (λk. scale (inner H x (e k)) (e k)) N) = vec_psum (λk. inner H x (e k) * inner H x (e k)) n - vec_psum (λk. inner H x (e k) * inner H x (e k)) N'}),
     ('hilbert_tail_square',
-     {'name': 'hilbert_norm_below', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'ep': 'real'}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ 0 < ep ⟶ inner H x x < ep * ep / 4 ⟶ nnorm (inner_nspace H) x < ep / 2'}),
+     {'name': 'hilbert_norm_below', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'ep': 'real'}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ 0 < ep ⟶ inner H x x < ep * ep / 4 ⟶ nnorm (inner_nspace H) x < ep / 2'}),
     ('hilbert_norm_below',
-     {'name': 'hilbert_expansion_cauchy', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'l0': 'real'}, 'prop': 'is_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ abs (vec_psum (λi. inner H x (e i) * inner H x (e i)) n - l0) < ep)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm (inner_nspace H) (vec_psum (λk. scale (inner H x (e k)) (e k)) i - vec_psum (λk. scale (inner H x (e k)) (e k)) j) < ep))'}),
+     {'name': 'hilbert_expansion_cauchy', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a", 'l0': 'real'}, 'prop': 'is_semi_ispace H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ x ∈ iset H ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀n. N ≤ n ⟶ abs (vec_psum (λi. inner H x (e i) * inner H x (e i)) n - l0) < ep)) ⟶ (∀ep. 0 < ep ⟶ (∃N. ∀i. ∀j. N ≤ i ⟶ N ≤ j ⟶ nnorm (inner_nspace H) (vec_psum (λk. scale (inner H x (e k)) (e k)) i - vec_psum (λk. scale (inner H x (e k)) (e k)) j) < ep))'}),
     ('hilbert_expansion_cauchy',
-     {'name': 'hilbert_norm_zero', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ inner H x x = 0 ⟶ nnorm (inner_nspace H) x = 0'}),
-    ('hilbert_norm_zero',
+     {'name': 'hilbert_norm_zero', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a"}, 'prop': 'is_semi_ispace H ⟶ x ∈ iset H ⟶ inner H x x = 0 ⟶ nnorm (inner_nspace H) x = 0'}),
+    ('hilbert_norm_zero', {'name': 'ispace_semi', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_ispace H ⟶ is_semi_ispace H'}),
+    ('ispace_semi', {'name': 'is_nspace_inner_nspace', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_ispace H ⟶ is_nspace (inner_nspace H)'}),
+    ('is_nspace_inner_nspace', {'name': 'ispace_eq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'x': "'a", 'y': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ y ∈ iset H ⟶ inner H (x - y) (x - y) = 0 ⟶ x = y'}),
+    ('ispace_eq', {'name': 'hilbert_semi', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_hilbert H ⟶ is_semi_hilbert H'}),
+    ('hilbert_semi', {'name': 'hilbert_intro', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod"}, 'prop': 'is_semi_hilbert H ⟶ is_ispace H ⟶ is_hilbert H'}),
+    ('hilbert_intro', {'name': 'is_ispace_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_ispace (vec_ispace J)'}),
+    ('is_ispace_vec_ispace', {'name': 'is_hilbert_vec_ispace', 'ty': 'thm', 'vars': {'J': "'b set"}, 'prop': 'finite J ⟶ is_hilbert (vec_ispace J)'}),
+    ('is_hilbert_vec_ispace', {'name': 'zero_form_not_inner', 'ty': 'thm', 'vars': {}, 'prop': 'is_semi_ispace (Pair univ (λx::real. λy::real. 0)) ∧ ¬(is_ispace (Pair univ (λx::real. λy::real. 0)))'}),
+    ('zero_form_not_inner', {'name': 'hilbert_projection_eq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'p': "'a", 'q': "'a", 'x': "'a"}, 'prop': 'is_ispace H ⟶ x ∈ iset H ⟶ p ∈ iset H ⟶ q ∈ iset H ⟶ inner H (x - p) (q - p) ≤ 0 ⟶ inner H (x - q) (p - q) ≤ 0 ⟶ p = q'}),
+    ('hilbert_projection_eq', {'name': 'hilbert_riesz_eq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'w': "'a", 'z': "'a"}, 'prop': 'is_ispace H ⟶ z ∈ iset H ⟶ w ∈ iset H ⟶ (∀x. x ∈ iset H ⟶ inner H z x = inner H w x) ⟶ z = w'}),
+    ('hilbert_riesz_eq', {'name': 'weak_limit_eq', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'k': "'a", 'l': "'a", 'net': "'t net", 'u': "'t ⇒ 'a"}, 'prop': 'is_ispace H ⟶ ¬(trivial_limit net) ⟶ weak_limit H u l net ⟶ weak_limit H u k net ⟶ l = k'}),
+    ('weak_limit_eq',
      {'name': 'hilbert_mono_of_steps', 'ty': 'thm', 'vars': {'P': 'nat ⇒ real', 'n': 'nat', 'm': 'nat'}, 'prop': '(∀k. P k ≤ P (Suc k)) ⟶ m ≤ n ⟶ P m ≤ P n'}),
     ('hilbert_mono_of_steps',
-     {'name': 'hilbert_expansion', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a"}, 'prop': 'is_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) (vec_psum (λi. scale (inner H x (e i)) (e i))) x sequentially'}),
+     {'name': 'hilbert_expansion', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a"}, 'prop': 'is_semi_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) (vec_psum (λi. scale (inner H x (e i)) (e i))) x sequentially'}),
     ('hilbert_expansion',
-     {'name': 'hilbert_residual_limit', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'x': "'a", 'net': "'t net"}, 'prop': 'is_ispace H ⟶ (∀k. f k ∈ iset H) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) f x net ⟶ tendsto_real (λk. inner H (x - f k) (x - f k)) (inner H (x - x) (x - x)) net'}),
+     {'name': 'hilbert_residual_limit', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'f': "'t ⇒ 'a", 'x': "'a", 'net': "'t net"}, 'prop': 'is_semi_ispace H ⟶ (∀k. f k ∈ iset H) ⟶ x ∈ iset H ⟶ nlimit (inner_nspace H) f x net ⟶ tendsto_real (λk. inner H (x - f k) (x - f k)) (inner H (x - x) (x - x)) net'}),
     ('hilbert_residual_limit',
-     {'name': 'hilbert_parseval', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a"}, 'prop': 'is_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ tendsto_real (λn. vec_psum (λi. inner H x (e i) * inner H x (e i)) n) (inner H x x) sequentially'}),
+     {'name': 'hilbert_parseval', 'ty': 'thm', 'vars': {'H': "('a set, 'a ⇒ 'a ⇒ real) prod", 'e': "nat ⇒ 'a", 'x': "'a"}, 'prop': 'is_semi_hilbert H ⟶ (∀i. e i ∈ iset H) ⟶ (∀i. ∀k. ¬(i = k) ⟶ inner H (e i) (e k) = 0) ⟶ (∀i. inner H (e i) (e i) = 1) ⟶ (∀y. y ∈ iset H ⟶ (∀i. inner H y (e i) = 0) ⟶ inner H y y = 0) ⟶ x ∈ iset H ⟶ tendsto_real (λn. vec_psum (λi. inner H x (e i) * inner H x (e i)) n) (inner H x x) sequentially'}),
 ]

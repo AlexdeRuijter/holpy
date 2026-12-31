@@ -2740,10 +2740,10 @@ def lebesgue_integral_mono(D: Set[Set[a]], m: "'a set ⇒ real", X: Fn[a, real],
     return by(arith, u, v)
 
 @theorem(theory='measures')
-def is_nspace_l1_space(D: Set[Set[a]], m: "'a set ⇒ real"):
+def is_semi_nspace_l1_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     "The integrable functions with the integral of the absolute value: a space of the theory vectors."
     h = given(is_measure(D, m))
-    show(is_nspace(l1_space(D, m)))
+    show(is_semi_nspace(l1_space(D, m)))
     r0: is_vset(Set[real].univ) = L.is_vset_real
     f0: is_vset(Set[Fn[a, real]].univ) = L.is_vset_fun(r0)
     z: 0 <= real(0) = linarith
@@ -2809,7 +2809,7 @@ def is_nspace_l1_space(D: Set[Set[a]], m: "'a set ⇒ real"):
     k4: all(implies(X in nset(l1_space(D, m)), scale(c, X) in nset(l1_space(D, m))) for c in real for X in funs) = by(blast, g)
     k5: all(implies(X in nset(l1_space(D, m)), nnorm(l1_space(D, m), scale(c, X)) == abs(c) * nnorm(l1_space(D, m), X)) for c in real for X in funs) = by(blast, g)
     vs: is_vset(nset(l1_space(D, m))) = L.vs_subset(f0, ne, k2, k4)
-    nm: is_norm(nset(l1_space(D, m)), nnorm(l1_space(D, m))) = L.nm_intro(k1, k3, k5)
+    nm: is_seminorm(nset(l1_space(D, m)), nnorm(l1_space(D, m))) = L.nm_intro(k1, k3, k5)
     return L.ns_intro(vs, nm)
 
 @theorem(theory='measures')
@@ -5080,11 +5080,11 @@ NEW = [
                's': 'real'},
       'prop': ['has_lebesgue_integral D m X r ',
                '⟶ has_lebesgue_integral D m Y s ⟶ (∀w. X w ≤ Y w) ⟶ r ≤ s']}),
-    ('lebesgue_integral_mono', {'name': 'is_nspace_l1_space',
+    ('lebesgue_integral_mono', {'name': 'is_semi_nspace_l1_space',
       'ty': 'thm',
       'vars': {'D': "'a set set", 'm': "'a set ⇒ real"},
-      'prop': 'is_measure D m ⟶ is_nspace (l1_space D m)'}),
-    ('is_nspace_l1_space', {'name': 'measure_measurable_in',
+      'prop': 'is_measure D m ⟶ is_semi_nspace (l1_space D m)'}),
+    ('is_semi_nspace_l1_space', {'name': 'measure_measurable_in',
       'ty': 'thm',
       'vars': {'D': "'a set set", 'A': "'a set"},
       'prop': 'A ∈ measurable_sets D ⟷ (∀B. B ∈ D ⟶ A ∩ B ∈ D)'}),
